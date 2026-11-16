@@ -32,7 +32,7 @@ from edcraft_validator.domains.biology.cross import (
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 
-PROMPT_VERSION = "biology-fidelity/2"
+PROMPT_VERSION = "biology-fidelity/3"
 SCHEMA_NAME = "biology_reconstruction"
 
 _SYSTEM_PROMPT = """\
@@ -65,6 +65,9 @@ Rules:
   the question itself, for example offspring dying, failing to survive or being
   removed, biased transmission, mutation, selection, environment effects or
   extra genes. Use an empty list when there are none.
+- `sampled_population` says whose genotype or phenotype the question asks
+  about: offspring of the cross, the parents, someone else (other), or
+  unspecified when the text does not say.
 - If the text supports more than one reading, set ambiguous=true and give at
   least one concrete ambiguity. Do not guess a single reading.
 """
@@ -112,6 +115,7 @@ class MonohybridReconstruction(BaseModel):
     organism_kind: Literal["hypothetical", "real", "unspecified"]
     segregation: Literal["mendelian", "non_mendelian", "unspecified"]
     additional_rules: list[str]
+    sampled_population: Literal["offspring", "parents", "other", "unspecified"]
     ambiguous: bool = False
     ambiguities: list[str] = Field(default_factory=list)
 
@@ -295,6 +299,7 @@ class BiologyFidelityPlugin:
             "reconstructed_organism_kind": parse.organism_kind,
             "reconstructed_segregation": parse.segregation,
             "reconstructed_additional_rules": parse.additional_rules,
+            "reconstructed_sampled_population": parse.sampled_population,
         }
 
         reasons: list[str] = []
@@ -339,6 +344,11 @@ class BiologyFidelityPlugin:
             reasons.append("the text names a real organism")
         if parse.segregation == "non_mendelian":
             reasons.append("the text states non-Mendelian segregation")
+        if parse.sampled_population != "offspring":
+            reasons.append(
+                f"the question samples {parse.sampled_population!r}, not the "
+                "offspring of the cross"
+            )
         if parse.additional_rules:
             reasons.append(
                 "the text adds unsupported rules: " + "; ".join(parse.additional_rules)
@@ -371,16 +381,25 @@ PLUGIN = BiologyFidelityPlugin()
 
 
 def representative_variants(item: MonohybridTemplateSpec) -> list[dict[str, str]]:
-    """The contrasting variants that blind parse-back reads.
+    """The staggered variants that blind parse-back reads.
 
-    Every parameter takes its first value, then its last. Each parameter with
-    more than one value therefore changes between the two readings, so a
-    placeholder that does not carry its declared role (for example a parent
-    genotype written into an unrelated sentence) makes one reading disagree.
+    Variant ``k`` gives the parameter at position ``i`` its value at index
+    ``(k + i) mod len(values)``. Every declared value is therefore read at least
+    once, so text that only misbehaves for a middle value is caught, and
+    parameters with equal value lists are read off the diagonal, so a parent
+    placeholder used in the wrong role cannot hide behind equal parents. There
+    are as many variants as the longest value list (at most twelve).
     """
-    first = {parameter.name: parameter.values[0] for parameter in item.parameters}
-    last = {parameter.name: parameter.values[-1] for parameter in item.parameters}
-    return [first] if first == last else [first, last]
+    rounds = max(len(parameter.values) for parameter in item.parameters)
+    variants: list[dict[str, str]] = []
+    for k in range(rounds):
+        variant = {
+            parameter.name: parameter.values[(k + i) % len(parameter.values)]
+            for i, parameter in enumerate(item.parameters)
+        }
+        if variant not in variants:
+            variants.append(variant)
+    return variants
 
 
 def biology_fidelity_plugin() -> BiologyFidelityPlugin:
@@ -420,6 +439,7 @@ def identity_reconstruction(
         organism_kind="hypothetical",
         segregation="mendelian",
         additional_rules=[],
+        sampled_population="offspring",
     )
 
 

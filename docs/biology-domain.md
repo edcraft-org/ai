@@ -120,7 +120,7 @@ Three blocking tools decide approval:
 2. `biology_validate_options` computes every distractor for every checked variant
    and applies the range, key-collision and pairwise-distinctness rules.
 3. `biology_verify_text_fidelity` runs the deterministic anchors and the blind
-   parse-back on two contrasting rendered variants.
+   parse-back on a staggered set of rendered variants.
 
 The property checker receives explicit boundary examples first, namely every
 claimed example, the all-first combination and the all-last combination. When
@@ -156,20 +156,24 @@ The anchors are deterministic and run on the authored template text.
 - The parsed text must be exactly the deterministic rendering of a declared
   variant.
 
-The blind parse-back is a conservative identity check on two contrasting
-variants: every parameter at its first declared value, then every parameter at
-its last. Each parameter with more than one value therefore changes between the
-two readings, so a placeholder written into the wrong role (for example a
-parent genotype placed in an unrelated sentence) makes one reading disagree with
-the item. A separate model reads each rendered text without seeing the template,
+The blind parse-back is a conservative identity check on a staggered set of
+variants. Variant `k` gives the parameter at position `i` its value at index
+`(k + i) mod n`, where `n` is the length of that parameter's value list. Every
+declared value is therefore read at least once, and parameters with equal value
+lists are read off the diagonal (for example `PP` crossed with `pp`). A
+placeholder written into the wrong role, or text that only misbehaves for one
+value, makes some reading disagree with the item. There are as many variants as
+the longest value list, at most twelve. A separate model reads each rendered text without seeing the template,
 the key or the distractors, and returns the parents, quantity, target, given
 phenotype, offspring count, ratio kind, phenotypes, dominance, inheritance, gene
-count, whether the organism is real, the segregation rule and any additional
-rule such as offspring dying or biased transmission. The plugin compares each
+count, whether the organism is real, the segregation rule, any additional rule
+such as offspring dying or biased transmission, and whose genotype or phenotype
+the question asks about. The plugin compares each
 reading exactly with its variant. Parents are compared as an unordered pair and
 genotype targets are case-sensitive. Dominance must be complete, inheritance
 autosomal or unspecified, the gene count one, the organism not real, segregation
-Mendelian or unspecified, and the list of additional rules empty. An ambiguous
+Mendelian or unspecified, the list of additional rules empty and the sampled
+population the offspring. An ambiguous
 parse is inconclusive and therefore failed, never silently approved. The first
 variant that fails stops the check, so a failing template costs one model call.
 
@@ -242,8 +246,9 @@ rejection prevent a reusable artefact.
 - The real-organism guard is a small deterministic word list, not a complete
   biological taxonomy. It refuses obvious terms such as pea, fruit fly, human,
   mouse and cystic fibrosis. Unusual species names or paraphrases can pass.
-- The blind parse-back reads two contrasting variants. A parameter with three
-  values is parsed at its first and last value only. The literal-word rules are
+- The blind parse-back reads every declared value at least once but not every
+  combination, so text that depends on a particular pair of values can still
+  escape it. The literal-word rules are
   deliberately strict, so accurate wording such as "a heterozygous parent" or
   "there are no lethal genotypes" is rejected, and the model must use the
   placeholders instead.

@@ -28,6 +28,7 @@ from edcraft_validator.domains.biology.fidelity import (
     PROMPT_VERSION,
     BiologyFidelitySubject,
     biology_fidelity_plugin,
+    representative_variants,
 )
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
@@ -493,12 +494,73 @@ async def test_unsupported_facts_in_the_prose_fail(
     assert expected in evidence.findings[0].message
 
 
-async def test_both_contrasting_variants_are_read() -> None:
+async def test_every_staggered_variant_is_read() -> None:
     parser = TextKeyedBlindParser(ITEM)
     evidence = await _tool(ITEM, parser)
     assert evidence.status == "passed"
-    assert parser.calls == 2
-    assert [variant["parameters"]["n"] for variant in evidence.details["variants"]] == [
-        "30",
-        "120",
-    ]
+    assert parser.calls == 4
+    read = {variant["parameters"]["n"] for variant in evidence.details["variants"]}
+    assert read == {"30", "60", "90", "120"}
+
+
+# Regression cases from the adversarial review (round 2).
+
+
+async def test_parents_are_read_off_the_diagonal() -> None:
+    # Both endpoint variants have equal parents, so describing both parents
+    # with {parent1} would agree there. A staggered variant crosses PP with pp.
+    item = _probability_item(
+        "In {organism}, {dominant_phenotype} {trait} is completely dominant over "
+        "{recessive_phenotype}. Two plants, each with genotype {parent1}, are "
+        "crossed. One has the arbitrary name {parent2}. What is the probability "
+        "that an offspring has genotype {target}?",
+        [
+            {"name": "parent1", "kind": "genotype", "values": ["PP", "pp"]},
+            {"name": "parent2", "kind": "genotype", "values": ["PP", "pp"]},
+            {"name": "target", "kind": "genotype", "values": ["Pp"]},
+        ],
+    )
+
+    class ReadsParent1Twice(_FaithfulParser):
+        def generate(self, request: StructuredGenerationRequest[Any]) -> Any:
+            text = request.messages[-1]["content"]
+            genotype = "PP" if "genotype PP," in text else "pp"
+            self.reading = matching_reconstruction(item).model_copy(
+                update={"parent1_genotype": genotype, "parent2_genotype": genotype}
+            )
+            return super().generate(request)
+
+    evidence = await _tool(item, ReadsParent1Twice(None))
+    assert evidence.status == "failed"
+    assert "parents are" in evidence.findings[0].message
+
+
+def test_every_declared_value_is_parsed_at_least_once() -> None:
+    item = conditional_count_item().model_copy(deep=True)
+    item.parameters[-1].values = ["30", "60", "90"]
+    variants = representative_variants(item)
+    assert sorted(variant["n"] for variant in variants) == ["30", "60", "90"]
+
+
+def test_equal_value_lists_are_staggered() -> None:
+    item = _probability_item(
+        "A {parent1} plant is crossed with a {parent2} plant in {organism}, where "
+        "{dominant_phenotype} {trait} is completely dominant over "
+        "{recessive_phenotype}. What is the probability of genotype {target}?",
+        [
+            {"name": "parent1", "kind": "genotype", "values": ["PP", "Pp", "pp"]},
+            {"name": "parent2", "kind": "genotype", "values": ["PP", "Pp", "pp"]},
+            {"name": "target", "kind": "genotype", "values": ["Pp"]},
+        ],
+    )
+    pairs = [(v["parent1"], v["parent2"]) for v in representative_variants(item)]
+    assert all(left != right for left, right in pairs)
+    assert {left for left, _ in pairs} == {"PP", "Pp", "pp"}
+
+
+async def test_questions_about_the_parents_fail() -> None:
+    evidence = await _tool(
+        ITEM, TextKeyedBlindParser(ITEM, {"sampled_population": "parents"})
+    )
+    assert evidence.status == "failed"
+    assert "offspring" in evidence.findings[0].message

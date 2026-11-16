@@ -113,7 +113,8 @@ def simple_probability_template() -> dict[str, Any]:
         "text": {
             "template": (
                 "In {organism}, {dominant_phenotype} {trait} is dominant over "
-                "{recessive_phenotype}. Two {parent1} plants are crossed. "
+                "{recessive_phenotype}. A {parent1} plant is crossed with a {parent2} "
+                "plant. "
                 "What is the probability that an offspring has genotype "
                 "{target}?"
             )
@@ -170,7 +171,8 @@ def ratio_template() -> dict[str, Any]:
         "text": {
             "template": (
                 "In {organism}, {dominant_phenotype} {trait} is dominant over "
-                "{recessive_phenotype}. Two {parent1} plants are crossed. "
+                "{recessive_phenotype}. A {parent1} plant is crossed with a {parent2} "
+                "plant. "
                 "What is the expected genotype ratio of the offspring?"
             )
         },
@@ -281,6 +283,7 @@ def matching_reconstruction(
         organism_kind="hypothetical",
         segregation="mendelian",
         additional_rules=[],
+        sampled_population="offspring",
         ambiguous=False,
         ambiguities=[],
     )
