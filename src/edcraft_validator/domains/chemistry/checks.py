@@ -1,0 +1,364 @@
+"""Property-checked balance and MCQ option checks for chemistry templates.
+
+Both checks return plain dictionaries so the isolated worker and the MCP tools
+can pass them across a JSON boundary without importing pydantic models. The
+embedded catalogue snapshot is never trusted: the balance check compares it
+with the live catalogue before sampling, and every key is recomputed from the
+snapshot formulas with exact arithmetic.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Callable
+from typing import Any
+
+from edcraft_validator.domains.chemistry.balance import (
+    BalanceError,
+    balance_equation,
+)
+from edcraft_validator.domains.chemistry.catalogue import (
+    ReactionEntry,
+    load_catalogue,
+)
+from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    ChemistryItemSpec,
+    ChemistryTemplateSpec,
+    ReactionSnapshot,
+)
+from edcraft_validator.domains.chemistry.formula import (
+    FormulaError,
+    canonical_formula,
+)
+from edcraft_validator.domains.chemistry.options import (
+    OptionValue,
+    duplicate_reason,
+    evaluate_recipe,
+    format_equation,
+    option_key,
+    prove_option,
+)
+from edcraft_validator.validation.property_checks import (
+    PropertyCheckRun,
+    PropertyCheckSettings,
+)
+from edcraft_validator.validation.validation_contracts import ValidationFailure
+
+MAX_ROWS = 64
+_DEFAULT_SETTINGS = PropertyCheckSettings()
+
+Finding = dict[str, str]
+
+
+def check_balance(
+    spec: ChemistryTemplateSpec,
+    settings: PropertyCheckSettings = _DEFAULT_SETTINGS,
+) -> dict[str, Any]:
+    """Check that every snapshot reaction still matches the catalogue and balances."""
+    run = PropertyCheckRun(settings)
+    reactions = spec.catalogue.reactions
+    findings = _snapshot_findings(reactions)
+    if findings:
+        run.declared_domain_size = len(reactions)
+        return _report(spec, run, findings, [])
+
+    failure_rows: list[dict[str, Any]] = []
+
+    def property_check(inputs: dict[str, Any], budget: PropertyCheckRun) -> Any:
+        budget.reserve_execution()
+        reaction = _reaction(spec, str(inputs["reaction"]))
+        try:
+            result = balance_equation(reaction.reactants, reaction.products)
+        except (BalanceError, FormulaError) as error:
+            raise ValidationFailure(
+                f"reaction {reaction.id}: {error.message}",
+                code=error.code,
+                field="template.catalogue.reactions",
+            ) from None
+
+        row = {
+            "reaction_id": reaction.id,
+            "elements": list(result.elements),
+            "matrix": [list(values) for values in result.matrix],
+            "nullity": result.nullity,
+            "coefficients": list(result.coefficients),
+            "equation": format_equation(
+                reaction.reactants, reaction.products, result.coefficients
+            ),
+        }
+        failure_rows[:] = [row]
+        return [row]
+
+    return _run_check(
+        spec,
+        run,
+        {"reaction": [reaction.id for reaction in reactions]},
+        property_check,
+        failure_rows,
+    )
+
+
+def check_options(
+    spec: ChemistryTemplateSpec,
+    settings: PropertyCheckSettings = _DEFAULT_SETTINGS,
+) -> dict[str, Any]:
+    """Check the key and every distractor recipe over the declared grid."""
+    run = PropertyCheckRun(settings)
+    item = spec.item
+    parameters = _parameters(item)
+    failure_rows: list[dict[str, Any]] = []
+
+    def property_check(inputs: dict[str, Any], budget: PropertyCheckRun) -> Any:
+        budget.reserve_execution()
+        reaction = _reaction(spec, str(inputs["reaction"]))
+        asked_slot = str(inputs["species"]) if "species" in inputs else None
+        try:
+            rows, findings = _option_rows(item, reaction, asked_slot)
+        except (BalanceError, FormulaError) as error:
+            raise ValidationFailure(
+                f"reaction {reaction.id}: {error.message}",
+                code=error.code,
+                field="template.catalogue.reactions",
+            ) from None
+
+        failure_rows[:] = rows
+        if findings:
+            raise ValidationFailure(
+                findings[0]["message"],
+                code=findings[0]["code"],
+                field="template.item.distractors",
+                context={"findings": findings},
+            )
+        return rows
+
+    return _run_check(spec, run, parameters, property_check, failure_rows)
+
+
+def _run_check(
+    spec: ChemistryTemplateSpec,
+    run: PropertyCheckRun,
+    parameters: dict[str, list[str]],
+    property_check: Callable[[dict[str, Any], PropertyCheckRun], Any],
+    failure_rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Run the grid, turning any property failure into a failed report."""
+    try:
+        reports = run.check(
+            parameters,
+            boundary=[],
+            property_check=property_check,
+            cover_small_domain=True,
+        )
+    except ValidationFailure as failure:
+        return _failed_report(spec, run, failure, failure_rows)
+
+    rows = [row for report in reports for row in report]
+    return _report(spec, run, [], rows)
+
+
+def _parameters(item: ChemistryItemSpec) -> dict[str, list[str]]:
+    """Return the grid axes in declaration order."""
+    parameters: dict[str, list[str]] = {}
+    for parameter in item.parameters:
+        parameters[parameter.name] = list(parameter.values)
+    return parameters
+
+
+def _reaction(spec: ChemistryTemplateSpec, reaction_id: str) -> ReactionSnapshot:
+    for reaction in spec.catalogue.reactions:
+        if reaction.id == reaction_id:
+            return reaction
+    raise ValidationFailure(
+        f"reaction {reaction_id} is missing from the embedded catalogue snapshot",
+        code="CHEM_CATALOGUE_UNKNOWN_REACTION",
+        field="template.catalogue.reactions",
+    )
+
+
+def _option_rows(
+    item: ChemistryItemSpec,
+    reaction: ReactionSnapshot,
+    asked_slot: str | None,
+) -> tuple[list[dict[str, Any]], list[Finding]]:
+    """Evaluate the key and every distractor for one reaction and asked slot."""
+    key = balance_equation(reaction.reactants, reaction.products).coefficients
+    key_option = evaluate_recipe(item.answer_recipe, reaction, key, asked_slot)
+    options: list[tuple[int, Any, OptionValue]] = [(0, item.answer_recipe, key_option)]
+    for index, recipe in enumerate(item.distractors, start=1):
+        options.append((index, recipe, prove_option(recipe, reaction, key, asked_slot)))
+
+    duplicates = _duplicate_indices(options)
+    rows: list[dict[str, Any]] = []
+    findings: list[Finding] = []
+    for index, recipe, option in options:
+        verdict = "duplicate" if index in duplicates else option.verdict
+        reason = duplicate_reason() if index in duplicates else dict(option.reason)
+        rows.append(
+            {
+                "reaction_id": reaction.id,
+                "asked_slot": asked_slot,
+                "option": index,
+                "recipe": recipe.model_dump(mode="json"),
+                "misconception": getattr(recipe, "misconception", None),
+                "rendered": _render(option, reaction),
+                "verdict": verdict,
+                "reason": reason,
+            }
+        )
+        finding = _option_finding(reaction.id, index, verdict)
+        if finding is not None:
+            findings.append(finding)
+    return rows, findings
+
+
+def _duplicate_indices(
+    options: list[tuple[int, Any, OptionValue]],
+) -> set[int]:
+    """Return the distractor numbers that share a canonical key with another."""
+    groups: dict[Any, list[int]] = defaultdict(list)
+    for index, _, option in options:
+        if index == 0 or option.verdict not in {"wrong", "correct"}:
+            continue
+        identity = option_key(option)
+        if identity is not None:
+            groups[identity].append(index)
+    return {
+        index for indices in groups.values() if len(indices) > 1 for index in indices
+    }
+
+
+def _option_finding(reaction_id: str, index: int, verdict: str) -> Finding | None:
+    """Build the failing finding for one option verdict, if it fails."""
+    if index == 0:
+        return None
+    if verdict == "correct":
+        return _finding(
+            "CHEM_DISTRACTOR_CORRECT",
+            f"reaction {reaction_id} option {index}: the distractor is correct",
+        )
+    if verdict == "duplicate":
+        return _finding(
+            "CHEM_DISTRACTOR_DUPLICATE",
+            f"reaction {reaction_id} option {index}: another option has the same value",
+        )
+    if verdict == "unusable":
+        return _finding(
+            "CHEM_DISTRACTOR_UNUSABLE",
+            f"reaction {reaction_id} option {index}: the distractor is not a "
+            "usable option",
+        )
+    return None
+
+
+def _render(option: OptionValue, reaction: ReactionSnapshot) -> str:
+    """Render one option for the report, tolerating unusable options."""
+    if option.value is not None:
+        return str(option.value)
+    if option.coefficients is not None:
+        return format_equation(
+            option.reactants or tuple(reaction.reactants),
+            option.products or tuple(reaction.products),
+            option.coefficients,
+        )
+    size = len(option.reactants) + len(option.products)
+    return format_equation(
+        option.reactants or tuple(reaction.reactants),
+        option.products or tuple(reaction.products),
+        [1] * size,
+    )
+
+
+def _snapshot_findings(reactions: list[ReactionSnapshot]) -> list[Finding]:
+    """Compare each snapshot reaction with the live catalogue entry."""
+    catalogue = load_catalogue()
+    findings: list[Finding] = []
+    for reaction in reactions:
+        try:
+            entry = catalogue.reaction(reaction.id)
+        except KeyError:
+            findings.append(
+                _finding(
+                    "CHEM_CATALOGUE_UNKNOWN_REACTION",
+                    f"reaction {reaction.id} is not in the catalogue",
+                )
+            )
+            continue
+        try:
+            differs = _snapshot_differs(reaction, entry)
+        except FormulaError as error:
+            findings.append(
+                _finding(error.code, f"reaction {reaction.id}: {error.message}")
+            )
+            continue
+        if differs:
+            findings.append(
+                _finding(
+                    "CHEM_SKELETON_MISMATCH",
+                    f"reaction {reaction.id} does not match the catalogue skeleton",
+                )
+            )
+    return findings
+
+
+def _snapshot_differs(snapshot: ReactionSnapshot, entry: ReactionEntry) -> bool:
+    """Whether a snapshot's skeleton, family or variants differ from the catalogue."""
+    if snapshot.family != entry.family:
+        return True
+    if _canonical(snapshot.reactants) != _canonical(entry.reactants):
+        return True
+    if _canonical(snapshot.products) != _canonical(entry.products):
+        return True
+    return _variants(snapshot) != _variants(entry)
+
+
+def _canonical(formulas: list[str]) -> tuple[str, ...]:
+    return tuple(canonical_formula(formula) for formula in formulas)
+
+
+def _variants(
+    reaction: ReactionSnapshot | ReactionEntry,
+) -> dict[str, tuple[str, str]]:
+    return {
+        name: (variant.slot, canonical_formula(variant.formula))
+        for name, variant in reaction.variants.items()
+    }
+
+
+def _finding(code: str, message: str) -> Finding:
+    return {"code": code, "message": message}
+
+
+def _report(
+    spec: ChemistryTemplateSpec,
+    run: PropertyCheckRun,
+    findings: list[Finding],
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    return {
+        "status": "failed" if findings else "passed",
+        "findings": findings,
+        "rows": rows[:MAX_ROWS],
+        "rows_truncated": len(rows) > MAX_ROWS,
+        **run.details(),
+        "catalogue_version": spec.catalogue.catalogue_version,
+        "catalogue_sha256": spec.catalogue.catalogue_sha256,
+    }
+
+
+def _failed_report(
+    spec: ChemistryTemplateSpec,
+    run: PropertyCheckRun,
+    failure: ValidationFailure,
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Turn a property failure into a failed report that keeps coverage details."""
+    findings: list[Finding] = []
+    raw_findings = failure.context.get("findings")
+    if isinstance(raw_findings, list):
+        findings = [item for item in raw_findings if isinstance(item, dict)]
+    if not findings:
+        findings = [{"code": failure.code, "message": str(failure)}]
+    return _report(spec, run, findings, rows)
+
+
+__all__ = ["MAX_ROWS", "check_balance", "check_options"]
