@@ -1,0 +1,45 @@
+{
+  "id": "return-boolean-both",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Covers a boolean parameter with both values.",
+  "required_features": [
+    "conditional",
+    "early_return"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.return.boolean.both",
+  "topic": "conditionals",
+  "difficulty": "easy",
+  "code": "def sign(flag):\n    if flag:\n        return 7\n    return -7",
+  "entry_function": "sign",
+  "parameters": [
+    {
+      "name": "flag",
+      "kind": "boolean",
+      "values": [
+        true,
+        false
+      ]
+    }
+  ],
+  "question_template": "What does sign({flag}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "7 if flag else -7",
+  "distractors": [
+    {
+      "expression": "-7 if flag else 7",
+      "reason_template": "Reverses the two branches."
+    },
+    {
+      "expression": "8 if flag else -8",
+      "reason_template": "Uses a different magnitude."
+    },
+    {
+      "expression": "9 if flag else -9",
+      "reason_template": "Uses a larger different magnitude."
+    }
+  ],
+  "question_type": "mcq"
+}

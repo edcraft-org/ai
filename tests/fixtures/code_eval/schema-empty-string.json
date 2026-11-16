@@ -1,0 +1,42 @@
+{
+  "id": "schema-empty-string",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "SCHEMA_INVALID",
+  "note": "An empty string value is rejected by the finite-parameter schema.",
+  "required_features": [],
+  "required_distractors": 3,
+  "template_id": "edge.schema.empty.string",
+  "topic": "functions",
+  "difficulty": "easy",
+  "code": "def echo(text):\n    return text",
+  "entry_function": "echo",
+  "parameters": [
+    {
+      "name": "text",
+      "kind": "string",
+      "values": [
+        "hello",
+        ""
+      ]
+    }
+  ],
+  "question_template": "What does echo({text}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "text",
+  "distractors": [
+    {
+      "expression": "text + '!'",
+      "reason_template": "Appends an exclamation mark."
+    },
+    {
+      "expression": "text + '?'",
+      "reason_template": "Appends a question mark."
+    },
+    {
+      "expression": "text + '.'",
+      "reason_template": "Appends a full stop."
+    }
+  ],
+  "question_type": "mcq"
+}

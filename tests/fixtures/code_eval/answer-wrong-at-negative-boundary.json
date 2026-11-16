@@ -1,0 +1,45 @@
+{
+  "id": "answer-wrong-at-negative-boundary",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "PROPOSED_ANSWER_MISMATCH",
+  "note": "The answer recipe is correct for 5 but wrong at the -1 boundary.",
+  "required_features": [
+    "conditional",
+    "early_return"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.answer.wrong.at.negative.boundary",
+  "topic": "conditionals",
+  "difficulty": "easy",
+  "code": "def amount(n):\n    if n > 0:\n        return n\n    return 0",
+  "entry_function": "amount",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        -1,
+        5
+      ]
+    }
+  ],
+  "question_template": "What does amount({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n if n > 0 else 1",
+  "distractors": [
+    {
+      "expression": "n + 4",
+      "reason_template": "Offsets the amount by four."
+    },
+    {
+      "expression": "n + 5",
+      "reason_template": "Offsets the amount by five."
+    },
+    {
+      "expression": "n + 6",
+      "reason_template": "Offsets the amount by six."
+    }
+  ],
+  "question_type": "mcq"
+}

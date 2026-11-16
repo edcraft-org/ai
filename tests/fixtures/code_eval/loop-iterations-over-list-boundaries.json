@@ -1,0 +1,46 @@
+{
+  "id": "loop-iterations-over-list-boundaries",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "An empty list runs no iterations while single-item and all-equal lists run one or two.",
+  "required_features": [
+    "loop"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.loop.iterations.over.list.boundaries",
+  "topic": "loops",
+  "difficulty": "easy",
+  "code": "def scan(values):\n    total = 0\n    for value in values:\n        total += value\n    return total",
+  "entry_function": "scan",
+  "parameters": [
+    {
+      "name": "values",
+      "kind": "integer_list",
+      "values": [
+        [],
+        [5],
+        [2, 2],
+        [-100, 100]
+      ]
+    }
+  ],
+  "question_template": "How many loop-body iterations occur when scan({values}) runs?",
+  "answer_target": "loop_iterations",
+  "answer_expression": "len(values)",
+  "distractors": [
+    {
+      "expression": "len(values) + 1",
+      "reason_template": "Counts one extra iteration."
+    },
+    {
+      "expression": "len(values) + 2",
+      "reason_template": "Counts two extra iterations."
+    },
+    {
+      "expression": "len(values) - 1",
+      "reason_template": "Misses one iteration."
+    }
+  ],
+  "question_type": "mcq"
+}

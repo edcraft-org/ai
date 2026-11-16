@@ -1,0 +1,44 @@
+{
+  "id": "execution-division-by-zero",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "EXECUTION_FAILED",
+  "note": "Dividing by zero at a non-minimal input raises an error and must not be skipped.",
+  "required_features": [
+    "arithmetic"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.execution.division.by.zero",
+  "topic": "arithmetic",
+  "difficulty": "easy",
+  "code": "def share(amount):\n    return 100 // (amount - 5)",
+  "entry_function": "share",
+  "parameters": [
+    {
+      "name": "amount",
+      "kind": "integer",
+      "values": [
+        0,
+        5
+      ]
+    }
+  ],
+  "question_template": "What does share({amount}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "-20",
+  "distractors": [
+    {
+      "expression": "-21",
+      "reason_template": "Uses one less than the initial result."
+    },
+    {
+      "expression": "-19",
+      "reason_template": "Uses one more than the initial result."
+    },
+    {
+      "expression": "-22",
+      "reason_template": "Uses two less than the initial result."
+    }
+  ],
+  "question_type": "mcq"
+}

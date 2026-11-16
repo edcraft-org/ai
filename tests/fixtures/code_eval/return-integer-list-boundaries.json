@@ -1,0 +1,55 @@
+{
+  "id": "return-integer-list-boundaries",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Covers an empty list, boundary items, an all-equal list and a single item.",
+  "required_features": [
+    "list_aggregate"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.return.integer.list.boundaries",
+  "topic": "lists",
+  "difficulty": "easy",
+  "code": "def total(values):\n    return sum(values)",
+  "entry_function": "total",
+  "parameters": [
+    {
+      "name": "values",
+      "kind": "integer_list",
+      "values": [
+        [],
+        [
+          -100,
+          100
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    }
+  ],
+  "question_template": "What does total({values}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "sum(values)",
+  "distractors": [
+    {
+      "expression": "sum(values) + 1",
+      "reason_template": "Adds one to the sum."
+    },
+    {
+      "expression": "sum(values) + 2",
+      "reason_template": "Adds two to the sum."
+    },
+    {
+      "expression": "sum(values) - 1",
+      "reason_template": "Subtracts one from the sum."
+    }
+  ],
+  "question_type": "mcq"
+}

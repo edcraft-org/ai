@@ -1,0 +1,38 @@
+{
+  "id": "distractor-wrong-type",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "DISTRACTOR_SELECTION_FAILED",
+  "note": "One distractor has a different answer type from the key.",
+  "required_features": [],
+  "required_distractors": 2,
+  "template_id": "edge.distractor.wrong.type",
+  "topic": "arithmetic",
+  "difficulty": "easy",
+  "code": "def identify(n):\n    return n",
+  "entry_function": "identify",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        1,
+        2
+      ]
+    }
+  ],
+  "question_template": "What does identify({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n",
+  "distractors": [
+    {
+      "expression": "'wrong'",
+      "reason_template": "Returns a string instead of a number."
+    },
+    {
+      "expression": "n + 5",
+      "reason_template": "Adds five to the input."
+    }
+  ],
+  "question_type": "mcq"
+}

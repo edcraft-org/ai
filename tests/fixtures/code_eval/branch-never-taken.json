@@ -1,0 +1,45 @@
+{
+  "id": "branch-never-taken",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The branch is evaluated but never taken for either input.",
+  "required_features": [
+    "conditional",
+    "early_return"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.branch.never.taken",
+  "topic": "conditionals",
+  "difficulty": "easy",
+  "code": "def flag(score):\n    if score < 0:\n        return -1\n    return 0",
+  "entry_function": "flag",
+  "parameters": [
+    {
+      "name": "score",
+      "kind": "integer",
+      "values": [
+        0,
+        100
+      ]
+    }
+  ],
+  "question_template": "How many if conditions are evaluated when flag({score}) runs?",
+  "answer_target": "branch_executions",
+  "answer_expression": "1",
+  "distractors": [
+    {
+      "expression": "0",
+      "reason_template": "Assumes an untaken branch is not an evaluated condition."
+    },
+    {
+      "expression": "2",
+      "reason_template": "Counts the condition twice."
+    },
+    {
+      "expression": "3",
+      "reason_template": "Counts two extra conditions."
+    }
+  ],
+  "question_type": "mcq"
+}

@@ -1,0 +1,54 @@
+{
+  "id": "trace-limit-fine-nested-loop",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A nested loop with small declared maxima stays inside the trace limit.",
+  "required_features": [
+    "loop",
+    "nested_loop",
+    "arithmetic"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.trace.limit.fine.nested.loop",
+  "topic": "loops",
+  "difficulty": "medium",
+  "code": "def towers(n, k):\n    total = 0\n    for i in range(n):\n        for j in range(k):\n            total += i + j\n    return total",
+  "entry_function": "towers",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "k",
+      "kind": "integer",
+      "values": [
+        3,
+        4
+      ]
+    }
+  ],
+  "question_template": "How many loop-body iterations occur when towers({n}, {k}) runs?",
+  "answer_target": "loop_iterations",
+  "answer_expression": "n + n * k",
+  "distractors": [
+    {
+      "expression": "n * k - 1",
+      "reason_template": "Omits the outer loop and one iteration."
+    },
+    {
+      "expression": "n * k - 2",
+      "reason_template": "Omits the outer loop and two iterations."
+    },
+    {
+      "expression": "n * k + 1",
+      "reason_template": "Omits the outer loop and adds one iteration."
+    }
+  ],
+  "question_type": "mcq"
+}

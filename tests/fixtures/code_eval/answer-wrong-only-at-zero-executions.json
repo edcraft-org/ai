@@ -1,0 +1,45 @@
+{
+  "id": "answer-wrong-only-at-zero-executions",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "PROPOSED_ANSWER_MISMATCH",
+  "note": "The loop statement executes once even when n is 0, so the recipe fails only there.",
+  "required_features": [
+    "loop"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.answer.wrong.only.at.zero.executions",
+  "topic": "loops",
+  "difficulty": "easy",
+  "code": "def watch(n):\n    total = 0\n    for i in range(n):\n        total += i\n    return total",
+  "entry_function": "watch",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "question_template": "How many loops are executed when watch({n}) runs?",
+  "answer_target": "loop_executions",
+  "answer_expression": "n",
+  "distractors": [
+    {
+      "expression": "n + 5",
+      "reason_template": "Adds five loops."
+    },
+    {
+      "expression": "n + 6",
+      "reason_template": "Adds six loops."
+    },
+    {
+      "expression": "n + 7",
+      "reason_template": "Adds seven loops."
+    }
+  ],
+  "question_type": "mcq"
+}
