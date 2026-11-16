@@ -32,7 +32,7 @@ from edcraft_validator.domains.biology.cross import (
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 
-PROMPT_VERSION = "biology-fidelity/1"
+PROMPT_VERSION = "biology-fidelity/2"
 SCHEMA_NAME = "biology_reconstruction"
 
 _SYSTEM_PROMPT = """\
@@ -56,6 +56,15 @@ Rules:
 - Use the closed vocabulary in the response schema for dominance and
   inheritance. `unspecified` means the text does not say.
 - `gene_count` is the number of distinct genes the question involves.
+- `organism_kind` is real when the text names a real species, breed, crop,
+  animal, plant or human group, hypothetical when it says the organism is
+  invented, and unspecified otherwise.
+- `segregation` is non_mendelian when the text gives transmission or gamete
+  probabilities other than one half for each allele.
+- List in `additional_rules` every stated rule beyond the parents, dominance and
+  the question itself, for example offspring dying, failing to survive or being
+  removed, biased transmission, mutation, selection, environment effects or
+  extra genes. Use an empty list when there are none.
 - If the text supports more than one reading, set ambiguous=true and give at
   least one concrete ambiguity. Do not guess a single reading.
 """
@@ -100,6 +109,9 @@ class MonohybridReconstruction(BaseModel):
     dominance: Literal["complete", "incomplete", "codominant", "unspecified"]
     inheritance: Literal["autosomal", "sex_linked", "unspecified"]
     gene_count: int
+    organism_kind: Literal["hypothetical", "real", "unspecified"]
+    segregation: Literal["mendelian", "non_mendelian", "unspecified"]
+    additional_rules: list[str]
     ambiguous: bool = False
     ambiguities: list[str] = Field(default_factory=list)
 
@@ -280,6 +292,9 @@ class BiologyFidelityPlugin:
             "reconstructed_inheritance": parse.inheritance,
             "expected_gene_count": 1,
             "reconstructed_gene_count": parse.gene_count,
+            "reconstructed_organism_kind": parse.organism_kind,
+            "reconstructed_segregation": parse.segregation,
+            "reconstructed_additional_rules": parse.additional_rules,
         }
 
         reasons: list[str] = []
@@ -296,8 +311,8 @@ class BiologyFidelityPlugin:
             reasons.append(
                 f"target kind is {parse.target_kind!r}, not {expected_target_kind!r}"
             )
-        elif _normalise_word(expected_target_value) != _normalise_word(
-            parse.target_value
+        elif not _same_target_value(
+            expected_target_kind, expected_target_value, parse.target_value
         ):
             reasons.append(
                 f"target value is {parse.target_value!r}, not {expected_target_value!r}"
@@ -320,6 +335,14 @@ class BiologyFidelityPlugin:
             reasons.append(f"inheritance is {parse.inheritance!r}, not autosomal")
         if parse.gene_count != 1:
             reasons.append(f"gene count is {parse.gene_count}, not 1")
+        if parse.organism_kind == "real":
+            reasons.append("the text names a real organism")
+        if parse.segregation == "non_mendelian":
+            reasons.append("the text states non-Mendelian segregation")
+        if parse.additional_rules:
+            reasons.append(
+                "the text adds unsupported rules: " + "; ".join(parse.additional_rules)
+            )
         if _normalise_word(parse.dominant_phenotype) != _normalise_word(
             item.gene.dominant_phenotype
         ):
@@ -345,6 +368,19 @@ class BiologyFidelityPlugin:
 
 
 PLUGIN = BiologyFidelityPlugin()
+
+
+def representative_variants(item: MonohybridTemplateSpec) -> list[dict[str, str]]:
+    """The contrasting variants that blind parse-back reads.
+
+    Every parameter takes its first value, then its last. Each parameter with
+    more than one value therefore changes between the two readings, so a
+    placeholder that does not carry its declared role (for example a parent
+    genotype written into an unrelated sentence) makes one reading disagree.
+    """
+    first = {parameter.name: parameter.values[0] for parameter in item.parameters}
+    last = {parameter.name: parameter.values[-1] for parameter in item.parameters}
+    return [first] if first == last else [first, last]
 
 
 def biology_fidelity_plugin() -> BiologyFidelityPlugin:
@@ -444,6 +480,15 @@ def _quantity_fields(
     count_name = item.question.offspring_count
     count = int(parameters[count_name]) if count_name is not None else None
     return count, item.question.ratio_kind
+
+
+def _same_target_value(
+    kind: str | None, expected: str | None, parsed: str | None
+) -> bool:
+    """Genotype tokens are case-sensitive; phenotype words are not."""
+    if kind == "genotype":
+        return expected == (parsed.strip() if parsed is not None else None)
+    return _normalise_word(expected) == _normalise_word(parsed)
 
 
 def _normalise_word(value: str | None) -> str | None:

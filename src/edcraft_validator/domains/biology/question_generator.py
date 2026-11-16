@@ -7,6 +7,7 @@ or repeated choices are skipped.
 
 from __future__ import annotations
 
+import string
 from itertools import product
 
 from edcraft_validator.domains.biology.biology_schemas import (
@@ -29,16 +30,37 @@ class UnusableVariant(ValueError):
 
 
 def render_text(template: MonohybridTemplateSpec, values: dict[str, str]) -> str:
-    """Substitute one declared combination into the learner-facing text."""
+    """Substitute one declared combination into the learner-facing text.
+
+    Placeholders are plain names only. A conversion, format spec, index or
+    attribute could reshape a rendered fact (``{parent1!s:.1}`` shows only one
+    allele), so the text is assembled here instead of through ``str.format``.
+    """
     mapping = _placeholder_values(template, values)
     try:
-        return template.text.template.format_map(mapping)
-    except (AttributeError, IndexError, KeyError, ValueError) as exc:
-        name = exc.args[0] if exc.args else template.text.template
+        parsed = list(string.Formatter().parse(template.text.template))
+    except ValueError as exc:
         raise BiologyCheckError(
-            "UNKNOWN_PLACEHOLDER",
-            f"text placeholder {name!r} cannot be rendered",
+            "MALFORMED_TEXT", f"text has invalid braces: {exc}"
         ) from None
+
+    parts: list[str] = []
+    for literal, name, format_spec, conversion in parsed:
+        parts.append(literal)
+        if name is None:
+            continue
+        if format_spec or conversion is not None:
+            raise BiologyCheckError(
+                "UNSUPPORTED_PLACEHOLDER",
+                f"placeholder {name!r} may not use a conversion or format spec",
+            )
+        if name not in mapping:
+            raise BiologyCheckError(
+                "UNKNOWN_PLACEHOLDER",
+                f"text placeholder {name!r} cannot be rendered",
+            )
+        parts.append(mapping[name])
+    return "".join(parts)
 
 
 def generate_biology_question(

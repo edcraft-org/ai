@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from biology_helpers import (
+    TextKeyedBlindParser,
     conditional_count_item,
     conditional_count_template,
     first_parameters,
@@ -65,12 +66,11 @@ def _server(
     settings: PropertyCheckSettings | None = None,
     reconstruction: Any = None,
 ) -> FastMCP:
-    response = (
-        reconstruction
+    provider = (
+        FakeFidelityProvider(reconstruction)
         if reconstruction is not None
-        else matching_reconstruction(ITEM, PARAMETERS)
+        else TextKeyedBlindParser(ITEM)
     )
-    provider = FakeFidelityProvider(response)
     server = FastMCP(name="biology tools")
     register_biology_tools(
         server,
@@ -91,13 +91,7 @@ def _template_arguments(item: MonohybridTemplateSpec) -> dict[str, Any]:
 
 
 def _fidelity_arguments() -> dict[str, Any]:
-    return {
-        "subject": {
-            "template": SUBJECT.template.model_dump(mode="json"),
-            "parameters": SUBJECT.parameters,
-        },
-        "text": TEXT,
-    }
+    return {"template": ITEM.model_dump(mode="json")}
 
 
 def test_registered_tools_are_domain_tagged() -> None:

@@ -25,10 +25,10 @@ from edcraft_validator.domains.biology.biology_types import (
     BIOLOGY_TOOL_VERSION,
 )
 from edcraft_validator.domains.biology.checking import CheckReport, check_template
-from edcraft_validator.domains.biology.cross import BiologyCheckError
 from edcraft_validator.domains.biology.fidelity import (
     BiologyFidelitySubject,
     biology_fidelity_plugin,
+    representative_variants,
 )
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.judge_configuration import (
@@ -41,12 +41,11 @@ from edcraft_validator.validation.property_checks import PropertyCheckSettings
 
 
 class BiologyFidelityRequest(BaseModel):
-    """Blind parse-back check for one concrete monohybrid variant."""
+    """Blind parse-back check for a template's contrasting variants."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    subject: BiologyFidelitySubject | None = None
-    text: str | None = Field(default=None, min_length=1, max_length=4000)
+    template: MonohybridTemplateSpec | None = None
     timeout_seconds: float = Field(default=60.0, gt=0, le=310)
 
 
@@ -122,21 +121,21 @@ def register_biology_tools(
             "openWorldHint": True,
         },
         description=(
-            "Run the independent NL-fidelity gate for one concrete biology "
-            "variant. Deterministic anchors reject literals, digits, zygosity "
-            "words and real organisms; then a blind parse-back model reconstructs "
-            "the cross without seeing the template. A mismatch quarantines the "
-            "item and judge failures are inconclusive, never approved."
+            "Run the independent NL-fidelity gate for a biology template. "
+            "Deterministic anchors reject literals, digits, zygosity words and "
+            "real organisms. Then a blind parse-back model reconstructs two "
+            "contrasting rendered variants (every parameter at its first value, "
+            "then at its last) without seeing the template, so a placeholder "
+            "used in the wrong role is caught. A mismatch quarantines the item "
+            "and judge failures are inconclusive, never approved."
         ),
     )
     async def biology_verify_text_fidelity(
-        subject: BiologyFidelitySubject | None = None,
-        text: Annotated[str | None, Field(min_length=1, max_length=4000)] = None,
+        template: MonohybridTemplateSpec | None = None,
         timeout_seconds: Annotated[float, Field(gt=0, le=310)] = 60.0,
     ) -> ToolEvidence:
         request = BiologyFidelityRequest(
-            subject=subject,
-            text=text,
+            template=template,
             timeout_seconds=timeout_seconds,
         )
         return await verify_text_fidelity_tool(
@@ -243,31 +242,33 @@ async def verify_text_fidelity_tool(
     provider_factory: JudgeProviderFactory,
     timeout_seconds: float,
 ) -> ToolEvidence:
+    """Every representative variant must pass; one failure fails the template."""
     started = time.perf_counter()
-    subject = request.subject
-    if subject is None:
-        return _missing_subject(BIOLOGY_FIDELITY_TOOL, "subject")
+    template = request.template
+    if template is None:
+        return _missing_subject(BIOLOGY_FIDELITY_TOOL, "template")
 
-    text = request.text
-    if text is None:
+    reports: list[tuple[dict[str, str], FidelityReport]] = []
+    for parameters in representative_variants(template):
+        subject = BiologyFidelitySubject(template=template, parameters=parameters)
         try:
-            text = render_text(subject.template, subject.parameters)
-        except BiologyCheckError as exc:
+            text = render_text(template, parameters)
+            report = await verify_text_fidelity(
+                biology_fidelity_plugin(),
+                subject,
+                text,
+                provider_factory=provider_factory,
+                timeout_seconds=timeout_seconds,
+            )
+        except Exception as exc:  # noqa: BLE001 - the tool boundary reports failures
             return _fidelity_error(exc, started)
+        reports.append((parameters, report))
+        if report.status != "passed":
+            # Later variants cannot rescue a failed one, so stop paying for them.
+            break
 
-    try:
-        report = await verify_text_fidelity(
-            biology_fidelity_plugin(),
-            subject,
-            text,
-            provider_factory=provider_factory,
-            timeout_seconds=timeout_seconds,
-        )
-    except Exception as exc:  # noqa: BLE001 - the tool boundary reports failures
-        return _fidelity_error(exc, started)
-
-    status, findings = _fidelity_outcome(report)
-    return _fidelity_evidence(report, status, findings, started)
+    status, findings = _fidelity_outcome(reports)
+    return _fidelity_evidence(reports, status, findings, started)
 
 
 def _missing_subject(name: str, expected: str) -> ToolEvidence:
@@ -301,23 +302,29 @@ def _fidelity_error(exc: Exception, started: float) -> ToolEvidence:
 
 
 def _fidelity_outcome(
-    report: FidelityReport,
+    reports: list[tuple[dict[str, str], FidelityReport]],
 ) -> tuple[Literal["passed", "failed"], list[ToolFinding]]:
-    """Map a fidelity verdict onto the tool's status and findings."""
-    if report.status == "passed":
-        return "passed", []
-
-    code = (
-        "FIDELITY_INCONCLUSIVE"
-        if report.status == "inconclusive"
-        else "FIDELITY_MISMATCH"
-    )
-    reasons = report.verdict.reasons or ["fidelity check did not pass"]
-    return "failed", [ToolFinding(code=code, message=reason) for reason in reasons]
+    """Map the variants' verdicts onto the tool's status and findings."""
+    findings: list[ToolFinding] = []
+    for parameters, report in reports:
+        if report.status == "passed":
+            continue
+        code = (
+            "FIDELITY_INCONCLUSIVE"
+            if report.status == "inconclusive"
+            else "FIDELITY_MISMATCH"
+        )
+        variant = ", ".join(f"{name}={value}" for name, value in parameters.items())
+        reasons = report.verdict.reasons or ["fidelity check did not pass"]
+        findings.extend(
+            ToolFinding(code=code, message=f"variant {variant}: {reason}")
+            for reason in reasons
+        )
+    return ("failed" if findings else "passed"), findings
 
 
 def _fidelity_evidence(
-    report: FidelityReport,
+    reports: list[tuple[dict[str, str], FidelityReport]],
     status: Literal["passed", "failed"],
     findings: list[ToolFinding],
     started: float,
@@ -328,8 +335,12 @@ def _fidelity_evidence(
         status=status,
         findings=findings,
         details={
-            **report.model_dump(mode="json"),
-            "routes_to_review": report.status != "passed",
+            "status": "passed" if status == "passed" else "failed",
+            "variants": [
+                {"parameters": parameters, **report.model_dump(mode="json")}
+                for parameters, report in reports
+            ],
+            "routes_to_review": status != "passed",
         },
         duration_ms=_elapsed_ms(started),
     )

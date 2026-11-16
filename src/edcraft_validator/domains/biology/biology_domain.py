@@ -43,7 +43,6 @@ from edcraft_validator.domains.biology.prompt_builder import (
 )
 from edcraft_validator.domains.biology.question_generator import (
     generate_biology_question,
-    render_text,
 )
 from edcraft_validator.domains.biology.relevance import template_relevance_text
 from edcraft_validator.domains.domain_support import (
@@ -131,22 +130,12 @@ class BiologyDomain:
                 "requested_difficulty": typed_candidate.difficulty,
                 "subject_sha256": template_sha256(typed_candidate),
             }
-        if tool_name in {BIOLOGY_CROSS_TOOL, BIOLOGY_OPTIONS_TOOL}:
+        if tool_name in {
+            BIOLOGY_CROSS_TOOL,
+            BIOLOGY_OPTIONS_TOOL,
+            BIOLOGY_FIDELITY_TOOL,
+        }:
             return {"template": template.model_dump(mode="json")}
-        if tool_name == BIOLOGY_FIDELITY_TOOL:
-            # One representative variant is the first combination in declaration
-            # order. Anchors read the authored template, so the subject keeps it
-            # and the rendered text is passed separately.
-            values = {
-                parameter.name: parameter.values[0] for parameter in template.parameters
-            }
-            return {
-                "subject": {
-                    "template": template.model_dump(mode="json"),
-                    "parameters": values,
-                },
-                "text": render_text(template, values),
-            }
         return {"candidate": typed_candidate.model_dump(mode="json")}
 
     def distractor_count(self, candidate: BaseModel) -> int:

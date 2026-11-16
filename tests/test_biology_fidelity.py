@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from biology_helpers import (
+    TextKeyedBlindParser,
     conditional_count_item,
     first_parameters,
     matching_reconstruction,
@@ -22,6 +23,7 @@ from edcraft_validator.domains.biology.biology_schemas import (
     MonohybridTemplateSpec,
     TextSpec,
 )
+from edcraft_validator.domains.biology.cross import BiologyCheckError
 from edcraft_validator.domains.biology.fidelity import (
     PROMPT_VERSION,
     BiologyFidelitySubject,
@@ -263,13 +265,13 @@ async def test_ambiguous_reconstruction_is_inconclusive() -> None:
 
 async def test_inconclusive_parse_is_a_failed_tool_result() -> None:
     default_cache().clear()
-    response = matching_reconstruction(ITEM, PARAMETERS).model_copy(
-        update={"ambiguous": True, "ambiguities": ["two readings"]}
+    parser = TextKeyedBlindParser(
+        ITEM, {"ambiguous": True, "ambiguities": ["two readings"]}
     )
 
     evidence = await verify_text_fidelity_tool(
-        BiologyFidelityRequest(subject=SUBJECT, text=TEXT, timeout_seconds=10),
-        provider_factory=lambda: FakeFidelityProvider(response),
+        BiologyFidelityRequest(template=ITEM, timeout_seconds=10),
+        provider_factory=lambda: parser,
         timeout_seconds=10,
     )
 
@@ -287,10 +289,8 @@ async def test_provider_exception_is_a_tool_error(
     monkeypatch.setattr(biology_tools, "verify_text_fidelity", fail)
 
     evidence = await verify_text_fidelity_tool(
-        BiologyFidelityRequest(subject=SUBJECT, text=TEXT),
-        provider_factory=lambda: FakeFidelityProvider(
-            matching_reconstruction(ITEM, PARAMETERS)
-        ),
+        BiologyFidelityRequest(template=ITEM),
+        provider_factory=lambda: TextKeyedBlindParser(ITEM),
         timeout_seconds=10,
     )
 
@@ -329,3 +329,176 @@ def test_subject_parameters_must_be_declared() -> None:
     verdict = PLUGIN.check_anchors(subject, render_text(ITEM, parameters))
     assert verdict.status == "failed"
     assert "not a declared combination" in " ".join(verdict.reasons)
+
+
+@pytest.mark.parametrize(
+    "placeholder", ["{parent1!s:.1}", "{parent1:>5}", "{parent1!r}", "{n:,}"]
+)
+def test_placeholders_cannot_reshape_rendered_facts(placeholder: str) -> None:
+    text = ITEM.text.template.replace(
+        "{parent1}" if "parent1" in placeholder else "{n}", placeholder, 1
+    )
+    subject = _subject_with_text(text)
+    verdict = PLUGIN.check_anchors(subject, TEXT)
+    assert verdict.status == "failed"
+    with pytest.raises(BiologyCheckError) as raised:
+        render_text(subject.template, subject.parameters)
+    assert raised.value.code == "UNSUPPORTED_PLACEHOLDER"
+
+
+# Regression cases from the adversarial review (round 1). Each parser below
+# reads the rendered text faithfully, which is what the blind parse-back assumes.
+
+
+def _probability_item(
+    text: str, parameters: list[dict[str, Any]]
+) -> MonohybridTemplateSpec:
+    data = {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.probability",
+        "organism": "a hypothetical flowering plant called the glimmerwort",
+        "trait": "petal colour",
+        "gene": {
+            "symbol": "P",
+            "dominant_phenotype": "purple",
+            "recessive_phenotype": "white",
+        },
+        "assumptions": {
+            "inheritance": "autosomal",
+            "dominance": "complete",
+            "segregation": "mendelian",
+            "allele_count": 2,
+        },
+        "parameters": parameters,
+        "cross": {"parent1": "parent1", "parent2": "parent2"},
+        "question": {
+            "quantity": "probability",
+            "target": {
+                "kind": next(p["kind"] for p in parameters if p["name"] == "target"),
+                "param": "target",
+            },
+        },
+        "text": {"template": text},
+        "answer_recipe": {
+            "rule": "exact",
+            "claimed_examples": [
+                {
+                    "parameters": {p["name"]: p["values"][0] for p in parameters},
+                    "answer": "1/4",
+                }
+            ],
+        },
+        "distractors": [{"rule": "fixed_value", "value": "1/3", "misconception": "x"}],
+    }
+    return MonohybridTemplateSpec.model_validate(data)
+
+
+class _FaithfulParser:
+    """Reads every rendered variant the same way, as its fixed prose says."""
+
+    provider, model = "scripted", "faithful-parser"
+
+    def __init__(self, reading: Any) -> None:
+        self.reading = reading
+
+    def generation_settings(self) -> dict[str, Any]:
+        return {"mode": "scripted"}
+
+    def generate(self, request: StructuredGenerationRequest[Any]) -> Any:
+        self.last_usage = TokenUsage(input_tokens=1, output_tokens=1)
+        return request.response_model.model_validate(self.reading.model_dump())
+
+
+async def _tool(item: MonohybridTemplateSpec, parser: Any) -> Any:
+    default_cache().clear()
+    return await verify_text_fidelity_tool(
+        BiologyFidelityRequest(template=item),
+        provider_factory=lambda: parser,
+        timeout_seconds=10,
+    )
+
+
+async def test_genotype_targets_compare_case_sensitively() -> None:
+    item = _probability_item(
+        "In {organism}, {dominant_phenotype} {trait} is completely dominant over "
+        "{recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. "
+        "A chart shows {target}. What is the probability that an offspring has the "
+        "same genotype as the first parent?",
+        [
+            {"name": "parent1", "kind": "genotype", "values": ["Pp"]},
+            {"name": "parent2", "kind": "genotype", "values": ["Pp"]},
+            {"name": "target", "kind": "genotype", "values": ["pp"]},
+        ],
+    )
+    reading = matching_reconstruction(item).model_copy(update={"target_value": "Pp"})
+    evidence = await _tool(item, _FaithfulParser(reading))
+    assert evidence.status == "failed"
+    assert "target value" in evidence.findings[0].message
+
+
+async def test_a_parent_placeholder_in_the_wrong_role_is_caught() -> None:
+    item = _probability_item(
+        "In {organism}, {dominant_phenotype} {trait} is completely dominant over "
+        "{recessive_phenotype}. An unrelated plant has genotype {parent2}. A "
+        "{parent1} plant is crossed with another {parent1} plant. What is the "
+        "probability that an offspring has genotype {target}?",
+        [
+            {"name": "parent1", "kind": "genotype", "values": ["Pp"]},
+            {"name": "parent2", "kind": "genotype", "values": ["Pp", "PP"]},
+            {"name": "target", "kind": "genotype", "values": ["pp"]},
+        ],
+    )
+    # The prose always describes Pp x Pp, whatever parent2 is.
+    reading = matching_reconstruction(item)
+    evidence = await _tool(item, _FaithfulParser(reading))
+    assert evidence.status == "failed"
+    assert "parent2=PP" in evidence.findings[0].message
+
+
+async def test_a_phenotype_placeholder_in_the_wrong_role_is_caught() -> None:
+    item = _probability_item(
+        "In {organism}, {dominant_phenotype} {trait} is completely dominant over "
+        "{recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. "
+        "An unrelated plant has {target} petals. What is the probability that an "
+        "offspring has {dominant_phenotype} petals?",
+        [
+            {"name": "parent1", "kind": "genotype", "values": ["Pp"]},
+            {"name": "parent2", "kind": "genotype", "values": ["Pp"]},
+            {
+                "name": "target",
+                "kind": "phenotype",
+                "values": ["dominant", "recessive"],
+            },
+        ],
+    )
+    reading = matching_reconstruction(item)  # always "purple"
+    evidence = await _tool(item, _FaithfulParser(reading))
+    assert evidence.status == "failed"
+    assert "target=recessive" in evidence.findings[0].message
+
+
+@pytest.mark.parametrize(
+    ("update", "expected"),
+    [
+        ({"organism_kind": "real"}, "real organism"),
+        ({"segregation": "non_mendelian"}, "non-Mendelian"),
+        ({"additional_rules": ["white offspring die"]}, "unsupported rules"),
+    ],
+)
+async def test_unsupported_facts_in_the_prose_fail(
+    update: dict[str, Any], expected: str
+) -> None:
+    evidence = await _tool(ITEM, TextKeyedBlindParser(ITEM, update))
+    assert evidence.status == "failed"
+    assert expected in evidence.findings[0].message
+
+
+async def test_both_contrasting_variants_are_read() -> None:
+    parser = TextKeyedBlindParser(ITEM)
+    evidence = await _tool(ITEM, parser)
+    assert evidence.status == "passed"
+    assert parser.calls == 2
+    assert [variant["parameters"]["n"] for variant in evidence.details["variants"]] == [
+        "30",
+        "120",
+    ]

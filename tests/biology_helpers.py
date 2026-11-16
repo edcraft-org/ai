@@ -278,6 +278,52 @@ def matching_reconstruction(
         dominance="complete",
         inheritance="autosomal",
         gene_count=1,
+        organism_kind="hypothetical",
+        segregation="mendelian",
+        additional_rules=[],
         ambiguous=False,
         ambiguities=[],
     )
+
+
+class TextKeyedBlindParser:
+    """A scripted blind parser that reads each representative variant correctly.
+
+    Parse-back reads several rendered variants, so the scripted answer is looked
+    up by the rendered text the request carries. Unknown text raises, which the
+    fidelity tool reports as an error.
+    """
+
+    provider, model = "scripted", "blind-parser"
+
+    def __init__(
+        self,
+        item: MonohybridTemplateSpec,
+        overrides: dict[str, object] | None = None,
+    ) -> None:
+        from edcraft_validator.domains.biology.fidelity import (
+            representative_variants,
+        )
+        from edcraft_validator.domains.biology.question_generator import (
+            render_text,
+        )
+
+        self.readings = {
+            render_text(item, values): matching_reconstruction(item, values).model_copy(
+                update=overrides or {}
+            )
+            for values in representative_variants(item)
+        }
+        self.calls = 0
+
+    def generation_settings(self) -> dict[str, object]:
+        return {"mode": "scripted"}
+
+    def generate(self, request):
+        from edcraft_validator.llm.usage import TokenUsage
+
+        self.calls += 1
+        self.last_usage = TokenUsage(input_tokens=11, output_tokens=3)
+        text = request.messages[-1]["content"]
+        reading = self.readings[text]
+        return request.response_model.model_validate(reading.model_dump())
