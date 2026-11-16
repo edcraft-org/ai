@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from physics_helpers import mass_spec
 from test_authoring_loop import (
     SEMANTIC,
     STRUCTURE,
@@ -21,7 +22,20 @@ from edcraft_validator.application.authoring_contracts import (
     GenerationAttempt,
 )
 from edcraft_validator.application.template_workflow import TemplateApplication
+from edcraft_validator.domains.physics.physics_schemas import (
+    PhysicsTemplateContent,
+    PhysicsTemplateSpec,
+)
+from edcraft_validator.domains.physics.physics_types import (
+    PHYSICS_ITEM_TOOL,
+    PHYSICS_OPTIONS_TOOL,
+    PHYSICS_TEXT_TOOL,
+)
+from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 from edcraft_validator.llm.llm_errors import GenerationError
+from edcraft_validator.llm.usage import TokenUsage
+from edcraft_validator.mcp.client import FastMcpToolClient
+from edcraft_validator.mcp.server import create_validation_server
 from edcraft_validator.validation.check_contracts import ToolEvidence
 from scripts import evaluate_authoring_loop as evaluation
 
@@ -327,3 +341,165 @@ def test_nonpositive_job_count_stops_before_model_creation(monkeypatch, tmp_path
     )
     with pytest.raises(SystemExit):
         evaluation.main()
+
+
+class PhysicsAuthor:
+    """Fake provider that returns one valid physics proposal and check plan."""
+
+    provider = "scripted"
+    model = "scripted-physics"
+
+    def __init__(self):
+        self.calls = 0
+        self.closed = False
+
+    def generation_settings(self):
+        return {"mode": "scripted", "max_retries": 0}
+
+    def generate(self, request):
+        self.calls += 1
+        self.last_usage = TokenUsage(input_tokens=13, output_tokens=9)
+        if request.schema_name == "template_revision":
+            raise AssertionError("a valid physics proposal needs no revision")
+        checks = (
+            PHYSICS_ITEM_TOOL,
+            PHYSICS_OPTIONS_TOOL,
+            PHYSICS_TEXT_TOOL,
+            "assess_template_difficulty",
+            "assess_template_relevance",
+        )
+        return PlannedGenerationResponse(
+            proposal=PhysicsTemplateContent(
+                item=PhysicsTemplateSpec.model_validate(mass_spec())
+            ),
+            checks=[{"name": name, "arguments": {}} for name in checks],
+        )
+
+    def close(self):
+        self.closed = True
+
+
+class PhysicsJudge:
+    """Fake difficulty judge that agrees with the easy request."""
+
+    provider = "scripted"
+    model = "physics-template-judge"
+
+    def generation_settings(self):
+        return {"sampling": "scripted", "max_retries": 0}
+
+    def decide(self, messages, labels):
+        from edcraft_validator.llm.forced_decision import ClassDecision
+
+        self.last_usage = TokenUsage(input_tokens=10, output_tokens=1)
+        return ClassDecision(
+            label="easy",
+            confidence=1.0,
+            distribution={"easy": 1.0, "medium": 0.0, "hard": 0.0},
+            served_model="served",
+        )
+
+    def generate(self, request):
+        raise AssertionError("a confident decision must not request reasoning")
+
+
+class PhysicsRelevance:
+    """Fake relevance scorer that always finds the request relevant."""
+
+    provider = "fake"
+    model = "physics-relevance"
+    threshold = 0.9
+
+    def generation_settings(self):
+        return {"reasoning": "none", "mode": "scripted"}
+
+    def score(self, request_text, question_text):
+        self.last_usage = TokenUsage(input_tokens=20, output_tokens=1)
+        return 0.99
+
+
+def test_physics_case_set_and_versions_are_wired_to_the_domain():
+    assert "physics" in evaluation.DOMAIN_CHOICES
+    assert evaluation.PHYSICS_CASES_VERSION == "physics-authoring-baseline-v1"
+    version, natural = evaluation._cases_for("physics", "natural")
+    _, unsupported = evaluation._cases_for("physics", "unsupported")
+    assert version == evaluation.PHYSICS_CASES_VERSION
+    assert len(natural) == 10
+    assert len(unsupported) == 5
+    assert {case["difficulty"] for case in natural} == {"easy", "medium", "hard"}
+    assert {case["set"] for case in natural} == {"natural"}
+
+    versions = evaluation._domain_versions("physics")
+    assert versions["prompt_versions"] == ["physics-template-v1+response-v1"]
+    assert versions["rubric_versions"][0]["version"] == "physics-1d-v0.1"
+    assert versions["tool_versions"] == ["1.0.0"]
+
+
+def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path):
+    provider = PhysicsAuthor()
+
+    def application():
+        server = create_validation_server(
+            difficulty_provider_factory=PhysicsJudge,
+            decision_provider_factory=PhysicsRelevance,
+        )
+        return TemplateApplication(tool_client=FastMcpToolClient(server))
+
+    monkeypatch.setattr(evaluation, "TemplateApplication", application)
+    monkeypatch.setattr(evaluation, "create_model_provider", lambda selection: provider)
+    monkeypatch.setattr(
+        evaluation,
+        "source_revision",
+        lambda: {"git_revision": "test-revision", "working_tree_dirty": True},
+    )
+    output = tmp_path / "physics-natural.jsonl"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "evaluate",
+            "--domain",
+            "physics",
+            "--provider",
+            "scripted",
+            "--model",
+            "scripted-physics",
+            "--set",
+            "natural",
+            "--jobs",
+            "1",
+            "--output",
+            str(output),
+        ],
+    )
+
+    assert evaluation.main() == 0
+
+    record = json.loads(output.read_text())
+    assert record["domain"] == "physics"
+    assert record["case_set"] == "natural"
+    assert record["status"] == record["outcome"] == "checked"
+    assert record["attempts_used"] == 1
+    assert record["failed_check_codes_by_attempt"] == [{"attempt": 1, "codes": []}]
+    assert record["difficulty"]["rubric_version"] == "physics-1d-v0.1"
+    assert record["difficulty"]["requested"] == "easy"
+    assert record["difficulty"]["estimated"] == "easy"
+    assert record["relevance"]["decision"] == "relevant"
+    assert record["replay_passed"] is True
+    assert provider.calls == 1
+    assert provider.closed is True
+
+    previews = json.loads((output.with_suffix("") / record["preview_file"]).read_text())
+    assert [preview["seed"] for preview in previews] == [0, 1, 42]
+    assert all(preview["template_id"] for preview in previews)
+
+    summary = json.loads(output.with_suffix(".summary.json").read_text())
+    assert summary["outcomes"]["checked"] == 1
+    assert summary["by_set"]["natural"]["checked"] == 1
+
+    manifest = json.loads(output.with_suffix(".manifest.json").read_text())
+    assert manifest["domain"] == "physics"
+    assert manifest["cases_version"] == "physics-authoring-baseline-v1"
+    assert manifest["prompt_versions"] == ["physics-template-v1+response-v1"]
+    assert manifest["rubric_versions"][0]["version"] == "physics-1d-v0.1"
+    assert manifest["tool_versions"] == ["1.0.0"]
+    assert manifest["cases"][0]["set"] == "natural"
