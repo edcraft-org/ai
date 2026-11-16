@@ -70,6 +70,12 @@ _OUT_OF_SCOPE_KEYS = (
     "incline",
 )
 
+# A force label is read back in "What is the magnitude of the <label> force?",
+# so a label must name one force and never a combination of forces.
+_RESERVED_LABEL_WORDS = frozenset(
+    {"net", "resultant", "total", "overall", "combined", "sum"}
+)
+
 _ARITY: dict[str, tuple[int, int]] = {
     "add": (2, 4),
     "mul": (2, 4),
@@ -283,10 +289,10 @@ class PhysicsBody(BaseModel):
                 "net_force templates compute the net force, so net_force and forces "
                 "are not allowed in the body"
             )
-        elif target == "missing_force" and not has_forces:
+        elif target == "missing_force" and (has_net or not has_forces):
             raise ValueError(
-                "missing_force templates require forces; the unknown force is "
-                "isolated from the known ones"
+                "missing_force templates require forces and do not allow net_force; "
+                "the unknown force is isolated from the known ones"
             )
 
         if target in {"acceleration", "net_force", "missing_force"}:
@@ -327,6 +333,16 @@ class PhysicsBody(BaseModel):
             raise ValueError(
                 "force labels must be distinct so the stem can name each force"
             )
+        for label in labels:
+            reserved = sorted(
+                _RESERVED_LABEL_WORDS & set(label.replace("-", " ").split())
+            )
+            if reserved:
+                raise ValueError(
+                    f"force label {label!r} uses {', '.join(reserved)}, which names a "
+                    "combination of forces; label one individual force such as "
+                    "'push' or 'drag'"
+                )
 
         for name, node in _body_recipes(self):
             _check_recipe_size(name, node)

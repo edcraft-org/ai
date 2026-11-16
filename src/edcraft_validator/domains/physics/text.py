@@ -2,7 +2,8 @@
 
 The application owns the question sentence and the assumptions. This module
 renders the authored stem, appends those fixed parts, and reports stem defects
-that would show an unchecked number or a second question to the learner.
+that would show an unchecked number, direction, motion state or a second
+question to the learner.
 """
 
 from __future__ import annotations
@@ -17,8 +18,68 @@ PLACEHOLDER_REPEATED = "PLACEHOLDER_REPEATED"
 PLACEHOLDER_UNKNOWN = "PLACEHOLDER_UNKNOWN"
 LITERAL_NUMBER_IN_TEXT = "LITERAL_NUMBER_IN_TEXT"
 QUESTION_IN_STEM = "QUESTION_IN_STEM"
+NUMBER_WORD_IN_TEXT = "NUMBER_WORD_IN_TEXT"
+MOTION_STATE_IN_TEXT = "MOTION_STATE_IN_TEXT"
+ANSWER_INSTRUCTION_IN_TEXT = "ANSWER_INSTRUCTION_IN_TEXT"
+UNKNOWN_FORCE_NOT_DESCRIBED = "UNKNOWN_FORCE_NOT_DESCRIBED"
+DIRECTION_WORD_IN_TEXT = "DIRECTION_WORD_IN_TEXT"
 
 _PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9_]{0,15})\}")
+_WORD = re.compile(r"[a-z]+")
+
+# The stem is free prose, so these lists stop the commonest unchecked claims:
+# numbers in words, a motion state the checks never see, and answer instructions
+# that could contradict the application's question sentence. They are deny-lists,
+# so prose can still carry claims they miss.
+_NUMBER_WORDS = frozenset(
+    {
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+        "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+        "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+        "thousand", "million", "half", "halves", "quarter", "third", "double",
+        "twice", "triple", "thrice", "dozen", "single", "pair",
+    }
+)  # fmt: skip
+_MOTION_STATE_PHRASES = (
+    "at rest",
+    "stationary",
+    "constant velocity",
+    "constant speed",
+    "uniform velocity",
+    "uniform speed",
+    "steady speed",
+    "steady velocity",
+    "equilibrium",
+    "not moving",
+    "does not move",
+    "balanced",
+    "unbalanced",
+    "decelerates",
+    "decelerating",
+    "slows",
+    "slowing",
+    "speeds up",
+)
+_DIRECTION_WORDS = frozenset(
+    {
+        "left",
+        "right",
+        "leftward",
+        "leftwards",
+        "rightward",
+        "rightwards",
+        "east",
+        "west",
+    }
+)
+_ANSWER_INSTRUCTION_WORDS = frozenset(
+    {
+        "answer", "report", "give", "calculate", "find", "determine", "compute",
+        "magnitude", "decimal", "decimals", "round", "rounded", "significant",
+        "positive", "negative", "sign",
+    }
+)  # fmt: skip
 _OPPOSITE: dict[str, str] = {"right": "left", "left": "right"}
 
 
@@ -50,7 +111,15 @@ def assumptions(spec: PhysicsTemplateSpec) -> list[str]:
             "The net force given is the resultant of all horizontal forces on "
             "the object."
         )
-    else:
+    elif body.unknown_force is not None:
+        unknown = body.unknown_force
+        side = _direction(unknown.direction, spec.axis.positive)
+        items.append(f"The {unknown.label} force acts to the {side}.")
+        items.append(
+            f"The forces described, including the {unknown.label} force, are the "
+            "only horizontal forces acting on the object."
+        )
+    elif body.forces is not None:
         items.append(
             "The forces described are the only horizontal forces acting on the object."
         )
@@ -142,7 +211,71 @@ def text_findings(spec: PhysicsTemplateSpec) -> list[tuple[str, str]]:
                 "question sentence",
             )
         )
+
+    words = _words(bare)
+    number_words = sorted(words & _NUMBER_WORDS)
+    if number_words:
+        findings.append(
+            (
+                NUMBER_WORD_IN_TEXT,
+                "the stem writes a number in words ("
+                + ", ".join(number_words)
+                + "); every number must come from a declared parameter",
+            )
+        )
+
+    phrase_text = " ".join(_WORD.findall(bare.lower()))
+    states = [
+        phrase
+        for phrase in _MOTION_STATE_PHRASES
+        if f" {phrase} " in f" {phrase_text} "
+    ]
+    if states:
+        findings.append(
+            (
+                MOTION_STATE_IN_TEXT,
+                "the stem states a motion that is not checked ("
+                + ", ".join(states)
+                + "); describe the object and its forces only",
+            )
+        )
+
+    instructions = sorted(words & _ANSWER_INSTRUCTION_WORDS)
+    if instructions:
+        findings.append(
+            (
+                ANSWER_INSTRUCTION_IN_TEXT,
+                "the stem instructs how to answer ("
+                + ", ".join(instructions)
+                + "); the application writes the question and the answer form",
+            )
+        )
+
+    directions = sorted(words & _DIRECTION_WORDS)
+    if directions:
+        findings.append(
+            (
+                DIRECTION_WORD_IN_TEXT,
+                "the stem names a direction outside a placeholder ("
+                + ", ".join(directions)
+                + "); directions come from the declared roles",
+            )
+        )
+
+    unknown = spec.body.unknown_force
+    if unknown is not None and f" {unknown.label} " not in f" {phrase_text} ":
+        findings.append(
+            (
+                UNKNOWN_FORCE_NOT_DESCRIBED,
+                f"the stem never names the {unknown.label} force that the question "
+                "asks about",
+            )
+        )
     return findings
+
+
+def _words(text: str) -> set[str]:
+    return set(_WORD.findall(text.lower()))
 
 
 def _rendered_parameters(

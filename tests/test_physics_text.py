@@ -49,7 +49,8 @@ def test_render_stem_shows_units_and_directions() -> None:
     rendered = render_stem(spec, {"m": "2", "F1": "30", "F2": "10"})
 
     assert rendered == (
-        "Two forces act on a 2 kg box: 30 N to the right and 10 N to the left."
+        "A 2 kg box is pushed with 30 N to the right while friction of "
+        "10 N to the left acts on it."
     )
 
 
@@ -67,7 +68,7 @@ def test_render_stem_prints_values_as_authored() -> None:
 
     rendered = render_stem(spec, {"m": "2.0", "F1": "30", "F2": "10"})
 
-    assert "a 2.0 kg box" in rendered
+    assert "A 2.0 kg box" in rendered
 
 
 def test_render_stem_renders_a_net_force_role() -> None:
@@ -94,7 +95,18 @@ def test_assumptions_for_a_left_axis_and_missing_force() -> None:
     assert assumptions(spec) == [
         "Take left as the positive direction.",
         "All forces act along one horizontal line.",
-        "The forces described are the only horizontal forces acting on the object.",
+        "The drag force acts to the right.",
+        "The forces described, including the drag force, are the only horizontal "
+        "forces acting on the object.",
+    ]
+
+
+def test_net_force_target_adds_no_force_list_assumption() -> None:
+    spec = load(net_force_spec())
+
+    assert assumptions(spec) == [
+        "Take right as the positive direction.",
+        "All forces act along one horizontal line.",
     ]
 
 

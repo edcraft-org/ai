@@ -76,7 +76,7 @@ def acceleration_from_forces_spec() -> SpecDict:
                 {"param": "F1", "direction": "positive", "label": "push"},
                 {"param": "F2", "direction": "negative", "label": "friction"},
             ],
-            "text": "Two forces act on a {m} box: {F1} and {F2}.",
+            "text": "A {m} box is pushed with {F1} while friction of {F2} acts on it.",
             "answer_form": "magnitude_and_direction",
             "display": {"decimals": 3},
             "answer_recipe": _op(
@@ -215,7 +215,10 @@ def missing_force_spec() -> SpecDict:
             ],
             "acceleration": {"param": "a", "direction": "negative"},
             "unknown_force": {"direction": "negative", "label": "drag"},
-            "text": "A {m} block accelerates at {a} while {F1} acts on it.",
+            "text": (
+                "A {m} block accelerates at {a} while a push of {F1} "
+                "and a drag force act on it."
+            ),
             "answer_form": "magnitude",
             "display": {"decimals": 0},
             "answer_recipe": _op(

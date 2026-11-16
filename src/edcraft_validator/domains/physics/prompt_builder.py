@@ -35,7 +35,7 @@ PHYSICS_WORKED_EXAMPLE = """\
         {"param": "F1", "direction": "positive", "label": "push"},
         {"param": "F2", "direction": "negative", "label": "friction"}
       ],
-      "text": "Two forces act on a {m} box: {F1} and {F2}.",
+      "text": "A {m} box is pushed with {F1} while friction of {F2} acts on it.",
       "answer_form": "magnitude_and_direction",
       "display": {"decimals": 3},
       "answer_recipe": {
@@ -131,7 +131,8 @@ twice. The body sets these roles per target (R required, - forbidden):
 
 `forces` has one to three `{"param", "direction", "label"}` entries. Force
 labels, including `unknown_force.label`, are distinct lowercase words such as
-"push", "friction" or "air resistance".
+"push", "friction" or "air resistance". A label names one force, so it never
+uses net, resultant, total, overall, combined or sum.
 
 STEM TEXT
 - `body.text` is learner-facing prose with exactly one `{name}` placeholder for
@@ -140,14 +141,22 @@ STEM TEXT
   assumptions and the question sentence itself. A placeholder shows the value
   with its role: a force or acceleration reads "30 N to the right" or
   "3 m/s² to the left", and a mass reads "2 kg".
-- For `missing_force`, the stem names the unknown force by its label and side,
-  without any value, so the question sentence refers to a force the learner
-  has already met.
-- The application appends "Take right as the positive direction." (or left),
-  "All forces act along one horizontal line.", and either "The forces described
-  are the only horizontal forces acting on the object." for `forces` or
-  `missing_force`, or "The net force given is the resultant of all horizontal
-  forces on the object." for `net_force`.
+- The stem describes the object and its forces only. It must not contain
+  numbers written in words (two, half, twice, ...), the words left, right,
+  leftward, rightward, east or west outside placeholders, a motion state the
+  checks never see (at rest, stationary, constant velocity or speed,
+  equilibrium, balanced, slows, decelerates, speeds up), or answer
+  instructions (answer, report, give, find, calculate, determine, magnitude,
+  decimal, round, positive, negative, sign).
+- For `missing_force`, the stem names the unknown force by its exact label,
+  without any value or side. The application states its side.
+- The application appends "Take right as the positive direction." (or left)
+  and "All forces act along one horizontal line.". With `forces` it adds "The
+  forces described are the only horizontal forces acting on the object.". With
+  `net_force` it adds "The net force given is the resultant of all horizontal
+  forces on the object.". With `missing_force` it adds "The <label> force acts
+  to the <side>." and "The forces described, including the <label> force, are
+  the only horizontal forces acting on the object.".
 - It then asks one fixed sentence, so never repeat it in the stem:
   "What is the magnitude and direction of the object's acceleration?",
   "What is the object's acceleration along the positive direction? A negative
