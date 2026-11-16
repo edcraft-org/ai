@@ -1,0 +1,100 @@
+{
+  "id": "edge-derivative-constant",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A constant function has derivative zero, including a zero constant.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.derivative",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "0",
+        "5",
+        "-3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.derivative",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "derivative",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "param": "a",
+        "args": []
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "num": "0",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "num": "1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Does not apply the constant rule."
+      },
+      {
+        "value": {
+          "num": "2",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Does not apply the constant rule."
+      },
+      {
+        "value": {
+          "num": "-1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Does not apply the constant rule."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Differentiate {expr} with respect to x.",
+      "anchors": {}
+    }
+  }
+}

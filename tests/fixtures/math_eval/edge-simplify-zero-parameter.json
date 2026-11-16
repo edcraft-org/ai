@@ -1,0 +1,134 @@
+{
+  "id": "edge-simplify-zero-parameter",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A zero parameter leaves a zero expression after simplification.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.simplify",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "0",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.simplify",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "simplify",
+      "symbols": [],
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "sym": "x",
+                    "args": []
+                  },
+                  {
+                    "num": "1",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "param": "a",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "sym": "x",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "sym": "x",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the simplified expression."
+      },
+      {
+        "value": {
+          "num": "1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the simplified expression."
+      },
+      {
+        "value": {
+          "num": "-1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the simplified expression."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Simplify {expr}.",
+      "anchors": {}
+    }
+  }
+}

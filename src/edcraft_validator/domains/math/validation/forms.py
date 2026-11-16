@@ -131,15 +131,17 @@ def _has_unexpanded_sum_power(expr: sympy.Expr) -> bool:
     return False
 
 
-def _factor_bases(expr: sympy.Expr) -> list[sympy.Expr]:
-    """Split a factored expression into its multiplicative bases."""
-    bases: list[sympy.Expr] = []
-    for factor in sympy.Mul.make_args(expr):
-        if isinstance(factor, sympy.Pow) and factor.exp.is_Integer and factor.exp >= 1:
-            bases.append(factor.base)
-        else:
-            bases.append(factor)
-    return bases
+def _has_primitive_content(poly: sympy.Poly) -> bool:
+    """Whether the polynomial has no common integer factor after clearing denominators.
+
+    SymPy stores a rational coefficient inside one additive factor, so
+    ``(x + 1/2)*(x + 2)`` and ``2*(x - 2)*(x + 2)`` both keep their numeric
+    content within a linear factor.  Clearing denominators distinguishes a
+    genuine common factor such as ``2*x + 2`` from a rational scale such as
+    ``x + 1/2``.
+    """
+    _denominator, integer_poly = poly.clear_denoms(convert=True)
+    return abs(integer_poly.content()) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -180,16 +182,37 @@ def _factored_form(
     poly, failure = _declared_poly(compiled, item)
     if failure is not None:
         return failure
-    if sympy.factor(compiled) != compiled:
-        return FormResult("fail", "answer is not factored")
 
-    for base in _factor_bases(compiled):
+    # A sum is already factored only when it is irreducible and no common
+    # numeric factor remains.  A linear sum with a rational coefficient, such
+    # as x + 1/2, is accepted because its cleared integer form is primitive.
+    if isinstance(compiled, sympy.Add) and sympy.factor(compiled) != compiled:
+        if poly.total_degree() != 1 or not _has_primitive_content(poly):
+            return FormResult("fail", "answer is not factored")
+
+    # SymPy distributes a leading number into one factor, so 2*(x + 1)*(x + 3)
+    # arrives as (2*x + 2)*(x + 3). One factor may therefore carry numeric
+    # content. Content in two or more factors, such as (2*x + 4)*(2*x - 6),
+    # means a common factor was left inside the product.
+    factors_with_content = 0
+    for factor in sympy.Mul.make_args(compiled):
+        base, exponent = factor.as_base_exp()
+        if base.is_number:
+            continue
+        if exponent.is_Integer is not True or exponent < 1:
+            return FormResult("fail", f"factor {factor} is not a polynomial")
         try:
             base_poly = sympy.Poly(base, *poly.gens)
         except (sympy.PolynomialError, TypeError, ValueError) as exc:
             return FormResult("fail", f"factor {base} is not a polynomial: {exc}")
         if base_poly.total_degree() >= 2 and base_poly.is_irreducible is not True:
             return FormResult("fail", f"factor {base} is reducible")
+        if not _has_primitive_content(base_poly):
+            factors_with_content += int(exponent)
+    if factors_with_content > 1:
+        return FormResult(
+            "fail", "answer leaves a common numeric factor inside the product"
+        )
     return FormResult("pass")
 
 

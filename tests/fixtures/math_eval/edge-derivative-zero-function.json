@@ -1,0 +1,117 @@
+{
+  "id": "edge-derivative-zero-function",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A zero variable term with a constant still differentiates to zero.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.derivative",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "0",
+        "4"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.derivative",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "derivative",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "num": "0",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          },
+          {
+            "param": "a",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "num": "0",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "num": "1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Does not apply the constant rule."
+      },
+      {
+        "value": {
+          "sym": "x",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Treats the constant as a variable."
+      },
+      {
+        "value": {
+          "num": "-1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Does not apply the constant rule."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Differentiate {expr} with respect to x.",
+      "anchors": {}
+    }
+  }
+}

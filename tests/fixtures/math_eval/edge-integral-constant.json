@@ -1,0 +1,153 @@
+{
+  "id": "edge-integral-constant",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Integrating a negative constant produces a linear term.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.integral",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "-3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.integral",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "integral",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "param": "a",
+        "args": []
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "sym": "x",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "param": "a",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Leaves the constant unchanged."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "POWER_ERROR",
+        "reason": "Raises the power."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "op": "pow",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "num": "2",
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "sym": "x",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "POWER_ERROR",
+        "reason": "Raises the power and adds x."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the antiderivative of {expr} with respect to x.",
+      "anchors": {}
+    }
+  }
+}

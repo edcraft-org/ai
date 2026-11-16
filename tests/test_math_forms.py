@@ -152,6 +152,83 @@ def test_factor_accepts_an_expanded_irreducible_polynomial() -> None:
     assert result == FormResult("pass")
 
 
+def test_factor_accepts_rational_linear_factors() -> None:
+    result = check_form(
+        factor_item(),
+        one(
+            mul(
+                add(sym("x"), num("1/2")),
+                add(sym("x"), num(2)),
+            )
+        ),
+    )
+    assert result == FormResult("pass")
+
+
+def test_factor_accepts_a_rational_linear_sum() -> None:
+    result = check_form(factor_item(), one(add(sym("x"), num("1/2"))))
+    assert result == FormResult("pass")
+
+
+def test_factor_accepts_a_common_numeric_factor() -> None:
+    result = check_form(
+        factor_item(),
+        one(mul(num(2), sub(sym("x"), num(2)), add(sym("x"), num(2)))),
+    )
+    assert result == FormResult("pass")
+
+
+def test_factor_rejects_an_expanded_polynomial_with_a_common_factor() -> None:
+    result = check_form(
+        factor_item(),
+        one(add(mul(num(2), power(sym("x"), 2)), num(8))),
+    )
+    assert result.status == "fail"
+    assert "factored" in result.reason
+
+
+def test_factor_rejects_a_repeated_non_primitive_factor() -> None:
+    result = check_form(
+        factor_item(),
+        one(power(add(mul(num(2), sym("x")), num(2)), 2)),
+    )
+    assert result.status == "fail"
+    assert "common numeric factor" in result.reason
+
+
+def test_factor_rejects_numeric_content_left_in_two_factors() -> None:
+    # (2x + 4)(2x - 6) is 4(x + 2)(x - 3), so a common factor is left inside.
+    result = check_form(
+        factor_item(),
+        one(
+            mul(
+                add(mul(num(2), sym("x")), num(4)),
+                sub(mul(num(2), sym("x")), num(6)),
+            )
+        ),
+    )
+    assert result.status == "fail"
+    assert "common numeric factor" in result.reason
+
+
+def test_factor_accepts_numeric_content_in_one_factor() -> None:
+    # SymPy writes 3(x + 2)(x - 1) as (3x + 6)(x - 1), so one factor may carry it.
+    result = check_form(
+        factor_item(),
+        one(mul(add(mul(num(3), sym("x")), num(6)), sub(sym("x"), num(1)))),
+    )
+    assert result == FormResult("pass")
+
+
+def test_factor_rejects_a_partially_factored_polynomial() -> None:
+    result = check_form(
+        factor_item(),
+        one(mul(sym("x"), sub(power(sym("x"), 2), num(1)))),
+    )
+    assert result.status == "fail"
+    assert "reducible" in result.reason
+
+
 def test_factor_rejects_a_non_polynomial_answer() -> None:
     result = check_form(factor_item(), one(power(add(sym("x"), num(1)), -1)))
     assert result.status == "fail"

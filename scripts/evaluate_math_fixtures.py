@@ -64,10 +64,11 @@ DEFAULT_OUTPUT = Path(".artifacts/math-fixtures.jsonl")
 DETERMINISM_SEEDS = (0, 1, 42)
 
 HEADER_FIELDS = ("id", "category", "expected", "expected_code", "note")
-CATEGORIES = ("correct", "incorrect", "equivalent", "unsupported")
+OPTIONAL_HEADER_FIELDS = ("known_limitation",)
+CATEGORIES = ("correct", "incorrect", "equivalent", "unsupported", "edge")
 EXPECTATIONS = ("pass", "reject")
 
-Category = Literal["correct", "incorrect", "equivalent", "unsupported"]
+Category = Literal["correct", "incorrect", "equivalent", "unsupported", "edge"]
 Expectation = Literal["pass", "reject"]
 
 
@@ -83,6 +84,7 @@ class Fixture:
     note: str
     template: MathTemplateSpec | None
     schema_error: str | None = None
+    known_limitation: bool = False
 
 
 @dataclass
@@ -108,6 +110,7 @@ class FixtureResult:
             "expected": self.fixture.expected,
             "expected_code": self.fixture.expected_code,
             "note": self.fixture.note,
+            "known_limitation": self.fixture.known_limitation,
             "actual": self.actual,
             "matched": self.matched,
             "codes": self.codes,
@@ -129,6 +132,7 @@ class FixtureResult:
             "expected_code": self.fixture.expected_code,
             "codes": self.codes,
             "reasons": self.mismatch_reasons,
+            "known_limitation": self.fixture.known_limitation,
         }
 
 
@@ -147,7 +151,11 @@ def load_fixture(path: Path) -> Fixture:
         raise ValueError(f"{path.name} must contain a JSON object")
 
     header = _fixture_header(path, payload)
-    body = {key: value for key, value in payload.items() if key not in HEADER_FIELDS}
+    body = {
+        key: value
+        for key, value in payload.items()
+        if key not in HEADER_FIELDS and key not in OPTIONAL_HEADER_FIELDS
+    }
 
     template: MathTemplateSpec | None = None
     schema_error: str | None = None
@@ -190,6 +198,9 @@ def _fixture_header(path: Path, payload: dict[str, Any]) -> dict[str, Any]:
     note = payload["note"]
     if not isinstance(note, str) or not note.strip():
         raise ValueError(f"{path.name} requires a note")
+    known_limitation = payload.get("known_limitation", False)
+    if not isinstance(known_limitation, bool):
+        raise ValueError(f"{path.name} has a non-boolean known_limitation")
 
     return {
         "id": identifier,
@@ -197,6 +208,7 @@ def _fixture_header(path: Path, payload: dict[str, Any]) -> dict[str, Any]:
         "expected": expected,
         "expected_code": expected_code,
         "note": note,
+        "known_limitation": known_limitation,
     }
 
 
@@ -533,10 +545,21 @@ def summarise(results: list[FixtureResult]) -> dict[str, Any]:
     }
 
     mismatches = [result.mismatch_record() for result in results if not result.matched]
+    known_limitations = [
+        {
+            "id": result.fixture.id,
+            "category": result.fixture.category,
+            "expected": result.fixture.expected,
+            "note": result.fixture.note,
+        }
+        for result in results
+        if result.fixture.known_limitation
+    ]
     return {
         "fixture_count": len(results),
         "matched": sum(result.matched for result in results),
         "mismatched": len(mismatches),
+        "known_limitations": known_limitations,
         "categories": categories,
         "expected_vs_actual": expected_vs_actual,
         "determinism": determinism,

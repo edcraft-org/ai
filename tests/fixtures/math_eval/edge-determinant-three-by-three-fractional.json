@@ -1,0 +1,201 @@
+{
+  "id": "edge-determinant-three-by-three-fractional",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A three-by-three determinant can be fractional for fractional entries.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.determinant",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "-1/2",
+        "1/2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.determinant",
+    "symbols": [
+      {
+        "name": "m",
+        "kind": "unknown",
+        "domain": "integer",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_m",
+        "kind": "domain",
+        "symbol": "m",
+        "domain": "integer",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "determinant",
+      "symbols": [],
+      "order": 1,
+      "domain": "real",
+      "matrix": [
+        [
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "num": "1",
+            "args": []
+          },
+          {
+            "num": "0",
+            "args": []
+          }
+        ],
+        [
+          {
+            "num": "0",
+            "args": []
+          },
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "num": "1",
+            "args": []
+          }
+        ],
+        [
+          {
+            "num": "1",
+            "args": []
+          },
+          {
+            "num": "0",
+            "args": []
+          },
+          {
+            "param": "a",
+            "args": []
+          }
+        ]
+      ]
+    },
+    "answer_recipe": {
+      "kind": "numeric",
+      "items": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "num": "3",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "sub",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "num": "3",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Subtracts one."
+      },
+      {
+        "value": {
+          "op": "pow",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "num": "3",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_TERM",
+        "reason": "Omits the constant."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "POWER_ERROR",
+        "reason": "Uses the wrong power."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the determinant of {matrix}.",
+      "anchors": {}
+    }
+  }
+}

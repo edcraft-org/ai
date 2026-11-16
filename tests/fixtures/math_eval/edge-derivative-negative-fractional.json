@@ -1,0 +1,201 @@
+{
+  "id": "edge-derivative-negative-fractional",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Negative and fractional coefficients survive differentiation.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.derivative",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "-1/2",
+        "3/2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.derivative",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "derivative",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "op": "pow",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "num": "3",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "mul",
+          "args": [
+            {
+              "num": "3",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_POWER",
+        "reason": "Does not reduce the power."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "3",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "3",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "NO_REDUCTION",
+        "reason": "Does not reduce the power."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "-3",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Uses the wrong sign."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Differentiate {expr} with respect to x.",
+      "anchors": {}
+    }
+  }
+}

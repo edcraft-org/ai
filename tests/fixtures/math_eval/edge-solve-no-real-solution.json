@@ -1,0 +1,123 @@
+{
+  "id": "edge-solve-no-real-solution",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "An empty solution set cannot be authored, so a finite root is rejected.",
+  "known_limitation": true,
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "k",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "add",
+            "args": [
+              {
+                "op": "pow",
+                "args": [
+                  {
+                    "sym": "x",
+                    "args": []
+                  },
+                  {
+                    "num": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "num": "1",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "num": "0",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbol": "x",
+      "symbols": [],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "set",
+      "items": [
+        {
+          "num": "0",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "num": "1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not a real root."
+      },
+      {
+        "value": {
+          "num": "-1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not a real root."
+      },
+      {
+        "value": {
+          "num": "2",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not a real root."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve {equation} over the reals. Case {k}.",
+      "anchors": {}
+    }
+  }
+}

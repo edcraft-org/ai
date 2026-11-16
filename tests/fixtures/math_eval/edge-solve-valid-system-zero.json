@@ -1,0 +1,318 @@
+{
+  "id": "edge-solve-valid-system-zero",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A two-by-two system with a zero constant has a unique tuple.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      },
+      {
+        "name": "y",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation_1",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "add",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "sym": "y",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "param": "a",
+            "args": []
+          }
+        },
+        "values": []
+      },
+      {
+        "id": "equation_2",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "sub",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "sym": "y",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "param": "b",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbols": [
+        "x",
+        "y"
+      ],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "tuple",
+      "items": [
+        {
+          "op": "div",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        {
+          "op": "div",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "items": [],
+        "components": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "param": "a",
+                    "args": []
+                  },
+                  {
+                    "param": "b",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "num": "2",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "param": "a",
+                        "args": []
+                      },
+                      {
+                        "param": "b",
+                        "args": []
+                      }
+                    ]
+                  },
+                  {
+                    "num": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "num": "1",
+                "args": []
+              }
+            ]
+          }
+        ],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Moves one coordinate."
+      },
+      {
+        "items": [],
+        "components": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "param": "a",
+                        "args": []
+                      },
+                      {
+                        "param": "b",
+                        "args": []
+                      }
+                    ]
+                  },
+                  {
+                    "num": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "num": "1",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "div",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "param": "a",
+                    "args": []
+                  },
+                  {
+                    "param": "b",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "num": "2",
+                "args": []
+              }
+            ]
+          }
+        ],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Moves one coordinate."
+      },
+      {
+        "items": [],
+        "components": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "param": "b",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "param": "b",
+                "args": []
+              }
+            ]
+          }
+        ],
+        "misconception": "NO_DIVISION",
+        "reason": "Does not divide by two."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve the system {equations}.",
+      "anchors": {}
+    }
+  }
+}

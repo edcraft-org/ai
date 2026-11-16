@@ -38,8 +38,16 @@ def test_fixture_set_covers_the_declared_categories_and_goals():
     assert counts["incorrect"] >= 6
     assert counts["equivalent"] >= 4
     assert counts["unsupported"] >= 4
+    assert counts["edge"] >= 20
     assert len(set(FIXTURE_IDS)) == len(FIXTURES)
     assert all(fixture.schema_error is None for fixture in FIXTURES)
+
+    limited = [fixture for fixture in FIXTURES if fixture.known_limitation]
+    linked_note = "known limitation: linked facts in text are not cross-checked"
+    assert any(
+        fixture.expected == "pass" and fixture.note == linked_note
+        for fixture in limited
+    )
 
     templates = [fixture.template for fixture in FIXTURES if fixture.template]
     goals = {template.body.goal.kind for template in templates}
@@ -91,6 +99,7 @@ def test_summary_counts_outcomes_and_lists_every_mismatch(tmp_path):
             "expected_code": rejecting.expected_code,
             "codes": bad.codes,
             "reasons": ["expected reject, observed pass"],
+            "known_limitation": rejecting.known_limitation,
         }
     ]
 
@@ -98,6 +107,23 @@ def test_summary_counts_outcomes_and_lists_every_mismatch(tmp_path):
     assert [record["id"] for record in records] == [passing.id, rejecting.id]
     summary_path = tmp_path / "records.summary.json"
     assert json.loads(summary_path.read_text()) == summary
+
+
+def test_summary_lists_known_limitations():
+    limited = next(fixture for fixture in FIXTURES if fixture.known_limitation)
+    assert limited.known_limitation is True
+    result = evaluation.evaluate_fixture(limited)
+
+    summary = evaluation.summarise([result])
+
+    assert summary["known_limitations"] == [
+        {
+            "id": limited.id,
+            "category": limited.category,
+            "expected": limited.expected,
+            "note": limited.note,
+        }
+    ]
 
 
 def test_main_returns_nonzero_when_a_fixture_mismatches(monkeypatch):

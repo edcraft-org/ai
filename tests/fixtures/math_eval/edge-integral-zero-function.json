@@ -1,0 +1,126 @@
+{
+  "id": "edge-integral-zero-function",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The antiderivative of the zero function is zero.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.integral",
+  "parameters": [
+    {
+      "name": "k",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.integral",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "integral",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "num": "0",
+            "args": []
+          },
+          {
+            "sym": "x",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "num": "0",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "sym": "x",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Is not an antiderivative."
+      },
+      {
+        "value": {
+          "op": "pow",
+          "args": [
+            {
+              "sym": "x",
+              "args": []
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Is not an antiderivative."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "2",
+              "args": []
+            },
+            {
+              "sym": "x",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Is not an antiderivative."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the antiderivative of {expr} with respect to x. Case {k}.",
+      "anchors": {}
+    }
+  }
+}

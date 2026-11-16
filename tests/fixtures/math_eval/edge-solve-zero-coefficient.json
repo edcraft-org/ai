@@ -1,0 +1,147 @@
+{
+  "id": "edge-solve-zero-coefficient",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A zero coefficient makes the key undefined, so the template rejects.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "0",
+        "2"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "1",
+        "3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "param": "b",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbol": "x",
+      "symbols": [],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "set",
+      "items": [
+        {
+          "op": "div",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "sub",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SUBTRACTS",
+        "reason": "Subtracts instead of dividing."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "ADDS",
+        "reason": "Adds instead of dividing."
+      },
+      {
+        "value": {
+          "param": "b",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "NO_DIVISION",
+        "reason": "Reports the constant."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve {equation} for x.",
+      "anchors": {}
+    }
+  }
+}
