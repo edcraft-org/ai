@@ -59,6 +59,12 @@ MATH_CASES_PATH = Path(__file__).with_name("math_authoring_cases.json")
 PREVIEW_SEEDS = (0, 1, 42)
 DOMAIN_CHOICES = ("code", "math")
 SET_CHOICES = ("natural", "unsupported", "all")
+MATH_DRILL_CASE_IDS = (
+    "linear-equation",
+    "monic-quadratic-factorise",
+    "two-by-two-determinant",
+)
+MATH_DRILL_CASES_VERSION = "math-authoring-correction-drill-v1"
 
 
 class ObservedProvider:
@@ -85,21 +91,62 @@ class ObservedProvider:
         if self.inject_failure and self.generation_calls == 1:
             self.original_proposal = response.proposal.model_dump(mode="json")
             response = response.model_copy(
-                update={
-                    "proposal": response.proposal.model_copy(
-                        update={
-                            "answer_expression": (
-                                f"({response.proposal.answer_expression}) + 1"
-                            )
-                        }
-                    )
-                }
+                update={"proposal": _corrupt_proposal(response.proposal)}
             )
 
         return response
 
     def close(self):
         close_provider(self.delegate)
+
+
+def _corrupt_proposal(proposal):
+    """Break the first proposal differently in each domain.
+
+    Code keeps the historical answer_expression suffix. A math proposal carries
+    a typed answer recipe, so adding one to its first value makes the key wrong
+    while leaving the item family itself well formed.
+    """
+    if hasattr(proposal, "answer_expression"):
+        return proposal.model_copy(
+            update={"answer_expression": f"({proposal.answer_expression}) + 1"}
+        )
+    return _corrupt_math_proposal(proposal)
+
+
+def _corrupt_math_proposal(proposal):
+    from edcraft_validator.domains.math.ir.schema import Expr
+
+    item = getattr(proposal, "item", None)
+    if item is None or item.body.answer_recipe is None:
+        return proposal
+
+    recipe = item.body.answer_recipe
+
+    def plus_one(expr):
+        return Expr(op="add", args=[expr, Expr(num="1")])
+
+    if recipe.kind in {"numeric", "expression", "set", "tuple"}:
+        items = list(recipe.items)
+        items[0] = plus_one(items[0])
+        recipe = recipe.model_copy(update={"items": items})
+    elif recipe.kind == "matrix" and recipe.matrix:
+        matrix = [list(row) for row in recipe.matrix]
+        matrix[0][0] = plus_one(matrix[0][0])
+        recipe = recipe.model_copy(update={"matrix": matrix})
+    elif recipe.kind == "interval" and recipe.interval is not None:
+        lower = recipe.interval.lower
+        interval = recipe.interval.model_copy(
+            update={"lower": plus_one(lower) if lower is not None else Expr(num="1")}
+        )
+        recipe = recipe.model_copy(update={"interval": interval})
+    elif recipe.kind == "boolean" and recipe.boolean is not None:
+        recipe = recipe.model_copy(update={"boolean": not recipe.boolean})
+    else:
+        return proposal
+
+    body = item.body.model_copy(update={"answer_recipe": recipe})
+    return proposal.model_copy(update={"item": item.model_copy(update={"body": body})})
 
 
 def load_math_cases():
@@ -125,6 +172,9 @@ def load_math_cases():
 
 
 MATH_CASES_VERSION, MATH_CASES = load_math_cases()
+MATH_DRILL_CASES = tuple(
+    case for case in MATH_CASES if case["id"] in MATH_DRILL_CASE_IDS
+)
 
 
 def _is_advisory(execution):
@@ -162,6 +212,238 @@ def _attempt_failure_codes(result):
         }
         for index, attempt in enumerate(result.get("attempts", []), start=1)
     ]
+
+
+def _finding_value(finding, key):
+    if isinstance(finding, dict):
+        return finding.get(key)
+    return getattr(finding, key, None)
+
+
+def _check_cause(check):
+    """Read one structured check record, preferring its exported verdict."""
+    name = check.get("check")
+    status = check.get("status")
+    if status not in {"failed", "inconclusive"}:
+        return None
+    if name == "engine_correctness":
+        outcome = (check.get("evidence") or {}).get("outcome")
+        if outcome == "incorrect":
+            return "answer_incorrect"
+        return "engine_unknown_or_unsupported"
+    if name == "form":
+        return "answer_form"
+    if name == "distractor_form":
+        return "distractor_form"
+    if name == "distractor":
+        return _distractor_cause(check.get("reason") or "")
+    return "other"
+
+
+def _distractor_cause(reason):
+    lowered = reason.lower()
+    if "answers the problem correctly" in lowered or "duplicate" in lowered:
+        return "distractor_collision"
+    if "could not prove" in lowered or "unsupported" in lowered:
+        return "engine_unknown_or_unsupported"
+    if "does not compile" in lowered:
+        return "schema"
+    return "other"
+
+
+def _option_cause(result):
+    check = result.get("check")
+    if check == "distractor_form":
+        return "distractor_form"
+    if check in {"form", "answer"}:
+        return "answer_form"
+    if check == "distractor":
+        return _distractor_cause(result.get("reason") or "")
+    return "other"
+
+
+def _structured_cause(message, details):
+    """Match a finding to the structured check or option that produced it."""
+    lowered = message.lower()
+    if " are equivalent" in lowered:
+        return "distractor_collision"
+
+    for check in details.get("checks") or []:
+        name = check.get("check")
+        if not name or f"{name}:" not in message:
+            continue
+        cause = _check_cause(check)
+        if cause is not None:
+            return cause
+
+    for option in details.get("options") or []:
+        index = option.get("index")
+        if index is None or f"option {index}:" not in message:
+            continue
+        result = option.get("result") or {}
+        if result.get("status") in {"failed", "inconclusive"}:
+            return _option_cause(result)
+
+    detail_causes = set(_detail_causes(details))
+    if len(detail_causes) == 1:
+        return detail_causes.pop()
+    if details.get("ir_status") == "inconclusive":
+        return "engine_unknown_or_unsupported"
+    return None
+
+
+def _math_finding_cause(finding, details):
+    """Classify one math finding from evidence, then from its message prefix."""
+    code = _finding_value(finding, "code") or ""
+    message = _finding_value(finding, "message") or ""
+    lowered = message.lower()
+
+    if code.startswith("FIDELITY_"):
+        return "fidelity"
+    if (
+        code == "VALIDATION_TIMEOUT"
+        or "BUDGET_EXCEEDED" in code
+        or "timeout" in lowered
+        or "timed out" in lowered
+    ):
+        return "budget_or_timeout"
+    if code in {
+        "VALIDATION_WORKER_ERROR",
+        "VALIDATION_RESPONSE_MALFORMED",
+        "NO_SUBJECT",
+        "NO_OPTIONS",
+        "TOO_FEW_DISTRACTORS",
+    }:
+        return "schema"
+
+    structured = _structured_cause(message, details)
+    if structured is not None:
+        return structured
+
+    if lowered.startswith("engine_correctness:"):
+        return (
+            "answer_incorrect"
+            if "'incorrect'" in lowered or "returned incorrect" in lowered
+            else "engine_unknown_or_unsupported"
+        )
+    if lowered.startswith("form:"):
+        return "answer_form"
+    if lowered.startswith("option "):
+        if "distractor form" in lowered:
+            return "distractor_form"
+        if "answers the problem correctly" in lowered or "duplicate" in lowered:
+            return "distractor_collision"
+        if "could not prove" in lowered or "unsupported" in lowered:
+            return "engine_unknown_or_unsupported"
+        if "does not compile" in lowered:
+            return "schema"
+        return "other"
+    if lowered.startswith("options ") and "equivalent" in lowered:
+        return "distractor_collision"
+    if (
+        "does not compile" in lowered
+        or "no answer_recipe" in lowered
+        or "must declare an answer_recipe" in lowered
+        or "no parameter combinations" in lowered
+    ):
+        return "schema"
+    if (
+        "cannot grade" in lowered
+        or "could not prove" in lowered
+        or "could not decide" in lowered
+        or "unsupported" in lowered
+        or code.endswith("INCONCLUSIVE")
+    ):
+        return "engine_unknown_or_unsupported"
+    return "other"
+
+
+def _detail_causes(details):
+    """Derive causes from structured records when no finding text survives."""
+    causes = []
+    for check in details.get("checks") or []:
+        cause = _check_cause(check)
+        if cause is not None:
+            causes.append(cause)
+    for option in details.get("options") or []:
+        result = option.get("result") or {}
+        if result.get("status") in {"failed", "inconclusive"}:
+            causes.append(_option_cause(result))
+    if not causes and details.get("ir_status") == "inconclusive":
+        causes.append("engine_unknown_or_unsupported")
+    return causes
+
+
+def _math_execution_causes(execution):
+    if _is_advisory(execution):
+        return []
+    evidence = execution.get("evidence") or {}
+    details = evidence.get("details") or {}
+    findings = evidence.get("findings") or []
+    causes = [_math_finding_cause(finding, details) for finding in findings]
+    if causes:
+        return causes
+    if execution.get("error"):
+        return ["other"]
+    return _detail_causes(details)
+
+
+def _math_failure_causes(executions):
+    """Return every classification cause observed in one attempt."""
+    causes = set()
+    for execution in executions:
+        causes.update(_math_execution_causes(execution))
+    return sorted(causes)
+
+
+def _attempt_failure_causes(result):
+    """Keep the classified causes for every attempt, including corrected ones."""
+    return [
+        {
+            "attempt": attempt.get("number", index),
+            "causes": _math_failure_causes(attempt.get("executions", [])),
+        }
+        for index, attempt in enumerate(result.get("attempts", []), start=1)
+    ]
+
+
+def _terminal_failure_cause(failure):
+    if not failure:
+        return None
+    code = str(failure.get("code") or "").lower()
+    if code in {"schema_validation", "template_building_error"}:
+        return "schema"
+    if "timeout" in code:
+        return "budget_or_timeout"
+    return "other"
+
+
+def _correction_outcome(result):
+    attempts = result.get("attempts") or []
+    first = attempts[0] if attempts else {}
+    detected = bool(
+        attempts
+        and not first.get("passed")
+        and _failure_codes(first.get("executions", []))
+    )
+    corrected = bool(
+        detected
+        and result.get("status") == "checked"
+        and any(attempt.get("passed") for attempt in attempts)
+    )
+    return detected, corrected
+
+
+def _first_attempt_failed(result, domain):
+    """Math advisory skips leave the first attempt incomplete, not uncorrected."""
+    attempt = result["attempts"][0]
+    if attempt.get("complete"):
+        return not attempt.get("passed")
+    return bool(
+        domain == "math"
+        and not attempt.get("passed")
+        and _failure_codes(attempt.get("executions", []))
+    )
 
 
 def _last_execution_details(result, key):
@@ -318,7 +600,9 @@ def _record_outcome(record):
     return record.get("outcome") or _outcome_for_status(record.get("status", "error"))
 
 
-def summarize_records(records, requested_jobs, requested_sets=None):
+def summarize_records(
+    records, requested_jobs, requested_sets=None, *, domain=None, drill=False
+):
     """Report denominators and all outcomes, including interrupted/unresolved jobs."""
     results = [
         record["authoring_result"] for record in records if "authoring_result" in record
@@ -327,9 +611,7 @@ def summarize_records(records, requested_jobs, requested_sets=None):
     failed_first = [
         result
         for result in results
-        if result["attempts"]
-        and result["attempts"][0]["complete"]
-        and not result["attempts"][0]["passed"]
+        if result["attempts"] and _first_attempt_failed(result, domain)
     ]
     first_passes = sum(
         result["status"] == "checked" and len(result["attempts"]) == 1
@@ -339,10 +621,12 @@ def summarize_records(records, requested_jobs, requested_sets=None):
 
     failures = Counter()
     check_findings = Counter()
+    failure_causes = Counter()
     calls = []
 
     for record in records:
         result = record.get("authoring_result", {})
+        record_has_causes = False
         if record["status"] != "checked":
             failure = result.get("failure") or record.get("failure")
             if failure and failure.get("code") not in {
@@ -363,6 +647,14 @@ def summarize_records(records, requested_jobs, requested_sets=None):
                     check_findings["TOOL_CALL_ERROR"] += 1
                 for finding in (execution["evidence"] or {}).get("findings", []):
                     check_findings[finding["code"]] += 1
+                for cause in _math_execution_causes(execution):
+                    failure_causes[cause] += 1
+                    record_has_causes = True
+        if domain == "math" and not record_has_causes:
+            failure = result.get("failure") or record.get("failure")
+            cause = _terminal_failure_cause(failure)
+            if cause is not None:
+                failure_causes[cause] += 1
         calls.extend(
             ModelCallRecord.model_validate(call)
             for call in result.get("model_calls", [])
@@ -458,7 +750,7 @@ def summarize_records(records, requested_jobs, requested_sets=None):
     )
     combined_tokens = _sum_token_pairs([author_tokens, judge_tokens])
 
-    return {
+    summary = {
         "requested_jobs": requested_jobs,
         "recorded_jobs": len(records),
         "checked": statuses["checked"],
@@ -521,6 +813,48 @@ def summarize_records(records, requested_jobs, requested_sets=None):
         ),
         "replay_failed_jobs": sum("replay_error" in record for record in records),
     }
+    if domain == "math":
+        summary["failure_causes"] = dict(sorted(failure_causes.items()))
+    if drill and domain == "math":
+        summary["correction_drill"] = _correction_drill_summary(records)
+    return summary
+
+
+def _correction_drill_summary(records):
+    jobs = []
+    attempts_histogram = Counter()
+    causes = Counter()
+    for record in records:
+        result = record.get("authoring_result") or {}
+        detected, corrected = _correction_outcome(result)
+        failure_causes = _attempt_failure_causes(result)
+        jobs.append(
+            {
+                "job_id": record.get("job_id"),
+                "case_id": record.get("case_id"),
+                "detected": detected,
+                "corrected": corrected,
+                "attempts_used": len(result.get("attempts") or []),
+                "failure_causes_by_attempt": failure_causes,
+            }
+        )
+        attempts_histogram[str(len(result.get("attempts") or []))] += 1
+        for attempt in failure_causes:
+            for cause in attempt["causes"]:
+                causes[cause] += 1
+
+    detected_jobs = sum(job["detected"] for job in jobs)
+    corrected_jobs = sum(job["corrected"] for job in jobs)
+    return {
+        "jobs": jobs,
+        "detected_jobs": detected_jobs,
+        "corrected_jobs": corrected_jobs,
+        "correction_success_rate": corrected_jobs / detected_jobs
+        if detected_jobs
+        else None,
+        "attempts_histogram": dict(sorted(attempts_histogram.items())),
+        "failure_causes": dict(sorted(causes.items())),
+    }
 
 
 def source_revision():
@@ -570,6 +904,12 @@ def _cases_for(domain_name, set_name):
     if set_name != "all":
         cases = tuple(case for case in cases if case["set"] == set_name)
     return version, cases
+
+
+def _drill_cases(domain_name):
+    if domain_name == "code":
+        return CASES_VERSION, _code_cases()
+    return MATH_DRILL_CASES_VERSION, MATH_DRILL_CASES
 
 
 def _domain_versions(domain_name):
@@ -670,29 +1010,34 @@ def main():
         type=int,
         help="total authoring jobs (default: five for code, the selected set for math)",
     )
-    parser.add_argument("--correction-drill", action="store_true")
+    parser.add_argument(
+        "--correction-drill",
+        action="store_true",
+        help="inject one wrong first proposal and report correction separately",
+    )
     args = parser.parse_args()
 
-    if args.correction_drill and args.domain != "code":
-        parser.error("--correction-drill is only available for the code domain")
     if args.env_file:
         load_dotenv(args.env_file)
 
-    cases_version, cases = _cases_for(args.domain, args.case_set)
+    if args.correction_drill:
+        cases_version, cases = _drill_cases(args.domain)
+    else:
+        cases_version, cases = _cases_for(args.domain, args.case_set)
     if not cases:
         parser.error(f"--set {args.case_set} has no {args.domain} cases")
 
     jobs = args.jobs
     if jobs is None:
         if args.correction_drill:
-            jobs = 1
+            jobs = 1 if args.domain == "code" else len(cases)
         elif args.domain == "code":
             jobs = 5
         else:
             jobs = len(cases)
     if jobs < 1:
         parser.error("--jobs must be at least one")
-    if args.correction_drill:
+    if args.correction_drill and args.domain == "code":
         cases = cases[:1]
 
     requested_sets = [cases[index % len(cases)]["set"] for index in range(jobs)]
@@ -731,7 +1076,16 @@ def main():
     write_json(manifest_path, manifest)
     summary_path = args.output.with_suffix(".summary.json")
     records = []
-    write_json(summary_path, summarize_records(records, jobs, requested_sets))
+    write_json(
+        summary_path,
+        summarize_records(
+            records,
+            jobs,
+            requested_sets,
+            domain=args.domain,
+            drill=args.correction_drill,
+        ),
+    )
     with args.output.open("w") as output:
         for index in range(jobs):
             case = cases[index % len(cases)]
@@ -841,6 +1195,14 @@ def main():
             record["failed_check_codes_by_attempt"] = _attempt_failure_codes(
                 authoring_result
             )
+            if args.domain == "math":
+                record["failure_causes_by_attempt"] = _attempt_failure_causes(
+                    authoring_result
+                )
+            if args.correction_drill and args.domain == "math":
+                detected, corrected = _correction_outcome(authoring_result)
+                record["error_detected"] = detected
+                record["error_corrected"] = corrected
             record["difficulty"] = _difficulty_record(authoring_result)
             record["relevance"] = _relevance_record(authoring_result)
             (
@@ -853,7 +1215,13 @@ def main():
             print(json.dumps(record), file=output, flush=True)
             records.append(record)
 
-            summary = summarize_records(records, jobs, requested_sets)
+            summary = summarize_records(
+                records,
+                jobs,
+                requested_sets,
+                domain=args.domain,
+                drill=args.correction_drill,
+            )
             write_json(summary_path, summary)
             _update_manifest(manifest, records)
             write_json(manifest_path, manifest)
