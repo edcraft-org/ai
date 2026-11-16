@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 from fastmcp import FastMCP
 from math_helpers import ir_candidate, quadratic_ir_template
+from physics_helpers import acceleration_from_forces_spec
 
 from edcraft_validator.application.difficulty_rubrics import difficulty_rubric
 from edcraft_validator.domains.code.code_schemas import (
@@ -25,6 +26,11 @@ from edcraft_validator.domains.code.code_schemas import (
 )
 from edcraft_validator.domains.domain_registry import available_domains, create_domain
 from edcraft_validator.domains.math.math_schemas import MathTemplateRequest
+from edcraft_validator.domains.physics.physics_schemas import (
+    PhysicsTemplateCandidate,
+    PhysicsTemplateRequest,
+    PhysicsTemplateSpec,
+)
 from edcraft_validator.llm.judge_configuration import (
     JudgeSettings,
     configured_judge_provider,
@@ -127,12 +133,32 @@ def _math_candidate():
     return ir_candidate(quadratic_ir_template())
 
 
+def _physics_request() -> PhysicsTemplateRequest:
+    return PhysicsTemplateRequest(
+        prompt="Author a generic physics multiple-choice template.",
+        difficulty="easy",
+        num_distractors=4,
+    )
+
+
+def _physics_candidate() -> PhysicsTemplateCandidate:
+    return PhysicsTemplateCandidate(
+        template_id="physics.easy.conformance",
+        difficulty="easy",
+        item=PhysicsTemplateSpec.model_validate(acceleration_from_forces_spec()),
+    )
+
+
 def _code_evidence() -> list[ToolEvidence]:
     return _passing_evidence("code")
 
 
 def _math_evidence() -> list[ToolEvidence]:
     return _passing_evidence("math")
+
+
+def _physics_evidence() -> list[ToolEvidence]:
+    return _passing_evidence("physics")
 
 
 DOMAIN_CASES: dict[str, DomainCase] = {
@@ -146,6 +172,12 @@ DOMAIN_CASES: dict[str, DomainCase] = {
         request=_math_request,
         candidate=_math_candidate,
         required_evidence=_math_evidence,
+        distractors=lambda candidate: candidate.item.body.distractors,
+    ),
+    "physics": DomainCase(
+        request=_physics_request,
+        candidate=_physics_candidate,
+        required_evidence=_physics_evidence,
         distractors=lambda candidate: candidate.item.body.distractors,
     ),
 }
