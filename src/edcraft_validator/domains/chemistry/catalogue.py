@@ -16,12 +16,12 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_SPECIES,
 )
 from edcraft_validator.domains.chemistry.formula import parse_formula
+from edcraft_validator.domains.chemistry.slots import SLOT_PATTERN, slot_formula
 
 CATALOGUE_VERSION = "chem-catalogue-2026.11-pilot.1"
 _CATALOGUE_PACKAGE = "edcraft_validator.domains.chemistry"
 _CATALOGUE_FILE = "reactions.json"
 _ID_PATTERN = r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$"
-_SLOT_PATTERN = r"^(reactant|product):[1-9]$"
 
 
 class SpeciesVariant(BaseModel):
@@ -29,7 +29,7 @@ class SpeciesVariant(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    slot: str = Field(pattern=_SLOT_PATTERN)
+    slot: str = Field(pattern=SLOT_PATTERN)
     formula: str = Field(min_length=1)
 
 
@@ -75,13 +75,12 @@ def require_distinct_variants(
     would make a "wrong species" option that is actually correct.
     """
     for name, variant in variants.items():
-        formulas = reactants if variant.slot.startswith("reactant:") else products
-        index = int(variant.slot.partition(":")[2]) - 1
-        if index < 0 or index >= len(formulas):
+        original = slot_formula(variant.slot, reactants, products)
+        if original is None:
             raise ValueError(f"variant {name!r} slot {variant.slot!r} is out of range")
-        if parse_formula(variant.formula) == parse_formula(formulas[index]):
+        if parse_formula(variant.formula) == parse_formula(original):
             raise ValueError(
-                f"variant {name!r} must change the composition of {formulas[index]!r}"
+                f"variant {name!r} must change the composition of {original!r}"
             )
 
 

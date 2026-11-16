@@ -142,6 +142,14 @@ def test_generation_is_deterministic_for_a_seed():
     assert first.requires_manual_review is True
 
 
+def test_generation_carries_the_saved_artifact_id():
+    artifact = alkane_artifact().model_copy(update={"artifact_id": "artifact-123"})
+
+    question = generate_chemistry_question(artifact, 7)
+
+    assert question.artifact_id == "artifact-123"
+
+
 def test_different_seeds_reach_different_reactions():
     artifact = alkane_artifact()
 

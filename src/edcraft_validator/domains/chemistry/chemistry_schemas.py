@@ -24,13 +24,13 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     Difficulty,
 )
 from edcraft_validator.domains.chemistry.formula import FormulaError, parse_formula
+from edcraft_validator.domains.chemistry.slots import ASKED, SLOT_PATTERN, slot_formula
 from edcraft_validator.domains.domain_support import TemplateRequest
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
 ChemistryTemplateRequest = TemplateRequest
 
-Slot = Annotated[str, Field(pattern=r"^(reactant|product):[1-9]$")]
-_ASKED = "asked"
+Slot = Annotated[str, Field(pattern=SLOT_PATTERN)]
 _SHARED_HEX_PATTERN = r"^[0-9a-f]{64}$"
 _FORBIDDEN_LEAD_IN_CHARACTERS = frozenset("()[]{}+=<>^_*·→⇌")
 _NUMBER_WORDS = (
@@ -183,19 +183,15 @@ class ChemistryItemSpec(_Record):
         if not coefficient_target and species_parameters:
             raise ValueError("equation target must not declare a species parameter")
 
-        slots = [slot for parameter in species_parameters for slot in parameter.values]
         for recipe in self.distractors:
-            if isinstance(recipe, PerturbCoefficient):
-                slots.append(recipe.slot)
-            elif isinstance(recipe, SwapCoefficients):
-                slots.extend((recipe.slot_a, recipe.slot_b))
-                if recipe.slot_a == recipe.slot_b:
-                    raise ValueError("swap_coefficients slots must differ")
-            elif isinstance(recipe, SwapSpecies) and coefficient_target:
+            if isinstance(recipe, SwapCoefficients) and recipe.slot_a == recipe.slot_b:
+                raise ValueError("swap_coefficients slots must differ")
+            if isinstance(recipe, SwapSpecies) and coefficient_target:
                 raise ValueError(
                     "swap_species distractors are only valid for the equation target"
                 )
-        if not coefficient_target and _ASKED in slots:
+        slots = _named_slots(self)
+        if not coefficient_target and ASKED in slots:
             raise ValueError("asked is only valid for the coefficient target")
 
         if self.lead_in is not None:
@@ -214,6 +210,11 @@ def reaction_ids(item: ChemistryItemSpec) -> list[str]:
 
 def item_slots(item: ChemistryItemSpec) -> list[str]:
     """Every concrete slot the item names, excluding ``asked``."""
+    return [slot for slot in _named_slots(item) if slot != ASKED]
+
+
+def _named_slots(item: ChemistryItemSpec) -> list[str]:
+    """Every slot the item names in its parameters and recipes, ``asked`` included."""
     slots = [
         slot
         for parameter in item.parameters
@@ -225,7 +226,7 @@ def item_slots(item: ChemistryItemSpec) -> list[str]:
             slots.append(recipe.slot)
         elif isinstance(recipe, SwapCoefficients):
             slots.extend((recipe.slot_a, recipe.slot_b))
-    return [slot for slot in slots if slot != _ASKED]
+    return slots
 
 
 def require_reactions_fit_item(
@@ -250,9 +251,7 @@ def require_reactions_fit_item(
                 f"{reaction.family!r}, not {item.family!r}"
             )
         for slot in item_slots(item):
-            side, _, index_text = slot.partition(":")
-            formulas = reaction.reactants if side == "reactant" else reaction.products
-            if not 1 <= int(index_text) <= len(formulas):
+            if slot_formula(slot, reaction.reactants, reaction.products) is None:
                 raise ValueError(
                     f"slot {slot!r} is out of range for family {item.family!r}"
                 )

@@ -56,7 +56,9 @@ def generate_chemistry_question(
         reaction_id, asked_slot = combinations[(start + offset) % len(combinations)]
         reaction = _reaction(template, reaction_id)
         try:
-            return _build_instance(template, reaction, asked_slot, seed)
+            return _build_instance(
+                template, reaction, asked_slot, seed, validated.artifact_id
+            )
         except (UnusableVariant, BalanceError, FormulaError):
             continue
 
@@ -91,6 +93,7 @@ def _build_instance(
     reaction: ReactionSnapshot,
     asked_slot: str | None,
     seed: int,
+    artifact_id: str | None,
 ) -> ChemistryQuestionInstance:
     """Evaluate the approved recipes for one reaction and asked slot."""
     key = balance_equation(reaction.reactants, reaction.products).coefficients
@@ -146,7 +149,7 @@ def _build_instance(
 
     return ChemistryQuestionInstance(
         template_id=template.template_id,
-        artifact_id=None,
+        artifact_id=artifact_id,
         seed=seed,
         parameters=parameters,
         reaction_id=reaction.id,

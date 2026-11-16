@@ -70,7 +70,8 @@ def _reject_non_formula_text(text: str) -> None:
     if _looks_like_isotope(text):
         raise FormulaError(
             "CHEM_FORMULA_ISOTOPE",
-            "formula must not name an isotope",
+            "formula must not start with a number: a leading mass number names "
+            "an isotope, and a coefficient belongs outside the formula",
         )
 
 

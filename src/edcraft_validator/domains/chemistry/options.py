@@ -35,6 +35,12 @@ from edcraft_validator.domains.chemistry.formula import (
     canonical_formula,
     parse_formula,
 )
+from edcraft_validator.domains.chemistry.slots import (
+    ASKED,
+    parse_slot,
+    slot_formula,
+    slot_index,
+)
 
 Verdict = Literal["key", "wrong", "correct", "unusable", "duplicate"]
 
@@ -68,19 +74,6 @@ class OptionValue:
     reactants: tuple[str, ...] = ()
     products: tuple[str, ...] = ()
     value: int | None = None
-
-
-def slot_index(slot: str, reactant_count: int) -> int:
-    """Return the coefficient-vector index of ``reactant:N``/``product:N``."""
-    side, separator, index_text = slot.partition(":")
-    if separator != ":" or side not in {"reactant", "product"}:
-        raise ValueError(f"invalid slot {slot!r}")
-    position = int(index_text)
-    if position < 1:
-        raise ValueError(f"invalid slot {slot!r}")
-    if side == "reactant":
-        return position - 1
-    return reactant_count + position - 1
 
 
 def evaluate_recipe(
@@ -252,11 +245,11 @@ def _evaluate_swap_species(
 
     reactants = list(reaction.reactants)
     products = list(reaction.products)
-    side, index = _slot_parts(variant.slot)
+    side, position = parse_slot(variant.slot)
     formulas = reactants if side == "reactant" else products
-    if index >= len(formulas):
+    if position > len(formulas):
         raise ValueError(f"variant slot {variant.slot!r} is out of range")
-    formulas[index] = variant.formula
+    formulas[position - 1] = variant.formula
 
     changed_reactants = tuple(reactants)
     changed_products = tuple(products)
@@ -460,29 +453,18 @@ def _first_out_of_range(coefficients: tuple[int, ...]) -> int | None:
 
 
 def _resolve_slot(slot: str, asked_slot: str | None) -> str:
-    if slot == "asked":
+    if slot == ASKED:
         if asked_slot is None:
             raise ValueError("this recipe asks for the asked slot but has none")
         return asked_slot
     return slot
 
 
-def _slot_parts(slot: str) -> tuple[str, int]:
-    side, separator, index_text = slot.partition(":")
-    if separator != ":" or side not in {"reactant", "product"}:
-        raise ValueError(f"invalid slot {slot!r}")
-    index = int(index_text)
-    if index < 1:
-        raise ValueError(f"invalid slot {slot!r}")
-    return side, index - 1
-
-
 def _formula_for_slot(reaction: ReactionSnapshot, slot: str) -> str:
-    side, index = _slot_parts(slot)
-    formulas = reaction.reactants if side == "reactant" else reaction.products
-    if index >= len(formulas):
+    formula = slot_formula(slot, reaction.reactants, reaction.products)
+    if formula is None:
         raise ValueError(f"slot {slot!r} is out of range")
-    return formulas[index]
+    return formula
 
 
 __all__ = [
