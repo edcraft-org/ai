@@ -1,0 +1,105 @@
+{
+  "id": "correct-conditioned",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A conditional expected count over two offspring counts.",
+  "aspect": "both",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.conditional_count",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent1",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "parent2",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "target",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "n",
+        "kind": "count",
+        "values": [
+          "30",
+          "60"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent1",
+      "parent2": "parent2"
+    },
+    "question": {
+      "quantity": "expected_count",
+      "target": {
+        "kind": "genotype",
+        "param": "target"
+      },
+      "given": {
+        "phenotype": "dominant"
+      },
+      "offspring_count": "n"
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. Of {n} offspring with {given_phenotype} petals, how many are expected to have genotype {target}?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent1": "Pp",
+            "parent2": "Pp",
+            "target": "Pp",
+            "n": "30"
+          },
+          "answer": "20"
+        }
+      ]
+    },
+    "distractors": [
+      {
+        "rule": "unconditioned",
+        "misconception": "unconditioned",
+        "reason": "uses half of all offspring"
+      },
+      {
+        "rule": "complement",
+        "misconception": "complement",
+        "reason": "counts the other genotype"
+      },
+      {
+        "rule": "reverse_condition",
+        "misconception": "reverse_condition",
+        "reason": "confuses the two conditional probabilities"
+      }
+    ]
+  }
+}

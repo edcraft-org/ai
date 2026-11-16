@@ -1,0 +1,77 @@
+{
+  "id": "correct-genotype-ratio",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The genotype ratio of a heterozygote cross.",
+  "aspect": "both",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.genotype_ratio",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent1",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "parent2",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent1",
+      "parent2": "parent2"
+    },
+    "question": {
+      "quantity": "ratio",
+      "ratio_kind": "genotype"
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. What is the expected genotype ratio of the offspring?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent1": "Pp",
+            "parent2": "Pp"
+          },
+          "answer": "1 PP : 2 Pp : 1 pp"
+        }
+      ]
+    },
+    "distractors": [
+      {
+        "rule": "phenotype_ratio_for_genotype",
+        "misconception": "phenotype_ratio_for_genotype",
+        "reason": ""
+      },
+      {
+        "rule": "fixed_value",
+        "misconception": "fixed distractor",
+        "reason": "declared value",
+        "value": "1 PP : 1 Pp : 2 pp"
+      }
+    ]
+  }
+}
