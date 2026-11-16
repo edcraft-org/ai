@@ -132,7 +132,8 @@ twice. The body sets these roles per target (R required, - forbidden):
 `forces` has one to three `{"param", "direction", "label"}` entries. Force
 labels, including `unknown_force.label`, are distinct lowercase words such as
 "push", "friction" or "air resistance". A label names one force, so it never
-uses net, resultant, total, overall, combined or sum.
+uses net, resultant, total, overall, combined or sum, and never the word force
+(the application adds it).
 
 STEM TEXT
 - `body.text` is learner-facing prose with exactly one `{name}` placeholder for
@@ -141,6 +142,11 @@ STEM TEXT
   assumptions and the question sentence itself. A placeholder shows the value
   with its role: a force or acceleration reads "30 N to the right" or
   "3 m/s² to the left", and a mass reads "2 kg".
+- The stem uses only letters, spaces and the punctuation , . ; : ' ( ), with a
+  hyphen only between two letters.
+- Write each known force's label within the four words just before its
+  placeholder, for example "a push of {F1}" or "friction of {F2}" (a short
+  inflection such as "pushed with {F1}" also counts).
 - The stem describes the object and its forces only. It must not contain
   numbers written in words (two, half, twice, ...), the words left, right,
   leftward, rightward, east or west outside placeholders, a motion state the
@@ -149,7 +155,8 @@ STEM TEXT
   instructions (answer, report, give, find, calculate, determine, magnitude,
   decimal, round, positive, negative, sign).
 - For `missing_force`, the stem names the unknown force by its exact label,
-  without any value or side. The application states its side.
+  without any value or side, and never puts that label just before a known
+  force's value. The application states its side.
 - The application appends "Take right as the positive direction." (or left)
   and "All forces act along one horizontal line.". With `forces` it adds "The
   forces described are the only horizontal forces acting on the object.". With
@@ -195,7 +202,8 @@ DISTRACTORS
   reported_net_force, other; and a one-line explanation of the error.
 - Every distractor must differ from the key and from every other option, by
   exact value and by rendered text, for every combination. It must also be exact
-  at `display.decimals`, and non-negative for a magnitude answer.
+  at `display.decimals`, and non-negative for a magnitude answer (strictly
+  positive for a mass).
 - A distractor recipe may carry a different unit or dimension, for example
   reporting an acceleration as a mass. That unit slip is a valid misconception:
   the dimension is reported but does not fail the option.

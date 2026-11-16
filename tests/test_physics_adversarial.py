@@ -191,3 +191,75 @@ def test_a_plain_stem_still_passes() -> None:
     data = _acceleration("A {m} trolley is pulled along a track by a net force of {F}.")
 
     assert _text_codes(data) == set()
+
+
+# Round 2 of the adversarial review.
+
+
+def test_a_sign_cannot_attach_to_a_rendered_value() -> None:
+    data = _acceleration("A -{m} block feels a net force of {F}.")
+
+    assert "CHARACTER_NOT_ALLOWED" in _text_codes(data)
+
+
+def test_unicode_numbers_are_rejected() -> None:
+    data = _acceleration("A {m} block feels a net force of {F} and ½ more.")
+
+    assert "CHARACTER_NOT_ALLOWED" in _text_codes(data)
+
+
+def test_unknown_force_label_cannot_name_a_given_value() -> None:
+    data = _missing_force("A {m} block accelerates at {a} under drag of {F}.")
+
+    codes = _text_codes(data)
+    assert "UNKNOWN_FORCE_GIVEN_A_VALUE" in codes
+    assert "FORCE_LABEL_NOT_BESIDE_VALUE" in codes
+
+
+@pytest.mark.parametrize(
+    "phrase", ["remains motionless", "is immobile", "coasts", "keeps the same speed"]
+)
+def test_more_motion_state_synonyms_are_rejected(phrase: str) -> None:
+    data = _acceleration(f"A {{m}} block {phrase} under a net force of {{F}}.")
+
+    assert "MOTION_STATE_IN_TEXT" in _text_codes(data)
+
+
+def test_unsigned_value_instructions_are_rejected() -> None:
+    data = _acceleration("A {m} block feels a net force of {F}. Use unsigned values.")
+
+    assert "ANSWER_INSTRUCTION_IN_TEXT" in _text_codes(data)
+
+
+def test_a_hyphenated_label_matches_its_mention() -> None:
+    data = _missing_force(
+        "A {m} block accelerates at {a} under a push of {F} and air-resistance.",
+        label="air-resistance",
+    )
+
+    assert _text_codes(data) == set()
+
+
+def test_round_describes_a_shape_not_an_instruction() -> None:
+    data = _acceleration("A {m} round puck feels a net force of {F}.")
+
+    assert _text_codes(data) == set()
+
+
+def test_labels_cannot_repeat_the_word_force() -> None:
+    data = _missing_force(
+        "A {m} block accelerates at {a} under a push of {F} and drag.",
+        label="drag force",
+    )
+
+    with pytest.raises(ValidationError, match="repeats 'force'"):
+        PhysicsTemplateSpec.model_validate(data)
+
+
+def test_known_force_label_may_be_an_inflection() -> None:
+    data = _missing_force("A {m} block is pushed with {F} against drag.")
+    data["body"]["text"] = (
+        "A {m} block accelerates at {a} when pushed with {F} against drag."
+    )
+
+    assert _text_codes(data) == set()

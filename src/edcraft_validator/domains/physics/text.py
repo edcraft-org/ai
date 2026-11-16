@@ -23,9 +23,18 @@ MOTION_STATE_IN_TEXT = "MOTION_STATE_IN_TEXT"
 ANSWER_INSTRUCTION_IN_TEXT = "ANSWER_INSTRUCTION_IN_TEXT"
 UNKNOWN_FORCE_NOT_DESCRIBED = "UNKNOWN_FORCE_NOT_DESCRIBED"
 DIRECTION_WORD_IN_TEXT = "DIRECTION_WORD_IN_TEXT"
+CHARACTER_NOT_ALLOWED = "CHARACTER_NOT_ALLOWED"
+FORCE_LABEL_NOT_BESIDE_VALUE = "FORCE_LABEL_NOT_BESIDE_VALUE"
+UNKNOWN_FORCE_GIVEN_A_VALUE = "UNKNOWN_FORCE_GIVEN_A_VALUE"
 
 _PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9_]{0,15})\}")
 _WORD = re.compile(r"[a-z]+")
+_TOKEN = re.compile(r"\{([A-Za-z][A-Za-z0-9_]{0,15})\}|([A-Za-z]+)")
+# Plain letters, spaces and sentence punctuation. A hyphen may only join two
+# letters, so no sign or other mark can attach to a rendered value.
+_ALLOWED_STEM = re.compile(r"^(?:[A-Za-z ,.;:'()]|(?<=[A-Za-z])-(?=[A-Za-z]))*$")
+# How many words before a force placeholder may carry that force's label.
+_LABEL_WINDOW = 4
 
 # The stem is free prose, so these lists stop the commonest unchecked claims:
 # numbers in words, a motion state the checks never see, and answer instructions
@@ -60,6 +69,17 @@ _MOTION_STATE_PHRASES = (
     "slows",
     "slowing",
     "speeds up",
+    "motionless",
+    "immobile",
+    "stopped",
+    "stops",
+    "halts",
+    "coasts",
+    "drifts",
+    "same speed",
+    "same velocity",
+    "unchanged speed",
+    "unchanged velocity",
 )
 _DIRECTION_WORDS = frozenset(
     {
@@ -76,8 +96,8 @@ _DIRECTION_WORDS = frozenset(
 _ANSWER_INSTRUCTION_WORDS = frozenset(
     {
         "answer", "report", "give", "calculate", "find", "determine", "compute",
-        "magnitude", "decimal", "decimals", "round", "rounded", "significant",
-        "positive", "negative", "sign",
+        "magnitude", "decimal", "decimals", "rounded", "rounding", "significant",
+        "positive", "negative", "sign", "signed", "unsigned", "absolute",
     }
 )  # fmt: skip
 _OPPOSITE: dict[str, str] = {"right": "left", "left": "right"}
@@ -224,7 +244,7 @@ def text_findings(spec: PhysicsTemplateSpec) -> list[tuple[str, str]]:
             )
         )
 
-    phrase_text = " ".join(_WORD.findall(bare.lower()))
+    phrase_text = " ".join(_WORD.findall(bare.lower().replace("-", " ")))
     states = [
         phrase
         for phrase in _MOTION_STATE_PHRASES
@@ -262,8 +282,42 @@ def text_findings(spec: PhysicsTemplateSpec) -> list[tuple[str, str]]:
             )
         )
 
-    unknown = spec.body.unknown_force
-    if unknown is not None and f" {unknown.label} " not in f" {phrase_text} ":
+    if not _ALLOWED_STEM.fullmatch(_PLACEHOLDER.sub(" ", text)):
+        findings.append(
+            (
+                CHARACTER_NOT_ALLOWED,
+                "the stem may use only letters, spaces and the punctuation , . ; : ' "
+                "( ), with a hyphen only between two letters",
+            )
+        )
+
+    findings.extend(_label_findings(spec, phrase_text))
+    return findings
+
+
+def _label_findings(
+    spec: PhysicsTemplateSpec, phrase_text: str
+) -> list[tuple[str, str]]:
+    """Tie each known force's label to its value and keep the unknown one valueless."""
+    body = spec.body
+    tokens = _tokens(body.text)
+    findings: list[tuple[str, str]] = []
+
+    for force in body.forces or []:
+        if not _label_before(tokens, force.param, _label_words(force.label)):
+            findings.append(
+                (
+                    FORCE_LABEL_NOT_BESIDE_VALUE,
+                    f"write the {force.label} force's label just before its value, "
+                    f"for example '{force.label} of {{{force.param}}}'",
+                )
+            )
+
+    unknown = body.unknown_force
+    if unknown is None:
+        return findings
+    label = _label_words(unknown.label)
+    if f" {' '.join(label)} " not in f" {phrase_text} ":
         findings.append(
             (
                 UNKNOWN_FORCE_NOT_DESCRIBED,
@@ -271,7 +325,50 @@ def text_findings(spec: PhysicsTemplateSpec) -> list[tuple[str, str]]:
                 "asks about",
             )
         )
+    valued = [force.param for force in body.forces or []]
+    if any(_label_before(tokens, name, label) for name in valued):
+        findings.append(
+            (
+                UNKNOWN_FORCE_GIVEN_A_VALUE,
+                f"the {unknown.label} force is the unknown, so its label must not "
+                "sit just before a given value",
+            )
+        )
     return findings
+
+
+def _tokens(text: str) -> list[str]:
+    """Lower-case words and ``{name}`` placeholders in reading order."""
+    tokens: list[str] = []
+    for match in _TOKEN.finditer(text.replace("-", " ")):
+        name, word = match.group(1), match.group(2)
+        tokens.append(f"{{{name}}}" if name else word.lower())
+    return tokens
+
+
+def _label_words(label: str) -> list[str]:
+    return label.replace("-", " ").split()
+
+
+def _label_before(tokens: list[str], param: str, label: list[str]) -> bool:
+    """Whether the label's words appear among the few words before ``{param}``."""
+    placeholder = f"{{{param}}}"
+    for index, token in enumerate(tokens):
+        if token != placeholder:
+            continue
+        window = tokens[max(0, index - _LABEL_WINDOW - len(label) + 1) : index]
+        for start in range(len(window) - len(label) + 1):
+            words = window[start : start + len(label)]
+            if all(
+                _same_word(word, part) for word, part in zip(words, label, strict=True)
+            ):
+                return True
+    return False
+
+
+def _same_word(word: str, label_word: str) -> bool:
+    """Accept a short inflection, so 'pushed' or 'pulls' match 'push' and 'pull'."""
+    return word.startswith(label_word) and len(word) - len(label_word) <= 2
 
 
 def _words(text: str) -> set[str]:

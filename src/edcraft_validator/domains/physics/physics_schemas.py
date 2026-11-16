@@ -71,9 +71,9 @@ _OUT_OF_SCOPE_KEYS = (
 )
 
 # A force label is read back in "What is the magnitude of the <label> force?",
-# so a label must name one force and never a combination of forces.
+# so a label must name one force, never a combination, and never end in "force".
 _RESERVED_LABEL_WORDS = frozenset(
-    {"net", "resultant", "total", "overall", "combined", "sum"}
+    {"net", "resultant", "total", "overall", "combined", "sum", "force", "forces"}
 )
 
 _ARITY: dict[str, tuple[int, int]] = {
@@ -340,8 +340,8 @@ class PhysicsBody(BaseModel):
             if reserved:
                 raise ValueError(
                     f"force label {label!r} uses {', '.join(reserved)}, which names a "
-                    "combination of forces; label one individual force such as "
-                    "'push' or 'drag'"
+                    "combination of forces or repeats 'force'; label one individual "
+                    "force with a short noun such as 'push' or 'drag'"
                 )
 
         for name, node in _body_recipes(self):

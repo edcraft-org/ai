@@ -49,7 +49,7 @@ are sampled, and the evidence reports examples checked against the declared size
 | --- | --- |
 | `physics_verify_item` | A contradictory combination, an undefined recipe, a key with the wrong dimension, a key that differs from the canonical value, or a canonical value that is not exact at the display precision. |
 | `physics_validate_options` | A distractor that is undefined, equals the key, duplicates another option by value or text, is not exact at the display precision, or is non-physical for a magnitude answer. A different dimension is recorded but allowed. |
-| `physics_verify_text` | A missing, repeated or unknown placeholder, a stray brace, any digit or number word, a free direction word (left, right), a motion state (at rest, constant velocity, equilibrium), an answer instruction (report, magnitude, round), a question mark, or a missing-force stem that never names the unknown force. |
+| `physics_verify_text` | A missing, repeated or unknown placeholder, a character outside letters, spaces and `, . ; : ' ( )` (a hyphen only between letters), a number word, a free direction word (left, right), a motion state (at rest, constant velocity, motionless), an answer instruction (report, magnitude, unsigned), a question mark, a known force whose label is not just before its value, or a missing-force stem that never names the unknown force or puts its label before a given value. |
 
 A combination is contradictory when a mass target has zero acceleration or an
 acceleration opposite the net force, or when a missing force would be zero or
@@ -75,6 +75,10 @@ domains.
   deny-lists for the commonest claims (numbers, directions, motion states, answer
   instructions), so a claim worded outside those lists is not caught. Force
   labels cannot name a combination (net, resultant, total).
+- The checks cannot tell what a value describes beyond the label beside it. A
+  stem can still give the mass of a payload inside a box and call it the
+  object's mass. A blind parse-back by a second model, as the maths domain uses
+  for prose, would address this and is an open question.
 - Passing checks is evidence over the tested combinations. Generation rechecks
   each variant it emits.
 - Misconception tags are hypotheses without learner data.
