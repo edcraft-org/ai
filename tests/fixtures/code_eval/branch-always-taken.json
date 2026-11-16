@@ -1,0 +1,46 @@
+{
+  "id": "branch-always-taken",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The first branch is always taken and its return skips the second condition.",
+  "required_features": [
+    "conditional",
+    "early_return",
+    "sequential_conditionals"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.branch.always.taken",
+  "topic": "conditionals",
+  "difficulty": "easy",
+  "code": "def grade(score):\n    if score >= 60:\n        return 'pass'\n    if score < 0:\n        return 'invalid'\n    return 'fail'",
+  "entry_function": "grade",
+  "parameters": [
+    {
+      "name": "score",
+      "kind": "integer",
+      "values": [
+        60,
+        99
+      ]
+    }
+  ],
+  "question_template": "How many if conditions are evaluated when grade({score}) runs?",
+  "answer_target": "branch_executions",
+  "answer_expression": "1",
+  "distractors": [
+    {
+      "expression": "2",
+      "reason_template": "Counts the second condition even after the early return."
+    },
+    {
+      "expression": "3",
+      "reason_template": "Counts every branch in the function."
+    },
+    {
+      "expression": "0",
+      "reason_template": "Assumes the taken branch is not counted."
+    }
+  ],
+  "question_type": "mcq"
+}

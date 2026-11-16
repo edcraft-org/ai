@@ -1,0 +1,46 @@
+{
+  "id": "loop-iterations-never-once-max",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The loop never runs for -100 and 0, runs once for 1 and at most 100 times.",
+  "required_features": [
+    "loop"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.loop.iterations.never.once.max",
+  "topic": "loops",
+  "difficulty": "easy",
+  "code": "def countdown(n):\n    total = 0\n    for i in range(n):\n        total += 1\n    return total",
+  "entry_function": "countdown",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        -100,
+        0,
+        1,
+        100
+      ]
+    }
+  ],
+  "question_template": "How many loop-body iterations occur when countdown({n}) runs?",
+  "answer_target": "loop_iterations",
+  "answer_expression": "n if n > 0 else 0",
+  "distractors": [
+    {
+      "expression": "n + 1 if n > 0 else 1",
+      "reason_template": "Counts a positive number even for a skipped loop."
+    },
+    {
+      "expression": "n + 2 if n > 0 else 2",
+      "reason_template": "Adds two iterations."
+    },
+    {
+      "expression": "n + 3 if n > 0 else 3",
+      "reason_template": "Adds three iterations."
+    }
+  ],
+  "question_type": "mcq"
+}

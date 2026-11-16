@@ -1,0 +1,46 @@
+{
+  "id": "branch-both-evaluated",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Both conditions are evaluated before the second branch returns.",
+  "required_features": [
+    "conditional",
+    "early_return",
+    "sequential_conditionals"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.branch.both.evaluated",
+  "topic": "conditionals",
+  "difficulty": "medium",
+  "code": "def classify(n):\n    if n > 0:\n        return 1\n    if n < 0:\n        return -1\n    return 0",
+  "entry_function": "classify",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        -5,
+        -1
+      ]
+    }
+  ],
+  "question_template": "How many if conditions are evaluated when classify({n}) runs?",
+  "answer_target": "branch_executions",
+  "answer_expression": "2",
+  "distractors": [
+    {
+      "expression": "1",
+      "reason_template": "Stops counting after the first untaken condition."
+    },
+    {
+      "expression": "3",
+      "reason_template": "Counts a condition that is never reached."
+    },
+    {
+      "expression": "0",
+      "reason_template": "Assumes conditions are not counted."
+    }
+  ],
+  "question_type": "mcq"
+}

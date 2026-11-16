@@ -1,0 +1,38 @@
+{
+  "id": "distractor-pair-equal-at-zero",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "DISTRACTOR_SELECTION_FAILED",
+  "note": "The two distractors are equal only when n is 0.",
+  "required_features": [],
+  "required_distractors": 2,
+  "template_id": "edge.distractor.pair.equal.at.zero",
+  "topic": "arithmetic",
+  "difficulty": "easy",
+  "code": "def identify(n):\n    return n",
+  "entry_function": "identify",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        0,
+        1
+      ]
+    }
+  ],
+  "question_template": "What does identify({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n",
+  "distractors": [
+    {
+      "expression": "n + 1",
+      "reason_template": "Adds one to the input."
+    },
+    {
+      "expression": "1 if n == 0 else n + 3",
+      "reason_template": "Collides with the other distractor at zero."
+    }
+  ],
+  "question_type": "mcq"
+}

@@ -156,6 +156,35 @@ checks refuse a construct the engine cannot represent. The offline fidelity path
 uses an identity reconstruction in place of the blind parse back model, so it
 exercises anchors and equivalence but not parser accuracy.
 
+## Code fixtures
+
+```bash
+uv run pytest -q tests/test_code_edge_fixtures.py
+```
+
+The runner loads every file in `tests/fixtures/code_eval/`. Each file is a
+complete code template candidate with a header that declares its identifier,
+`edge` category, expected pass or reject outcome, stable expected code where one
+exists, note, required features and required distractor count. The runner drives
+the production structure, feature, answer and distractor tools through an
+in-memory MCP server and the local Python worker. It uses no model, network or
+external service, and it asserts that every rejection is a failed check with a
+finding rather than a skipped check or an unexpected error.
+
+The fixtures cover every answer target and every parameter kind. The edge values
+include 0, 1, negative numbers, -100, 100, an empty string, an empty list, a
+single-element list and an all-equal list. They also cover loops that never run,
+run once or run at their declared maximum, branches that are never taken, always
+taken or both evaluated, recursion that reaches only its base case, an answer
+recipe that is wrong only at one boundary value, collisions between distractors
+at one value, a distractor with the wrong type, an execution failure that must
+not be skipped, the trace-event limit for the largest declared input, and
+unsupported syntax.
+
+String parameter values render with quotes, so `echo({text})` becomes
+`echo('hello')` rather than the ambiguous `echo(hello)`. These fixtures check the
+checker only. They do not estimate authoring yield or model quality.
+
 ## Difficulty and relevance
 
 The production [v0.2 rubric](difficulty-rubric.md) and offline

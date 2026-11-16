@@ -1,0 +1,46 @@
+{
+  "id": "loop-executions-early-return",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The early return skips the loop for the negative input.",
+  "required_features": [
+    "conditional",
+    "early_return",
+    "loop"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.loop.executions.early.return",
+  "topic": "loops",
+  "difficulty": "medium",
+  "code": "def scan(n):\n    if n <= 0:\n        return 0\n    total = 0\n    for i in range(n):\n        total += i\n    return total",
+  "entry_function": "scan",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        -1,
+        2
+      ]
+    }
+  ],
+  "question_template": "How many loops are executed when scan({n}) runs?",
+  "answer_target": "loop_executions",
+  "answer_expression": "0 if n <= 0 else 1",
+  "distractors": [
+    {
+      "expression": "1 if n <= 0 else 0",
+      "reason_template": "Reverses the skipped-loop cases."
+    },
+    {
+      "expression": "2",
+      "reason_template": "Counts an extra loop."
+    },
+    {
+      "expression": "3",
+      "reason_template": "Counts two extra loops."
+    }
+  ],
+  "question_type": "mcq"
+}

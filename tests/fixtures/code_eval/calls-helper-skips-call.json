@@ -1,0 +1,55 @@
+{
+  "id": "calls-helper-skips-call",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A boolean boundary decides whether a helper call happens.",
+  "required_features": [
+    "helper_function",
+    "conditional",
+    "early_return",
+    "arithmetic"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.calls.helper.skips.call",
+  "topic": "functions",
+  "difficulty": "easy",
+  "code": "def step(value):\n    return value + 1\n\ndef process(flag, value):\n    if flag:\n        return step(value)\n    return value",
+  "entry_function": "process",
+  "parameters": [
+    {
+      "name": "flag",
+      "kind": "boolean",
+      "values": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "value",
+      "kind": "integer",
+      "values": [
+        1,
+        2
+      ]
+    }
+  ],
+  "question_template": "How many function calls happen when process({flag}, {value}) runs?",
+  "answer_target": "function_calls",
+  "answer_expression": "2 if flag else 1",
+  "distractors": [
+    {
+      "expression": "1 if flag else 2",
+      "reason_template": "Reverses the two call counts."
+    },
+    {
+      "expression": "3",
+      "reason_template": "Counts an extra helper call."
+    },
+    {
+      "expression": "0",
+      "reason_template": "Omits the entry call."
+    }
+  ],
+  "question_type": "mcq"
+}

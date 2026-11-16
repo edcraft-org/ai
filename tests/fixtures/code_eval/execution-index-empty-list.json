@@ -1,0 +1,47 @@
+{
+  "id": "execution-index-empty-list",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "EXECUTION_FAILED",
+  "note": "Indexing the empty list raises an index error and must not be skipped.",
+  "required_features": [
+    "list_index"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.execution.index.empty.list",
+  "topic": "lists",
+  "difficulty": "easy",
+  "code": "def head(values):\n    return values[0]",
+  "entry_function": "head",
+  "parameters": [
+    {
+      "name": "values",
+      "kind": "integer_list",
+      "values": [
+        [],
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "question_template": "What does head({values}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "len(values)",
+  "distractors": [
+    {
+      "expression": "len(values) + 1",
+      "reason_template": "Adds one to the length."
+    },
+    {
+      "expression": "len(values) + 2",
+      "reason_template": "Adds two to the length."
+    },
+    {
+      "expression": "len(values) + 3",
+      "reason_template": "Adds three to the length."
+    }
+  ],
+  "question_type": "mcq"
+}
