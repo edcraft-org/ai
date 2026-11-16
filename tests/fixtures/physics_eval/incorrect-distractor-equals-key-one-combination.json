@@ -1,0 +1,117 @@
+{
+  "id": "incorrect-distractor-equals-key-one-combination",
+  "category": "incorrect",
+  "description": "The first distractor is (m a) / a, which equals the key only when a = 1. The small domain is swept completely, so the collision is seen.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "failed",
+        "codes": [
+          "DISTRACTOR_EQUALS_KEY"
+        ]
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 3
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "2"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    ],
+    "body": {
+      "target": "net_force",
+      "mass": "m",
+      "acceleration": {
+        "param": "a",
+        "direction": "positive"
+      },
+      "text": "A {m} crate accelerates at {a}.",
+      "answer_form": "signed_component",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "mul",
+        "args": [
+          {
+            "param": "m"
+          },
+          {
+            "param": "a"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "param": "m"
+                  },
+                  {
+                    "param": "a"
+                  }
+                ]
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          "misconception": "other",
+          "explanation": "Divides the product back by the acceleration."
+        },
+        {
+          "recipe": {
+            "const": "5"
+          },
+          "misconception": "other",
+          "explanation": "Uses a fixed speed-like value of five."
+        },
+        {
+          "recipe": {
+            "const": "7"
+          },
+          "misconception": "other",
+          "explanation": "Uses a fixed speed-like value of seven."
+        }
+      ]
+    }
+  }
+}

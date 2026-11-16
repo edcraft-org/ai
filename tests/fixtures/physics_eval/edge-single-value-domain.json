@@ -1,0 +1,99 @@
+{
+  "id": "edge-single-value-domain",
+  "category": "edge",
+  "description": "A domain of one combination is swept completely, and the single key is exact at zero decimals.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 1
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "20"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "4"
+        ]
+      }
+    ],
+    "body": {
+      "target": "mass",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "acceleration": {
+        "param": "a",
+        "direction": "positive"
+      },
+      "text": "A force of {F} acts on an object that accelerates at {a}.",
+      "answer_form": "magnitude",
+      "display": {
+        "decimals": 0
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "a"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "const": "1"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed mass of one kilogram."
+        },
+        {
+          "recipe": {
+            "const": "2"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed mass of two kilograms."
+        },
+        {
+          "recipe": {
+            "const": "3"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed mass of three kilograms."
+        }
+      ]
+    }
+  }
+}

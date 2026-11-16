@@ -1,0 +1,96 @@
+{
+  "id": "edge-three-decimal-answer",
+  "category": "edge",
+  "description": "One newton acting on eight kilograms gives 0.125 m/s^2, which is exact at three decimal places.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 1
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "8"
+        ]
+      },
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "1"
+        ]
+      }
+    ],
+    "body": {
+      "target": "acceleration",
+      "mass": "m",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "text": "A {m} cart is pushed by a net force of {F}.",
+      "answer_form": "signed_component",
+      "display": {
+        "decimals": 3
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "m"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "const": "1"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed acceleration of one."
+        },
+        {
+          "recipe": {
+            "const": "2"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed acceleration of two."
+        },
+        {
+          "recipe": {
+            "const": "3"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed acceleration of three."
+        }
+      ]
+    }
+  }
+}

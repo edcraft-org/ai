@@ -1,0 +1,96 @@
+{
+  "id": "edge-maximum-bounds",
+  "category": "edge",
+  "description": "The largest accepted mass and force give a = 10 m/s^2 without leaving the declared bounds.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 1
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "1000"
+        ]
+      },
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "10000"
+        ]
+      }
+    ],
+    "body": {
+      "target": "acceleration",
+      "mass": "m",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "text": "A {m} crate is pushed by a net force of {F}.",
+      "answer_form": "signed_component",
+      "display": {
+        "decimals": 0
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "m"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "const": "1"
+          },
+          "misconception": "other",
+          "explanation": "Reports a small fixed acceleration."
+        },
+        {
+          "recipe": {
+            "const": "2"
+          },
+          "misconception": "other",
+          "explanation": "Reports a small fixed acceleration."
+        },
+        {
+          "recipe": {
+            "const": "3"
+          },
+          "misconception": "other",
+          "explanation": "Reports a small fixed acceleration."
+        }
+      ]
+    }
+  }
+}

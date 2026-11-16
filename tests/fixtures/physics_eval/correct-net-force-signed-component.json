@@ -1,0 +1,143 @@
+{
+  "id": "correct-net-force-signed-component",
+  "category": "correct",
+  "description": "The same net-force model in signed-component form. Every key is negative because the acceleration points to the left.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 4
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "3",
+          "6"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "2",
+          "2.5"
+        ]
+      }
+    ],
+    "body": {
+      "target": "net_force",
+      "mass": "m",
+      "acceleration": {
+        "param": "a",
+        "direction": "negative"
+      },
+      "text": "A {m} crate accelerates at {a}.",
+      "answer_form": "signed_component",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "neg",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          "misconception": "direction_sign_error",
+          "explanation": "Gives the net force the wrong sign."
+        },
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "const": "2"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "param": "m"
+                  },
+                  {
+                    "param": "a"
+                  }
+                ]
+              }
+            ]
+          },
+          "misconception": "other",
+          "explanation": "Doubles the product of mass and acceleration."
+        },
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "param": "m"
+                  },
+                  {
+                    "param": "a"
+                  }
+                ]
+              },
+              {
+                "const": "2"
+              }
+            ]
+          },
+          "misconception": "other",
+          "explanation": "Halves the product of mass and acceleration."
+        }
+      ]
+    }
+  }
+}

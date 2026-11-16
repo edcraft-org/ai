@@ -1,0 +1,159 @@
+{
+  "id": "correct-missing-force-magnitude",
+  "category": "correct",
+  "description": "Mass, a leftward acceleration and one known push give the unknown drag force as a positive magnitude.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 12
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "2",
+          "3"
+        ]
+      },
+      {
+        "name": "F1",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "10",
+          "20"
+        ]
+      }
+    ],
+    "body": {
+      "target": "missing_force",
+      "mass": "m",
+      "forces": [
+        {
+          "param": "F1",
+          "direction": "positive",
+          "label": "push"
+        }
+      ],
+      "acceleration": {
+        "param": "a",
+        "direction": "negative"
+      },
+      "unknown_force": {
+        "direction": "negative",
+        "label": "drag"
+      },
+      "text": "A {m} block accelerates at {a}. A push of {F1} acts on it and an unknown drag acts on it.",
+      "answer_form": "magnitude",
+      "display": {
+        "decimals": 0
+      },
+      "answer_recipe": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          {
+            "param": "F1"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          "misconception": "reported_net_force",
+          "explanation": "Reports the net force instead of the missing force."
+        },
+        {
+          "recipe": {
+            "op": "sub",
+            "args": [
+              {
+                "param": "F1"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "param": "m"
+                  },
+                  {
+                    "param": "a"
+                  }
+                ]
+              }
+            ]
+          },
+          "misconception": "direction_sign_error",
+          "explanation": "Ignores the direction of the acceleration."
+        },
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "const": "2"
+              },
+              {
+                "param": "F1"
+              }
+            ]
+          },
+          "misconception": "other",
+          "explanation": "Doubles the known force."
+        }
+      ]
+    }
+  }
+}
