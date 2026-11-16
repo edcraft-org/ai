@@ -16,10 +16,9 @@ from typing import Any
 
 import pytest
 from biology_helpers import (
+    TextKeyedBlindParser,
     biology_candidate,
     conditional_count_template,
-    first_parameters,
-    matching_reconstruction,
 )
 from fastmcp import FastMCP
 from math_helpers import ir_candidate, quadratic_ir_template
@@ -91,21 +90,6 @@ class DomainCase:
     candidate: Callable[[], Any]
     required_evidence: Callable[[], list[ToolEvidence]]
     distractors: Callable[[Any], list[Any]]
-
-
-class _ScriptedBiologyFidelityProvider:
-    """Return a known blind parse without contacting a model."""
-
-    provider, model = "scripted", "blind-parser"
-
-    def __init__(self, response: Any) -> None:
-        self.response = response
-
-    def generation_settings(self) -> dict[str, Any]:
-        return {"mode": "scripted"}
-
-    def generate(self, request: Any) -> Any:
-        return request.response_model.model_validate(self.response.model_dump())
 
 
 @cache
@@ -183,7 +167,6 @@ def _biology_evidence() -> list[ToolEvidence]:
     domain = create_domain("biology")
     request, candidate = case.request(), case.candidate()
     item = candidate.item
-    parameters = first_parameters(item)
 
     with FastMcpToolClient(_validation_server()) as client:
         exact = [
@@ -194,9 +177,7 @@ def _biology_evidence() -> list[ToolEvidence]:
         ]
 
     fidelity_server = FastMCP(name="biology fidelity conformance")
-    provider = _ScriptedBiologyFidelityProvider(
-        matching_reconstruction(item, parameters)
-    )
+    provider = TextKeyedBlindParser(item)
     register_biology_tools(
         fidelity_server,
         property_settings=None,
