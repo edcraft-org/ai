@@ -1,0 +1,105 @@
+"""Chemistry authoring cases and corruption without any provider calls."""
+
+from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    ChemistryTemplateContent,
+)
+from edcraft_validator.domains.chemistry.difficulty import (
+    load_chemistry_difficulty_rubric,
+)
+from scripts import evaluate_authoring_loop as evaluation
+from tests.chemistry_helpers import build_chemistry_spec
+
+DISTRACTORS = [
+    {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:2",
+        "delta": 1,
+        "misconception": "unbalanced_element",
+    },
+    {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients",
+    },
+    {
+        "kind": "skeleton_coefficients",
+        "misconception": "unbalanced_skeleton",
+    },
+]
+
+
+def _proposal(distractors):
+    spec = build_chemistry_spec(
+        "alkane_combustion",
+        ["comb.methane"],
+        distractors=distractors,
+    )
+    return ChemistryTemplateContent(item=spec.item)
+
+
+def test_chemistry_cases_are_loaded_and_filtered_by_set():
+    version, natural = evaluation._cases_for("chemistry", "natural")
+    assert version == "chemistry-authoring-baseline-v1"
+    assert len(natural) == 6
+    assert {case["difficulty"] for case in natural} == {"easy", "medium", "hard"}
+    assert {case["set"] for case in natural} == {"natural"}
+
+    version, unsupported = evaluation._cases_for("chemistry", "unsupported")
+    assert version == "chemistry-authoring-baseline-v1"
+    assert [case["id"] for case in unsupported] == [
+        "ionic-half-equation",
+        "mole-mass-calculation",
+    ]
+
+    _, all_cases = evaluation._cases_for("chemistry", "all")
+    assert len(all_cases) == 8
+    assert {case["set"] for case in all_cases} == {"natural", "unsupported"}
+
+
+def test_chemistry_drill_cases_keep_declared_order_and_version():
+    version, cases = evaluation._drill_cases("chemistry")
+
+    assert version == "chemistry-authoring-correction-drill-v1"
+    assert [case["id"] for case in cases] == list(evaluation.CHEMISTRY_DRILL_CASE_IDS)
+
+
+def test_chemistry_domain_versions_report_prompt_and_rubric():
+    versions = evaluation._domain_versions("chemistry")
+    rubric = load_chemistry_difficulty_rubric()
+
+    assert versions["prompt_versions"] == ["chemistry-template-v1+response-v1"]
+    assert versions["rubric_versions"] == [
+        {
+            "rubric_id": rubric.rubric_id,
+            "version": rubric.version,
+            "sha256": rubric.sha256,
+            "assessment_conditions_version": rubric.assessment_conditions_version,
+            "reasoning_prompt_version": rubric.reasoning_prompt_version,
+            "decision_prompt_version": rubric.decision_prompt_version,
+        }
+    ]
+
+
+def test_chemistry_corruption_repeats_the_first_distractor():
+    proposal = _proposal(DISTRACTORS)
+
+    corrupted = evaluation._corrupt_proposal(proposal)
+
+    assert corrupted is not proposal
+    assert [recipe.kind for recipe in corrupted.item.distractors] == [
+        "perturb_coefficient",
+        "scale_balanced",
+        "perturb_coefficient",
+    ]
+    assert corrupted.item.distractors[0] == corrupted.item.distractors[-1]
+    assert [recipe.kind for recipe in proposal.item.distractors] == [
+        "perturb_coefficient",
+        "scale_balanced",
+        "skeleton_coefficients",
+    ]
+
+
+def test_chemistry_corruption_leaves_a_single_distractor_unchanged():
+    proposal = _proposal(DISTRACTORS[:1])
+
+    assert evaluation._corrupt_proposal(proposal) is proposal

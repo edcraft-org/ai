@@ -1,0 +1,65 @@
+{
+  "id": "equivalent-hydrate-dot-spelling",
+  "category": "equivalent",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The snapshot spells the hydrate with a full stop instead of a middle dot. Canonical comparison treats the two spellings as the same formula.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "hydrate_dehydration",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "hydrate.copper_sulfate"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "product:2",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "product:1",
+        "slot_b": "product:2",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  },
+  "catalogue_override": {
+    "catalogue_version": "chem-catalogue-2026.11-pilot.1",
+    "catalogue_sha256": "5ca5d707dc09e71c92982c9d091a869e98c000fe47655024472cf7c7bee32ae5",
+    "reactions": [
+      {
+        "id": "hydrate.copper_sulfate",
+        "family": "hydrate_dehydration",
+        "name": "copper sulfate dehydration",
+        "reactants": [
+          "CuSO4.5H2O"
+        ],
+        "products": [
+          "CuSO4",
+          "H2O"
+        ],
+        "source": "Standard school-chemistry reaction; citation pending owner review",
+        "variants": {}
+      }
+    ]
+  }
+}

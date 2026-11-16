@@ -1,0 +1,15 @@
+{
+  "id": "unsupported-isotope-carbon",
+  "category": "unsupported",
+  "expected": "reject",
+  "expected_code": "CHEM_FORMULA_ISOTOPE",
+  "note": "An isotope label is not an element-count formula, so carbon-13 is rejected.",
+  "equation": {
+    "reactants": [
+      "13C"
+    ],
+    "products": [
+      "C"
+    ]
+  }
+}

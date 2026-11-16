@@ -1,0 +1,45 @@
+{
+  "id": "correct-element-synthesis-equation",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Equation target over element_synthesis; every distractor is proved wrong for every declared reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "element_synthesis",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "synth.ammonia",
+          "synth.magnesium_oxide",
+          "synth.aluminium_oxide"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "skeleton_coefficients",
+        "misconception": "unbalanced_skeleton"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "product:1",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

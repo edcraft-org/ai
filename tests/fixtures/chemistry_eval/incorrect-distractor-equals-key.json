@@ -1,0 +1,34 @@
+{
+  "id": "incorrect-distractor-equals-key",
+  "category": "incorrect",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_CORRECT",
+  "note": "Swapping reactant:1 and product:1 leaves methane's key [1, 2, 1, 2] unchanged, so the distractor answers the question.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "alkane_combustion",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "comb.methane"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "reactant:1",
+        "slot_b": "product:1",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  }
+}

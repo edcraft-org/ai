@@ -17,6 +17,7 @@ metadata. CLI/server/worker boundaries construct dependencies and settings.
 | Deterministic math correctness and sampled qualification | `domains/math/math_correctness.py`, `domains/math/math_correctness_sampling.py`, `domains/math/engine/` |
 | Typed public summaries and worker adapter | `application/authoring_api.py` |
 | Code proposal, binding and finalization | `domains/code/code_domain.py`, schemas and candidate builder |
+| Chemistry balancing domain, checks and coverage | `domains/chemistry/`, `docs/chemistry-domain.md` |
 | Blinded difficulty payloads and rubric records | `domains/code/difficulty.py`, `domains/math/difficulty.py` |
 | Shared difficulty routing, verdict policy and evidence | `application/template_difficulty.py`, `application/difficulty_rubrics.py` |
 | Shared relevance and code-domain question review | `application/relevance.py`, `domains/code/code_relevance.py`, `domains/code/relevance.py` |

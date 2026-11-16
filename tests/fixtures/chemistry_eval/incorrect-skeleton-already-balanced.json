@@ -1,0 +1,32 @@
+{
+  "id": "incorrect-skeleton-already-balanced",
+  "category": "incorrect",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_CORRECT",
+  "note": "Hydrochloric acid and sodium hydroxide already balance with every coefficient equal to one, so the skeleton-coefficient distractor is the key.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "neutralisation",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "neutral.hcl_naoh"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "skeleton_coefficients",
+        "misconception": "unbalanced_skeleton"
+      }
+    ]
+  }
+}

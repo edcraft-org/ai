@@ -1,0 +1,46 @@
+{
+  "id": "correct-single-displacement-equation",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Equation target over single_displacement; every distractor is proved wrong for every declared reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "single_displacement",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "displace.iron_copper_sulfate",
+          "displace.aluminium_copper_sulfate"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "product:1",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:1",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

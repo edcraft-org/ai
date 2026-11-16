@@ -56,8 +56,9 @@ CASES = (
     ),
 )
 MATH_CASES_PATH = Path(__file__).with_name("math_authoring_cases.json")
+CHEMISTRY_CASES_PATH = Path(__file__).with_name("chemistry_authoring_cases.json")
 PREVIEW_SEEDS = (0, 1, 42)
-DOMAIN_CHOICES = ("code", "math")
+DOMAIN_CHOICES = ("code", "math", "chemistry")
 SET_CHOICES = ("natural", "unsupported", "all")
 MATH_DRILL_CASE_IDS = (
     "linear-equation",
@@ -65,6 +66,12 @@ MATH_DRILL_CASE_IDS = (
     "two-by-two-determinant",
 )
 MATH_DRILL_CASES_VERSION = "math-authoring-correction-drill-v1"
+CHEMISTRY_DRILL_CASE_IDS = (
+    "alkane-combustion-equation",
+    "element-synthesis-coefficient",
+    "metal-acid-coefficient",
+)
+CHEMISTRY_DRILL_CASES_VERSION = "chemistry-authoring-correction-drill-v1"
 
 
 class ObservedProvider:
@@ -105,13 +112,33 @@ def _corrupt_proposal(proposal):
 
     Code keeps the historical answer_expression suffix. A math proposal carries
     a typed answer recipe, so adding one to its first value makes the key wrong
-    while leaving the item family itself well formed.
+    while leaving the item family itself well formed. A chemistry proposal names
+    distractor recipes directly on its item, so one recipe is repeated.
     """
     if hasattr(proposal, "answer_expression"):
         return proposal.model_copy(
             update={"answer_expression": f"({proposal.answer_expression}) + 1"}
         )
+    item = getattr(proposal, "item", None)
+    if item is not None and hasattr(item, "distractors") and hasattr(item, "target"):
+        return _corrupt_chemistry_proposal(proposal)
     return _corrupt_math_proposal(proposal)
+
+
+def _corrupt_chemistry_proposal(proposal):
+    """Repeat the first distractor as the last one so the options check fails.
+
+    A single distractor stays unchanged, because there is nothing to collide
+    with and a chemistry item must keep at least one distractor.
+    """
+    item = proposal.item
+    distractors = list(item.distractors)
+    if len(distractors) < 2:
+        return proposal
+    distractors[-1] = distractors[0]
+    return proposal.model_copy(
+        update={"item": item.model_copy(update={"distractors": distractors})}
+    )
 
 
 def _corrupt_math_proposal(proposal):
@@ -149,31 +176,49 @@ def _corrupt_math_proposal(proposal):
     return proposal.model_copy(update={"item": item.model_copy(update={"body": body})})
 
 
-def load_math_cases():
-    """Read and validate the fixed mathematics prompt set once."""
-    payload = json.loads(MATH_CASES_PATH.read_text())
+def _load_cases(path, domain_label):
+    """Read and validate one fixed prompt set once."""
+    payload = json.loads(path.read_text())
     cases = payload.get("cases")
     if not isinstance(cases, list) or not cases:
-        raise ValueError("math cases must be a non-empty list")
+        raise ValueError(f"{domain_label} cases must be a non-empty list")
 
     seen = set()
     for case in cases:
         if set(case) != {"id", "set", "difficulty", "prompt"}:
-            raise ValueError("each math case needs id, set, difficulty and prompt")
+            raise ValueError(
+                f"each {domain_label} case needs id, set, difficulty and prompt"
+            )
         if case["id"] in seen:
-            raise ValueError(f"duplicate math case id {case['id']!r}")
+            raise ValueError(f"duplicate {domain_label} case id {case['id']!r}")
         if case["set"] not in {"natural", "unsupported"}:
-            raise ValueError(f"invalid math case set {case['set']!r}")
+            raise ValueError(f"invalid {domain_label} case set {case['set']!r}")
         if case["difficulty"] not in {"easy", "medium", "hard"}:
-            raise ValueError(f"invalid math difficulty {case['difficulty']!r}")
+            raise ValueError(
+                f"invalid {domain_label} difficulty {case['difficulty']!r}"
+            )
         seen.add(case["id"])
 
     return payload["version"], tuple(cases)
 
 
+def load_math_cases():
+    """Read and validate the fixed mathematics prompt set once."""
+    return _load_cases(MATH_CASES_PATH, "math")
+
+
+def load_chemistry_cases():
+    """Read and validate the fixed chemistry prompt set once."""
+    return _load_cases(CHEMISTRY_CASES_PATH, "chemistry")
+
+
 MATH_CASES_VERSION, MATH_CASES = load_math_cases()
 MATH_DRILL_CASES = tuple(
     case for case in MATH_CASES if case["id"] in MATH_DRILL_CASE_IDS
+)
+CHEMISTRY_CASES_VERSION, CHEMISTRY_CASES = load_chemistry_cases()
+CHEMISTRY_DRILL_CASES = tuple(
+    case for case in CHEMISTRY_CASES if case["id"] in CHEMISTRY_DRILL_CASE_IDS
 )
 
 
@@ -815,7 +860,7 @@ def summarize_records(
     }
     if domain == "math":
         summary["failure_causes"] = dict(sorted(failure_causes.items()))
-    if drill and domain == "math":
+    if drill and domain in {"math", "chemistry"}:
         summary["correction_drill"] = _correction_drill_summary(records)
     return summary
 
@@ -898,6 +943,8 @@ def _code_cases():
 def _cases_for(domain_name, set_name):
     if domain_name == "code":
         version, cases = CASES_VERSION, _code_cases()
+    elif domain_name == "chemistry":
+        version, cases = CHEMISTRY_CASES_VERSION, CHEMISTRY_CASES
     else:
         version, cases = MATH_CASES_VERSION, MATH_CASES
 
@@ -909,12 +956,39 @@ def _cases_for(domain_name, set_name):
 def _drill_cases(domain_name):
     if domain_name == "code":
         return CASES_VERSION, _code_cases()
+    if domain_name == "chemistry":
+        return CHEMISTRY_DRILL_CASES_VERSION, CHEMISTRY_DRILL_CASES
     return MATH_DRILL_CASES_VERSION, MATH_DRILL_CASES
 
 
 def _domain_versions(domain_name):
-    if domain_name != "math":
+    if domain_name == "code":
         return {"prompt_versions": [], "rubric_versions": []}
+
+    if domain_name == "chemistry":
+        from edcraft_validator.domains.chemistry.difficulty import (
+            load_chemistry_difficulty_rubric,
+        )
+        from edcraft_validator.domains.chemistry.prompt_builder import (
+            CHEMISTRY_TEMPLATE_PROMPT_VERSION,
+        )
+
+        rubric = load_chemistry_difficulty_rubric()
+        return {
+            "prompt_versions": [f"{CHEMISTRY_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "rubric_versions": [
+                {
+                    "rubric_id": rubric.rubric_id,
+                    "version": rubric.version,
+                    "sha256": rubric.sha256,
+                    "assessment_conditions_version": (
+                        rubric.assessment_conditions_version
+                    ),
+                    "reasoning_prompt_version": rubric.reasoning_prompt_version,
+                    "decision_prompt_version": rubric.decision_prompt_version,
+                }
+            ],
+        }
 
     from edcraft_validator.domains.math.difficulty import (
         load_math_difficulty_rubric,
@@ -1003,12 +1077,12 @@ def main():
         choices=SET_CHOICES,
         default="all",
         dest="case_set",
-        help="math prompt set (code has only natural cases)",
+        help="prompt set for maths and chemistry (code has only natural cases)",
     )
     parser.add_argument(
         "--jobs",
         type=int,
-        help="total authoring jobs (default: five for code, the selected set for math)",
+        help="total jobs (default: five for code, the selected set otherwise)",
     )
     parser.add_argument(
         "--correction-drill",
@@ -1199,7 +1273,7 @@ def main():
                 record["failure_causes_by_attempt"] = _attempt_failure_causes(
                     authoring_result
                 )
-            if args.correction_drill and args.domain == "math":
+            if args.correction_drill and args.domain in {"math", "chemistry"}:
                 detected, corrected = _correction_outcome(authoring_result)
                 record["error_detected"] = detected
                 record["error_corrected"] = corrected

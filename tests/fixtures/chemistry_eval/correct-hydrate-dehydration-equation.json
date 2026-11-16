@@ -1,0 +1,46 @@
+{
+  "id": "correct-hydrate-dehydration-equation",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Equation target over hydrate_dehydration; every distractor is proved wrong for every declared reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "hydrate_dehydration",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "hydrate.copper_sulfate",
+          "hydrate.calcium_sulfate"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "product:2",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "product:1",
+        "slot_b": "product:2",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "correct-neutralisation-equation",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Equation target over neutralisation; every distractor is proved wrong for every declared reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "neutralisation",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "neutral.h2so4_naoh",
+          "neutral.h3po4_koh"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "lead_in": null,
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:2",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "reactant:1",
+        "slot_b": "reactant:2",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  }
+}
