@@ -146,7 +146,7 @@ def _corrupt_biology_proposal(proposal):
         answer = "0" if key not in {"0", "0/1"} else "1"
     else:
         answer = _increment_first_ratio_count(first.answer)
-        if answer is None or answer == key:
+        if answer is None:
             return proposal
     if answer == key:
         return proposal
