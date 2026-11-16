@@ -340,7 +340,7 @@
         }
       },
       "instance": {
-        "question": "The equation C8H18 + O2 \u2192 CO2 + H2O is balanced using the smallest whole-number coefficients. What is the coefficient of O2?",
+        "question": "When the equation C8H18 + O2 \u2192 CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?",
         "options": [
           {
             "id": "A",
@@ -703,7 +703,7 @@
         }
       },
       "instance": {
-        "question": "The equation C3H7OH + O2 \u2192 CO2 + H2O is balanced using the smallest whole-number coefficients. What is the coefficient of O2?",
+        "question": "When the equation C3H7OH + O2 \u2192 CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?",
         "options": [
           {
             "id": "A",
@@ -937,7 +937,7 @@
         }
       },
       "instance": {
-        "question": "The equation Mg + O2 \u2192 MgO is balanced using the smallest whole-number coefficients. What is the coefficient of O2?",
+        "question": "When the equation Mg + O2 \u2192 MgO is balanced using the smallest whole-number coefficients, what is the coefficient of O2?",
         "options": [
           {
             "id": "A",
@@ -1780,7 +1780,7 @@
         }
       },
       "instance": {
-        "question": "The equation Na2CO3\u00b710H2O \u2192 Na2CO3 + H2O is balanced using the smallest whole-number coefficients. What is the coefficient of H2O?",
+        "question": "When the equation Na2CO3\u00b710H2O \u2192 Na2CO3 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of H2O?",
         "options": [
           {
             "id": "A",
@@ -2512,7 +2512,7 @@
         }
       },
       "instance": {
-        "question": "The equation Zn + HCl \u2192 ZnCl2 + H2 is balanced using the smallest whole-number coefficients. What is the coefficient of Zn?",
+        "question": "When the equation Zn + HCl \u2192 ZnCl2 + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Zn?",
         "options": [
           {
             "id": "A",
@@ -2858,7 +2858,7 @@
         }
       },
       "instance": {
-        "question": "The equation Na + H2O \u2192 NaOH + H2 is balanced using the smallest whole-number coefficients. What is the coefficient of Na?",
+        "question": "When the equation Na + H2O \u2192 NaOH + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Na?",
         "options": [
           {
             "id": "A",

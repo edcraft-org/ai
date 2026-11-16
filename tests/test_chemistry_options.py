@@ -400,8 +400,8 @@ def test_coefficient_stem_names_the_asked_species() -> None:
     stem = render_stem(coefficient_item_spec(), reaction, "reactant:2")
 
     assert stem == (
-        "The equation CH4 + O2 \u2192 CO2 + H2O is balanced using the smallest "
-        "whole-number coefficients. What is the coefficient of O2?"
+        "When the equation CH4 + O2 \u2192 CO2 + H2O is balanced using the smallest "
+        "whole-number coefficients, what is the coefficient of O2?"
     )
 
 

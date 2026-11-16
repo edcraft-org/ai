@@ -67,7 +67,7 @@ Family: `alkane_combustion`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** The equation C8H18 + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients. What is the coefficient of O2?
+**Question.** When the equation C8H18 + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
 
 - A. 25 (correct)
 - B. 26
@@ -150,7 +150,7 @@ Family: `alcohol_combustion`
 Target kind: `coefficient`  
 Split: `held_out`
 
-**Question.** The equation C3H7OH + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients. What is the coefficient of O2?
+**Question.** When the equation C3H7OH + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
 
 - A. 9 (correct)
 - B. 10
@@ -206,7 +206,7 @@ Family: `element_synthesis`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** The equation Mg + O2 → MgO is balanced using the smallest whole-number coefficients. What is the coefficient of O2?
+**Question.** When the equation Mg + O2 → MgO is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
 
 - A. 1 (correct)
 - B. 2
@@ -401,7 +401,7 @@ Family: `hydrate_dehydration`
 Target kind: `coefficient`  
 Split: `held_out`
 
-**Question.** The equation Na2CO3·10H2O → Na2CO3 + H2O is balanced using the smallest whole-number coefficients. What is the coefficient of H2O?
+**Question.** When the equation Na2CO3·10H2O → Na2CO3 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of H2O?
 
 - A. 11
 - B. 10 (correct)
@@ -569,7 +569,7 @@ Family: `metal_acid`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** The equation Zn + HCl → ZnCl2 + H2 is balanced using the smallest whole-number coefficients. What is the coefficient of Zn?
+**Question.** When the equation Zn + HCl → ZnCl2 + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Zn?
 
 - A. 2
 - B. 3
@@ -652,7 +652,7 @@ Family: `single_displacement`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** The equation Na + H2O → NaOH + H2 is balanced using the smallest whole-number coefficients. What is the coefficient of Na?
+**Question.** When the equation Na + H2O → NaOH + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Na?
 
 - A. 3
 - B. 1

@@ -145,3 +145,107 @@ def test_lead_in_still_rejects_formula_words(word: str) -> None:
         ChemistryTemplateContent.model_validate(
             {"item": _methane_item(f"Consider the {word} reaction.")}
         )
+
+
+# Round 2, A3: the coefficient stem must not call the skeleton balanced.
+
+
+def test_coefficient_stem_does_not_call_the_skeleton_balanced() -> None:
+    from edcraft_validator.domains.chemistry.chemistry_schemas import ChemistryItemSpec
+    from edcraft_validator.domains.chemistry.options import render_stem
+
+    item = ChemistryItemSpec.model_validate(
+        {
+            **_methane_item(None),
+            "parameters": [
+                {"name": "reaction", "values": ["comb.methane"]},
+                {"name": "species", "values": ["reactant:2"]},
+            ],
+            "target": {"kind": "coefficient"},
+            "distractors": [{**PERTURB, "slot": "asked"}],
+        }
+    )
+    reaction = ReactionSnapshot.model_validate(snapshot_entry("comb.methane"))
+
+    stem = render_stem(item, reaction, "reactant:2")
+
+    assert not stem.startswith("The equation")
+    assert stem.startswith("When the equation CH4 + O2 → CO2 + H2O is balanced")
+
+
+# Round 2, A4: options are identified by composition, not spelling.
+
+
+def test_option_key_treats_respelt_formulas_as_the_same_option() -> None:
+    from edcraft_validator.domains.chemistry.options import OptionValue, option_key
+
+    plain = OptionValue(
+        verdict="wrong",
+        coefficients=(1, 4, 1, 2),
+        reactants=("CH4", "O"),
+        products=("CO2", "H2O"),
+    )
+    respelt = OptionValue(
+        verdict="wrong",
+        coefficients=(1, 4, 1, 2),
+        reactants=("CH4", "(O)"),
+        products=("CO2", "H2O"),
+    )
+
+    assert option_key(plain) == option_key(respelt)
+
+
+# Round 2, A5: JSON booleans are not integers.
+
+
+@pytest.mark.parametrize(
+    "recipe",
+    [
+        {**PERTURB, "delta": True},
+        {**SCALE, "factor": True},
+    ],
+)
+def test_recipe_integers_reject_booleans(recipe: dict[str, Any]) -> None:
+    item = {**_methane_item(None), "distractors": [recipe]}
+    with pytest.raises(ValidationError):
+        ChemistryTemplateContent.model_validate({"item": item})
+
+
+# Round 2, A6: oversized snapshots are refused at the boundary.
+
+
+def test_snapshot_metadata_is_bounded() -> None:
+    entry = snapshot_entry("comb.methane")
+    entry["source"] = "x" * 100_000
+    with pytest.raises(ValidationError):
+        ReactionSnapshot.model_validate(entry)
+
+
+def test_tool_reports_a_transport_failure_as_evidence(monkeypatch) -> None:
+    from edcraft_validator.mcp import chemistry_tools
+
+    def too_large(payload, *, timeout_seconds):
+        raise ValueError("chemistry validation payload exceeds the limit")
+
+    monkeypatch.setattr(chemistry_tools, "run_isolated", too_large)
+    spec = build_chemistry_spec(
+        "alkane_combustion", ["comb.methane"], distractors=[PERTURB]
+    )
+
+    evidence = chemistry_tools.verify_balance(
+        chemistry_tools.ChemistryToolRequest(template=spec)
+    )
+
+    assert evidence.status == "error"
+    assert evidence.findings[0].code == "VALIDATION_WORKER_ERROR"
+
+
+# Round 2, B1: the reaction class "double displacement" is ordinary context.
+
+
+def test_lead_in_accepts_double_displacement() -> None:
+    content = ChemistryTemplateContent.model_validate(
+        {"item": _methane_item("Consider this double displacement reaction.")}
+    )
+
+    assert content.item.lead_in == "Consider this double displacement reaction."

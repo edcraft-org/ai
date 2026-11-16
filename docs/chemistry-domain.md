@@ -138,9 +138,10 @@ sound only when it is well formed, wrong and distinct:
 - `CHEM_DISTRACTOR_UNUSABLE` means the recipe cannot produce a valid option, for
   example a coefficient of zero or one above 99.
 
-Duplicates are detected after canonicalising formulas and reducing coefficient
-vectors, so two recipes that look different but yield the same option still
-collide. A `swap_species` option is balanced again for the changed skeleton, so a
+Duplicates are detected by comparing each option's coefficients and the parsed
+composition of every species, so two recipes that look different but yield the
+same option still collide, and a respelling such as `(O)` for `O` cannot make one
+equation look like two choices. A `swap_species` option is balanced again for the changed skeleton, so a
 variant that happens to preserve the key is rejected rather than accepted as a
 wrong choice. A species change is judged by element composition, not spelling,
 and every variant must change the composition of its slot. A respelling such as
@@ -159,8 +160,14 @@ in the domain and is never proved, so a lexical guard rejects digits, chemical
 notation, words that parse as formulas (`CO`, `NaCl`), number words and words
 about coefficients, ratios or answers (`three`, `twice`, `coefficient`,
 `largest`, `correct`). Ordinary acronyms such as `GCSE` stay allowed because
-they do not parse as formulas. The guard is lexical, so a misleading sentence
-without those words can still pass. Relevance review is the remaining check.
+they do not parse as formulas, but an acronym that does parse, such as `IB`
+(iodine and boron), is still refused. The guard is lexical, so a misleading
+sentence without those words, such as "Select the unbalanced equation.", can
+still pass. Relevance review is the remaining check.
+
+The coefficient stem reads "When the equation ... is balanced using the smallest
+whole-number coefficients, what is the coefficient of X?", so it never claims
+that the displayed skeleton is already balanced.
 
 ## Coverage
 

@@ -18,6 +18,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_CHECKING_MODE,
     CHEMISTRY_FORMAT_VERSION,
     CHEMISTRY_VALIDATOR_VERSION,
+    MAX_FORMULA_LENGTH,
     MAX_LEAD_IN_LENGTH,
     MAX_REACTIONS,
     MAX_SPECIES,
@@ -31,12 +32,13 @@ from edcraft_validator.validation.property_summary import PropertyCheckSummary
 ChemistryTemplateRequest = TemplateRequest
 
 Slot = Annotated[str, Field(pattern=SLOT_PATTERN)]
+Formula = Annotated[str, Field(min_length=1, max_length=MAX_FORMULA_LENGTH)]
 _SHARED_HEX_PATTERN = r"^[0-9a-f]{64}$"
 _FORBIDDEN_LEAD_IN_CHARACTERS = frozenset("()[]{}+=<>^_*·→⇌")
 _NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve "
     "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty "
-    "hundred once twice thrice double triple half halve"
+    "hundred once twice thrice triple half halve"
 )
 _CLAIM_WORDS = (
     "coefficient coefficients ratio ratios smallest largest greatest least "
@@ -106,6 +108,14 @@ class PerturbCoefficient(_Distractor):
     slot: Slot | Literal["asked"]
     delta: Literal[-2, -1, 1, 2]
     misconception: Literal["unbalanced_element"]
+
+    @field_validator("delta", mode="before")
+    @classmethod
+    def reject_boolean_delta(cls, value: object) -> object:
+        # Literal accepts True as 1, so JSON booleans are refused explicitly.
+        if isinstance(value, bool):
+            raise ValueError("delta must be an integer, not a boolean")
+        return value
 
 
 class ScaleBalanced(_Distractor):
@@ -329,15 +339,19 @@ def _looks_like_formula(word: str) -> bool:
 
 
 class ReactionSnapshot(_Record):
-    """A catalogue reaction copied into a template or artifact."""
+    """A catalogue reaction copied into a template or artifact.
 
-    id: str = Field(min_length=1)
-    family: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    reactants: list[str] = Field(min_length=1)
-    products: list[str] = Field(min_length=1)
-    source: str = Field(min_length=1)
-    variants: dict[str, SpeciesVariant] = Field(default_factory=dict)
+    Sizes are limited at the boundary so an oversized snapshot is refused as
+    invalid input instead of failing later in the isolated worker.
+    """
+
+    id: str = Field(min_length=1, max_length=64)
+    family: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=120)
+    reactants: list[Formula] = Field(min_length=1, max_length=MAX_SPECIES)
+    products: list[Formula] = Field(min_length=1, max_length=MAX_SPECIES)
+    source: str = Field(min_length=1, max_length=300)
+    variants: dict[str, SpeciesVariant] = Field(default_factory=dict, max_length=8)
 
     @model_validator(mode="after")
     def require_usable_variants(self) -> ReactionSnapshot:
@@ -348,9 +362,9 @@ class ReactionSnapshot(_Record):
 class CatalogueSnapshot(_Record):
     """The validated formula data a checked template embeds."""
 
-    catalogue_version: str = Field(min_length=1)
+    catalogue_version: str = Field(min_length=1, max_length=64)
     catalogue_sha256: str = Field(pattern=_SHARED_HEX_PATTERN)
-    reactions: list[ReactionSnapshot] = Field(min_length=1)
+    reactions: list[ReactionSnapshot] = Field(min_length=1, max_length=MAX_REACTIONS)
 
 
 class ChemistryTemplateSpec(_Record):

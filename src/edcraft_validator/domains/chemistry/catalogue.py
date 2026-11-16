@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from edcraft_validator.domains.chemistry.balance import balance_equation
 from edcraft_validator.domains.chemistry.chemistry_types import (
+    MAX_FORMULA_LENGTH,
     MAX_REACTIONS,
     MAX_SPECIES,
 )
@@ -30,7 +31,7 @@ class SpeciesVariant(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     slot: str = Field(pattern=SLOT_PATTERN)
-    formula: str = Field(min_length=1)
+    formula: str = Field(min_length=1, max_length=MAX_FORMULA_LENGTH)
 
 
 class FamilyEntry(BaseModel):

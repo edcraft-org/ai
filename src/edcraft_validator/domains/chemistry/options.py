@@ -129,10 +129,18 @@ def option_key(option: OptionValue) -> OptionKey | None:
         return option.value
     if option.coefficients is None:
         return None
+    # Identify species by composition so a respelling such as ``(O)`` for ``O``
+    # cannot make two choices that state the same equation look distinct.
     formulas = [*option.reactants, *option.products]
     return tuple(
-        (coefficient, canonical_formula(formula))
+        (coefficient, _composition_key(formula))
         for coefficient, formula in zip(option.coefficients, formulas, strict=True)
+    )
+
+
+def _composition_key(formula: str) -> str:
+    return ",".join(
+        f"{element}{count}" for element, count in parse_formula(formula).items()
     )
 
 
@@ -200,8 +208,8 @@ def render_stem(
         raise ValueError("a coefficient target requires an asked slot")
     formula = canonical_formula(_formula_for_slot(reaction, asked_slot))
     return (
-        f"{lead_in}The equation {skeleton} is balanced using the smallest "
-        f"whole-number coefficients. What is the coefficient of {formula}?"
+        f"{lead_in}When the equation {skeleton} is balanced using the smallest "
+        f"whole-number coefficients, what is the coefficient of {formula}?"
     )
 
 

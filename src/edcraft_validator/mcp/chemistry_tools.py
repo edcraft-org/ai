@@ -142,7 +142,8 @@ def _verify(
             f"validation exceeded {request.timeout_seconds:g}s",
             started,
         )
-    except ValidationWorkerError as error:
+    except (ValidationWorkerError, ValueError) as error:
+        # The transport raises ValueError for an oversized payload.
         return _validation_error(
             name,
             "VALIDATION_WORKER_ERROR",
