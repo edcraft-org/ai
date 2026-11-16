@@ -19,8 +19,10 @@ from edcraft_validator.domains.physics.physics_schemas import (
 )
 from edcraft_validator.domains.physics.quantities import (
     DISPLAY_UNITS,
+    OPPOSITE_SIDE,
     QUANTITY_DIMENSIONS,
     QUANTITY_UNITS,
+    TARGET_QUANTITIES,
     Dimension,
     dimension_name,
     parse_decimal,
@@ -38,13 +40,6 @@ DISTRACTOR_NOT_EXACT = "DISTRACTOR_NOT_EXACT"
 DISTRACTOR_NOT_PHYSICAL = "DISTRACTOR_NOT_PHYSICAL"
 
 _SIGNS: dict[str, int] = {"positive": 1, "negative": -1}
-_OPPOSITE: dict[str, str] = {"right": "left", "left": "right"}
-_TARGET_QUANTITIES: dict[str, str] = {
-    "acceleration": "acceleration",
-    "net_force": "force",
-    "mass": "mass",
-    "missing_force": "force",
-}
 _RULES: dict[str, str] = {
     "acceleration": "a = F_net / m",
     "net_force": "F_net = m a",
@@ -197,7 +192,7 @@ def check_key(spec: PhysicsTemplateSpec, combination: dict[str, str]) -> Fractio
 
     value, dimension = _contextual_recipe(spec.body.answer_recipe, spec, values, prefix)
     body = spec.body
-    expected = QUANTITY_DIMENSIONS[_TARGET_QUANTITIES[body.target]]
+    expected = QUANTITY_DIMENSIONS[TARGET_QUANTITIES[body.target]]
     if dimension != expected:
         raise PhysicsCheckError(
             PHYSICS_DIMENSION_MISMATCH,
@@ -231,9 +226,9 @@ def check_options(
     target = body.target
     decimals = body.display.decimals
     form = body.answer_form
-    unit = QUANTITY_UNITS[_TARGET_QUANTITIES[target]]
+    unit = QUANTITY_UNITS[TARGET_QUANTITIES[target]]
     axis_positive = spec.axis.positive
-    expected = QUANTITY_DIMENSIONS[_TARGET_QUANTITIES[target]]
+    expected = QUANTITY_DIMENSIONS[TARGET_QUANTITIES[target]]
 
     key_text = None
     if is_exact(canonical, decimals):
@@ -325,7 +320,7 @@ def render_answer(
     if form == "magnitude_and_direction":
         if value == 0:
             return f"{number} {display}"
-        direction = axis_positive if value > 0 else _OPPOSITE[axis_positive]
+        direction = axis_positive if value > 0 else OPPOSITE_SIDE[axis_positive]
         magnitude = _format_number(abs(value), decimals)
         return f"{magnitude} {display} to the {direction}"
     if form == "magnitude":

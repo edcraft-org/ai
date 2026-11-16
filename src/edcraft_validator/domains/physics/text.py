@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 
 from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateSpec
-from edcraft_validator.domains.physics.quantities import DISPLAY_UNITS
+from edcraft_validator.domains.physics.quantities import DISPLAY_UNITS, OPPOSITE_SIDE
 
 PLACEHOLDER_MISSING = "PLACEHOLDER_MISSING"
 PLACEHOLDER_REPEATED = "PLACEHOLDER_REPEATED"
@@ -100,7 +100,6 @@ _ANSWER_INSTRUCTION_WORDS = frozenset(
         "positive", "negative", "sign", "signed", "unsigned", "absolute",
     }
 )  # fmt: skip
-_OPPOSITE: dict[str, str] = {"right": "left", "left": "right"}
 
 
 def placeholders(text: str) -> list[str]:
@@ -417,7 +416,7 @@ def _force_text(
 def _direction(direction: str, axis_positive: str) -> str:
     if direction == "positive":
         return axis_positive
-    return _OPPOSITE[axis_positive]
+    return OPPOSITE_SIDE[axis_positive]
 
 
 def _value(combination: dict[str, str], name: str) -> str:

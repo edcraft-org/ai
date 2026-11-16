@@ -22,19 +22,13 @@ from edcraft_validator.domains.physics.physics_schemas import (
 )
 from edcraft_validator.domains.physics.quantities import (
     QUANTITY_UNITS,
+    TARGET_QUANTITIES,
     parse_decimal,
 )
 
 # A large declared domain is sampled rather than swept, so one seed tries at
 # most this many combinations before giving up.
 MAX_GENERATION_TRIES = 256
-
-_TARGET_QUANTITIES: dict[str, str] = {
-    "acceleration": "acceleration",
-    "net_force": "force",
-    "mass": "mass",
-    "missing_force": "force",
-}
 
 
 def generate_physics_question(
@@ -91,7 +85,7 @@ def _build_instance(
         )
 
     body = spec.body
-    quantity = _TARGET_QUANTITIES[body.target]
+    quantity = TARGET_QUANTITIES[body.target]
     unit = cast(Unit, QUANTITY_UNITS[quantity])
     values = correctness.parameter_values(spec, combination)
     axis_positive = spec.axis.positive

@@ -26,6 +26,17 @@ QUANTITY_UNITS: dict[str, str] = {
     "acceleration": "m/s^2",
 }
 
+# The quantity each target asks for.
+TARGET_QUANTITIES: dict[str, str] = {
+    "acceleration": "acceleration",
+    "net_force": "force",
+    "mass": "mass",
+    "missing_force": "force",
+}
+
+# The side opposite each named axis direction.
+OPPOSITE_SIDE: dict[str, str] = {"right": "left", "left": "right"}
+
 # Learner-facing unit text. The caret form above stays in data and messages.
 DISPLAY_UNITS: dict[str, str] = {
     "kg": "kg",

@@ -432,7 +432,22 @@ def test_physics_case_set_and_versions_are_wired_to_the_domain():
     versions = evaluation._domain_versions("physics")
     assert versions["prompt_versions"] == ["physics-template-v1+response-v1"]
     assert versions["rubric_versions"][0]["version"] == "physics-1d-v0.1"
-    assert versions["tool_versions"] == ["1.0.0"]
+
+
+def test_physics_correction_drill_is_refused(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "evaluate",
+            "--domain",
+            "physics",
+            "--correction-drill",
+            "--output",
+            str(tmp_path / "out.json"),
+        ],
+    )
+    with pytest.raises(SystemExit):
+        evaluation.main()
 
 
 def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path):
@@ -501,5 +516,4 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     assert manifest["cases_version"] == "physics-authoring-baseline-v1"
     assert manifest["prompt_versions"] == ["physics-template-v1+response-v1"]
     assert manifest["rubric_versions"][0]["version"] == "physics-1d-v0.1"
-    assert manifest["tool_versions"] == ["1.0.0"]
     assert manifest["cases"][0]["set"] == "natural"

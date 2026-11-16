@@ -30,6 +30,7 @@ from edcraft_validator.domains.physics.physics_types import (
 from edcraft_validator.domains.physics.quantities import (
     QUANTITY_DIMENSIONS,
     QUANTITY_UNITS,
+    TARGET_QUANTITIES,
     parse_decimal,
 )
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
@@ -39,12 +40,6 @@ from edcraft_validator.validation.property_checks import (
 )
 from edcraft_validator.validation.validation_contracts import ValidationFailure
 
-_TARGET_QUANTITIES: dict[str, str] = {
-    "acceleration": "acceleration",
-    "net_force": "force",
-    "mass": "mass",
-    "missing_force": "force",
-}
 _MAX_FINDINGS = 20
 
 
@@ -248,7 +243,7 @@ def _details(
     kind: str,
     options: list[dict[str, object]] | None,
 ) -> dict[str, Any]:
-    quantity = _TARGET_QUANTITIES[template.body.target]
+    quantity = TARGET_QUANTITIES[template.body.target]
     details: dict[str, Any] = {
         **run.details(),
         "target": template.body.target,

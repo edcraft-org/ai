@@ -331,3 +331,18 @@ def test_generation_raises_when_no_combination_is_usable() -> None:
 
     with pytest.raises(ValueError, match="Could not produce a usable question"):
         generate_physics_question(artifact, 0)
+
+
+def test_generation_opens_no_socket(monkeypatch) -> None:
+    import socket
+
+    def refuse(*args, **kwargs):
+        pytest.fail("Physics question generation must not open a network socket")
+
+    monkeypatch.setattr(socket, "socket", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    validated = make_validated()
+
+    for seed in range(5):
+        question = generate_physics_question(validated, seed)
+        assert question.answer == question.choices[question.correct_index]

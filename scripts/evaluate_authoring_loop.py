@@ -150,26 +150,31 @@ def _corrupt_math_proposal(proposal):
     return proposal.model_copy(update={"item": item.model_copy(update={"body": body})})
 
 
-def load_math_cases():
-    """Read and validate the fixed mathematics prompt set once."""
-    payload = json.loads(MATH_CASES_PATH.read_text())
+def load_cases(path, label):
+    """Read and validate a fixed prompt set once."""
+    payload = json.loads(path.read_text())
     cases = payload.get("cases")
     if not isinstance(cases, list) or not cases:
-        raise ValueError("math cases must be a non-empty list")
+        raise ValueError(f"{label} cases must be a non-empty list")
 
     seen = set()
     for case in cases:
         if set(case) != {"id", "set", "difficulty", "prompt"}:
-            raise ValueError("each math case needs id, set, difficulty and prompt")
+            raise ValueError(f"each {label} case needs id, set, difficulty and prompt")
         if case["id"] in seen:
-            raise ValueError(f"duplicate math case id {case['id']!r}")
+            raise ValueError(f"duplicate {label} case id {case['id']!r}")
         if case["set"] not in {"natural", "unsupported"}:
-            raise ValueError(f"invalid math case set {case['set']!r}")
+            raise ValueError(f"invalid {label} case set {case['set']!r}")
         if case["difficulty"] not in {"easy", "medium", "hard"}:
-            raise ValueError(f"invalid math difficulty {case['difficulty']!r}")
+            raise ValueError(f"invalid {label} difficulty {case['difficulty']!r}")
         seen.add(case["id"])
 
     return payload["version"], tuple(cases)
+
+
+def load_math_cases():
+    """Read and validate the fixed mathematics prompt set once."""
+    return load_cases(MATH_CASES_PATH, "math")
 
 
 MATH_CASES_VERSION, MATH_CASES = load_math_cases()
@@ -180,24 +185,7 @@ MATH_DRILL_CASES = tuple(
 
 def load_physics_cases():
     """Read and validate the fixed physics prompt set once."""
-    payload = json.loads(PHYSICS_CASES_PATH.read_text())
-    cases = payload.get("cases")
-    if not isinstance(cases, list) or not cases:
-        raise ValueError("physics cases must be a non-empty list")
-
-    seen = set()
-    for case in cases:
-        if set(case) != {"id", "set", "difficulty", "prompt"}:
-            raise ValueError("each physics case needs id, set, difficulty and prompt")
-        if case["id"] in seen:
-            raise ValueError(f"duplicate physics case id {case['id']!r}")
-        if case["set"] not in {"natural", "unsupported"}:
-            raise ValueError(f"invalid physics case set {case['set']!r}")
-        if case["difficulty"] not in {"easy", "medium", "hard"}:
-            raise ValueError(f"invalid physics difficulty {case['difficulty']!r}")
-        seen.add(case["id"])
-
-    return payload["version"], tuple(cases)
+    return load_cases(PHYSICS_CASES_PATH, "physics")
 
 
 PHYSICS_CASES_VERSION, PHYSICS_CASES = load_physics_cases()
@@ -958,9 +946,6 @@ def _domain_versions(domain_name):
         from edcraft_validator.domains.physics.difficulty import (
             load_physics_difficulty_rubric,
         )
-        from edcraft_validator.domains.physics.physics_types import (
-            PHYSICS_TOOL_VERSION,
-        )
         from edcraft_validator.domains.physics.prompt_builder import (
             PHYSICS_TEMPLATE_PROMPT_VERSION,
         )
@@ -969,7 +954,6 @@ def _domain_versions(domain_name):
         return {
             "prompt_versions": [f"{PHYSICS_TEMPLATE_PROMPT_VERSION}+response-v1"],
             "rubric_versions": [_rubric_record(rubric)],
-            "tool_versions": [PHYSICS_TOOL_VERSION],
         }
     return {"prompt_versions": [], "rubric_versions": []}
 
@@ -1066,6 +1050,8 @@ def main():
     if args.env_file:
         load_dotenv(args.env_file)
 
+    if args.correction_drill and args.domain == "physics":
+        parser.error("--correction-drill has no physics cases yet")
     if args.correction_drill:
         cases_version, cases = _drill_cases(args.domain)
     else:
