@@ -1,0 +1,241 @@
+"""Build physics-domain prompts and the structured LLM request."""
+
+from __future__ import annotations
+
+from edcraft_validator.domains.physics.physics_schemas import (
+    PhysicsTemplateContent,
+    PhysicsTemplateRequest,
+)
+from edcraft_validator.domains.physics.physics_types import (
+    MAX_DISTRACTORS,
+    MIN_DISTRACTORS,
+)
+from edcraft_validator.llm.llm_contracts import (
+    PlannedGenerationResponse,
+    StructuredGenerationRequest,
+)
+
+PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v1"
+
+PHYSICS_WORKED_EXAMPLE = """\
+{
+  "item": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {"orientation": "horizontal", "positive": "right"},
+    "parameters": [
+      {"name": "m", "quantity": "mass", "unit": "kg", "values": ["2", "4", "5", "8"]},
+      {"name": "F1", "quantity": "force", "unit": "N", "values": ["20", "30", "40"]},
+      {"name": "F2", "quantity": "force", "unit": "N", "values": ["5", "10", "15"]}
+    ],
+    "body": {
+      "target": "acceleration",
+      "mass": "m",
+      "forces": [
+        {"param": "F1", "direction": "positive", "label": "push"},
+        {"param": "F2", "direction": "negative", "label": "friction"}
+      ],
+      "text": "Two forces act on a {m} box: {F1} and {F2}.",
+      "answer_form": "magnitude_and_direction",
+      "display": {"decimals": 3},
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {"op": "sub", "args": [{"param": "F1"}, {"param": "F2"}]},
+          {"param": "m"}
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {"op": "add", "args": [{"param": "F1"}, {"param": "F2"}]},
+              {"param": "m"}
+            ]
+          },
+          "misconception": "added_opposing_forces",
+          "explanation": "Adds the friction force instead of subtracting it."
+        },
+        {
+          "recipe": {"op": "div", "args": [{"param": "F1"}, {"param": "m"}]},
+          "misconception": "ignored_opposing_force",
+          "explanation": "Ignores the friction force."
+        },
+        {
+          "recipe": {"op": "mul", "args": [{"param": "m"}, {"param": "F1"}]},
+          "misconception": "multiplied_instead_of_divided",
+          "explanation": "Multiplies by the mass instead of dividing by it."
+        },
+        {
+          "recipe": {
+            "op": "neg",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {"op": "sub", "args": [{"param": "F1"}, {"param": "F2"}]},
+                  {"param": "m"}
+                ]
+              }
+            ]
+          },
+          "misconception": "direction_sign_error",
+          "explanation": "Points the acceleration the wrong way."
+        }
+      ]
+    }
+  }
+}"""
+
+PHYSICS_TEMPLATE_SYSTEM_PROMPT = (
+    """\
+Generate one reusable physics multiple-choice template and recommend its fixed
+validation checks in the same structured response. Do not generate one concrete
+question. The local application derives identity, difficulty and question type;
+you author the reusable task and its wrong choices.
+
+Return one item family in the `item` field as `{"item": {...}}`.
+
+SCOPE
+- One object of constant positive mass on one horizontal axis, with F_net = m a
+  and SI units only: kg for mass, N for force, m/s^2 for acceleration. Do not
+  use weight, gravity, vertical motion, friction coefficients, angles or unit
+  conversion.
+- `item.topic` is a stable dotted identifier such as `school.newton_second_law`.
+- `item.axis` is always {"orientation": "horizontal", "positive": "right"} or
+  the same with "left". Every direction below is "positive" or "negative"
+  relative to that axis.
+
+PARAMETERS
+- `item.parameters` declares one to six parameters. Every value is a
+  non-negative magnitude string with at most three decimal places and no sign,
+  exponent or leading zeros, for example "2" or "1.5". A mass must satisfy
+  0 < v <= 1000; a force 0 <= v <= 10000; an acceleration 0 <= v <= 1000.
+- Give each parameter a broad value list of up to 16 values so the family yields
+  distinct questions. Validation samples the family and always checks the lowest
+  and highest value of every parameter, so a breaking extreme is a real defect.
+- `unit` must match the quantity: kg, N or m/s^2.
+
+ROLES
+Every declared parameter fills exactly one role, and every role names a declared
+parameter of the matching quantity. A parameter must not be unused or used
+twice. The body sets these roles per target (R required, - forbidden):
+
+| target | mass | net_force | forces | acceleration | unknown_force |
+|---|---|---|---|---|---|
+| acceleration | R | one of net_force/forces | one of | - | - |
+| net_force | R | - | - | R | - |
+| mass | - | one of net_force/forces | one of | R | - |
+| missing_force | R | - | R | R | R |
+
+`forces` has one to three `{"param", "direction", "label"}` entries. Force
+labels, including `unknown_force.label`, are distinct lowercase words such as
+"push", "friction" or "air resistance".
+
+STEM TEXT
+- `body.text` is learner-facing prose with exactly one `{name}` placeholder for
+  every declared parameter. It allows no other braces, no digit outside a
+  placeholder and no question mark, because the application appends the
+  assumptions and the question sentence itself. A placeholder shows the value
+  with its role: a force or acceleration reads "30 N to the right" or
+  "3 m/s² to the left", and a mass reads "2 kg".
+- For `missing_force`, the stem names the unknown force by its label and side,
+  without any value, so the question sentence refers to a force the learner
+  has already met.
+- The application appends "Take right as the positive direction." (or left),
+  "All forces act along one horizontal line.", and either "The forces described
+  are the only horizontal forces acting on the object." for `forces` or
+  `missing_force`, or "The net force given is the resultant of all horizontal
+  forces on the object." for `net_force`.
+- It then asks one fixed sentence, so never repeat it in the stem:
+  "What is the magnitude and direction of the object's acceleration?",
+  "What is the object's acceleration along the positive direction? A negative
+  value means it points the other way.", the same two with "net force",
+  "What is the mass of the object?", or "What is the magnitude of the {label}
+  force?" for `missing_force`.
+
+RECIPES
+- Every recipe is a closed data tree. A node sets exactly one of {"param": "m"},
+  {"const": "2"} or {"op": "...", "args": [...]}. Supported ops are add and mul
+  (2 to 4 args), sub and div (2 args) and neg (1 arg). A tree is at most 5
+  levels deep and 15 nodes; `const` is a signed decimal with at most 3 decimals.
+- Parameters evaluate to their non-negative magnitudes, so the recipe applies
+  directions itself with sub or neg.
+- The answer recipe's value is the signed component along the positive axis for
+  `acceleration` and `net_force` in both answer forms, and the positive
+  magnitude for `mass` and `missing_force`. It must equal the canonical value
+  exactly: acceleration F_net / m, net_force m a, mass F_net / a, and
+  missing_force F_u = s_u (m a - sum s_i F_i), where s is +1 for positive and
+  -1 for negative.
+- `answer_form` is "signed_component" or "magnitude_and_direction" for
+  acceleration and net_force, and "magnitude" for mass and missing_force.
+- `display.decimals` is 0 to 3. Every correct answer AND every distractor must
+  be exact at that many decimals for every parameter combination, so choose
+  values whose divisions come out exact.
+- Every combination must be physically consistent. For a mass target the
+  acceleration is never zero and points the same way as the net force. For a
+  missing force the result is always positive in its stated direction; a zero is
+  a contradiction because the force would not exist.
+
+DISTRACTORS
+- Provide exactly the requested number of distractors; fewer is rejected and
+  extra ones are dropped. Each has a recipe, a misconception tag from this
+  closed list: multiplied_instead_of_divided, inverted_ratio,
+  added_opposing_forces, ignored_opposing_force, direction_sign_error,
+  reported_net_force, other; and a one-line explanation of the error.
+- Every distractor must differ from the key and from every other option, by
+  exact value and by rendered text, for every combination. It must also be exact
+  at `display.decimals`, and non-negative for a magnitude answer.
+- A distractor recipe may carry a different unit or dimension, for example
+  reporting an acceleration as a mass. That unit slip is a valid misconception:
+  the dimension is reported but does not fail the option.
+
+CHECK PLAN
+- Select a nonempty fixed subset of the available MCP tools using their supplied
+  descriptions. Use each tool name at most once and do not invent names. Supply
+  each selected check's model-owned arguments using its planning schema; use {}
+  for checks without model-owned arguments.
+- The application always runs physics_verify_item, physics_validate_options and
+  physics_verify_text, whether or not you select them.
+- Select assess_template_difficulty and assess_template_relevance. They are
+  advisory evidence for educator review and never block a technically checked
+  template. The difficulty rubric is provisional and uncalibrated.
+
+WORKED EXAMPLE
+The JSON below is one valid proposal. Adapt it; do not copy its topic or values
+blindly.
+"""
+    + PHYSICS_WORKED_EXAMPLE
+)
+
+RESPONSE_GUIDANCE = """\
+Use native JSON values. Parameter values are strings such as "2" or "1.5";
+recipes are objects such as {"op": "sub", "args": [{"param": "F1"},
+{"param": "F2"}]}, and only learner-facing text uses `{...}` placeholders.
+"""
+
+
+def build_physics_generation_request(
+    request: PhysicsTemplateRequest,
+) -> StructuredGenerationRequest[PlannedGenerationResponse[PhysicsTemplateContent]]:
+    """Return the provider-independent physics proposal contract."""
+    user_prompt = f"""\
+Author request (preserve its meaning):
+{request.prompt}
+
+Requested difficulty: {request.difficulty}
+Required usable distractors: {request.num_distractors}
+Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
+"""
+
+    return StructuredGenerationRequest(
+        messages=[
+            {"role": "system", "content": PHYSICS_TEMPLATE_SYSTEM_PROMPT},
+            {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
+        ],
+        response_model=PlannedGenerationResponse[PhysicsTemplateContent],
+        prompt_version=f"{PHYSICS_TEMPLATE_PROMPT_VERSION}+response-v1",
+        schema_name="template_proposal_and_check_plan",
+        check_argument_models=(),
+    )
