@@ -90,7 +90,7 @@ probabilities, so a certain or impossible genotype is expressible.
 
 Each rule recomputes the key under a changed model of the question. For an
 expected count it multiplies the resulting probability by the declared offspring
-count. Applicability is decided from the template shape, not from one variant.
+count. Applicability is decided once from the template shape.
 
 | Rule | Value | Applicable when |
 | --- | --- | --- |
@@ -129,11 +129,16 @@ When it is larger, the checker samples it. Each variant reserves one execution
 call, and exhausting the call or time budget fails with
 `PROPERTY_CHECK_BUDGET_EXCEEDED`.
 
-The evidence is exact for every checked variant. It is evidence over tested
-inputs, not proof over every possible variant. A small domain is covered
+The evidence is exact for every checked variant and covers the tested inputs
+only. A small domain is covered
 completely, and a large domain is covered by the shared property checker within
 its documented budget. The evidence records `examples_checked`,
 `declared_domain_size`, `whole_domain`, the checking budgets and the seed.
+
+The cross and option checks run in the tool process. They evaluate closed
+template data with exact fractions and never execute model-authored code or
+expressions, so the isolated worker that maths needs for SymPy adds nothing.
+The property checker's call and time budget still limits each run.
 
 ## Text fidelity
 
@@ -243,7 +248,7 @@ rejection prevent a reusable artefact.
 
 ## Known limitations
 
-- The real-organism guard is a small deterministic word list, not a complete
+- The real-organism guard is a small deterministic word list rather than a complete
   biological taxonomy. It refuses obvious terms such as pea, fruit fly, human,
   mouse and cystic fibrosis. Unusual species names or paraphrases can pass.
 - The blind parse-back reads every declared value at least once but not every

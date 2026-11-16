@@ -16,20 +16,22 @@ from edcraft_validator.domains.biology.biology_schemas import (
 from edcraft_validator.domains.biology.cross import (
     BiologyCheckError,
     Finding,
+    PhenotypeModel,
     Value,
-    _given_event,
-    _integer_counts,
-    _offspring_count,
-    _probability,
-    _reduce_ratio,
-    _target_event,
     compute_key,
+    conditional_probability,
     format_value,
     genotype_distribution,
+    given_event,
+    integer_counts,
+    offspring_count,
+    parent_genotypes,
     parse_answer,
     parse_genotype,
     phenotype_distribution,
     phenotype_of,
+    reduce_ratio,
+    target_event,
 )
 
 Quantity = Literal["probability", "expected_count", "ratio"]
@@ -85,31 +87,19 @@ def _uniform_distribution(
     }
 
 
-def _remapped_key(
-    item: MonohybridTemplateSpec,
-    values: dict[str, str],
-    model: Literal["forget_heterozygote", "swap_dominance"],
-) -> Value:
-    parent1 = parse_genotype(values[item.cross.parent1], item.gene.symbol)
-    parent2 = parse_genotype(values[item.cross.parent2], item.gene.symbol)
-    distribution = genotype_distribution(parent1, parent2)
-    target_event = _target_event(item, values, distribution, model)
-    given_event = _given_event(item, distribution, model)
-    probability = _probability(
-        distribution,
-        target_event,
-        given_event,
-        zero_condition_code="DISTRACTOR_UNDEFINED",
-    )
-    if item.question.quantity == "probability":
-        return probability
-    return _count(item, values, probability)
+def _distribution(
+    item: MonohybridTemplateSpec, values: dict[str, str]
+) -> dict[str, Fraction]:
+    return genotype_distribution(*parent_genotypes(item, values))
 
 
-def _count(
+def _as_quantity(
     item: MonohybridTemplateSpec, values: dict[str, str], probability: Fraction
 ) -> Fraction:
-    count = probability * _offspring_count(item, values)
+    """A probability rule's value, scaled to N offspring for count questions."""
+    if item.question.quantity == "probability":
+        return probability
+    count = probability * offspring_count(item, values)
     if count.denominator != 1:
         raise BiologyCheckError(
             "DISTRACTOR_NOT_INTEGER",
@@ -118,41 +108,38 @@ def _count(
     return count
 
 
-def _unconditioned(item: MonohybridTemplateSpec, values: dict[str, str]) -> Value:
-    parent1 = parse_genotype(values[item.cross.parent1], item.gene.symbol)
-    parent2 = parse_genotype(values[item.cross.parent2], item.gene.symbol)
-    distribution = genotype_distribution(parent1, parent2)
-    target_event = _target_event(item, values, distribution, "complete")
-    probability = _probability(
+def _probability_under(
+    item: MonohybridTemplateSpec,
+    values: dict[str, str],
+    distribution: dict[str, Fraction],
+    model: PhenotypeModel = "complete",
+    *,
+    conditioned: bool = True,
+) -> Fraction:
+    """P(target [| given]) for a changed distribution or phenotype model."""
+    given = given_event(item, distribution, model) if conditioned else None
+    return conditional_probability(
         distribution,
-        target_event,
-        None,
+        target_event(item, values, distribution, model),
+        given,
         zero_condition_code="DISTRACTOR_UNDEFINED",
     )
-    if item.question.quantity == "probability":
-        return probability
-    return _count(item, values, probability)
 
 
 def _reverse_condition(item: MonohybridTemplateSpec, values: dict[str, str]) -> Value:
-    parent1 = parse_genotype(values[item.cross.parent1], item.gene.symbol)
-    parent2 = parse_genotype(values[item.cross.parent2], item.gene.symbol)
-    distribution = genotype_distribution(parent1, parent2)
-    target_event = _target_event(item, values, distribution, "complete")
-    given_event = _given_event(item, distribution, "complete")
-    assert given_event is not None
-    target_probability = sum((distribution[g] for g in target_event), Fraction(0))
+    distribution = _distribution(item, values)
+    target = target_event(item, values, distribution, "complete")
+    given = given_event(item, distribution, "complete")
+    assert given is not None
+    target_probability = sum((distribution[g] for g in target), Fraction(0))
     if target_probability == 0:
         raise BiologyCheckError(
             "DISTRACTOR_UNDEFINED",
             "the target event has probability zero, so the reverse "
             "condition is undefined",
         )
-    joint = sum((distribution[g] for g in target_event & given_event), Fraction(0))
-    probability = joint / target_probability
-    if item.question.quantity == "probability":
-        return probability
-    return _count(item, values, probability)
+    joint = sum((distribution[g] for g in target & given), Fraction(0))
+    return _as_quantity(item, values, joint / target_probability)
 
 
 def _phenotype_for_genotype(
@@ -160,43 +147,18 @@ def _phenotype_for_genotype(
 ) -> Value:
     target = item.question.target
     assert target is not None
-    token = parse_genotype(values[target.param], item.gene.symbol)
-    parent1 = parse_genotype(values[item.cross.parent1], item.gene.symbol)
-    parent2 = parse_genotype(values[item.cross.parent2], item.gene.symbol)
-    distribution = genotype_distribution(parent1, parent2)
-    phenotype = phenotype_of(token)
+    phenotype = phenotype_of(parse_genotype(values[target.param], item.gene.symbol))
+    distribution = _distribution(item, values)
     event = {
         genotype for genotype in distribution if phenotype_of(genotype) == phenotype
     }
-    given_event = _given_event(item, distribution, "complete")
-    probability = _probability(
+    probability = conditional_probability(
         distribution,
         event,
-        given_event,
+        given_event(item, distribution, "complete"),
         zero_condition_code="DISTRACTOR_UNDEFINED",
     )
-    if item.question.quantity == "probability":
-        return probability
-    return _count(item, values, probability)
-
-
-def _uniform_genotype_classes(
-    item: MonohybridTemplateSpec, values: dict[str, str]
-) -> Value:
-    parent1 = parse_genotype(values[item.cross.parent1], item.gene.symbol)
-    parent2 = parse_genotype(values[item.cross.parent2], item.gene.symbol)
-    distribution = _uniform_distribution(genotype_distribution(parent1, parent2))
-    target_event = _target_event(item, values, distribution, "complete")
-    given_event = _given_event(item, distribution, "complete")
-    probability = _probability(
-        distribution,
-        target_event,
-        given_event,
-        zero_condition_code="DISTRACTOR_UNDEFINED",
-    )
-    if item.question.quantity == "probability":
-        return probability
-    return _count(item, values, probability)
+    return _as_quantity(item, values, probability)
 
 
 def _complement(item: MonohybridTemplateSpec, values: dict[str, str]) -> Value:
@@ -207,19 +169,18 @@ def _complement(item: MonohybridTemplateSpec, values: dict[str, str]) -> Value:
         )
     if item.question.quantity == "probability":
         return Fraction(1) - key
-    return Fraction(_offspring_count(item, values)) - key
+    return Fraction(offspring_count(item, values)) - key
 
 
 def _ratio_for_other_kind(
     item: MonohybridTemplateSpec, values: dict[str, str]
 ) -> Value:
-    parent1 = parse_genotype(values[item.cross.parent1], item.gene.symbol)
-    parent2 = parse_genotype(values[item.cross.parent2], item.gene.symbol)
+    parent1, parent2 = parent_genotypes(item, values)
     if item.question.ratio_kind == "phenotype":
         distribution = genotype_distribution(parent1, parent2)
     else:
         distribution = phenotype_distribution(parent1, parent2, item.gene)
-    return _reduce_ratio(list(_integer_counts(distribution).items()))
+    return reduce_ratio(list(integer_counts(distribution).items()))
 
 
 def distractor_value(
@@ -237,15 +198,22 @@ def distractor_value(
 
     rule = distractor.rule
     if rule == "unconditioned":
-        return _unconditioned(item, values)
+        probability = _probability_under(
+            item, values, _distribution(item, values), conditioned=False
+        )
+        return _as_quantity(item, values, probability)
     if rule == "reverse_condition":
         return _reverse_condition(item, values)
     if rule in ("forget_heterozygote", "swap_dominance"):
-        return _remapped_key(item, values, rule)
+        probability = _probability_under(
+            item, values, _distribution(item, values), rule
+        )
+        return _as_quantity(item, values, probability)
     if rule == "phenotype_for_genotype":
         return _phenotype_for_genotype(item, values)
     if rule == "uniform_genotype_classes":
-        return _uniform_genotype_classes(item, values)
+        uniform = _uniform_distribution(_distribution(item, values))
+        return _as_quantity(item, values, _probability_under(item, values, uniform))
     if rule == "complement":
         return _complement(item, values)
     if rule in ("genotype_ratio_for_phenotype", "phenotype_ratio_for_genotype"):

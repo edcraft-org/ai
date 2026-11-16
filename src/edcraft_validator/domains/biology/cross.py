@@ -218,14 +218,16 @@ def _phenotype_event(
     }
 
 
-def _parents(item: MonohybridTemplateSpec, values: dict[str, str]) -> tuple[str, str]:
+def parent_genotypes(
+    item: MonohybridTemplateSpec, values: dict[str, str]
+) -> tuple[str, str]:
     return (
         parse_genotype(values[item.cross.parent1], item.gene.symbol),
         parse_genotype(values[item.cross.parent2], item.gene.symbol),
     )
 
 
-def _target_event(
+def target_event(
     item: MonohybridTemplateSpec,
     values: dict[str, str],
     distribution: dict[str, Fraction],
@@ -239,7 +241,7 @@ def _target_event(
     return _phenotype_event(distribution, item.gene.symbol, values[target.param], model)
 
 
-def _given_event(
+def given_event(
     item: MonohybridTemplateSpec,
     distribution: dict[str, Fraction],
     model: PhenotypeModel,
@@ -250,26 +252,27 @@ def _given_event(
     return _phenotype_event(distribution, item.gene.symbol, given.phenotype, model)
 
 
-def _probability(
+def conditional_probability(
     distribution: dict[str, Fraction],
-    target_event: set[str],
-    given_event: set[str] | None,
+    target: set[str],
+    given: set[str] | None,
     *,
     zero_condition_code: str,
 ) -> Fraction:
-    if given_event is None:
-        return sum((distribution[g] for g in target_event), Fraction(0))
-    given_probability = sum((distribution[g] for g in given_event), Fraction(0))
+    """P(target), or P(target | given) when a condition is set."""
+    if given is None:
+        return sum((distribution[g] for g in target), Fraction(0))
+    given_probability = sum((distribution[g] for g in given), Fraction(0))
     if given_probability == 0:
         raise BiologyCheckError(
             zero_condition_code,
             "the given phenotype is impossible for this cross",
         )
-    joint = sum((distribution[g] for g in target_event & given_event), Fraction(0))
+    joint = sum((distribution[g] for g in target & given), Fraction(0))
     return joint / given_probability
 
 
-def _offspring_count(item: MonohybridTemplateSpec, values: dict[str, str]) -> int:
+def offspring_count(item: MonohybridTemplateSpec, values: dict[str, str]) -> int:
     name = item.question.offspring_count
     if name is None:
         raise BiologyCheckError("MISSING_OFFSPRING_COUNT", "no count parameter")
@@ -287,7 +290,7 @@ def _offspring_count(item: MonohybridTemplateSpec, values: dict[str, str]) -> in
 def _expected_count(
     item: MonohybridTemplateSpec, values: dict[str, str], probability: Fraction
 ) -> Fraction:
-    count = probability * _offspring_count(item, values)
+    count = probability * offspring_count(item, values)
     if count.denominator != 1:
         raise BiologyCheckError(
             "NON_INTEGER_EXPECTED_COUNT",
@@ -296,12 +299,12 @@ def _expected_count(
     return count
 
 
-def _integer_counts(distribution: dict[str, Fraction]) -> dict[str, int]:
+def integer_counts(distribution: dict[str, Fraction]) -> dict[str, int]:
     denominator = math.lcm(*(value.denominator for value in distribution.values()))
     return {label: int(value * denominator) for label, value in distribution.items()}
 
 
-def _reduce_ratio(counts: list[tuple[str, int]]) -> Ratio:
+def reduce_ratio(counts: list[tuple[str, int]]) -> Ratio:
     non_zero = [(label, count) for label, count in counts if count > 0]
     if len(non_zero) < 2:
         raise BiologyCheckError(
@@ -313,12 +316,12 @@ def _reduce_ratio(counts: list[tuple[str, int]]) -> Ratio:
 
 
 def _ratio_value(item: MonohybridTemplateSpec, values: dict[str, str]) -> Ratio:
-    parent1, parent2 = _parents(item, values)
+    parent1, parent2 = parent_genotypes(item, values)
     genotypes = genotype_distribution(parent1, parent2)
     if item.question.ratio_kind == "genotype":
-        return _reduce_ratio(list(_integer_counts(genotypes).items()))
+        return reduce_ratio(list(integer_counts(genotypes).items()))
     phenotypes = phenotype_distribution(parent1, parent2, item.gene)
-    return _reduce_ratio(list(_integer_counts(phenotypes).items()))
+    return reduce_ratio(list(integer_counts(phenotypes).items()))
 
 
 def compute_key(item: MonohybridTemplateSpec, values: dict[str, str]) -> Value:
@@ -330,14 +333,14 @@ def compute_key(item: MonohybridTemplateSpec, values: dict[str, str]) -> Value:
     if item.question.quantity == "ratio":
         return _ratio_value(item, values)
 
-    parent1, parent2 = _parents(item, values)
+    parent1, parent2 = parent_genotypes(item, values)
     distribution = genotype_distribution(parent1, parent2)
-    target_event = _target_event(item, values, distribution, "complete")
-    given_event = _given_event(item, distribution, "complete")
-    probability = _probability(
+    target = target_event(item, values, distribution, "complete")
+    given = given_event(item, distribution, "complete")
+    probability = conditional_probability(
         distribution,
-        target_event,
-        given_event,
+        target,
+        given,
         zero_condition_code="CONDITION_IMPOSSIBLE",
     )
     if item.question.quantity == "probability":
@@ -408,7 +411,7 @@ def _parse_ratio(text: str, item: MonohybridTemplateSpec) -> Ratio:
     if not any(counts.values()):
         raise BiologyCheckError("MALFORMED_ANSWER", "a ratio cannot be all zero")
     ordered = [(label, counts.get(label, 0)) for label in labels]
-    return _reduce_ratio(ordered)
+    return reduce_ratio(ordered)
 
 
 def _ratio_labels(item: MonohybridTemplateSpec) -> tuple[str, ...]:
@@ -429,7 +432,7 @@ def format_value(value: Value, item: MonohybridTemplateSpec) -> str:
 def _cross_variant(
     item: MonohybridTemplateSpec, values: dict[str, str]
 ) -> VariantResult:
-    parent1, parent2 = _parents(item, values)
+    parent1, parent2 = parent_genotypes(item, values)
     genotypes = genotype_distribution(parent1, parent2)
     phenotypes = phenotype_distribution(parent1, parent2, item.gene)
     return VariantResult(
