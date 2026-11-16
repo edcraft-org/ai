@@ -4,8 +4,8 @@ Every fixture is a complete ``bio-mono/0.1`` monohybrid template plus a small
 header that declares its category, the aspects to check and the expected
 outcome. The runner applies the same deterministic checks the application uses:
 the cross engine, the option checks and, for passing fixtures, the text-fidelity
-anchors against the first declared variant. The anchor check is an identity
-check with no model call.
+anchors and an identity parse-back on the two contrasting variants that the
+fidelity tool reads. Neither makes a model call.
 
 No model, MCP server or network call is made. The runner prints a table and a
 summary and exits non-zero when any fixture differs from its expectation.
@@ -31,6 +31,8 @@ from edcraft_validator.domains.biology.checking import check_template
 from edcraft_validator.domains.biology.fidelity import (
     BiologyFidelitySubject,
     biology_fidelity_plugin,
+    identity_reconstruction,
+    representative_variants,
 )
 from edcraft_validator.domains.biology.question_generator import render_text
 
@@ -281,19 +283,27 @@ def _first_code(checks: dict[str, dict[str, Any]]) -> str | None:
 
 
 def _anchor_check(template: MonohybridTemplateSpec) -> dict[str, Any]:
-    """Run the deterministic anchor gate on the first declared variant."""
-    parameters = {
-        parameter.name: parameter.values[0] for parameter in template.parameters
-    }
-    subject = BiologyFidelitySubject(template=template, parameters=parameters)
-    text = render_text(template, parameters)
-    verdict = biology_fidelity_plugin().check_anchors(subject, text)
+    """Run the anchors and an identity parse-back on each contrasting variant.
+
+    The identity parse-back compares the item with the reading a perfect blind
+    parser would give, so it checks the comparison logic without a model call.
+    """
+    plugin = biology_fidelity_plugin()
+    reasons: list[str] = []
+    variants: list[dict[str, Any]] = []
+    for parameters in representative_variants(template):
+        subject = BiologyFidelitySubject(template=template, parameters=parameters)
+        text = render_text(template, parameters)
+        anchors = plugin.check_anchors(subject, text)
+        identity = plugin.equivalent(subject, identity_reconstruction(subject))
+        reasons.extend(anchors.reasons if anchors.status != "passed" else [])
+        reasons.extend(identity.reasons if identity.status != "passed" else [])
+        variants.append({"parameters": parameters, "text": text})
     return {
-        "status": verdict.status,
-        "reasons": list(verdict.reasons),
-        "parameters": parameters,
-        "text": text,
-        "mode": "identity anchors, no model call",
+        "status": "passed" if not reasons else "failed",
+        "reasons": reasons,
+        "variants": variants,
+        "mode": "anchors and identity parse-back, no model call",
     }
 
 

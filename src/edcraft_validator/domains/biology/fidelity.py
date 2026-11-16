@@ -388,6 +388,41 @@ def biology_fidelity_plugin() -> BiologyFidelityPlugin:
     return PLUGIN
 
 
+def identity_reconstruction(
+    subject: BiologyFidelitySubject,
+) -> MonohybridReconstruction:
+    """The reading a perfect blind parser would return for this variant.
+
+    Offline evaluation compares it with the item to check the comparison
+    itself without a model call. It is never used as evidence of fidelity.
+    """
+    item = subject.template
+    values = subject.parameters
+    target_kind, target_value = _target(item, values)
+    count, ratio_kind = _quantity_fields(item, values)
+    given = item.question.given
+    return MonohybridReconstruction(
+        parent1_genotype=values[item.cross.parent1],
+        parent2_genotype=values[item.cross.parent2],
+        quantity=item.question.quantity,
+        target_kind=target_kind,  # type: ignore[arg-type]
+        target_value=target_value,
+        given_phenotype=(
+            None if given is None else _phenotype_word(item, given.phenotype)
+        ),
+        offspring_count=count,
+        ratio_kind=ratio_kind,  # type: ignore[arg-type]
+        dominant_phenotype=item.gene.dominant_phenotype,
+        recessive_phenotype=item.gene.recessive_phenotype,
+        dominance="complete",
+        inheritance="autosomal",
+        gene_count=1,
+        organism_kind="hypothetical",
+        segregation="mendelian",
+        additional_rules=[],
+    )
+
+
 def _subject(artifact: BaseModel) -> BiologyFidelitySubject:
     if not isinstance(artifact, BiologyFidelitySubject):
         raise TypeError("biology fidelity expects a BiologyFidelitySubject")

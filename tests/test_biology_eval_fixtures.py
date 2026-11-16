@@ -23,16 +23,16 @@ def test_fixture_matches_its_expectation(fixture):
     if fixture.expected == "pass":
         assert result.anchor is not None
         assert result.anchor["status"] == "passed", result.anchor["reasons"]
-        assert result.anchor["mode"] == "identity anchors, no model call"
+        assert result.anchor["mode"] == "anchors and identity parse-back, no model call"
 
 
 def test_fixture_set_covers_the_declared_categories():
-    assert len(FIXTURES) == 34
+    assert len(FIXTURES) == 35
     counts = Counter(fixture.category for fixture in FIXTURES)
     assert counts == {
         "correct": 8,
         "incorrect": 6,
-        "equivalent": 4,
+        "equivalent": 5,
         "unsupported": 6,
         "edge": 10,
     }
@@ -41,12 +41,12 @@ def test_fixture_set_covers_the_declared_categories():
     assert all(fixture.template is not None for fixture in FIXTURES)
 
     expectations = Counter(fixture.expected for fixture in FIXTURES)
-    assert expectations == {"pass": 16, "fail": 18}
+    assert expectations == {"pass": 16, "fail": 19}
 
 
 def test_runner_main_returns_zero_for_every_fixture(capsys):
     assert evaluation.main([]) == 0
 
     output = capsys.readouterr().out
-    assert "fixtures=34 matched=34 mismatched=0" in output
+    assert "fixtures=35 matched=35 mismatched=0" in output
     assert "anchors=16/16" in output
