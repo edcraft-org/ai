@@ -56,8 +56,9 @@ CASES = (
     ),
 )
 MATH_CASES_PATH = Path(__file__).with_name("math_authoring_cases.json")
+BIOLOGY_CASES_PATH = Path(__file__).with_name("biology_authoring_cases.json")
 PREVIEW_SEEDS = (0, 1, 42)
-DOMAIN_CHOICES = ("code", "math")
+DOMAIN_CHOICES = ("code", "math", "biology")
 SET_CHOICES = ("natural", "unsupported", "all")
 MATH_DRILL_CASE_IDS = (
     "linear-equation",
@@ -65,6 +66,12 @@ MATH_DRILL_CASE_IDS = (
     "two-by-two-determinant",
 )
 MATH_DRILL_CASES_VERSION = "math-authoring-correction-drill-v1"
+BIOLOGY_DRILL_CASE_IDS = (
+    "monohybrid-probability",
+    "expected-offspring-count",
+    "conditional-genotype-probability",
+)
+BIOLOGY_DRILL_CASES_VERSION = "biology-authoring-correction-drill-v1"
 
 
 class ObservedProvider:
@@ -105,13 +112,60 @@ def _corrupt_proposal(proposal):
 
     Code keeps the historical answer_expression suffix. A math proposal carries
     a typed answer recipe, so adding one to its first value makes the key wrong
-    while leaving the item family itself well formed.
+    while leaving the item family itself well formed. A biology proposal carries
+    its claimed examples directly, so the first claimed answer is replaced with
+    a different valid value of the same answer kind.
     """
     if hasattr(proposal, "answer_expression"):
         return proposal.model_copy(
             update={"answer_expression": f"({proposal.answer_expression}) + 1"}
         )
+    item = getattr(proposal, "item", None)
+    if item is not None and hasattr(item, "answer_recipe"):
+        return _corrupt_biology_proposal(proposal)
     return _corrupt_math_proposal(proposal)
+
+
+def _corrupt_biology_proposal(proposal):
+    from edcraft_validator.domains.biology.cross import (
+        BiologyCheckError,
+        compute_key,
+        format_value,
+    )
+
+    item = proposal.item
+    recipe = item.answer_recipe
+    examples = list(recipe.claimed_examples)
+    first = examples[0]
+    try:
+        key = format_value(compute_key(item, dict(first.parameters)), item)
+    except (BiologyCheckError, KeyError):
+        return proposal
+
+    if item.question.quantity in {"probability", "expected_count"}:
+        answer = "0" if key not in {"0", "0/1"} else "1"
+    else:
+        answer = _increment_first_ratio_count(first.answer)
+        if answer is None or answer == key:
+            return proposal
+    if answer == key:
+        return proposal
+
+    examples[0] = first.model_copy(update={"answer": answer})
+    recipe = recipe.model_copy(update={"claimed_examples": examples})
+    return proposal.model_copy(
+        update={"item": item.model_copy(update={"answer_recipe": recipe})}
+    )
+
+
+def _increment_first_ratio_count(answer):
+    import re
+
+    match = re.search(r"\d+", answer)
+    if match is None:
+        return None
+    value = int(match.group(0)) + 1
+    return f"{answer[: match.start()]}{value}{answer[match.end() :]}"
 
 
 def _corrupt_math_proposal(proposal):
@@ -174,6 +228,39 @@ def load_math_cases():
 MATH_CASES_VERSION, MATH_CASES = load_math_cases()
 MATH_DRILL_CASES = tuple(
     case for case in MATH_CASES if case["id"] in MATH_DRILL_CASE_IDS
+)
+
+
+def load_biology_cases():
+    """Read and validate the fixed biology prompt set once."""
+    payload = json.loads(BIOLOGY_CASES_PATH.read_text())
+    cases = payload.get("cases")
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("biology cases must be a non-empty list")
+
+    seen = set()
+    for case in cases:
+        if set(case) != {"id", "set", "difficulty", "prompt"}:
+            raise ValueError("each biology case needs id, set, difficulty and prompt")
+        if case["id"] in seen:
+            raise ValueError(f"duplicate biology case id {case['id']!r}")
+        if case["set"] not in {"natural", "unsupported"}:
+            raise ValueError(f"invalid biology case set {case['set']!r}")
+        if case["difficulty"] not in {"easy", "medium", "hard"}:
+            raise ValueError(f"invalid biology difficulty {case['difficulty']!r}")
+        seen.add(case["id"])
+
+    drill_ids = set(BIOLOGY_DRILL_CASE_IDS)
+    if not drill_ids <= seen:
+        missing = ", ".join(sorted(drill_ids - seen))
+        raise ValueError(f"biology drill cases are not declared: {missing}")
+
+    return payload["version"], tuple(cases)
+
+
+BIOLOGY_CASES_VERSION, BIOLOGY_CASES = load_biology_cases()
+BIOLOGY_DRILL_CASES = tuple(
+    case for case in BIOLOGY_CASES if case["id"] in BIOLOGY_DRILL_CASE_IDS
 )
 
 
@@ -898,6 +985,8 @@ def _code_cases():
 def _cases_for(domain_name, set_name):
     if domain_name == "code":
         version, cases = CASES_VERSION, _code_cases()
+    elif domain_name == "biology":
+        version, cases = BIOLOGY_CASES_VERSION, BIOLOGY_CASES
     else:
         version, cases = MATH_CASES_VERSION, MATH_CASES
 
@@ -909,10 +998,14 @@ def _cases_for(domain_name, set_name):
 def _drill_cases(domain_name):
     if domain_name == "code":
         return CASES_VERSION, _code_cases()
+    if domain_name == "biology":
+        return BIOLOGY_DRILL_CASES_VERSION, BIOLOGY_DRILL_CASES
     return MATH_DRILL_CASES_VERSION, MATH_DRILL_CASES
 
 
 def _domain_versions(domain_name):
+    if domain_name == "biology":
+        return _biology_versions()
     if domain_name != "math":
         return {"prompt_versions": [], "rubric_versions": []}
 
@@ -926,6 +1019,30 @@ def _domain_versions(domain_name):
     rubric = load_math_difficulty_rubric()
     return {
         "prompt_versions": [f"{MATH_TEMPLATE_PROMPT_VERSION}+response-v1"],
+        "rubric_versions": [
+            {
+                "rubric_id": rubric.rubric_id,
+                "version": rubric.version,
+                "sha256": rubric.sha256,
+                "assessment_conditions_version": (rubric.assessment_conditions_version),
+                "reasoning_prompt_version": rubric.reasoning_prompt_version,
+                "decision_prompt_version": rubric.decision_prompt_version,
+            }
+        ],
+    }
+
+
+def _biology_versions():
+    from edcraft_validator.domains.biology.difficulty import (
+        load_biology_difficulty_rubric,
+    )
+    from edcraft_validator.domains.biology.prompt_builder import (
+        BIOLOGY_TEMPLATE_PROMPT_VERSION,
+    )
+
+    rubric = load_biology_difficulty_rubric()
+    return {
+        "prompt_versions": [f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1"],
         "rubric_versions": [
             {
                 "rubric_id": rubric.rubric_id,
