@@ -15,10 +15,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from chemistry_helpers import build_chemistry_spec
 from fastmcp import FastMCP
 from math_helpers import ir_candidate, quadratic_ir_template
 
 from edcraft_validator.application.difficulty_rubrics import difficulty_rubric
+from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    ChemistryTemplateCandidate,
+    ChemistryTemplateRequest,
+)
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateCandidate,
     CodeTemplateRequest,
@@ -127,12 +132,56 @@ def _math_candidate():
     return ir_candidate(quadratic_ir_template())
 
 
+def _chemistry_request() -> ChemistryTemplateRequest:
+    return ChemistryTemplateRequest(
+        prompt="Author a chemistry balancing template.",
+        difficulty="easy",
+        num_distractors=3,
+    )
+
+
+def _chemistry_candidate() -> ChemistryTemplateCandidate:
+    template = build_chemistry_spec(
+        "alkane_combustion",
+        ["comb.methane"],
+        distractors=[
+            {
+                "kind": "perturb_coefficient",
+                "slot": "reactant:2",
+                "delta": 1,
+                "misconception": "unbalanced_element",
+            },
+            {
+                "kind": "scale_balanced",
+                "factor": 2,
+                "misconception": "non_reduced_coefficients",
+            },
+            {
+                "kind": "swap_coefficients",
+                "slot_a": "reactant:1",
+                "slot_b": "reactant:2",
+                "misconception": "misassigned_coefficients",
+            },
+        ],
+    )
+    return ChemistryTemplateCandidate(
+        item=template.item,
+        template_id="chemistry.easy.conformance",
+        difficulty="easy",
+        catalogue=template.catalogue,
+    )
+
+
 def _code_evidence() -> list[ToolEvidence]:
     return _passing_evidence("code")
 
 
 def _math_evidence() -> list[ToolEvidence]:
     return _passing_evidence("math")
+
+
+def _chemistry_evidence() -> list[ToolEvidence]:
+    return _passing_evidence("chemistry")
 
 
 DOMAIN_CASES: dict[str, DomainCase] = {
@@ -147,6 +196,12 @@ DOMAIN_CASES: dict[str, DomainCase] = {
         candidate=_math_candidate,
         required_evidence=_math_evidence,
         distractors=lambda candidate: candidate.item.body.distractors,
+    ),
+    "chemistry": DomainCase(
+        request=_chemistry_request,
+        candidate=_chemistry_candidate,
+        required_evidence=_chemistry_evidence,
+        distractors=lambda candidate: candidate.item.distractors,
     ),
 }
 

@@ -109,6 +109,8 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         "math_validate_options",
         "math_verify_answer_form",
         "math_verify_text_fidelity",
+        "chemistry_verify_balance",
+        "chemistry_verify_options",
         "assess_relevance",
         "assess_template_relevance",
         "assess_template_difficulty",
