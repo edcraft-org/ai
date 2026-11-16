@@ -2,6 +2,7 @@
 
 import json
 
+import pytest
 from math_helpers import (
     MathTemplateJudge,
     ir_num,
@@ -321,3 +322,294 @@ def test_advisory_assessments_are_not_counted_as_check_failures():
     assert evaluation._failure_codes(executions) == {"FIDELITY_MISMATCH"}
     summary = evaluation.summarize_records([record], requested_jobs=1)
     assert summary["failure_taxonomy"] == {"FIDELITY_MISMATCH": 1}
+
+
+def _execution(findings, details, *, tool="math_verify_item_spec"):
+    return {
+        "tool": tool,
+        "advisory": False,
+        "error": None,
+        "evidence": {
+            "status": "failed",
+            "findings": findings,
+            "details": details,
+        },
+    }
+
+
+ENGINE_INCORRECT = (
+    "variant p=2, q=-7: engine_correctness: the engine returned 'incorrect': "
+    "the submitted value does not solve the problem"
+)
+
+
+@pytest.mark.parametrize(
+    ("details", "findings", "expected"),
+    [
+        (
+            {
+                "ir_status": "failed",
+                "checks": [
+                    {
+                        "check": "engine_correctness",
+                        "status": "failed",
+                        "reason": "the engine returned 'incorrect': the value is wrong",
+                        "evidence": {"outcome": "incorrect"},
+                    }
+                ],
+                "options": [],
+            },
+            [{"code": "IR_VALIDATION_FAILED", "message": ENGINE_INCORRECT}],
+            ["answer_incorrect"],
+        ),
+        (
+            {
+                "ir_status": "failed",
+                "checks": [
+                    {
+                        "check": "form",
+                        "status": "failed",
+                        "reason": "answer is not factored",
+                        "evidence": {"status": "fail"},
+                    }
+                ],
+                "options": [],
+            },
+            [
+                {
+                    "code": "IR_VALIDATION_FAILED",
+                    "message": "variant p=2, q=5: form: answer is not factored",
+                }
+            ],
+            ["answer_form"],
+        ),
+        (
+            {
+                "ir_status": "failed",
+                "checks": [],
+                "options": [
+                    {
+                        "index": 0,
+                        "result": {
+                            "check": "distractor_form",
+                            "status": "failed",
+                            "reason": "distractor form: answer is not factored",
+                        },
+                    }
+                ],
+            },
+            [
+                {
+                    "code": "OPTION_CHECK_FAILED",
+                    "message": "option 0: distractor form: answer is not factored",
+                }
+            ],
+            ["distractor_form"],
+        ),
+        (
+            {
+                "ir_status": "failed",
+                "checks": [],
+                "options": [
+                    {
+                        "index": 0,
+                        "result": {
+                            "check": "distractor",
+                            "status": "failed",
+                            "reason": "duplicate distractor option",
+                        },
+                    }
+                ],
+            },
+            [
+                {
+                    "code": "OPTION_CHECK_FAILED",
+                    "message": "options 0 and 1 are equivalent",
+                }
+            ],
+            ["distractor_collision"],
+        ),
+        (
+            {
+                "ir_status": "failed",
+                "checks": [],
+                "options": [
+                    {
+                        "index": 0,
+                        "result": {
+                            "check": "distractor",
+                            "status": "failed",
+                            "reason": "distractor answers the problem correctly",
+                        },
+                    }
+                ],
+            },
+            [
+                {
+                    "code": "OPTION_CHECK_FAILED",
+                    "message": "option 0: distractor answers the problem correctly",
+                }
+            ],
+            ["distractor_collision"],
+        ),
+        (
+            {
+                "ir_status": "failed",
+                "checks": [
+                    {
+                        "check": "engine_correctness",
+                        "status": "failed",
+                        "reason": "the engine cannot grade this item",
+                        "evidence": {"outcome": "unsupported"},
+                    }
+                ],
+                "options": [],
+            },
+            [
+                {
+                    "code": "IR_VALIDATION_FAILED",
+                    "message": (
+                        "variant a=1: engine_correctness: "
+                        "the engine cannot grade this item: eigenvalues"
+                    ),
+                }
+            ],
+            ["engine_unknown_or_unsupported"],
+        ),
+        (
+            {
+                "ir_status": "failed",
+                "checks": [],
+                "options": [],
+                "findings": ["answer recipe does not compile: unsupported answer"],
+            },
+            [
+                {
+                    "code": "IR_VALIDATION_FAILED",
+                    "message": "answer recipe does not compile: unsupported answer",
+                }
+            ],
+            ["schema"],
+        ),
+        (
+            {"routes_to_review": True},
+            [
+                {
+                    "code": "FIDELITY_MISMATCH",
+                    "message": "the parse-back reading differs from the item",
+                }
+            ],
+            ["fidelity"],
+        ),
+        (
+            {},
+            [{"code": "VALIDATION_TIMEOUT", "message": "validation exceeded 20s"}],
+            ["budget_or_timeout"],
+        ),
+        (
+            {"ir_status": "failed", "checks": [], "options": []},
+            [{"code": "IR_VALIDATION_FAILED", "message": "validation did not pass"}],
+            ["other"],
+        ),
+    ],
+)
+def test_math_failure_causes_classify_recorded_evidence(details, findings, expected):
+    assert evaluation._math_failure_causes([_execution(findings, details)]) == expected
+
+
+def test_math_failure_causes_use_structured_details_before_messages():
+    execution = _execution(
+        [{"code": "IR_VALIDATION_FAILED", "message": "validation did not pass"}],
+        {
+            "ir_status": "failed",
+            "checks": [
+                {
+                    "check": "engine_correctness",
+                    "status": "failed",
+                    "reason": "the engine returned 'incorrect'",
+                    "evidence": {"outcome": "incorrect"},
+                }
+            ],
+            "options": [],
+        },
+    )
+
+    assert evaluation._math_failure_causes([execution]) == ["answer_incorrect"]
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        ("schema_validation", "schema"),
+        ("timeout", "budget_or_timeout"),
+        ("transport", "other"),
+    ],
+)
+def test_math_terminal_failure_causes_cover_schema_and_budget(code, expected):
+    assert (
+        evaluation._terminal_failure_cause({"stage": "generation", "code": code})
+        == expected
+    )
+
+
+def test_math_correction_drill_detects_and_corrects_a_wrong_recipe(
+    monkeypatch, tmp_path
+):
+    provider = MathAuthor([ir_proposal(quadratic_ir_template())])
+    _install_math_application(monkeypatch)
+    monkeypatch.setattr(evaluation, "create_model_provider", lambda selection: provider)
+    output = tmp_path / "math-drill.jsonl"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "evaluate",
+            "--domain",
+            "math",
+            "--provider",
+            "scripted",
+            "--model",
+            "scripted-math",
+            "--correction-drill",
+            "--jobs",
+            "1",
+            "--output",
+            str(output),
+        ],
+    )
+
+    assert evaluation.main() == 0
+
+    record = _records(output)[0]
+    assert record["status"] == record["outcome"] == "checked"
+    assert record["case_id"] == "linear-equation"
+    assert record["attempts_used"] == 2
+    assert record["error_detected"] is True
+    assert record["error_corrected"] is True
+    assert record["failed_check_codes_by_attempt"] == [
+        {"attempt": 1, "codes": ["IR_VALIDATION_FAILED", "OPTION_CHECK_FAILED"]},
+        {"attempt": 2, "codes": []},
+    ]
+    assert record["failure_causes_by_attempt"] == [
+        {"attempt": 1, "causes": ["answer_incorrect"]},
+        {"attempt": 2, "causes": []},
+    ]
+    assert (
+        record["original_model_proposal"]["item"]["body"]["answer_recipe"]
+        != (
+            record["authoring_result"]["attempts"][0]["candidate"]["item"]["body"][
+                "answer_recipe"
+            ]
+        )
+    )
+    assert provider.calls == 2
+
+    summary = json.loads(output.with_suffix(".summary.json").read_text())
+    assert summary["failure_causes"] == {"answer_incorrect": 2}
+    assert summary["correction_eligible_jobs"] == 1
+    assert summary["corrected_jobs"] == 1
+    assert summary["correction_drill"]["detected_jobs"] == 1
+    assert summary["correction_drill"]["corrected_jobs"] == 1
+    assert summary["correction_drill"]["correction_success_rate"] == 1
+    assert summary["correction_drill"]["failure_causes"] == {"answer_incorrect": 1}
+    assert summary["correction_drill"]["jobs"][0]["attempts_used"] == 2
+    assert summary["correction_drill"]["jobs"][0]["corrected"] is True

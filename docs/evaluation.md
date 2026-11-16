@@ -107,6 +107,45 @@ These results describe one model on a fixed prompt set. They are not a general
 accuracy estimate. Difficulty agreement is measured against the provisional
 `math-ir-v0.1` rubric and remains advisory.
 
+### Mathematics correction drill
+
+```bash
+SOCLAAS_MAX_RETRIES=0 uv run python scripts/evaluate_authoring_loop.py \
+  --env-file .env --domain math --provider soclaas --model x-test-2 \
+  --correction-drill --output .artifacts/math-correction.jsonl
+```
+
+The mathematics drill runs a small fixed set of cases: a linear equation, a
+monic quadratic to factorise and a two by two determinant. The first proposal is
+made deliberately wrong by adding one to the first answer recipe value. The
+workflow must detect the wrong answer and the revision must correct it. Each job
+records whether the error was detected and corrected, the attempts used and the
+failure causes for every attempt. The summary reports the drill separately with
+its own detected and corrected rates, attempts histogram and cause counts.
+
+### Mathematics failure causes
+
+Maths item spec and options findings are classified separately from their check
+code. The runner reads the structured `checks`, `options` and `ir_status` in the
+tool evidence first, then falls back to the finding message prefixes. The causes
+are:
+
+- `answer_incorrect`: the engine graded the key as incorrect.
+- `answer_form`: the answer form check rejected the key shape.
+- `distractor_form`: the answer form check rejected a distractor shape.
+- `distractor_collision`: a distractor answers the problem correctly or equals
+  another option.
+- `engine_unknown_or_unsupported`: the engine refused or could not decide.
+- `schema`: an IR recipe did not compile or the proposal failed schema
+  validation.
+- `fidelity`: the text fidelity check failed or was inconclusive.
+- `budget_or_timeout`: the validation timeout or execution budget was exceeded.
+- `other`: a failure outside these categories.
+
+Each mathematics JSONL record keeps `failure_causes_by_attempt`. The summary
+keeps a `failure_causes` counter next to the existing failure taxonomy. Code
+domain records and summaries are unchanged.
+
 ## Mathematics correctness
 
 ```bash
