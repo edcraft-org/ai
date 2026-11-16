@@ -18,7 +18,7 @@ from edcraft_validator.llm.llm_contracts import (
     StructuredGenerationRequest,
 )
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v1"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v2"
 
 CHEMISTRY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable chemistry balancing template and recommend its fixed
@@ -76,7 +76,9 @@ DISTRACTOR RECIPES
 LEAD-IN
 - `item.lead_in` is optional and at most 160 characters.
 - It is context only: no formulas, digits or element symbols, and it must be
-  true for every reaction in the domain. The application rejects chemical
+  true for every reaction in the domain. Do not mention coefficients, ratios,
+  numbers (including number words such as "three" or "twice") or the answer
+  and choices. The application rejects chemical
   notation in it because the checker never sees that wording.
 
 RENDERING

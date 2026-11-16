@@ -12,6 +12,7 @@ from edcraft_validator.domains.chemistry.catalogue import (
     ReactionEntry,
     SpeciesVariant,
     load_catalogue,
+    require_distinct_variants,
 )
 from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_CHECKING_MODE,
@@ -22,6 +23,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_SPECIES,
     Difficulty,
 )
+from edcraft_validator.domains.chemistry.formula import FormulaError, parse_formula
 from edcraft_validator.domains.domain_support import TemplateRequest
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
@@ -31,6 +33,16 @@ Slot = Annotated[str, Field(pattern=r"^(reactant|product):[1-9]$")]
 _ASKED = "asked"
 _SHARED_HEX_PATTERN = r"^[0-9a-f]{64}$"
 _FORBIDDEN_LEAD_IN_CHARACTERS = frozenset("()[]{}+=<>^_*·→⇌")
+_NUMBER_WORDS = (
+    "zero one two three four five six seven eight nine ten eleven twelve "
+    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty "
+    "hundred once twice thrice double triple half halve"
+)
+_CLAIM_WORDS = (
+    "coefficient coefficients ratio ratios smallest largest greatest least "
+    "fewest answer answers option options choice choices correct incorrect wrong"
+)
+_FORBIDDEN_LEAD_IN_WORDS = frozenset((_NUMBER_WORDS + " " + _CLAIM_WORDS).split())
 
 
 class _Record(BaseModel):
@@ -272,6 +284,12 @@ def _catalogue_reactions(item: ChemistryItemSpec) -> list[ReactionEntry]:
 
 
 def _validate_lead_in(value: str) -> None:
+    """Keep the lead-in to context the checker never needs to see.
+
+    The guard is lexical. It blocks digits, notation, formula words and words
+    that make claims about coefficients, numbers or answers, because a lead-in
+    applies to every reaction in the domain and is never proved.
+    """
     if not value:
         raise ValueError("lead_in must not be blank")
     if any(character.isdigit() for character in value):
@@ -284,15 +302,31 @@ def _validate_lead_in(value: str) -> None:
             "lead_in must not contain the characters " + " ".join(forbidden)
         )
     for word in re.findall(r"[A-Za-z]+", value):
-        uppercase = sum(character.isupper() for character in word)
-        adjacent = any(
-            lower.islower() and upper.isupper()
-            for lower, upper in zip(word, word[1:], strict=False)
-        )
-        if uppercase >= 2 or adjacent:
+        if word.lower() in _FORBIDDEN_LEAD_IN_WORDS:
+            raise ValueError(
+                "lead_in must not mention coefficients, numbers or answers "
+                f"(found {word!r})"
+            )
+        if _looks_like_formula(word):
             raise ValueError(
                 f"lead_in must not contain chemical formulas (found {word!r})"
             )
+
+
+def _looks_like_formula(word: str) -> bool:
+    """A formula-shaped word that also parses, so ``GCSE`` stays allowed."""
+    uppercase = sum(character.isupper() for character in word)
+    adjacent = any(
+        lower.islower() and upper.isupper()
+        for lower, upper in zip(word, word[1:], strict=False)
+    )
+    if uppercase < 2 and not adjacent:
+        return False
+    try:
+        parse_formula(word)
+    except FormulaError:
+        return False
+    return True
 
 
 class ReactionSnapshot(_Record):
@@ -305,6 +339,11 @@ class ReactionSnapshot(_Record):
     products: list[str] = Field(min_length=1)
     source: str = Field(min_length=1)
     variants: dict[str, SpeciesVariant] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def require_usable_variants(self) -> ReactionSnapshot:
+        require_distinct_variants(self.reactants, self.products, self.variants)
+        return self
 
 
 class CatalogueSnapshot(_Record):

@@ -19,6 +19,7 @@ from edcraft_validator.domains.chemistry.balance import (
 )
 from edcraft_validator.domains.chemistry.catalogue import (
     ReactionEntry,
+    catalogue_sha256,
     load_catalogue,
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
@@ -57,7 +58,7 @@ def check_balance(
     """Check that every snapshot reaction still matches the catalogue and balances."""
     run = PropertyCheckRun(settings)
     reactions = spec.catalogue.reactions
-    findings = _snapshot_findings(reactions)
+    findings = [*_identity_findings(spec), *_snapshot_findings(reactions)]
     if findings:
         run.declared_domain_size = len(reactions)
         return _report(spec, run, findings, [])
@@ -266,6 +267,26 @@ def _render(option: OptionValue, reaction: ReactionSnapshot) -> str:
         option.products or tuple(reaction.products),
         [1] * size,
     )
+
+
+def _identity_findings(spec: ChemistryTemplateSpec) -> list[Finding]:
+    """The claimed catalogue identity must be the catalogue being checked against."""
+    catalogue = load_catalogue()
+    snapshot = spec.catalogue
+    if (
+        snapshot.catalogue_version == catalogue.catalogue_version
+        and snapshot.catalogue_sha256 == catalogue_sha256()
+    ):
+        return []
+    return [
+        _finding(
+            "CHEM_CATALOGUE_MISMATCH",
+            "the snapshot names catalogue "
+            f"{snapshot.catalogue_version} ({snapshot.catalogue_sha256[:12]}), "
+            f"but the current catalogue is {catalogue.catalogue_version} "
+            f"({catalogue_sha256()[:12]})",
+        )
+    ]
 
 
 def _snapshot_findings(reactions: list[ReactionSnapshot]) -> list[Finding]:

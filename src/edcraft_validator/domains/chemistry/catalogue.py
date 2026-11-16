@@ -15,10 +15,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_REACTIONS,
     MAX_SPECIES,
 )
-from edcraft_validator.domains.chemistry.formula import (
-    canonical_formula,
-    parse_formula,
-)
+from edcraft_validator.domains.chemistry.formula import parse_formula
 
 CATALOGUE_VERSION = "chem-catalogue-2026.11-pilot.1"
 _CATALOGUE_PACKAGE = "edcraft_validator.domains.chemistry"
@@ -63,23 +60,29 @@ class ReactionEntry(BaseModel):
 
     @model_validator(mode="after")
     def require_usable_variants(self) -> ReactionEntry:
-        for name, variant in self.variants.items():
-            formulas = (
-                self.reactants
-                if variant.slot.startswith("reactant:")
-                else self.products
-            )
-            index = int(variant.slot.partition(":")[2]) - 1
-            if index < 0 or index >= len(formulas):
-                raise ValueError(
-                    f"variant {name!r} slot {variant.slot!r} is out of range"
-                )
-            parse_formula(variant.formula)
-            if canonical_formula(variant.formula) == canonical_formula(formulas[index]):
-                raise ValueError(
-                    f"variant {name!r} must differ from its original formula"
-                )
+        require_distinct_variants(self.reactants, self.products, self.variants)
         return self
+
+
+def require_distinct_variants(
+    reactants: list[str],
+    products: list[str],
+    variants: dict[str, SpeciesVariant],
+) -> None:
+    """Each variant must name a real slot and change the species' composition.
+
+    A different spelling of the same composition, such as ``(O2)`` for ``O2``,
+    would make a "wrong species" option that is actually correct.
+    """
+    for name, variant in variants.items():
+        formulas = reactants if variant.slot.startswith("reactant:") else products
+        index = int(variant.slot.partition(":")[2]) - 1
+        if index < 0 or index >= len(formulas):
+            raise ValueError(f"variant {name!r} slot {variant.slot!r} is out of range")
+        if parse_formula(variant.formula) == parse_formula(formulas[index]):
+            raise ValueError(
+                f"variant {name!r} must change the composition of {formulas[index]!r}"
+            )
 
 
 class Catalogue(BaseModel):

@@ -61,7 +61,10 @@ A checked template embeds a snapshot of its reactions. A proposal is checked
 against the live catalogue. A candidate, saved artifact and generated question
 are checked against the snapshot only, so a later catalogue edit cannot stop a
 saved template from loading. The stored `catalogue_version` and
-`catalogue_sha256` identify the data used at approval time.
+`catalogue_sha256` identify the data used at approval time. The balance check
+compares them with the current catalogue and fails with
+`CHEM_CATALOGUE_MISMATCH` when they differ, so forged provenance is never echoed
+into evidence.
 
 ## Parser errors
 
@@ -139,11 +142,25 @@ Duplicates are detected after canonicalising formulas and reducing coefficient
 vectors, so two recipes that look different but yield the same option still
 collide. A `swap_species` option is balanced again for the changed skeleton, so a
 variant that happens to preserve the key is rejected rather than accepted as a
-wrong choice.
+wrong choice. A species change is judged by element composition, not spelling,
+and every variant must change the composition of its slot. A respelling such as
+`(O2)` for `O2` is therefore refused in the catalogue and in saved snapshots, and
+would be proved correct rather than wrong.
 
 The application enforces the requested distractor count. Too few is reported to
 the author model as a failed check, and extra distractors are dropped when the
 candidate is built.
+
+## Lead-in
+
+The model may add one optional lead-in sentence of at most 160 characters. The
+application renders the rest of the stem. The lead-in applies to every reaction
+in the domain and is never proved, so a lexical guard rejects digits, chemical
+notation, words that parse as formulas (`CO`, `NaCl`), number words and words
+about coefficients, ratios or answers (`three`, `twice`, `coefficient`,
+`largest`, `correct`). Ordinary acronyms such as `GCSE` stay allowed because
+they do not parse as formulas. The guard is lexical, so a misleading sentence
+without those words can still pass. Relevance review is the remaining check.
 
 ## Coverage
 

@@ -31,7 +31,10 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_COEFFICIENT,
     STEM_INSTRUCTION,
 )
-from edcraft_validator.domains.chemistry.formula import canonical_formula
+from edcraft_validator.domains.chemistry.formula import (
+    canonical_formula,
+    parse_formula,
+)
 
 Verdict = Literal["key", "wrong", "correct", "unusable", "duplicate"]
 
@@ -416,7 +419,8 @@ def _species_change(
     ]
     actual = [*option.reactants, *option.products]
     for (slot, original), formula in zip(expected, actual, strict=True):
-        if canonical_formula(original) != canonical_formula(formula):
+        # Compare composition, not spelling: ``(O2)`` is still oxygen.
+        if parse_formula(original) != parse_formula(formula):
             return {
                 "code": "SPECIES_CHANGED",
                 "slot": slot,
