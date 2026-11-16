@@ -45,7 +45,7 @@ def register_physics_tools(server: FastMCP) -> None:
         tags={"domain:physics", "validation:item"},
         annotations=dict(_ANNOTATIONS),
         description=(
-            "Prove a physics template's answer recipe for every sampled "
+            "Check a physics template's answer recipe for every sampled "
             "parameter combination: the template must not be contradictory, the "
             "recipe must evaluate exactly to F_net / m, m a, F_net / a or the "
             "missing force with the target's dimension, and the correct value "
@@ -67,7 +67,7 @@ def register_physics_tools(server: FastMCP) -> None:
         tags={"domain:physics", "validation:options"},
         annotations=dict(_ANNOTATIONS),
         description=(
-            "Prove a physics template's multiple-choice options over the same "
+            "Check a physics template's multiple-choice options over the same "
             "sampled parameter combinations: every distractor recipe must be "
             "defined, differ from the correct answer, repeat no earlier option "
             "after rendering, show exactly at the declared decimals, and stay "
@@ -89,7 +89,7 @@ def register_physics_tools(server: FastMCP) -> None:
         tags={"domain:physics", "validation:text"},
         annotations=dict(_ANNOTATIONS),
         description=(
-            "Prove a physics template's stem text: every declared parameter must "
+            "Check a physics template's stem text: every declared parameter must "
             "appear exactly once as a placeholder, no other placeholder or stray "
             "brace may appear, no digit may sit outside a placeholder, and the "
             "stem must not contain a question mark because the application adds "

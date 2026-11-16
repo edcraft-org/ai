@@ -63,7 +63,7 @@ class _Failure:
 def verify_item(
     template: PhysicsTemplateSpec, *, timeout_seconds: float = 30.0
 ) -> ToolEvidence:
-    """Prove the answer recipe equals the exact correct value at every sampled
+    """Check the answer recipe equals the exact correct value at every sampled
     combination, with the right dimension and no contradiction."""
     return _run_property_check(template, kind="item", timeout_seconds=timeout_seconds)
 
@@ -71,7 +71,7 @@ def verify_item(
 def validate_options(
     template: PhysicsTemplateSpec, *, timeout_seconds: float = 30.0
 ) -> ToolEvidence:
-    """Prove every distractor is wrong, distinct, exact and physical at every
+    """Check every distractor is wrong, distinct, exact and physical at every
     sampled combination, so the key is the only acceptable option."""
     return _run_property_check(
         template, kind="options", timeout_seconds=timeout_seconds
@@ -79,7 +79,7 @@ def validate_options(
 
 
 def verify_text(template: PhysicsTemplateSpec) -> ToolEvidence:
-    """Prove the stem shows each declared parameter once and carries no other
+    """Check the stem shows each declared parameter once and carries no other
     number, foreign placeholder or question mark."""
     started = time.perf_counter()
     try:
