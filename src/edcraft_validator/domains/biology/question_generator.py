@@ -1,0 +1,167 @@
+"""Deterministically expand approved biology templates into seeded questions.
+
+Generation evaluates the approved exact recipes and renders them without model,
+MCP or external calls. Unusable combinations such as a non-integer expected count
+or repeated choices are skipped.
+"""
+
+from __future__ import annotations
+
+from itertools import product
+
+from edcraft_validator.domains.biology.biology_schemas import (
+    BiologyCrossParents,
+    BiologyGametes,
+    BiologyQuestionInstance,
+    MonohybridTemplateSpec,
+    ValidatedBiologyTemplate,
+)
+from edcraft_validator.domains.biology.cross import (
+    BiologyCheckError,
+    check_variant,
+)
+from edcraft_validator.domains.biology.options import check_options
+from edcraft_validator.domains.domain_support import seeded_index
+
+
+class UnusableVariant(ValueError):
+    """One parameter combination cannot yield a sound question."""
+
+
+def render_text(template: MonohybridTemplateSpec, values: dict[str, str]) -> str:
+    """Substitute one declared combination into the learner-facing text."""
+    mapping = _placeholder_values(template, values)
+    try:
+        return template.text.template.format_map(mapping)
+    except (AttributeError, IndexError, KeyError, ValueError) as exc:
+        name = exc.args[0] if exc.args else template.text.template
+        raise BiologyCheckError(
+            "UNKNOWN_PLACEHOLDER",
+            f"text placeholder {name!r} cannot be rendered",
+        ) from None
+
+
+def generate_biology_question(
+    validated: ValidatedBiologyTemplate, seed: int
+) -> BiologyQuestionInstance:
+    """Expand one approved template without AI calls, MCP calls or network I/O."""
+    template = validated.template
+    item = template.item
+    combinations = _declared_combinations(item)
+    if not combinations:
+        raise ValueError("validated template has an empty parameter domain")
+
+    start = seeded_index(
+        template.template_id,
+        seed,
+        "parameter-combination",
+        len(combinations),
+    )
+
+    for offset in range(len(combinations)):
+        values = combinations[(start + offset) % len(combinations)]
+        try:
+            return _build_instance(validated, item, values, seed)
+        except (BiologyCheckError, UnusableVariant):
+            continue
+
+    raise ValueError("Could not produce a usable question from this template")
+
+
+def _declared_combinations(
+    item: MonohybridTemplateSpec,
+) -> list[dict[str, str]]:
+    names = [parameter.name for parameter in item.parameters]
+    return [
+        dict(zip(names, combination, strict=True))
+        for combination in product(*(parameter.values for parameter in item.parameters))
+    ]
+
+
+def _build_instance(
+    validated: ValidatedBiologyTemplate,
+    item: MonohybridTemplateSpec,
+    values: dict[str, str],
+    seed: int,
+) -> BiologyQuestionInstance:
+    question = render_text(item, values)
+    # A sampled check may not have seen this combination, so every option rule
+    # is validated again here; a failing combination is skipped.
+    check_options(item, values)
+    variant = check_variant(item, values)
+    if not variant.distractor_values:
+        raise UnusableVariant("the template declares no distractors")
+
+    answer = variant.key
+    distractors = list(variant.distractor_values)
+    if answer in distractors or len(distractors) != len(set(distractors)):
+        raise UnusableVariant("rendered choices are not distinct")
+
+    correct_index = seeded_index(
+        validated.template.template_id,
+        seed,
+        "correct-index",
+        len(distractors) + 1,
+    )
+    choices = list(distractors)
+    choices.insert(correct_index, answer)
+
+    return BiologyQuestionInstance(
+        template_id=validated.template.template_id,
+        artifact_id=validated.artifact_id,
+        seed=seed,
+        parameters=dict(values),
+        question=question,
+        choices=choices,
+        correct_index=correct_index,
+        answer=answer,
+        topic=item.topic,
+        cross=BiologyCrossParents(
+            parent1=variant.parents["parent1"],
+            parent2=variant.parents["parent2"],
+        ),
+        gametes=BiologyGametes(
+            parent1=list(variant.gametes["parent1"]),
+            parent2=list(variant.gametes["parent2"]),
+        ),
+        punnett=variant.punnett,
+        genotype_distribution=variant.genotype_distribution,
+        phenotype_distribution=variant.phenotype_distribution,
+    )
+
+
+def _placeholder_values(
+    template: MonohybridTemplateSpec, values: dict[str, str]
+) -> dict[str, str]:
+    mapping = {
+        "organism": template.organism,
+        "trait": template.trait,
+        "dominant_phenotype": template.gene.dominant_phenotype,
+        "recessive_phenotype": template.gene.recessive_phenotype,
+    }
+    given = template.question.given
+    if given is not None:
+        mapping["given_phenotype"] = _phenotype_word(template, given.phenotype)
+    for parameter in template.parameters:
+        try:
+            value = values[parameter.name]
+        except KeyError:
+            raise BiologyCheckError(
+                "UNKNOWN_PLACEHOLDER",
+                f"no value supplied for parameter {parameter.name!r}",
+            ) from None
+        if parameter.kind == "phenotype":
+            mapping[parameter.name] = _phenotype_word(template, value)
+        elif parameter.kind == "count":
+            mapping[parameter.name] = str(int(value))
+        else:
+            mapping[parameter.name] = value
+    return mapping
+
+
+def _phenotype_word(template: MonohybridTemplateSpec, phenotype: str) -> str:
+    return (
+        template.gene.dominant_phenotype
+        if phenotype == "dominant"
+        else template.gene.recessive_phenotype
+    )

@@ -8,6 +8,8 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateCandidate,
     MonohybridTemplateSpec,
 )
+from edcraft_validator.domains.biology.cross import parse_genotype
+from edcraft_validator.domains.biology.fidelity import MonohybridReconstruction
 
 ORGANISM = "a hypothetical flowering plant called the glimmerwort"
 TRAIT = "petal colour"
@@ -222,4 +224,60 @@ def biology_candidate(
         item=item,
         template_id="biology.easy.abc123def456",
         difficulty="easy",
+    )
+
+
+def first_parameters(item: MonohybridTemplateSpec) -> dict[str, str]:
+    """The first declared combination, in declaration order."""
+    return {parameter.name: parameter.values[0] for parameter in item.parameters}
+
+
+def matching_reconstruction(
+    item: MonohybridTemplateSpec,
+    parameters: dict[str, str] | None = None,
+) -> MonohybridReconstruction:
+    """A blind parse that agrees exactly with one concrete variant."""
+    values = parameters if parameters is not None else first_parameters(item)
+    target = item.question.target
+    given = item.question.given
+    count_name = item.question.offspring_count
+
+    if target is None:
+        target_kind = None
+        target_value = None
+    elif target.kind == "genotype":
+        target_kind = "genotype"
+        target_value = parse_genotype(values[target.param], item.gene.symbol)
+    else:
+        target_kind = "phenotype"
+        target_value = (
+            item.gene.dominant_phenotype
+            if values[target.param] == "dominant"
+            else item.gene.recessive_phenotype
+        )
+
+    return MonohybridReconstruction(
+        parent1_genotype=parse_genotype(values[item.cross.parent1], item.gene.symbol),
+        parent2_genotype=parse_genotype(values[item.cross.parent2], item.gene.symbol),
+        quantity=item.question.quantity,
+        target_kind=target_kind,
+        target_value=target_value,
+        given_phenotype=(
+            None
+            if given is None
+            else (
+                item.gene.dominant_phenotype
+                if given.phenotype == "dominant"
+                else item.gene.recessive_phenotype
+            )
+        ),
+        offspring_count=(None if count_name is None else int(values[count_name])),
+        ratio_kind=item.question.ratio_kind,
+        dominant_phenotype=item.gene.dominant_phenotype,
+        recessive_phenotype=item.gene.recessive_phenotype,
+        dominance="complete",
+        inheritance="autosomal",
+        gene_count=1,
+        ambiguous=False,
+        ambiguities=[],
     )

@@ -1,0 +1,230 @@
+"""Build biology-domain prompts and the structured LLM request."""
+
+from __future__ import annotations
+
+from edcraft_validator.domains.biology.biology_schemas import (
+    BiologyTemplateContent,
+    BiologyTemplateRequest,
+)
+from edcraft_validator.domains.biology.biology_types import (
+    MAX_DISTRACTORS,
+    MIN_DISTRACTORS,
+)
+from edcraft_validator.llm.llm_contracts import (
+    PlannedGenerationResponse,
+    StructuredGenerationRequest,
+)
+
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v1"
+
+BIOLOGY_TEMPLATE_SYSTEM_PROMPT = """\
+Generate one reusable biology multiple-choice template and recommend its fixed
+validation checks in the same structured response. Do not generate one concrete
+question. The local application derives identity, difficulty and question type;
+you author the reusable task and its wrong choices.
+
+Return one monohybrid inheritance item family in the `item` field.
+
+ITEM FAMILY (`item`)
+- `item.schema_version` is exactly "bio-mono/0.1".
+- `item.topic` is a stable dotted identifier such as
+  "genetics.monohybrid.probability".
+- `item.organism` and `item.trait` are short labels. Both organisms and traits
+  must be hypothetical: invent names, and never use a real organism, breed,
+  species or human disease. The checker rejects terms such as pea, fruit fly,
+  human, mouse, maize, cystic fibrosis or sickle. "A hypothetical flowering
+  plant called the glimmerwort" is acceptable; "a pea plant" is not.
+- `item.gene` declares one letter `symbol` (the dominant allele is upper case,
+  the recessive allele lower case) and two distinct phenotype words. Phenotype
+  words are lowercase letters, spaces or hyphens, for example "purple" and
+  "white".
+- `item.assumptions` must state inheritance "autosomal", dominance "complete",
+  segregation "mendelian" and allele_count 2. Other values parse so that the
+  checker can reject them with a named code.
+- `item.parameters` declares one to four finite axes. Each parameter has a
+  `name`, a `kind` (genotype, phenotype or count) and a list of `values`.
+  Names are lowercase identifiers and must not reuse a reserved placeholder.
+  Genotype parameters allow at most three values, each a canonical two-letter
+  token over the gene symbol: `PP`, `Pp` or `pp` (dominant homozygote,
+  heterozygote, recessive homozygote). Phenotype parameters allow at most two
+  values, exactly "dominant" and "recessive". Count parameters allow at most
+  twelve integer strings from 1 to 10000. Declare values in a useful order: the
+  first value and the last value are always checked as boundaries.
+- `item.cross.parent1` and `item.cross.parent2` name genotype parameters. Use
+  the same parameter name twice for a self-cross.
+- `item.question.quantity` is probability, expected_count or ratio.
+  Probability questions require `target` and no count or ratio kind.
+  Expected-count questions require `target` and `offspring_count`, which names a
+  count parameter. Ratio questions require `ratio_kind` (genotype or phenotype)
+  and no target, given or count.
+  `target.kind` is genotype or phenotype and `target.param` names a parameter of
+  that kind. `given` is an optional phenotype ("dominant" or "recessive") that
+  conditions the question, for example "of the purple offspring".
+  Every declared parameter must be referenced at least once.
+- `item.answer_recipe.rule` is exactly "exact". Supply one to three
+  `claimed_examples`, each with a complete declared parameter mapping and the
+  exact answer the template should compute. The checker recomputes every
+  example from the cross, so a wrong claim fails the template.
+- `item.distractors` lists the wrong choices. Provide exactly the requested
+  number; fewer is rejected and extra ones are dropped. Each sets a `rule` from
+  the closed vocabulary below, a short `misconception` tag and an optional
+  `reason`. Only `fixed_value` may set `value`.
+
+DISTRACTOR RULES (closed vocabulary)
+- `unconditioned`: P(target) ignoring the given phenotype. Applies when `given`
+  is set.
+- `reverse_condition`: P(given phenotype | target). Applies when `given` is set.
+- `forget_heterozygote`: remaps phenotypes so only the dominant homozygote is
+  dominant and a heterozygote shows the recessive phenotype. Applies when the
+  target is a phenotype or `given` is set.
+- `phenotype_for_genotype`: P(the phenotype of the target genotype). Applies
+  when the target kind is genotype.
+- `uniform_genotype_classes`: treats every distinct genotype class in the
+  Punnett square as equally likely. Applies to probability or expected_count.
+- `complement`: one minus the key for a probability, or N minus the key for an
+  expected count. Applies to probability or expected_count.
+- `swap_dominance`: remaps phenotypes so the recessive allele is treated as
+  dominant. Applies when the target is a phenotype or `given` is set.
+- `genotype_ratio_for_phenotype`: reports the genotype ratio. Applies to a
+  phenotype ratio question.
+- `phenotype_ratio_for_genotype`: reports the phenotype ratio. Applies to a
+  genotype ratio question.
+- `fixed_value`: parses `value` exactly like an answer. Applies to any question.
+  For expected-count questions the value must be a whole-number count; for
+  probability questions it must be in [0, 1].
+Count rules use the probability rule and then multiply by N. Every rule must
+produce a defined value that differs from the key and from every other option for
+every declared combination. An inapplicable rule fails the option check.
+
+TEXT (`item.text.template`)
+- Write learner-facing prose of 1 to 1200 characters. It may use these reserved
+  placeholders: `{organism}`, `{trait}`, `{dominant_phenotype}`,
+  `{recessive_phenotype}` and `{given_phenotype}` (the phenotype word of the
+  given phenotype). It may also use every declared parameter name as a
+  placeholder: a genotype parameter renders as its genotype token, a phenotype
+  parameter as its phenotype word, and a count as an integer.
+- Every genotype, number and phenotype that varies must come from a placeholder.
+  Do not write genotype tokens, digits or zygosity words literally in the text.
+  Words such as heterozygous, homozygous, hybrid, pure-breeding, carrier,
+  X-linked, linked, incomplete, codominant, dihybrid, pedigree or generation are
+  rejected because the checker supplies those facts itself.
+- Use `{given_phenotype}` exactly when the question declares a given phenotype,
+  and never otherwise. Every declared parameter must appear as a placeholder.
+  Escape literal braces by doubling them. Do not write a parent genotype as
+  prose; use the parameter placeholder instead.
+- The checker runs deterministic anchors before any model parse, so a literal
+  genotype, digit or inheritance word fails the template even if the rest reads
+  correctly.
+
+ANSWER FORMS
+- Probability: an exact fraction such as "2/3" or a whole number "0" or "1".
+  Never use percentages, decimals or mixed numbers.
+- Expected count: a whole-number count such as "60". A combination whose exact
+  expected count is not an integer is unusable, so declare count values that keep
+  every variant whole.
+- Ratio: a fully labelled ratio such as "1 PP : 2 Pp : 1 pp" or
+  "3 purple : 1 white". Every class label appears at most once; an unlabelled
+  "3:1" is rejected.
+
+UNSUPPORTED FEATURES
+- Do not use incomplete dominance, codominance, multiple alleles, sex linkage,
+  mitochondrial inheritance, non-Mendelian segregation, two or more genes,
+  linkage, epistasis, lethal genotypes, penetrance, pedigrees, multi-generation
+  crosses, or inference of parents from offspring. Each has a named failure code.
+- The model writes declarative data only. Never include executable code.
+
+CHECK PLAN
+- Select a nonempty fixed subset of the available MCP tools using their supplied
+  descriptions. Use each tool name at most once and do not invent names. Supply
+  each selected check's model-owned arguments using its planning schema; use {}
+  for checks without model-owned arguments.
+- The application always runs biology_verify_cross, biology_validate_options and
+  biology_verify_text_fidelity, whether or not you select them.
+- Select assess_template_difficulty and assess_template_relevance. They are
+  advisory evidence for educator review and never block a technically checked
+  template. The difficulty rubric is provisional and uncalibrated.
+
+WORKED EXAMPLE
+This is the specification's conditional-count family. It declares a Pp x Pp
+cross, conditions on the dominant phenotype, and asks for the expected number of
+heterozygotes among N offspring. For N = 30, 60, 90, 120 the keys are 20, 40, 60,
+80; the three distractors give N/2, N/3 and N, which are wrong and distinct for
+every value.
+
+{
+  "item": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.conditional_count",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {"symbol": "P", "dominant_phenotype": "purple",
+             "recessive_phenotype": "white"},
+    "assumptions": {"inheritance": "autosomal", "dominance": "complete",
+                    "segregation": "mendelian", "allele_count": 2},
+    "parameters": [
+      {"name": "parent1", "kind": "genotype", "values": ["Pp"]},
+      {"name": "parent2", "kind": "genotype", "values": ["Pp"]},
+      {"name": "target", "kind": "genotype", "values": ["Pp"]},
+      {"name": "n", "kind": "count", "values": ["30", "60", "90", "120"]}
+    ],
+    "cross": {"parent1": "parent1", "parent2": "parent2"},
+    "question": {"quantity": "expected_count",
+                 "target": {"kind": "genotype", "param": "target"},
+                 "given": {"phenotype": "dominant"},
+                 "offspring_count": "n"},
+    "text": {"template": "In {organism}, {dominant_phenotype} {trait} is dominant over \
+{recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. Of {n} \
+offspring with {given_phenotype} petals, how many are expected to have genotype \
+{target}?"},
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {"parameters": {"parent1": "Pp", "parent2": "Pp", "target": "Pp",
+                        "n": "90"}, "answer": "60"}
+      ]
+    },
+    "distractors": [
+      {"rule": "unconditioned",
+       "misconception": "unconditioned instead of conditioned probability",
+       "reason": "uses 1/2 of all offspring"},
+      {"rule": "complement",
+       "misconception": "counts homozygous dominant instead",
+       "reason": "1/3 of N"},
+      {"rule": "reverse_condition",
+       "misconception": "confuses P(dominant | Pp) with P(Pp | dominant)",
+       "reason": "every Pp plant is purple"}
+    ]
+  }
+}
+"""
+
+RESPONSE_GUIDANCE = """\
+Use native JSON values. Parameter values are strings such as "30" or "Pp".
+Answer values and fixed distractors are exact fractions, whole-number counts or
+fully labelled ratios. Only learner-facing text uses `{...}` placeholders.
+"""
+
+
+def build_biology_generation_request(
+    request: BiologyTemplateRequest,
+) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyTemplateContent]]:
+    """Return the provider-independent biology proposal contract."""
+    user_prompt = f"""\
+Author request (preserve its meaning):
+{request.prompt}
+
+Requested difficulty: {request.difficulty}
+Required usable distractors: {request.num_distractors}
+Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
+"""
+
+    return StructuredGenerationRequest(
+        messages=[
+            {"role": "system", "content": BIOLOGY_TEMPLATE_SYSTEM_PROMPT},
+            {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
+        ],
+        response_model=PlannedGenerationResponse[BiologyTemplateContent],
+        prompt_version=f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1",
+        schema_name="template_proposal_and_check_plan",
+        check_argument_models=(),
+    )
