@@ -1,0 +1,241 @@
+{
+  "id": "edge-factor-perfect-square",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A perfect-square trinomial factors as a repeated linear factor.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.factor",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "-3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.factor",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "factor",
+      "symbols": [],
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "pow",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "num": "2",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "num": "2",
+                "args": []
+              },
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "param": "a",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "pow",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "pow",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Uses the wrong sign."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "DIFFERENCE",
+        "reason": "Uses a difference instead of a square."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "num": "2",
+                      "args": []
+                    },
+                    {
+                      "param": "a",
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_POWER",
+        "reason": "Does not square the factor."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Factor {expr}.",
+      "anchors": {}
+    }
+  }
+}

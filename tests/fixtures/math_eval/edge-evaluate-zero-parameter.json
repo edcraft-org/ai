@@ -1,0 +1,179 @@
+{
+  "id": "edge-evaluate-zero-parameter",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Evaluate covers zero, negative, fractional and large parameter values.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.evaluate",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "0",
+        "2",
+        "100"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "1",
+        "-1",
+        "1/2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.evaluate",
+    "symbols": [
+      {
+        "name": "value",
+        "kind": "unknown",
+        "domain": "rational",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_value",
+        "kind": "domain",
+        "symbol": "value",
+        "domain": "rational",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "evaluate",
+      "symbols": [],
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "param": "b",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "numeric",
+      "items": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Adds one."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_TWO",
+        "reason": "Adds two."
+      },
+      {
+        "value": {
+          "op": "sub",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Subtracts one."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Evaluate {expr}.",
+      "anchors": {}
+    }
+  }
+}

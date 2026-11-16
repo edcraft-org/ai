@@ -1,0 +1,246 @@
+{
+  "id": "edge-factor-not-fully-factored",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A factor that still contains a difference of squares is rejected.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.factor",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.factor",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "factor",
+      "symbols": [],
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "pow",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "num": "3",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "mul",
+          "args": [
+            {
+              "sym": "x",
+              "args": []
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "pow",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "num": "2",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "param": "a",
+                      "args": []
+                    },
+                    {
+                      "param": "a",
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "sym": "x",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "param": "a",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "REPEATED_FACTOR",
+        "reason": "Repeats one factor."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "sym": "x",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "param": "a",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "REPEATED_FACTOR",
+        "reason": "Repeats the other factor."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_FACTOR",
+        "reason": "Omits the x factor."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Factor {expr}.",
+      "anchors": {}
+    }
+  }
+}

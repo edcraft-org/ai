@@ -1,0 +1,131 @@
+{
+  "id": "edge-solve-missing-root",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A solution set that omits one of two roots is rejected.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "k",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "mul",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "sym": "x",
+                    "args": []
+                  },
+                  {
+                    "num": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "sym": "x",
+                    "args": []
+                  },
+                  {
+                    "num": "3",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          },
+          "rhs": {
+            "num": "0",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbol": "x",
+      "symbols": [],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "set",
+      "items": [
+        {
+          "num": "2",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "num": "-2",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Uses the wrong signs."
+      },
+      {
+        "value": {
+          "num": "-3",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Uses the wrong signs."
+      },
+      {
+        "value": {
+          "num": "5",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not a root."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve {equation} for x. Case {k}.",
+      "anchors": {}
+    }
+  }
+}

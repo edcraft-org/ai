@@ -109,7 +109,7 @@ accept the same answer set. The form registry is what distinguishes them.
 | Goal | Required shape |
 | --- | --- |
 | `expand` | a polynomial in the declared symbols, fully expanded, with no unexpanded power of a sum |
-| `factor` | a product of irreducible polynomial factors of degree at least two, already factored |
+| `factor` | a product of irreducible polynomial factors, already factored, with no reducible factor and no repeated factor carrying a common numeric factor |
 | `derivative` | a plain expression with no unevaluated `Derivative` |
 | `integral` | a plain expression with no unevaluated `Integral` |
 | `solve` | a `set` for one unknown, an ordered `tuple` for a system |
@@ -216,9 +216,9 @@ These reject rather than approximate:
 
 - `limit` and `eigenvalues` goals — no engine operation.
 - `interval` and `boolean` answers — no engine answer kind.
-- Power operations whose exponent is a symbol. The engine evaluates a power only
-  once its exponent is an exact number: a parameter exponent is bound first and
-  supported, while a symbolic exponent is refused.
+- Power operations whose exponent is not a literal after binding. A bare
+  parameter exponent is bound first and supported, while a symbolic or computed
+  exponent is refused.
 - Determinant matrices whose entries are not exact numbers after binding.
 - Authoring parameters as `sym` nodes instead of `param` nodes.
 - Templates whose distractor coincides with the key, or repeats another option,
@@ -232,6 +232,32 @@ irrational" became an integer equation to solve. It passed the technical checks,
 and relevance scored 0.834 against a threshold of about 0.922. Because relevance
 is advisory, the reviewer decides whether the reshaped template still serves the
 request.
+
+## Known limitations
+
+These are gaps that the current checks do not close. Fixtures marked
+`known_limitation` in `tests/fixtures/math_eval` record each one.
+
+- Linked facts in prose are not cross-checked. Anchors check that every numeric
+  literal is covered and the parse-back comparison checks the symbols, givens
+  and goal, but two statements in the same prompt can contradict each other and
+  the template still passes.
+- Empty and infinite solution sets cannot be authored with the `set` and
+  `tuple` answer kinds. A no-solution equation and an identity therefore reject,
+  because any finite recipe is wrong.
+- A dependent linear system has no unique ordered tuple and rejects. A
+  parameterised linear system is also unsupported by the engine.
+- Only a first antiderivative is supported. An integral goal with an `order`
+  above one rejects.
+- A power needs a literal exponent after parameter binding. An exponent built
+  from an expression, such as `a + 1`, is refused even when `a` is a parameter.
+  A bare parameter exponent is bound and supported.
+- A factor answer with one additive factor and a numeric multiplier, such as
+  `2*(x + 2)`, collapses to a sum before the form check sees it and is rejected.
+  Two or more additive factors survive as a product and are accepted.
+- The constant of integration is not fixed, so every constant offset is a valid
+  antiderivative of the zero function. Constants therefore cannot serve as
+  wrong options for that integrand.
 
 ## Retired: the bounded linear-equation authoring mode
 

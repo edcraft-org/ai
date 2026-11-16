@@ -1,0 +1,149 @@
+{
+  "id": "edge-solve-repeated-root",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A repeated root is reported once in the solution set.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "-2",
+        "3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "pow",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "sym": "x",
+                    "args": []
+                  },
+                  {
+                    "param": "a",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "num": "2",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "num": "0",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbol": "x",
+      "symbols": [],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "set",
+      "items": [
+        {
+          "param": "a",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "-1",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Flips the sign of the root."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Adds one to the root."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "2",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "DOUBLES",
+        "reason": "Doubles the root."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve {equation} for x.",
+      "anchors": {}
+    }
+  }
+}

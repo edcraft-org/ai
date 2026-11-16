@@ -1,0 +1,103 @@
+{
+  "id": "edge-determinant-one-by-one",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A one-by-one determinant is its entry, including zero and a fraction.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.determinant",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "-2",
+        "0",
+        "1/2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.determinant",
+    "symbols": [
+      {
+        "name": "m",
+        "kind": "unknown",
+        "domain": "integer",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_m",
+        "kind": "domain",
+        "symbol": "m",
+        "domain": "integer",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "determinant",
+      "symbols": [],
+      "order": 1,
+      "domain": "real",
+      "matrix": [
+        [
+          {
+            "param": "a",
+            "args": []
+          }
+        ]
+      ]
+    },
+    "answer_recipe": {
+      "kind": "numeric",
+      "items": [
+        {
+          "param": "a",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "num": "1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the entry."
+      },
+      {
+        "value": {
+          "num": "2",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the entry."
+      },
+      {
+        "value": {
+          "num": "-1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the entry."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the determinant of {matrix}.",
+      "anchors": {}
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "id": "edge-solve-negative-fractional-roots",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Negative and fractional parameter values give negative and fractional roots.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "-3"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "-1",
+        "1/2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "param": "b",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbol": "x",
+      "symbols": [],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "set",
+      "items": [
+        {
+          "op": "div",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                {
+                  "param": "b",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Adds one to the root."
+      },
+      {
+        "value": {
+          "op": "sub",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                {
+                  "param": "b",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Subtracts one from the root."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                {
+                  "param": "b",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_TWO",
+        "reason": "Adds two to the root."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve {equation} for x.",
+      "anchors": {}
+    }
+  }
+}

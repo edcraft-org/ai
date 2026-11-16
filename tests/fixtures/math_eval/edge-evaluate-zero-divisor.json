@@ -1,0 +1,150 @@
+{
+  "id": "edge-evaluate-zero-divisor",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "An undefined zero-divisor combination rejects instead of being skipped.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.evaluate",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "1",
+        "3"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "0",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.evaluate",
+    "symbols": [
+      {
+        "name": "value",
+        "kind": "unknown",
+        "domain": "rational",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_value",
+        "kind": "domain",
+        "symbol": "value",
+        "domain": "rational",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "evaluate",
+      "symbols": [],
+      "expr": {
+        "op": "div",
+        "args": [
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "param": "b",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "numeric",
+      "items": [
+        {
+          "op": "div",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MULTIPLIES",
+        "reason": "Multiplies instead of dividing."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "ADDS",
+        "reason": "Adds instead of dividing."
+      },
+      {
+        "value": {
+          "op": "sub",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SUBTRACTS",
+        "reason": "Subtracts instead of dividing."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Evaluate {expr}.",
+      "anchors": {}
+    }
+  }
+}
