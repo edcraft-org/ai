@@ -1,9 +1,9 @@
 {
   "id": "edge-simplify-already-simplest",
   "category": "edge",
-  "expected": "pass",
-  "expected_code": null,
-  "note": "An already-simplest expression with negative coefficients is accepted.",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A simplify key identical to the shown expression asks for no work and shows its answer, so the answer form check rejects it.",
   "schema_version": "math-ir/0.1",
   "topic": "edge.simplify",
   "parameters": [

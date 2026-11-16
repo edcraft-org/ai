@@ -3,7 +3,8 @@
 Every fixture is a complete math template candidate with a small header that
 declares its category and expected outcome. The runner applies the same
 deterministic checks the application uses: the item spec, the option checks,
-prose anchors and equivalence, and the answer form for factor and expand goals.
+prose anchors and equivalence, and the answer form for factor, expand and
+simplify goals.
 It uses the production sampling budget and seed 0, writes one JSONL record per
 fixture, and refuses to pass when a fixture differs from its expectation.
 
@@ -44,7 +45,7 @@ from edcraft_validator.domains.math.math_schemas import (
     ValidatedMathTemplate,
 )
 from edcraft_validator.domains.math.math_types import (
-    FORM_SENSITIVE_GOALS,
+    FORM_REQUIRED_GOALS,
     MAX_IR_VARIANTS,
 )
 from edcraft_validator.domains.math.question_generator import generate_math_question
@@ -241,7 +242,7 @@ def evaluate_fixture(fixture: Fixture) -> FixtureResult:
         declared_domain_size = correctness.declared_domain_size
         checks["item_spec"] = _check_from_report(correctness, "IR_VALIDATION")
         checks["options"] = _options_check(template, correctness)
-        if template.body.goal.kind in FORM_SENSITIVE_GOALS:
+        if template.body.goal.kind in FORM_REQUIRED_GOALS:
             form = validate_template(
                 template,
                 max_variants=MAX_IR_VARIANTS,

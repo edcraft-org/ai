@@ -47,3 +47,11 @@ class CandidateProposalProvider(RequestPendingTools):
             proposal=self.proposal,
             checks=[{"name": name, "arguments": {}} for name in self.checks],
         )
+
+
+def without_application_fields(candidate):
+    """Revision feedback shows only the fields a code author may return."""
+    from edcraft_validator.domains.code.proposal_response import CodeProposalResponse
+
+    allowed = set(CodeProposalResponse.model_fields)
+    return {name: value for name, value in candidate.items() if name in allowed}

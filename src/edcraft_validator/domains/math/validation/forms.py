@@ -20,8 +20,17 @@ from fractions import Fraction
 from typing import Literal
 
 import sympy
+from sympy.parsing.sympy_parser import (
+    convert_xor,
+    parse_expr,
+    standard_transformations,
+)
 
 from edcraft_validator.domains.math.ir.compile import build_symbols
+from edcraft_validator.domains.math.ir.instantiate import (
+    render_expr,
+    render_goal_display,
+)
 from edcraft_validator.domains.math.ir.schema import (
     AnswerKind,
     AnswerRecipe,
@@ -34,6 +43,9 @@ FormStatus = Literal["pass", "fail", "unsupported"]
 
 _EXPRESSION_ANSWER_KINDS = frozenset({"numeric", "expression"})
 _SET_TUPLE_ANSWER_KINDS = frozenset({"set", "tuple"})
+
+
+_PARSE_RULES = (*standard_transformations, convert_xor)
 
 
 @dataclass(frozen=True)
@@ -195,6 +207,7 @@ def _factored_form(
     # content. Content in two or more factors, such as (2*x + 4)*(2*x - 6),
     # means a common factor was left inside the product.
     factors_with_content = 0
+    seen_bases: set[sympy.Expr] = set()
     for factor in sympy.Mul.make_args(compiled):
         base, exponent = factor.as_base_exp()
         if base.is_number:
@@ -209,6 +222,11 @@ def _factored_form(
             return FormResult("fail", f"factor {base} is reducible")
         if not _has_primitive_content(base_poly):
             factors_with_content += int(exponent)
+        # (x + 1)*(2*x + 2) is 2*(x + 1)**2: the same factor written twice.
+        primitive = base_poly.primitive()[1].monic().as_expr()
+        if primitive in seen_bases:
+            return FormResult("fail", f"factor {base} repeats another factor")
+        seen_bases.add(primitive)
     if factors_with_content > 1:
         return FormResult(
             "fail", "answer leaves a common numeric factor inside the product"
@@ -301,6 +319,22 @@ def _expression_form(
     return FormResult("pass")
 
 
+def _same_display(shown: str, key: sympy.Expr) -> bool:
+    """Whether the key is the shown expression, ignoring term order and spacing.
+
+    The shown text is parsed without evaluation, so reordering and sign
+    spelling (``y + x``, ``-1*x + 1``) still match, while collecting like terms
+    (``x + x`` against ``2*x``) does not.
+    """
+    if shown.replace(" ", "") == render_expr(key).replace(" ", ""):
+        return True
+    try:
+        parsed = parse_expr(shown, evaluate=False, transformations=_PARSE_RULES)
+    except (SyntaxError, TypeError, ValueError, sympy.SympifyError):
+        return False
+    return str(parsed) == str(key)
+
+
 def _simplified_form(
     item: MathItemSpec,
     answer: AnswerRecipe,
@@ -312,14 +346,8 @@ def _simplified_form(
     )
     if failure is not None:
         return failure
-    # Imported here because the renderer depends on the validation modules.
-    from edcraft_validator.domains.math.ir.instantiate import (
-        render_expr,
-        render_goal_display,
-    )
-
-    shown = render_goal_display(item, params).replace(" ", "")
-    if render_expr(compiled).replace(" ", "") == shown:
+    shown = render_goal_display(item, params)
+    if _same_display(shown, compiled):
         return FormResult(
             "fail", "answer repeats the expression the question asks to simplify"
         )

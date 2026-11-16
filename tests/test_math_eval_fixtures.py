@@ -134,3 +134,10 @@ def test_main_returns_nonzero_when_a_fixture_mismatches(monkeypatch):
     )
 
     assert evaluation.main([]) == 1
+
+
+def test_fixture_runner_checks_answer_form_for_the_same_goals_as_the_application():
+    from edcraft_validator.domains.math import math_types
+    from scripts import evaluate_math_fixtures
+
+    assert evaluate_math_fixtures.FORM_REQUIRED_GOALS is math_types.FORM_REQUIRED_GOALS

@@ -405,3 +405,44 @@ def test_simplify_accepts_collected_like_terms() -> None:
         Goal(kind="simplify", expr=add(mul(num(3), sym("x")), mul(num(2), sym("x"))))
     )
     assert check_form(spec, one(mul(num(5), sym("x")))) == FormResult("pass")
+
+
+@pytest.mark.parametrize(
+    "shown",
+    [
+        add(sym("y"), sym("x")),
+        add(mul(num(-1), sym("x")), num(1)),
+    ],
+    ids=["reordered", "negative-coefficient"],
+)
+def test_simplify_rejects_a_repeated_key_whatever_its_order_or_sign(
+    shown: Expr,
+) -> None:
+    spec = item(Goal(kind="simplify", expr=shown), symbols=("x", "y"))
+    result = check_form(spec, one(shown))
+    assert result.status == "fail"
+    assert "repeats the expression" in result.reason
+
+
+def test_simplify_with_an_equation_given_is_not_rejected_by_the_display_rule() -> None:
+    relation = Given(
+        id="g1",
+        kind="relation",
+        relation=Relation(kind="eq", lhs=sym("y"), rhs=add(sym("x"), sym("x"))),
+    )
+    spec = item(
+        Goal(kind="simplify", expr=add(sym("x"), sym("x"))),
+        relation,
+        symbols=("x", "y"),
+    )
+    assert check_form(spec, one(mul(num(2), sym("x")))) == FormResult("pass")
+
+
+def test_factor_rejects_the_same_factor_written_twice() -> None:
+    # (x + 1)(2x + 2) is 2(x + 1)^2, not fully factored.
+    result = check_form(
+        factor_item(),
+        one(mul(add(sym("x"), num(1)), add(mul(num(2), sym("x")), num(2)))),
+    )
+    assert result.status == "fail"
+    assert "repeats another factor" in result.reason

@@ -31,7 +31,7 @@ from edcraft_validator.domains.math.math_schemas import (
     MathTemplateCandidate,
     ValidatedMathTemplate,
 )
-from edcraft_validator.domains.math.math_types import FORM_SENSITIVE_GOALS
+from edcraft_validator.domains.math.math_types import FORM_REQUIRED_GOALS
 from edcraft_validator.domains.math.question_generator import generate_math_question
 from edcraft_validator.domains.math.validation.harness import validate_template
 from edcraft_validator.validation.validation_contracts import ValidationEvidence
@@ -4042,7 +4042,7 @@ def check_template(item: Item) -> list[str]:
     correctness = validate_template(template, aspect="correctness")
     if correctness.report.status != "passed":
         failures.append("correctness: " + "; ".join(correctness.report.findings))
-    if template.body.goal.kind in FORM_SENSITIVE_GOALS:
+    if template.body.goal.kind in FORM_REQUIRED_GOALS:
         form = validate_template(template, aspect="form")
         if form.report.status != "passed":
             failures.append("form: " + "; ".join(form.report.findings))
