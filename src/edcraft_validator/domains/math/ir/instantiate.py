@@ -111,7 +111,9 @@ def _authored_goal_expr(
 ) -> Expr:
     """The goal tree shown to learners: evaluate keeps its arithmetic."""
     assert item.goal.expr is not None
-    if item.goal.kind == "evaluate":
+    if item.goal.kind == "evaluate" or not _has_symbol(item.goal.expr):
+        # A purely numeric goal is the arithmetic itself, so folding it would
+        # show the answer.
         return item.goal.expr
     return _fold_numeric_subtrees(item.goal.expr, symbols, params)
 

@@ -22,6 +22,15 @@ FEATURES = "code_require_features"
 REQUEST = CodeTemplateRequest(prompt="Create an addition question", difficulty="easy")
 
 
+def _without_application_fields(candidate):
+    """Revision feedback omits the fields the application owns."""
+    return {
+        k: v
+        for k, v in candidate.items()
+        if k not in {"template_id", "difficulty", "question_type", "topic"}
+    }
+
+
 class Executor:
     def __init__(self):
         self.calls = []
@@ -198,7 +207,9 @@ def test_fourth_failure_retains_full_history_without_attempt_five():
     assert len(provider.generations[1]) == len(provider.generations[2])
     for number, messages in enumerate(provider.generations[1:], 1):
         revision = json.loads(messages[-1]["content"])
-        assert revision["latest_candidate"] == result.attempts[number - 1].candidate
+        assert revision["latest_candidate"] == _without_application_fields(
+            result.attempts[number - 1].candidate
+        )
         assert revision["failed_attempt"] == number
         assert revision["remaining_revisions"] == 4 - number
 
@@ -625,5 +636,7 @@ def test_revision_keeps_original_request_when_caller_mutates_its_request():
     ] == [3, 3]
     feedback = json.loads(author.generations[-1][-1]["content"])
     assert feedback["author_request"] == original
-    assert feedback["latest_candidate"] == result.attempts[0].candidate
+    assert feedback["latest_candidate"] == _without_application_fields(
+        result.attempts[0].candidate
+    )
     assert result.revision_policy == feedback["revision_policy"] == "full-candidate-v1"

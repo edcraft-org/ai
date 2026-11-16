@@ -84,6 +84,17 @@ def _has_technical_check_error(attempt) -> bool:
     )
 
 
+def _returnable_fields(candidate, proposal_model):
+    """Show the author only the fields its reply may contain.
+
+    The candidate also holds application-owned fields such as the template id
+    and difficulty. A strict reply schema rejects them, so echoing them back
+    would fail a revision that is otherwise correct.
+    """
+    allowed = set(proposal_model.model_fields)
+    return {name: value for name, value in candidate.items() if name in allowed}
+
+
 def _generate_author(provider, request):
     """One bounded transport retry for author calls, never for judge assessments."""
     try:
@@ -491,7 +502,9 @@ class TemplateApplication:
                         ),
                         "revision_policy": REVISION_POLICY,
                         "author_request": author_request,
-                        "latest_candidate": attempt.candidate,
+                        "latest_candidate": _returnable_fields(
+                            attempt.candidate, type(response.proposal)
+                        ),
                         "failed_attempt": attempt.number,
                         "remaining_revisions": remaining_revisions,
                         "fixed_plan": list(plan),

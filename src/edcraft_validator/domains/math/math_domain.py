@@ -40,7 +40,7 @@ from edcraft_validator.domains.math.math_schemas import (
     ValidatedMathTemplate,
 )
 from edcraft_validator.domains.math.math_types import (
-    FORM_SENSITIVE_GOALS,
+    FORM_REQUIRED_GOALS,
     MATH_FIDELITY_TOOL,
     MATH_FORM_TOOL,
     MATH_ITEM_SPEC_TOOL,
@@ -158,7 +158,7 @@ class MathDomain:
         if template is not None:
             if template.body.text.mode == "prose":
                 required.add(MATH_FIDELITY_TOOL)
-            if template.body.goal.kind in FORM_SENSITIVE_GOALS:
+            if template.body.goal.kind in FORM_REQUIRED_GOALS:
                 required.add(MATH_FORM_TOOL)
         return frozenset(required)
 

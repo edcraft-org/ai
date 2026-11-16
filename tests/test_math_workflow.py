@@ -351,3 +351,32 @@ def test_required_check_missing_from_the_catalogue_is_a_configuration_error() ->
         TemplateApplication._with_required_checks(
             planned, frozenset({"math_verify_item_spec"}), {}
         )
+
+
+def test_revision_feedback_shows_only_fields_the_author_may_return() -> None:
+    """Echoing application-owned fields would fail the strict reply schema."""
+    from edcraft_validator.application.template_workflow import _returnable_fields
+    from edcraft_validator.domains.math.math_schemas import MathTemplateContent
+
+    candidate = {
+        "item": {"topic": "school.linear"},
+        "template_id": "math.easy.0123456789ab",
+        "difficulty": "easy",
+        "question_type": "mcq",
+    }
+
+    shown = _returnable_fields(candidate, MathTemplateContent)
+
+    assert shown == {"item": {"topic": "school.linear"}}
+    assert set(shown) <= set(MathTemplateContent.model_fields)
+
+
+def test_simplify_goals_always_require_the_answer_form_check() -> None:
+    from edcraft_validator.domains.math.math_types import (
+        FORM_REQUIRED_GOALS,
+        FORM_SENSITIVE_GOALS,
+    )
+
+    assert "simplify" in FORM_REQUIRED_GOALS
+    # Distractors keep their sound unsimplified misconceptions.
+    assert "simplify" not in FORM_SENSITIVE_GOALS

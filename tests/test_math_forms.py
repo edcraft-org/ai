@@ -385,3 +385,23 @@ def test_a_compilation_failure_fails_instead_of_raising() -> None:
 def test_a_matrix_answer_has_no_expression_form() -> None:
     result = check_form(expand_item(), AnswerRecipe(kind="matrix", matrix=[[num(1)]]))
     assert result.status == "fail"
+
+
+# ---------------------------------------------------------------------------
+# simplify
+
+
+def test_simplify_rejects_a_key_that_repeats_the_question_expression() -> None:
+    # As in a live template: "simplify 10m + 6n" with the key 10m + 6n.
+    shown = add(mul(num(10), sym("x")), mul(num(6), sym("y")))
+    spec = item(Goal(kind="simplify", expr=shown), symbols=("x", "y"))
+    result = check_form(spec, one(shown))
+    assert result.status == "fail"
+    assert "repeats the expression" in result.reason
+
+
+def test_simplify_accepts_collected_like_terms() -> None:
+    spec = item(
+        Goal(kind="simplify", expr=add(mul(num(3), sym("x")), mul(num(2), sym("x"))))
+    )
+    assert check_form(spec, one(mul(num(5), sym("x")))) == FormResult("pass")

@@ -336,7 +336,7 @@ format 1.0 remain stable:
 | Tool | Purpose |
 | --- | --- |
 | `math_verify_item_spec` | Compile and solve an IR item or check a parameter template with the shared property checker (correctness only) |
-| `math_verify_answer_form` | Check the answer's shape for its goal, required for factor and expand |
+| `math_verify_answer_form` | Check the answer's shape for its goal, required for factor, expand and simplify (a simplify key must differ from the expression shown) |
 | `math_validate_options` | Option-level MCQ checks against the derived key |
 | `math_verify_text_fidelity` | Blind parse-back plus anchor and ambiguity checks |
 

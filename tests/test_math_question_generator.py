@@ -582,3 +582,21 @@ def test_simplify_prompt_folds_numeric_arithmetic_but_not_like_terms() -> None:
     assert "4*x" in prompt and "+ 3" in prompt
     assert "2*x" in prompt
     assert "1 + 3" not in latex
+
+
+def test_numeric_simplify_goal_is_not_folded_to_its_answer() -> None:
+    from math_helpers import factor_ir_template
+
+    from edcraft_validator.domains.math.ir.instantiate import (
+        render_goal_display,
+        sample_parameter_combinations,
+    )
+    from edcraft_validator.domains.math.ir.schema import Expr
+
+    template = factor_ir_template()
+    numeric = Expr.model_validate({"op": "add", "args": [{"num": "2"}, {"num": "3"}]})
+    goal = template.body.goal.model_copy(update={"kind": "simplify", "expr": numeric})
+    body = template.body.model_copy(update={"goal": goal})
+    values = sample_parameter_combinations(template, limit=1, seed=0).combinations[0]
+
+    assert render_goal_display(body, values) == "2 + 3"

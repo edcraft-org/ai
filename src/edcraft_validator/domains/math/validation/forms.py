@@ -301,9 +301,34 @@ def _expression_form(
     return FormResult("pass")
 
 
+def _simplified_form(
+    item: MathItemSpec,
+    answer: AnswerRecipe,
+    params: Mapping[str, Fraction] | None,
+) -> FormResult:
+    """A simplify key must not repeat the expression the question shows."""
+    compiled, failure = _single_expression(
+        item, answer, params, item.goal.kind, non_expression="fail"
+    )
+    if failure is not None:
+        return failure
+    # Imported here because the renderer depends on the validation modules.
+    from edcraft_validator.domains.math.ir.instantiate import (
+        render_expr,
+        render_goal_display,
+    )
+
+    shown = render_goal_display(item, params).replace(" ", "")
+    if render_expr(compiled).replace(" ", "") == shown:
+        return FormResult(
+            "fail", "answer repeats the expression the question asks to simplify"
+        )
+    return FormResult("pass")
+
+
 _FORM_RULES: dict[GoalKind, FormRule] = {
     "evaluate": _expression_form,
-    "simplify": _expression_form,
+    "simplify": _simplified_form,
     "expand": _expanded_form,
     "factor": _factored_form,
     "derivative": _operator_free_form(sympy.Derivative, "derivative"),

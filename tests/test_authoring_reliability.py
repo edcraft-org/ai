@@ -30,6 +30,15 @@ from edcraft_validator.mcp.server import create_validation_server
 from edcraft_validator.validation.check_names import TEMPLATE_DIFFICULTY_CHECK
 
 
+def _without_application_fields(candidate):
+    """Revision feedback omits the fields the application owns."""
+    return {
+        k: v
+        for k, v in candidate.items()
+        if k not in {"template_id", "difficulty", "question_type", "topic"}
+    }
+
+
 def test_wire_lines_preserve_indentation_and_canonical_python_round_trip():
     value = proposal().model_dump() | {
         "code": ["def add(a, b):", "    total = a + b", "    return total", ""]
@@ -155,7 +164,7 @@ def test_full_wire_revision_replaces_candidate_and_rechecks_every_field(
     assert result.revision_policy == "full-candidate-v1"
     assert result.usage.model_call_count == 2
     feedback = json.loads(author.requests[-1].messages[-1]["content"])
-    assert feedback["latest_candidate"] == first.candidate
+    assert feedback["latest_candidate"] == _without_application_fields(first.candidate)
     assert feedback["author_request"] == result.request
     assert feedback["remaining_revisions"] == 3
     assert feedback["failed_attempt"] == 1
