@@ -6,6 +6,7 @@ import re
 
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
+    ReviewCasePreview,
     TemplateRequest,
     build_review_view,
     build_template_id,
@@ -69,8 +70,21 @@ class H2Domain:
             return None
         family = family_for(self.name, artifact.template.family)
         sample = self.generate_question(artifact, seed=0)
+        previews = None
+        if isinstance(family.render, ReviewedVariants):
+            indices = eligible_cases(family, artifact.template.allowed_cases)
+            previews = [
+                ReviewCasePreview(
+                    case_id=f"{family.number}/{index}",
+                    outcome=family.scope,
+                    question=family.render.items[index].stem,
+                    answer=family.render.items[index].answer,
+                )
+                for index in indices
+            ]
         return view.model_copy(
             update={
+                "case_previews": previews,
                 "candidate": {
                     **view.candidate,
                     "scope": family.scope,
@@ -83,7 +97,7 @@ class H2Domain:
                     "sample_question": sample.question,
                     "sample_choices": sample.choices,
                     "sample_answer": sample.answer,
-                }
+                },
             }
         )
 
@@ -297,7 +311,13 @@ class H2SyllabusModes:
         }
 
     def for_authoring(self, request):
-        if re.match(r"^\s*(?:Singapore\s+)?H2\b", request.prompt, flags=re.IGNORECASE):
+        syllabus_reference = re.search(
+            r"(?:^\s*(?:Singapore\s+)?H2\b|\bSingapore\s+H2\b|"
+            r"\bH2\s+(?:maths?|mathematics|computing|MCQs?|questions?|syllabus)\b)",
+            request.prompt,
+            flags=re.IGNORECASE,
+        )
+        if syllabus_reference:
             return H2Domain(self.name)
         return self
 

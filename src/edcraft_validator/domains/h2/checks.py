@@ -1,12 +1,11 @@
 """Check H2 worked answers and select fixed options across sampled inputs."""
 
-import re
-from fractions import Fraction
 from time import monotonic
 
 from fastmcp import FastMCP
 
 from edcraft_validator.domains.domain_support import content_sha256
+from edcraft_validator.domains.h2.answer_identity import identity as identity
 from edcraft_validator.domains.h2.catalogue import eligible_cases, family_for
 from edcraft_validator.domains.h2.families import AnswerType, Item
 from edcraft_validator.domains.h2.schemas import Candidate
@@ -21,16 +20,6 @@ from edcraft_validator.validation.distractor_pool import (
 BUDGET = 32
 TIME_LIMIT = 5.0
 CHECK_NAME = "h2_verify_syllabus_family"
-
-
-def identity(label: str, answer_type: AnswerType) -> Fraction | str:
-    if answer_type == "exact_text":
-        return label
-    value = label.strip().replace("−", "-")
-    # Only the short decimal and rational formats the catalogue emits are numeric.
-    if re.fullmatch(r"[+-]?[0-9]{1,16}(?:\.[0-9]{1,12}|/[1-9][0-9]{0,15})?", value):
-        return Fraction(value)
-    return value
 
 
 def option_row(item: Item, count: int, answer_type: AnswerType):

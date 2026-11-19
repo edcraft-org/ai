@@ -198,6 +198,12 @@ def test_reviewed_subset_qualifies_and_replays_only_its_two_requested_cases():
     )
     assert result.status == "checked", result.reason
     saved = load_artifact(domain, result.artifact.model_dump_json())
+    cases = (
+        domain.for_saved_format(saved.format_version).review_view(saved).case_previews
+    )
+    assert [(case.question, case.answer) for case in cases] == [
+        (family.render(i).stem, family.render(i).answer) for i in selected
+    ]
     assert saved.validation.declared_domain_size == 2
     assert {
         app.generate_question(saved, domain=domain, seed=n).parameters["case"]
@@ -248,3 +254,21 @@ def test_advisory_uses_qualified_choices():
     for seed in (0, 31, 847):
         sample = domain.generate_question(checked, seed=seed)
         assert {"question": sample.question, "choices": sample.choices} in payload
+
+
+def test_syllabus_reference_within_a_teacher_request():
+    from edcraft_validator.domains.domain_registry import create_domain
+    from edcraft_validator.domains.h2.domain import H2Domain
+
+    domain = create_domain("code")
+
+    def route(prompt):
+        return domain.for_authoring(
+            domain.request_model(prompt=prompt, difficulty="easy")
+        )
+
+    assert isinstance(
+        route("Please make an H2 Computing question on stacks."), H2Domain
+    )
+    assert isinstance(route("Create H2 MCQs about queues."), H2Domain)
+    assert route("Trace the value of a Python variable named h2.") is domain
