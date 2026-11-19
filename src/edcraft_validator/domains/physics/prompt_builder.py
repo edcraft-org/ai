@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from edcraft_validator.domains.physics.h2_authoring import CompactH2Response
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES, Family
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateContent,
@@ -18,6 +19,7 @@ from edcraft_validator.llm.llm_contracts import (
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
 PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v4"
+H2_COMPACT_PROMPT_VERSION = "physics-h2-compact-v1"
 
 
 def _family_description(name: str, family: Family) -> str:
@@ -32,6 +34,48 @@ def _family_description(name: str, family: Family) -> str:
 _H2_FAMILIES = "\n".join(
     _family_description(name, family) for name, family in FAMILIES.items()
 )
+
+
+def build_compact_h2_generation_request(
+    request: PhysicsTemplateRequest,
+) -> StructuredGenerationRequest[PlannedGenerationResponse[CompactH2Response]]:
+    pool_size = request.num_distractors + SURPLUS_RECIPES
+    system = (
+        "Author a reusable Singapore 9478 H2 Physics MCQ. Pick the catalogue "
+        "family that fulfils the requested skill. The server renders its fixed "
+        "question and samples its stated parameter values. The proposal supplies "
+        "family_id, answer and distractors. An answer or wrong-choice expression "
+        "uses variables, decimal constants, + - * / and parentheses. No functions, "
+        "powers or prose in expressions. For a square, write x*x. Each wrong "
+        "choice has expression and a brief explanation of the learner's error. "
+        "Use the listed numerical values in their displayed units. Every retained "
+        "choice must be exact to 3 decimals, distinct from the key and each "
+        "other choice over sampled inputs, and nonnegative for a nonnegative "
+        "family. Write reserves with genuinely different failure modes. Choose "
+        "physics_verify_item and physics_validate_options with {} in checks; the "
+        "server adds the other required checks. If the exact skill needs visual "
+        "evidence, practical work or a missing family, use the unsupported "
+        "proposal shape.\n\n" + _H2_FAMILIES
+    )
+    return StructuredGenerationRequest(
+        messages=[
+            {"role": "system", "content": system},
+            {
+                "role": "user",
+                "content": (
+                    f"{request.prompt}\nRequested difficulty: {request.difficulty}. "
+                    f"Author exactly {pool_size} wrong-choice candidates so the "
+                    f"server can keep {request.num_distractors}."
+                ),
+            },
+        ],
+        response_model=PlannedGenerationResponse[CompactH2Response],
+        prompt_version=H2_COMPACT_PROMPT_VERSION,
+        schema_name="template_proposal_and_check_plan",
+        check_argument_models=(),
+        revise_from_authored_pool=True,
+    )
+
 
 _H2_SCOPE = (
     """\

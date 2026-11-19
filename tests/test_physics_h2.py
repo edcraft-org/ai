@@ -6,15 +6,20 @@ import pytest
 from physics_helpers import const, distractor, net_force_spec, op, param
 from pydantic import ValidationError
 
+from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.physics.candidate_builder import build_physics_candidate
 from edcraft_validator.domains.physics.h2 import check_key, render_h2_stem
+from edcraft_validator.domains.physics.h2_authoring import H2CompactProposal
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES
+from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
     PhysicsTemplateSpec,
 )
+from edcraft_validator.domains.physics.prompt_builder import H2_COMPACT_PROMPT_VERSION
+from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
@@ -107,3 +112,59 @@ def test_combined_gas_law_family_changes_both_volume_and_temperature():
     axes = FAMILIES["gas_final_pressure"].default_axes
     assert set(axes["V1"]).isdisjoint(axes["V2"])
     assert set(axes["T1"]).isdisjoint(axes["T2"])
+
+
+def compact_wave(answer="f*w", count=6):
+    return H2CompactProposal.model_validate(
+        {
+            "family_id": "wave_speed",
+            "answer": answer,
+            "distractors": [
+                {"expression": reason, "explanation": f"Uses {reason}."}
+                for reason in ("f+w", "f-w", "f/w", "w/f", "f", "w")[:count]
+            ],
+        }
+    )
+
+
+@pytest.mark.parametrize("answer", ["abs(f*w)", "f**2*w", "f*w+1"])
+def test_compact_recipe_errors_still_fail_authoring_selection(answer: str):
+    request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
+    with pytest.raises(DistractorPoolError):
+        PhysicsDomain().build_candidate(request, compact_wave(answer))
+
+
+def test_compact_pool_count_still_equals_n_plus_three():
+    request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
+    with pytest.raises(DistractorPoolError, match="exactly 6"):
+        PhysicsDomain().build_candidate(request, compact_wave(count=5))
+
+
+def test_compact_authoring_runs_all_checks_and_completes_a_revision():
+    domain = PhysicsDomain()
+    request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
+    assert (
+        domain.generation_request(request).prompt_version == H2_COMPACT_PROMPT_VERSION
+    )
+
+    class Author:
+        provider, model = "scripted", "compact-h2"
+
+        def generation_settings(self):
+            return {"mode": "scripted"}
+
+        def generate(self, request):
+            if request.schema_name == "template_revision":
+                return compact_wave()
+            return PlannedGenerationResponse(
+                proposal=compact_wave(count=5),
+                checks=[{"name": "physics_verify_item", "arguments": {}}],
+            )
+
+    app = TemplateApplication(max_correction_attempts=1)
+    result = app.author_template(request, domain=domain, provider=Author())
+    assert result.status == "checked", result.reason
+    assert len(result.attempts) == 2 and result.attempts[-1].passed
+    assert len(result.artifact.template.item.body.distractors) == 3
+    question = domain.generate_question(result.artifact, seed=1)
+    assert question.choices[question.correct_index] == question.answer

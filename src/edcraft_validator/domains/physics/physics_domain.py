@@ -31,6 +31,12 @@ from edcraft_validator.domains.physics.difficulty import (
     blinded_physics_template_payload,
     load_physics_difficulty_rubric,
 )
+from edcraft_validator.domains.physics.h2_authoring import (
+    H2CompactProposal,
+    H2CompactUnsupported,
+    is_explicit_h2_request,
+    normalise_h2_proposal,
+)
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
@@ -51,16 +57,14 @@ from edcraft_validator.domains.physics.physics_types import (
     PHYSICS_TEXT_TOOL,
 )
 from edcraft_validator.domains.physics.prompt_builder import (
+    build_compact_h2_generation_request,
     build_physics_generation_request,
 )
 from edcraft_validator.domains.physics.question_generator import (
     generate_physics_question,
 )
 from edcraft_validator.domains.physics.relevance import template_relevance_text
-from edcraft_validator.llm.llm_contracts import (
-    PlannedGenerationResponse,
-    StructuredGenerationRequest,
-)
+from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 from edcraft_validator.mcp.physics_tools import register_physics_tools
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
 from edcraft_validator.validation.check_contracts import ToolEvidence
@@ -136,13 +140,17 @@ class PhysicsDomain:
 
     def generation_request(
         self, request: BaseModel
-    ) -> StructuredGenerationRequest[PlannedGenerationResponse[PhysicsTemplateContent]]:
+    ) -> StructuredGenerationRequest[Any]:
         typed_request = require_type(request, PhysicsTemplateRequest)
+        if is_explicit_h2_request(typed_request.prompt):
+            return build_compact_h2_generation_request(typed_request)
         return build_physics_generation_request(typed_request)
 
     def build_candidate(
         self, request: BaseModel, proposal: BaseModel
     ) -> PhysicsTemplateCandidate:
+        if isinstance(proposal, (H2CompactProposal, H2CompactUnsupported)):
+            proposal = normalise_h2_proposal(proposal)
         return build_physics_candidate(
             require_type(request, PhysicsTemplateRequest),
             require_type(proposal, PhysicsTemplateContent),

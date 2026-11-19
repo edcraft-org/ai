@@ -15,6 +15,12 @@ scales. Optional parameter restrictions must be nonempty subsets of the family
 axes. The artefact includes a fingerprint of the catalogue entry and only the
 `n` recipes kept from the `n + 3` authored distractors.
 
+Requests that explicitly mention H2 or 9478 use a compact author response.
+It carries the family ID, short arithmetic expressions and explanations. The
+validator parses each expression into the same closed recipe tree before
+checking or saving anything. Unknown operations, wrong keys and unusable pools
+still produce revision evidence.
+
 The four required Physics tools are the same. Item and option checks use exact
 rational arithmetic and rerun at generation. The H2 text and fidelity tools
 check deterministic realisation of the controlled wording and recipe roles.
