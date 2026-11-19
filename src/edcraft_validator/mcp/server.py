@@ -42,6 +42,7 @@ def create_validation_server(
     difficulty_judge_timeout_seconds: float = DEFAULT_JUDGE_TIMEOUT_SECONDS,
     decision_provider_factory: DecisionProviderFactory | None = None,
     relevance_timeout_seconds: float = 35.0,
+    fidelity_provider_factory: JudgeProviderFactory | None = None,
     fidelity_judge_timeout_seconds: float = 60.0,
     template_property_settings: PropertyCheckSettings | None = None,
     judge_settings: JudgeSettings | None = None,
@@ -73,7 +74,8 @@ def create_validation_server(
         or partial(configured_judge_provider, selected),
         difficulty_judge_timeout_seconds=difficulty_judge_timeout_seconds,
         judge_settings=selected,
-        fidelity_provider_factory=partial(configured_judge_provider, selected),
+        fidelity_provider_factory=fidelity_provider_factory
+        or partial(configured_judge_provider, selected),
         fidelity_timeout_seconds=fidelity_judge_timeout_seconds,
     )
 
