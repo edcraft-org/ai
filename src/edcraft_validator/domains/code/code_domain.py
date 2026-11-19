@@ -45,6 +45,7 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
+from edcraft_validator.domains.h2.domain import H2SyllabusModes
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
@@ -64,7 +65,7 @@ from edcraft_validator.validation.validation_contracts import ValidationEvidence
 SEMANTIC_CHECK = "code_validate_answers_and_distractors"
 
 
-class CodeDomain:
+class CodeDomain(H2SyllabusModes):
     """Prompting, validation, and expansion for code templates."""
 
     name = "code"

@@ -33,6 +33,7 @@ from edcraft_validator.artifact_contracts import (
     ValidatedTemplateArtifact,
 )
 from edcraft_validator.domains.domain_contract import DomainModule
+from edcraft_validator.domains.domain_modes import for_artifact, for_request
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     PlannedGenerationResponse,
@@ -207,6 +208,7 @@ class TemplateApplication:
     ) -> AuthoringResult:
         started = time.perf_counter()
         request = request.model_copy(deep=True)
+        domain = for_request(domain, request)
         measured = MeasuredProvider(provider)
         result = self._initial_result(provider, domain, request)
 
@@ -261,7 +263,7 @@ class TemplateApplication:
             raise ValueError(f"domain {job.domain.name!r} must declare capabilities")
 
         tools = resolve_domain_tools(
-            job.domain.name,
+            getattr(job.domain, "tool_scope", job.domain.name),
             self.tool_catalogue or client,
             capabilities=capabilities,
         )
@@ -947,4 +949,4 @@ class TemplateApplication:
     def generate_question(
         self, validated: ValidatedTemplateArtifact, *, domain: DomainModule, seed: int
     ) -> BaseModel:
-        return domain.generate_question(validated, seed=seed)
+        return for_artifact(domain, validated).generate_question(validated, seed=seed)

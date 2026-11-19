@@ -1,0 +1,64 @@
+"""Wire types for constrained H2 authoring and deterministic reuse."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
+from edcraft_validator.domain_types import Difficulty
+from edcraft_validator.validation.property_summary import PropertyCheckSummary
+
+Subject = Literal["math", "code"]
+FORMAT = "h2-2026.1"
+
+
+class ClosedModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Proposal(ClosedModel):
+    family: str = Field(min_length=1, max_length=32)
+    example_answer: str = Field(min_length=1, max_length=400)
+
+
+class Candidate(Proposal):
+    subject: Subject
+    template_id: str
+    difficulty: Difficulty
+    required: int = Field(ge=1, le=10)
+
+
+class CheckedTemplate(ValidatedTemplateArtifact):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    format_version: Literal["h2-2026.1"] = FORMAT
+    template: Candidate
+    selected_slots: list[int] = Field(min_length=1, max_length=10)
+    validation: PropertyCheckSummary
+
+    @model_validator(mode="after")
+    def check_selection(self):
+        if (
+            len(self.selected_slots) != self.template.required
+            or len(set(self.selected_slots)) != self.template.required
+            or any(slot < 0 or slot >= 13 for slot in self.selected_slots)
+        ):
+            raise ValueError("Saved H2 option selection does not match the request")
+        if self.authoring and self.authoring.domain != self.template.subject:
+            raise ValueError(
+                "Saved H2 template subject conflicts with its authoring record"
+            )
+        return self
+
+
+class Question(ClosedModel):
+    template_id: str
+    artifact_id: str | None
+    topic: str
+    family: str
+    seed: int
+    parameters: dict[str, int]
+    question: str
+    choices: list[str]
+    answer: str
+    correct_index: int
+    requires_manual_review: Literal[True] = True

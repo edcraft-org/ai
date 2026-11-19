@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from edcraft_validator.application.code_evaluation import TemplateEvaluator
 from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.code.code_types import CODE_DIFFICULTIES, CODE_TOPICS
+from edcraft_validator.domains.domain_modes import load_artifact
 from edcraft_validator.domains.domain_registry import available_domains, create_domain
 from edcraft_validator.llm.llm_contracts import TemplateProviderSelection
 from edcraft_validator.llm.llm_errors import GenerationError
@@ -158,7 +159,7 @@ def _handle_author(args: argparse.Namespace) -> int:
 
 def _handle_generate(args: argparse.Namespace) -> int:
     domain = create_domain(args.domain)
-    validated = domain.validated_model.model_validate_json(args.template.read_text())
+    validated = load_artifact(domain, args.template.read_bytes())
     result = TemplateApplication().generate_question(
         validated, domain=domain, seed=args.seed
     )

@@ -20,6 +20,7 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
+from edcraft_validator.domains.h2.domain import H2SyllabusModes
 from edcraft_validator.domains.math.candidate_builder import (
     build_math_candidate,
     template_sha256,
@@ -69,7 +70,7 @@ from edcraft_validator.validation.check_names import (
 from edcraft_validator.validation.property_summary import property_details
 
 
-class MathDomain:
+class MathDomain(H2SyllabusModes):
     """Prompting, validation, and expansion for generic math templates."""
 
     name = "math"

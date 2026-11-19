@@ -1,0 +1,233 @@
+"""Author, check and replay a constrained family under its existing subject."""
+
+import random
+import re
+
+from edcraft_validator.domains.domain_support import (
+    TemplateRequest,
+    build_review_view,
+    build_template_id,
+    content_sha256,
+    require_checked,
+    save_checked_evidence,
+    seeded_index,
+)
+from edcraft_validator.domains.h2.catalogue import CATALOGUES, family_for
+from edcraft_validator.domains.h2.checks import CASE_COUNT, CHECK_NAME, identity
+from edcraft_validator.domains.h2.schemas import (
+    FORMAT,
+    Candidate,
+    CheckedTemplate,
+    Proposal,
+    Question,
+    Subject,
+)
+from edcraft_validator.llm.llm_contracts import (
+    PlannedGenerationResponse,
+    StructuredGenerationRequest,
+)
+from edcraft_validator.validation.check_names import (
+    TEMPLATE_DIFFICULTY_CAPABILITY,
+    TEMPLATE_DIFFICULTY_CHECK,
+    TEMPLATE_RELEVANCE_CAPABILITY,
+    TEMPLATE_RELEVANCE_CHECK,
+)
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
+from edcraft_validator.validation.property_summary import (
+    PropertyCheckSummary,
+    property_details,
+)
+
+
+class H2Domain:
+    """Author from original subject families with checked stems and options."""
+
+    tool_scope = "h2-syllabus"
+    request_model = TemplateRequest
+    candidate_model = Candidate
+    question_model = Question
+    validated_model = CheckedTemplate
+    template_language = None
+    capabilities = frozenset(
+        {TEMPLATE_DIFFICULTY_CAPABILITY, TEMPLATE_RELEVANCE_CAPABILITY}
+    )
+
+    def __init__(self, subject: Subject):
+        self.name = subject
+
+    def review_view(self, artifact):
+        view = build_review_view(artifact)
+        if view is None:
+            return None
+        family = family_for(self.name, artifact.template.family)
+        sample = self.generate_question(artifact, seed=0)
+        return view.model_copy(
+            update={
+                "candidate": {
+                    **view.candidate,
+                    "scope": family.scope,
+                    "authoring_mode": "Curated H2 family",
+                    "sample_question": sample.question,
+                    "sample_choices": sample.choices,
+                    "sample_answer": sample.answer,
+                }
+            }
+        )
+
+    def generation_request(self, request):
+        entries = []
+        for family in CATALOGUES[self.name].values():
+            example = family.render(0)
+            options = list(dict.fromkeys((example.answer, *example.distractors)))
+            random.Random(f"{self.name}/{family.number}").shuffle(options)
+            entries.append(
+                f"{family.number} {family.topic} | {family.scope}\n"
+                f"Example: {example.stem}\nChoices: {' | '.join(options)}"
+            )
+        catalogue = "\n\n".join(entries)
+        instructions = (
+            f"Select one 2026 Singapore H2 {self.name} family. Each entry lists "
+            "its scope and an example. Only select a family that addresses the "
+            "requested skill. If none fits, use 'unsupported' as the family and "
+            "explain the missing skill in example_answer. Otherwise solve the "
+            "displayed example and copy its correct choice into example_answer. "
+            f"Select {CHECK_NAME} and the offered advisory checks with empty "
+            "arguments."
+        )
+        return StructuredGenerationRequest(
+            messages=[
+                {"role": "system", "content": f"{instructions}\n\n{catalogue}"},
+                {
+                    "role": "user",
+                    "content": (
+                        f"{request.prompt}\nRequested difficulty {request.difficulty}, "
+                        f"{request.num_distractors} distractors."
+                    ),
+                },
+            ],
+            response_model=PlannedGenerationResponse[Proposal],
+            prompt_version="h2-syllabus-2026.2",
+        )
+
+    def build_candidate(self, request, proposal):
+        if proposal.family not in CATALOGUES[self.name]:
+            raise DistractorPoolError(
+                f"No supported {self.name} H2 family selected. "
+                f"{proposal.example_answer}"
+            )
+        requested = re.match(
+            r"(?i)^\s*(?:Singapore\s+)?H2\s+(?:topic\s+)?(\d+\.\d+)\b", request.prompt
+        )
+        if requested and requested[1] != proposal.family:
+            raise DistractorPoolError(
+                f"The request names syllabus topic {requested[1]}."
+            )
+        return Candidate(
+            **proposal.model_dump(),
+            subject=self.name,
+            template_id=build_template_id(self.name, request, proposal),
+            difficulty=request.difficulty,
+            required=request.num_distractors,
+        )
+
+    def required_checks(self, candidate):
+        return frozenset({CHECK_NAME})
+
+    def distractor_count(self, candidate):
+        return candidate.required
+
+    def tool_bindings(self, request, candidate, tool_name):
+        if tool_name == CHECK_NAME:
+            return {"candidate": candidate.model_dump(mode="json")}
+        family = family_for(self.name, candidate.family)
+        example = family.render(0)
+        sha = content_sha256(candidate)
+        if tool_name == TEMPLATE_RELEVANCE_CHECK:
+            return {
+                "author_request": request.prompt,
+                "question_text": example.stem,
+                "subject_sha256": sha,
+            }
+        if tool_name == TEMPLATE_DIFFICULTY_CHECK:
+            return {
+                "rubric_id": self.name,
+                "question_payload": {"question": example.stem, "scope": family.scope},
+                "distractor_count": candidate.required,
+                "requested_difficulty": candidate.difficulty,
+                "subject_sha256": sha,
+            }
+        raise ValueError(f"Unknown H2 check {tool_name}")
+
+    def checked_tool_bindings(self, request, candidate, tool_name, evidence):
+        return self.tool_bindings(request, candidate, tool_name)
+
+    def finalize_checked_template(self, candidate, evidence, *, advisory_checks):
+        require_checked(
+            evidence,
+            required=self.required_checks(candidate),
+            advisory_checks=advisory_checks,
+        )
+        check = next(e for e in evidence if e.tool == CHECK_NAME)
+        digest = content_sha256(candidate)
+        if check.details.get("subject_sha256") != digest:
+            raise ValueError("The H2 check belongs to a different template")
+        saved = [
+            save_checked_evidence(e, digest, advisory_checks=advisory_checks)
+            for e in evidence
+        ]
+        return CheckedTemplate(
+            template=candidate,
+            selected_slots=check.details["selected_slots"],
+            validation=PropertyCheckSummary(
+                **property_details(check.details), evidence=saved
+            ),
+        )
+
+    def generate_question(self, validated: CheckedTemplate, *, seed: int) -> Question:
+        candidate = validated.template
+        if candidate.subject != self.name:
+            raise ValueError("The stored H2 question belongs to a different subject")
+        family = family_for(self.name, candidate.family)
+        for attempt in range(32):
+            case = seeded_index(
+                candidate.template_id, seed, f"h2-case-{attempt}", CASE_COUNT
+            )
+            item = family.render(case)
+            if max(validated.selected_slots) >= len(item.distractors):
+                continue
+            choices = [
+                item.answer,
+                *(item.distractors[i] for i in validated.selected_slots),
+            ]
+            if len(set(map(identity, choices))) != len(choices):
+                continue
+            random.Random(
+                seeded_index(candidate.template_id, seed, "h2-order", 2**32)
+            ).shuffle(choices)
+            return Question(
+                template_id=candidate.template_id,
+                artifact_id=validated.artifact_id,
+                seed=seed,
+                parameters={"case": case},
+                family=family.number,
+                topic=family.topic,
+                question=item.stem,
+                choices=choices,
+                answer=item.answer,
+                correct_index=choices.index(item.answer),
+            )
+        raise ValueError("No usable H2 variant within the generation budget")
+
+
+class H2SyllabusModes:
+    """Add the H2 catalogue while retaining the subject's ordinary authoring format."""
+
+    name: Subject
+
+    def for_authoring(self, request):
+        if re.match(r"^\s*(?:Singapore\s+)?H2\b", request.prompt, flags=re.IGNORECASE):
+            return H2Domain(self.name)
+        return self
+
+    def for_saved_format(self, version):
+        return H2Domain(self.name) if version == FORMAT else self

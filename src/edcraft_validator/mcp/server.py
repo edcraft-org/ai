@@ -11,6 +11,7 @@ from functools import partial
 from fastmcp import FastMCP
 
 from edcraft_validator.domains.domain_registry import available_domains, create_domain
+from edcraft_validator.domains.h2.checks import register_h2_check
 from edcraft_validator.llm.decision import (
     ConfiguredDecisionProvider,
     DecisionProviderFactory,
@@ -77,6 +78,7 @@ def create_validation_server(
         fidelity_timeout_seconds=fidelity_judge_timeout_seconds,
     )
 
+    register_h2_check(server)
     for name in available_domains():
         create_domain(name).register_tools(server, dependencies)
 
