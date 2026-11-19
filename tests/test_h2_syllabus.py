@@ -10,7 +10,7 @@ from edcraft_validator.domains.h2.catalogue import family_for
     [
         ("math", "1.1", "7"),
         ("math", "3.3", "4"),
-        ("math", "5.4", "2"),
+        ("math", "5.4", "4/3"),
         ("code", "1.2", "3"),
         ("code", "3.1", "5"),
     ],
@@ -69,6 +69,14 @@ def test_author_check_reload_and_expand(subject, number, answer):
     result = app.author_template(request, domain=domain, provider=Provider())
     assert result.status == "checked", (result.reason, result.attempts, result.failure)
     saved = load_artifact(domain, result.artifact.model_dump_json())
+    assert (
+        domain.for_saved_format(saved.format_version).review_view(saved).language
+        is None
+    )
     q = app.generate_question(saved, domain=domain, seed=19)
     assert q == app.generate_question(saved, domain=domain, seed=19)
     assert len(set(q.choices)) == 4 and q.choices[q.correct_index] == q.answer
+
+    changed = saved.model_copy(update={"family_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="checked catalogue revision"):
+        app.generate_question(changed, domain=domain, seed=19)

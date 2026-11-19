@@ -166,12 +166,12 @@ def substitution(i: int) -> Item:
 
 def definite_integral(i: int) -> Item:
     b, k = 2 + i % 7, 1 + i // 7 % 6
-    area = Fraction(k * b * b, 2)
+    area = Fraction(k * b**3, 6)
     return question(
-        f"The lines y = {k}x, x = {b} and the x-axis enclose a triangle. "
-        "Use a definite integral to find its area in square units.",
+        f"The parabola y = {k}x({b} − x) meets the x-axis at x = 0 "
+        f"and x = {b}. Find the area enclosed between the curve and the x-axis.",
         area,
-        (k * b * b, k * b, Fraction(k * b, 2), Fraction(k * b**3, 3), -area, area + b),
+        (area * 2, area * 3, area / 2, -area, k * b * b, Fraction(k * b * b, 4)),
     )
 
 
@@ -193,7 +193,7 @@ def differential_equation(i: int) -> Item:
 
 
 def conditional_probability(i: int) -> Item:
-    a, b, c = 3 + i % 13, 2 + i // 13 % 8, 4 + i // 104 % 7
+    a, b, c = 11 + i % 13, 2 + i // 13 % 5, 30 + i // 65 % 7
     key = Fraction(a, a + b)
     return question(
         f"Of the students who took Physics, {a} also took Art and {b} did not. "
@@ -205,7 +205,7 @@ def conditional_probability(i: int) -> Item:
             Fraction(a, a + c),
             Fraction(b, a + b),
             Fraction(a + b, a + b + c),
-            Fraction(a + b, a),
+            Fraction(b, b + c),
             Fraction(c, a + b + c),
         ),
     )
@@ -281,12 +281,23 @@ def one_sided_test(i: int) -> Item:
 
 
 def regression(i: int) -> Item:
-    a, b, x = 3 + i % 8, 2 + i // 8 % 6, 4 + i // 48 % 7
+    mean_x, mean_y = 4 + i % 7, 15 + i // 7 % 9
+    slope, delta = 2 + i // 63 % 5, 1 + i // 315 % 3
+    sxx = 12 + 2 * (i % 9)
     return question(
-        f"The least-squares regression line of y on x is y = {a} + {b}x. "
-        f"The observed x values range from 1 to 15. Estimate y when x = {x}.",
-        a + b * x,
-        (a * x + b, Fraction(x - a, b), b * x, a + x, b * (x + a), a - b * x),
+        f"A data set has mean x = {mean_x}, mean y = {mean_y}, "
+        f"Sxx = Σ(x − mean x)² = {sxx} and Sxy = Σ(x − mean x)(y − mean y) "
+        f"= {slope * sxx}. The value x = {mean_x + delta} is within the observed "
+        "range. Using the regression line of y on x, estimate y at that value.",
+        mean_y + slope * delta,
+        (
+            mean_y - slope * delta,
+            mean_y + Fraction(delta, slope),
+            slope * (mean_x + delta),
+            mean_y + slope * (mean_x + delta),
+            mean_y,
+            mean_x + slope * delta,
+        ),
     )
 
 
@@ -345,7 +356,10 @@ FAMILIES = (
         "5.3", "Integration techniques", "Antiderivative by substitution", substitution
     ),
     Family(
-        "5.4", "Definite integrals", "Area bounded by a linear graph", definite_integral
+        "5.4",
+        "Definite integrals",
+        "Area between a parabola and the x-axis",
+        definite_integral,
     ),
     Family(
         "5.5",
@@ -383,7 +397,7 @@ FAMILIES = (
     Family(
         "6.6",
         "Correlation and linear regression",
-        "Interpolation with the regression of y on x",
+        "Regression and interpolation from summary statistics",
         regression,
     ),
 )

@@ -12,12 +12,13 @@ from edcraft_validator.domains.domain_support import (
     save_checked_evidence,
     seeded_index,
 )
-from edcraft_validator.domains.h2.catalogue import CATALOGUES, family_for
+from edcraft_validator.domains.h2.catalogue import CATALOGUES, family_digest, family_for
 from edcraft_validator.domains.h2.checks import CASE_COUNT, CHECK_NAME, identity
 from edcraft_validator.domains.h2.schemas import (
     FORMAT,
     Candidate,
     CheckedTemplate,
+    H2ValidationSummary,
     Proposal,
     Question,
     Subject,
@@ -34,7 +35,6 @@ from edcraft_validator.validation.check_names import (
 )
 from edcraft_validator.validation.distractor_pool import DistractorPoolError
 from edcraft_validator.validation.property_summary import (
-    PropertyCheckSummary,
     property_details,
 )
 
@@ -56,7 +56,7 @@ class H2Domain:
         self.name = subject
 
     def review_view(self, artifact):
-        view = build_review_view(artifact)
+        view = build_review_view(artifact, language=None)
         if view is None:
             return None
         family = family_for(self.name, artifact.template.family)
@@ -177,8 +177,9 @@ class H2Domain:
         ]
         return CheckedTemplate(
             template=candidate,
+            family_sha256=family_digest(self.name, candidate.family),
             selected_slots=check.details["selected_slots"],
-            validation=PropertyCheckSummary(
+            validation=H2ValidationSummary(
                 **property_details(check.details), evidence=saved
             ),
         )
@@ -188,6 +189,10 @@ class H2Domain:
         if candidate.subject != self.name:
             raise ValueError("The stored H2 question belongs to a different subject")
         family = family_for(self.name, candidate.family)
+        if validated.family_sha256 != family_digest(self.name, candidate.family):
+            raise ValueError(
+                "Restore the checked catalogue revision to replay this family"
+            )
         for attempt in range(32):
             case = seeded_index(
                 candidate.template_id, seed, f"h2-case-{attempt}", CASE_COUNT

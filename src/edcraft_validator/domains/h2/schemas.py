@@ -9,7 +9,7 @@ from edcraft_validator.domain_types import Difficulty
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
 Subject = Literal["math", "code"]
-FORMAT = "h2-2026.1"
+FORMAT = "h2-2026.2"
 
 
 class ClosedModel(BaseModel):
@@ -28,12 +28,17 @@ class Candidate(Proposal):
     required: int = Field(ge=1, le=10)
 
 
+class H2ValidationSummary(PropertyCheckSummary):
+    validator_version: Literal["mcp-h2-2026-v1"] = "mcp-h2-2026-v1"
+
+
 class CheckedTemplate(ValidatedTemplateArtifact):
     model_config = ConfigDict(extra="forbid", strict=True)
-    format_version: Literal["h2-2026.1"] = FORMAT
+    format_version: Literal["h2-2026.2"] = FORMAT
     template: Candidate
+    family_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     selected_slots: list[int] = Field(min_length=1, max_length=10)
-    validation: PropertyCheckSummary
+    validation: H2ValidationSummary
 
     @model_validator(mode="after")
     def check_selection(self):
