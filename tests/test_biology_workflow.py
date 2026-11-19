@@ -25,6 +25,7 @@ from edcraft_validator.domains.biology.biology_types import (
     BIOLOGY_FIDELITY_TOOL,
     BIOLOGY_OPTIONS_TOOL,
 )
+from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 from edcraft_validator.mcp.client import FastMcpToolClient
 from edcraft_validator.mcp.server import create_validation_server
 from tests.test_code_relevance import Decisions
@@ -66,7 +67,7 @@ def test_biology_authoring_and_question_generation_round_trip(
                     content["item"]["answer_recipe"]["claimed_examples"][0][
                         "answer"
                     ] = "61"
-            if request.response_model is BiologyTemplateContent:
+            if not issubclass(request.response_model, PlannedGenerationResponse):
                 return request.response_model.model_validate(content)
             return request.response_model.model_validate(
                 {

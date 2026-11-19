@@ -21,6 +21,10 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
 
+class UnsupportedAuthoringRequest(ValueError):
+    """The requested response format or learning objective is outside the domain."""
+
+
 class DomainModule(Protocol):
     """Domain-specific behavior used by the generic application workflow."""
 

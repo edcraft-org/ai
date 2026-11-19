@@ -1,0 +1,148 @@
+"""Exercise the Biology author wire format and request scope boundaries."""
+
+import json
+
+import pytest
+from authoring_helpers import RequestPendingTools
+from biology_helpers import conditional_count_pool_template
+from pydantic import ValidationError
+
+from edcraft_validator.application.authoring_api import summarize_authoring
+from edcraft_validator.application.template_workflow import TemplateApplication
+from edcraft_validator.domains.biology.biology_domain import BiologyDomain
+from edcraft_validator.domains.biology.biology_schemas import BiologyTemplateRequest
+from edcraft_validator.domains.biology.biology_types import BIOLOGY_CROSS_TOOL
+from edcraft_validator.mcp.client import FastMcpToolClient
+from edcraft_validator.mcp.server import create_validation_server
+
+
+def request(prompt):
+    return BiologyTemplateRequest(prompt=prompt, difficulty="medium", num_distractors=3)
+
+
+def proposal(item):
+    return {
+        "proposal": {"item": item},
+        "checks": [{"name": BIOLOGY_CROSS_TOOL, "arguments": {}}],
+    }
+
+
+def h2_item(case):
+    return {
+        "schema_version": "bio-h2/1",
+        "cases": [case],
+        "distractors": [1, 2, 3, 4, 5, 6],
+    }
+
+
+def test_offer_names_valid_enzymes_and_rejects_invented_ids() -> None:
+    generation = BiologyDomain().generation_request(
+        request("For H2, assess the effect of pure non-competitive inhibition on Vmax.")
+    )
+    schema = generation.response_model.model_json_schema()
+    encoded = json.dumps(schema)
+    assert '"skill.cell.noncompetitive"' in encoded
+    assert '"catalogue_sha256"' not in encoded
+    generation.response_model.model_validate(
+        proposal(h2_item("skill.cell.noncompetitive"))
+    )
+    with pytest.raises(ValidationError, match="cell.enzyme.noncompetitive"):
+        generation.response_model.model_validate(
+            proposal(h2_item("cell.enzyme.noncompetitive"))
+        )
+
+
+def test_visual_offer_distinguishes_tem_from_a_labelled_schematic() -> None:
+    generation = BiologyDomain().generation_request(
+        request(
+            "Make an H2 MCQ with a transmission electron micrograph of mitochondria."
+        )
+    )
+    text = generation.messages[0]["content"]
+    assert "transmission electron micrograph" in text
+    assert "skill.visual.mito_tem" in text
+    generation.response_model.model_validate(proposal(h2_item("skill.visual.mito_tem")))
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(
+            proposal(h2_item("skill.visual.organelle_compartments"))
+        )
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(
+            proposal(conditional_count_pool_template())
+        )
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Set a Genetics assessment where students draw their own annotated pedigree.",
+        "Grade a practical by watching learners mount slides and focus a microscope.",
+        "Create an essay assessment about biodiversity and grade the student's prose.",
+    ],
+)
+def test_explicit_production_has_a_terminal_response_without_checks(prompt) -> None:
+    class Author(RequestPendingTools):
+        provider = "test"
+        model = "scope"
+        requests = 0
+
+        def generate(self, generation):
+            self.requests += 1
+            return generation.response_model.model_validate(
+                proposal(
+                    {
+                        "schema_version": "bio-unsupported/1",
+                        "reason": "This assessment requires original learner work.",
+                    }
+                )
+            )
+
+    domain = BiologyDomain()
+    generation = domain.generation_request(request(prompt))
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(proposal(h2_item("dihybrid.self")))
+
+    author = Author()
+    app = TemplateApplication(tool_client=FastMcpToolClient(create_validation_server()))
+    result = app.author_template(request(prompt), domain=domain, provider=author)
+    assert result.status == "needs_review"
+    assert result.failure.code == "UNSUPPORTED_REQUEST"
+    assert result.artifact is None
+    assert len(result.attempts) == author.requests == 1
+    assert result.attempts[0].executions == []
+    public_result = summarize_authoring(result)
+    assert public_result.error.code == "UNSUPPORTED_REQUEST"
+    assert public_result.error.message == result.reason
+
+
+def test_interpreting_data_and_custom_monohybrid_can_still_be_offered() -> None:
+    generation = BiologyDomain().generation_request(
+        request("Create a custom one-gene monohybrid cross with reusable parameters.")
+    )
+    generation.response_model.model_validate(
+        proposal(conditional_count_pool_template())
+    )
+
+    generation = BiologyDomain().generation_request(
+        request("Write an MCQ on planning a practical that measures enzyme activity.")
+    )
+    schema = json.dumps(generation.response_model.model_json_schema())
+    assert '"bio-h2/1"' in schema
+
+
+def test_explicit_exclusions_do_not_require_those_formats() -> None:
+    generation = BiologyDomain().generation_request(
+        request(
+            "Create a custom monohybrid question without an electron "
+            "micrograph or essay."
+        )
+    )
+    generation.response_model.model_validate(
+        proposal(conditional_count_pool_template())
+    )
+
+    generation = BiologyDomain().generation_request(
+        request("No multiple choice. Set an essay on coastal ecosystem change.")
+    )
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(proposal(h2_item("climate.mangrove")))

@@ -13,14 +13,18 @@ from edcraft_validator.application.difficulty_rubrics import (
     register_difficulty_rubric,
 )
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
+from edcraft_validator.domains.biology.author_offer import biology_author_offer
 from edcraft_validator.domains.biology.biology_schemas import (
+    BiologyAuthorProposal,
     BiologyQuestionBase,
     BiologyQuestionPayload,
     BiologyTemplateCandidate,
     BiologyTemplateContent,
     BiologyTemplateRequest,
     BiologyTemplateSpec,
+    BiologyUnsupportedSpec,
     BiologyValidationSummary,
+    H2CaseSelection,
     H2TemplateSpec,
     ValidatedBiologyTemplate,
 )
@@ -49,6 +53,7 @@ from edcraft_validator.domains.biology.question_generator import (
     generate_biology_question,
 )
 from edcraft_validator.domains.biology.relevance import template_relevance_text
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewTemplateView,
     build_review_view,
@@ -69,6 +74,7 @@ from edcraft_validator.validation.check_names import (
     TEMPLATE_RELEVANCE_CAPABILITY,
     TEMPLATE_RELEVANCE_CHECK,
 )
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 from edcraft_validator.validation.property_summary import property_details
 
 
@@ -103,17 +109,43 @@ class BiologyDomain:
 
     def generation_request(
         self, request: BaseModel
-    ) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyTemplateContent]]:
+    ) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyAuthorProposal]]:
         typed_request = require_type(request, BiologyTemplateRequest)
         return build_biology_generation_request(typed_request)
 
     def build_candidate(
         self, request: BaseModel, proposal: BaseModel
     ) -> BiologyTemplateCandidate:
-        return build_biology_candidate(
-            require_type(request, BiologyTemplateRequest),
-            require_type(proposal, BiologyTemplateContent),
-        )
+        typed_request = require_type(request, BiologyTemplateRequest)
+        offer = biology_author_offer(typed_request.prompt)
+        if not offer.cases and not offer.allows_monohybrid:
+            raise UnsupportedAuthoringRequest(offer.scope_note)
+
+        if isinstance(proposal, BiologyAuthorProposal):
+            authored = proposal.item
+            if isinstance(authored, BiologyUnsupportedSpec):
+                raise UnsupportedAuthoringRequest(authored.reason)
+            item = (
+                H2TemplateSpec.model_validate(authored.model_dump())
+                if isinstance(authored, H2CaseSelection)
+                else authored
+            )
+            content = BiologyTemplateContent(item=item)
+        else:
+            content = require_type(proposal, BiologyTemplateContent)
+
+        if isinstance(content.item, H2TemplateSpec):
+            outside = set(content.item.cases) - {case.id for case in offer.cases}
+            if outside:
+                raise DistractorPoolError(
+                    "Select only the Biology case IDs offered for this request. "
+                    f"Unlisted choices: {', '.join(sorted(outside))}."
+                )
+        elif not offer.allows_monohybrid:
+            raise DistractorPoolError(
+                "Select a catalogue case with the requested figure format."
+            )
+        return build_biology_candidate(typed_request, content)
 
     def tool_bindings(
         self, request: BaseModel, candidate: BaseModel, tool_name: str

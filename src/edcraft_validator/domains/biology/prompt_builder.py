@@ -2,34 +2,46 @@
 
 from __future__ import annotations
 
+from edcraft_validator.domains.biology.author_offer import (
+    BiologyAuthorOffer,
+    biology_author_offer,
+    biology_author_proposal_type,
+)
 from edcraft_validator.domains.biology.biology_schemas import (
-    BiologyTemplateContent,
+    BiologyAuthorProposal,
     BiologyTemplateRequest,
 )
 from edcraft_validator.domains.biology.biology_types import (
     MAX_DISTRACTORS,
     MIN_DISTRACTORS,
 )
-from edcraft_validator.domains.biology.h2_cases import h2_catalogue
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v4"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v5"
+
+BIOLOGY_SCOPE_PROMPT = """\
+Return one proposal and select its validation checks. First decide whether the
+requested learner action, format and content fit a verified Biology question.
+A multiple-choice question can assess interpretation of provided text, data
+and figures. It cannot assess an original essay, independently produced drawing
+or direct performance in a laboratory. Supporting material for a teacher does
+not change what the learner must do.
+
+If the requested objective cannot be assessed by an offered case or by the
+available monohybrid model, return an item with schema_version "bio-unsupported/1"
+and a brief reason. Keep one offered check in the response envelope. It will
+not execute for an unsupported item. Never replace an unsupported objective
+or image kind with a nearby topic or different task to make it fit.
+"""
 
 BIOLOGY_TEMPLATE_SYSTEM_PROMPT = """\
-Generate one reusable biology multiple-choice template and recommend its fixed
-validation checks in the same structured response. Do not generate one concrete
-question. The local application derives identity, difficulty and question type;
-you author the reusable task and its wrong choices.
-
-Return one item family in the `item` field. For a reusable monohybrid
-calculation with custom variables, use the monohybrid recipe described below.
-For a Singapore H2 9477 request that matches a catalogue case, use the H2
-catalogue schema at the end of this message instead. Select cases only when
-they match the requested concept. Never invent new H2 case IDs, stems or choices.
+For a custom reusable one-gene calculation supported by the monohybrid model,
+use the recipe below. Use the H2 catalogue selection for requests served by
+the listed cases. The application derives identity, difficulty and question type.
 
 ITEM FAMILY (`item`)
 - `item.schema_version` is exactly "bio-mono/0.1".
@@ -224,21 +236,22 @@ key and is never a wrong choice. When more than six candidate slots are requeste
 repeat some slots after the six distinct options. The catalogue can provide up
 to six usable wrong choices per question. The application supplies the catalogue
 digest and renders the question and all choices. Do not include a free-text
-stem, answer, topic or distractor text. For three usable distractors, for example:
+stem, answer, topic or distractor text. Set schema_version to "bio-h2/1".
+Use the case ID verbatim from the offer's ID column. The family header
+groups cases and is never part of the case ID. Compare the complete stem and
+the supplied image kind to the educator's request before selecting a case.
 
-{"item": {"schema_version": "bio-h2/1", "cases": ["dihybrid.self", "dihybrid.test"],
-          "distractors": [1, 2, 3, 4, 5, 6]}}
-
-The same three required check names and the advisory checks apply. Choose by
-meaning using this inventory (family, case ID and stem or image description):
+Offered cases grouped by family (case ID, image kind and stem):
 """
 
 
-def _h2_inventory() -> str:
+def _h2_inventory(offer: BiologyAuthorOffer) -> str:
     groups: dict[str, list[str]] = {}
-    for case in h2_catalogue().values():
-        summary = case.question if case.figure is None else case.figure.alt
-        groups.setdefault(case.topic, []).append(f"- {case.id} | {summary}")
+    for case in offer.cases:
+        kind = case.figure_kind or "text only"
+        groups.setdefault(case.topic, []).append(
+            f"- `{case.id}` | {kind} | {case.question}"
+        )
     return "\n".join(f"{topic}\n" + "\n".join(cases) for topic, cases in groups.items())
 
 
@@ -251,8 +264,19 @@ fully labelled ratios. Only learner-facing text uses `{...}` placeholders.
 
 def build_biology_generation_request(
     request: BiologyTemplateRequest,
-) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyTemplateContent]]:
-    """Return the provider-independent biology proposal contract."""
+) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyAuthorProposal]]:
+    """Return the per-request closed author contract."""
+    offer = biology_author_offer(request.prompt)
+    author_model = biology_author_proposal_type(
+        tuple(case.id for case in offer.cases), offer.allows_monohybrid
+    )
+    instructions = [BIOLOGY_SCOPE_PROMPT]
+    if offer.scope_note:
+        instructions.append(offer.scope_note)
+    if offer.allows_monohybrid:
+        instructions.append(BIOLOGY_TEMPLATE_SYSTEM_PROMPT)
+    if offer.cases:
+        instructions.extend((H2_CATALOGUE_GUIDANCE, _h2_inventory(offer)))
     user_prompt = f"""\
 Author request (preserve its meaning):
 {request.prompt}
@@ -268,14 +292,11 @@ Supported usable distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
         messages=[
             {
                 "role": "system",
-                "content": (
-                    f"{BIOLOGY_TEMPLATE_SYSTEM_PROMPT}\n"
-                    f"{H2_CATALOGUE_GUIDANCE}{_h2_inventory()}"
-                ),
+                "content": "\n".join(instructions),
             },
             {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
         ],
-        response_model=PlannedGenerationResponse[BiologyTemplateContent],
+        response_model=PlannedGenerationResponse[author_model],
         prompt_version=f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1",
         schema_name="template_proposal_and_check_plan",
         check_argument_models=(),

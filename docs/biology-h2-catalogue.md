@@ -3,15 +3,20 @@
 Request Biology as the authoring domain and describe the H2 concept and skill.
 For example, ask for a practice family on offspring probabilities from
 independently assorting dihybrid crosses. The provider selects matching cases
-from the source-controlled catalogue. Review a seeded preview and approve the
-exact artifact before generating a batch.
+from the source-controlled catalogue. Each request offers a closed list of case IDs.
+The offer identifies whether each case uses text, a schematic, a light
+photomicrograph or a transmission electron micrograph. Naming an image
+kind restricts the offer to cases with that kind. Review a seeded preview
+and approve the exact artifact before generating a batch.
 
 The `bio-h2/1` proposal names between one and 32 case IDs from one topic and
 lists ordered distractor slots. Slot zero is the correct answer. Slots one
 through six resolve to wrong choices curated for each case. As in monohybrid
 authoring, the model proposes three extra recipes and the application chooses a
 fixed valid subset. The application adds the exact selected-content digest.
-The shared validation check names remain the same.
+The shared validation check names remain the same. A request that needs
+an unsupported response format can return an author-only scope decision.
+It stops for review without running validation checks or saving a template.
 
 - Correctness resolves each chosen case. Exact calculations derive the
   independently assorting crosses, Hardy–Weinberg heterozygote frequencies and

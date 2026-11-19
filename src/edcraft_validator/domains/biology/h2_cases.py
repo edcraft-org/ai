@@ -13,6 +13,7 @@ from functools import cache
 from importlib.resources import files
 from itertools import product
 from math import isqrt
+from typing import Literal
 
 from edcraft_validator.domains.biology.biology_schemas import (
     H2BiologyFigure,
@@ -26,6 +27,14 @@ SYLLABUS_URL = (
 )
 
 
+FigureKind = Literal[
+    "schematic",
+    "light photomicrograph",
+    "transmission electron micrograph",
+    "scanning electron micrograph",
+]
+
+
 @dataclass(frozen=True)
 class H2Case:
     id: str
@@ -36,6 +45,7 @@ class H2Case:
     distractors: tuple[str, ...]
     explanation: str
     figure: H2BiologyFigure | None = None
+    figure_kind: FigureKind | None = None
 
     def choice(self, slot: int) -> str:
         return (self.answer, *self.distractors)[slot]
@@ -43,7 +53,7 @@ class H2Case:
     def learner_context(self) -> str:
         if self.figure is None:
             return self.question
-        return f"{self.question}\nImage description: {self.figure.alt}"
+        return f"{self.question}\nImage ({self.figure_kind}): {self.figure.alt}"
 
 
 def independent_cross_probability(
@@ -163,7 +173,7 @@ def _numeric_cases() -> tuple[H2Case, ...]:
     return (*_dihybrid_cases(), *_population_cases())
 
 
-def _packaged_figures() -> dict[str, H2BiologyFigure]:
+def _packaged_figures() -> dict[str, tuple[H2BiologyFigure, FigureKind]]:
     resource = files("edcraft_validator.domains.biology").joinpath("h2_figures")
     figures = {}
     for case_id, item in json.loads(
@@ -173,10 +183,13 @@ def _packaged_figures() -> dict[str, H2BiologyFigure]:
         if not data.startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError(f"Invalid PNG for H2 case {case_id!r}")
         encoded = base64.b64encode(data).decode("ascii")
-        figures[case_id] = H2BiologyFigure(
-            data_url=f"data:image/png;base64,{encoded}",
-            alt=item["alt"],
-            credit=item["credit"],
+        figures[case_id] = (
+            H2BiologyFigure(
+                data_url=f"data:image/png;base64,{encoded}",
+                alt=item["alt"],
+                credit=item["credit"],
+            ),
+            item["kind"],
         )
     return figures
 
@@ -190,6 +203,7 @@ def h2_catalogue() -> dict[str, H2Case]:
     for filename in ("h2_cases.json", "h2_skill_cases.json"):
         for row in json.loads(resource.joinpath(filename).read_text(encoding="utf-8")):
             case_id, topic, outcome, question, answer, distractors, explanation = row
+            figure = figures.pop(case_id, (None, None))
             case = H2Case(
                 case_id,
                 topic,
@@ -198,7 +212,7 @@ def h2_catalogue() -> dict[str, H2Case]:
                 answer,
                 tuple(distractors),
                 explanation,
-                figures.pop(case_id, None),
+                *figure,
             )
             if case_id == "genetics.chi_square":
                 case = _chi_square_case(case, (20, 45, 35), (25, 50, 25))
@@ -227,6 +241,9 @@ def cases_sha256(cases: tuple[H2Case, ...]) -> str:
     for case in cases:
         record = dict(vars(case))
         figure = record.pop("figure")
+        # This kind classifies offers. The existing artifact digest binds the
+        # unchanged learner-visible image object itself.
+        record.pop("figure_kind")
         if figure is not None:
             record["figure"] = figure.model_dump(mode="json")
         records.append(record)

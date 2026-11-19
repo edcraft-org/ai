@@ -291,7 +291,7 @@ class MonohybridTemplateSpec(BaseModel):
         return self
 
 
-class H2TemplateSpec(BaseModel):
+class H2CaseSelection(BaseModel):
     """Select source-controlled H2 cases and order their distractor recipes."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -303,13 +303,35 @@ class H2TemplateSpec(BaseModel):
     distractors: list[Annotated[int, Field(ge=0, le=6)]] = Field(
         min_length=1, max_length=13
     )
-    catalogue_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
     @model_validator(mode="after")
-    def unique_cases(self) -> H2TemplateSpec:
+    def unique_cases(self) -> H2CaseSelection:
         if len(self.cases) != len(set(self.cases)):
             raise ValueError("each selected case must be distinct")
         return self
+
+
+class H2TemplateSpec(H2CaseSelection):
+    """The application-owned case selection stored in a validated artifact."""
+
+    catalogue_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+
+
+class BiologyUnsupportedSpec(BaseModel):
+    """The requested learner task has no verified Biology response format."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+
+    schema_version: Literal["bio-unsupported/1"]
+    reason: str = Field(min_length=1, max_length=400)
+
+
+class BiologyAuthorProposal(BaseModel):
+    """Author-only envelope, specialised to the offered formats and cases."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    item: BiologyUnsupportedSpec | MonohybridTemplateSpec | H2CaseSelection
 
 
 BiologyTemplateSpec = MonohybridTemplateSpec | H2TemplateSpec
