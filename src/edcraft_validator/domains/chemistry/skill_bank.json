@@ -9482,12 +9482,12 @@
       "family": "reaction_kinetics",
       "topic": "8",
       "topic_title": "Reaction kinetics",
-      "question": "A reactant has [A] = 0.60 mol dm⁻³ at 0 s and 0.30 mol dm⁻³ at 15 s. If the reaction is first order, what is [A] at 30 s?",
-      "answer": "0.15 mol dm⁻³",
+      "question": "A graph shows [A] = 0.60, 0.30, 0.15 and 0.075 mol dm⁻³ at 0, 15, 30 and 45 s. Which kinetic model is supported?",
+      "answer": "First order, because the same fraction disappears every 15 s.",
       "alternatives": [
-        "0.00 mol dm⁻³",
-        "0.20 mol dm⁻³",
-        "0.30 mol dm⁻³"
+        "Zero order, because the same concentration disappears every 15 s.",
+        "Second order, because the half-life grows as [A] drops.",
+        "Zero order, because every interval has the same duration."
       ]
     },
     {
