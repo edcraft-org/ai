@@ -32,7 +32,10 @@ from edcraft_validator.artifact_contracts import (
     TemplateAuthoringProvenance,
     ValidatedTemplateArtifact,
 )
-from edcraft_validator.domains.domain_contract import DomainModule
+from edcraft_validator.domains.domain_contract import (
+    DomainModule,
+    UnsupportedAuthoringRequest,
+)
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     PlannedGenerationResponse,
@@ -302,6 +305,16 @@ class TemplateApplication:
                 candidate, response, names, planned_arguments = self._build_and_plan(
                     job, response, definitions
                 )
+            except UnsupportedAuthoringRequest as exc:
+                job.result.status = "needs_review"
+                job.result.reason = str(exc)
+                job.result.failure = AuthoringError(
+                    stage="template_building", code="UNSUPPORTED_REQUEST"
+                )
+                job.result.attempts.append(
+                    self._build_attempt(number, response.proposal, ())
+                )
+                return job.result
             except DistractorPoolError as exc:
                 # The proposal is valid structured output. Preserve its original
                 # recipes for a full replacement under the author's frozen plan.

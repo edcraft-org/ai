@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     build_template_id,
     content_sha256,
@@ -31,9 +32,21 @@ from edcraft_validator.validation.distractor_pool import (
     select_fixed_subset,
 )
 
-
-class UnsupportedPhysicsCapability(ValueError):
-    """The requested skill cannot be represented faithfully in these families."""
+_UNSUPPORTED_REASONS = {
+    "graph_or_diagram": (
+        "The author could not match the requested graph or diagram "
+        "to an available Physics question."
+    ),
+    "practical_investigation": (
+        "This request needs hands-on work or original measurements. "
+        "Physics authoring can assess practical methods and recorded observations "
+        "with multiple-choice questions."
+    ),
+    "outside_catalogue": (
+        "The author could not match this request "
+        "to an available Physics multiple-choice question."
+    ),
+}
 
 
 def build_physics_candidate(
@@ -42,7 +55,7 @@ def build_physics_candidate(
     """Give all required checks and the saved template the same fixed recipes."""
     spec = proposal.item
     if isinstance(spec, UnsupportedPhysicsSpec):
-        raise UnsupportedPhysicsCapability(spec.reason.replace("_", " "))
+        raise UnsupportedAuthoringRequest(_UNSUPPORTED_REASONS[spec.reason])
     required = request.num_distractors
     count = len(spec.body.distractors)
     if count != required + SURPLUS_RECIPES:
