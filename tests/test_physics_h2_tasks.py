@@ -6,7 +6,9 @@ from itertools import pairwise
 import pytest
 
 from edcraft_validator.application.template_workflow import TemplateApplication
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.physics.h2_authoring import H2CompactUnsupported
+from edcraft_validator.domains.physics.h2_statement_data import H2StatementProposal
 from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
 from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateRequest
 from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
@@ -176,3 +178,63 @@ def test_motion_choices_require_signed_area_and_local_acceleration():
         wrong = [_pair(label) for label in question.choices if label != question.answer]
         assert any(a == displacement for a, _ in wrong)
         assert any(b == acceleration for _, b in wrong)
+
+
+def test_matching_collision_overrides_the_adjacent_equal_mass_suggestion():
+    domain = PhysicsDomain()
+    request = PhysicsTemplateRequest(prompt=_COLLISION, difficulty="hard")
+    proposal = H2StatementProposal(skill_id="6c", key=0, distractors=[1, 2, 4, 8, 3, 5])
+    result = domain.build_candidate(request, proposal)
+    assert result.item.family_id == "elastic_cart_velocities"
+    assert (
+        result.item
+        == domain.build_candidate(
+            request, H2CompactUnsupported(unsupported="outside_catalogue")
+        ).item
+    )
+
+
+def test_external_graph_is_not_replaced_even_if_author_suggests_a_builtin():
+    request = PhysicsTemplateRequest(
+        prompt="Use my attached H2 Physics v–t graph to assess displacement.",
+        difficulty="medium",
+    )
+    proposal = H2StatementProposal(skill_id="3c", key=0, distractors=[1, 2, 4, 8, 3, 5])
+    with pytest.raises(UnsupportedAuthoringRequest, match="requested graph"):
+        PhysicsDomain().build_candidate(request, proposal)
+
+
+def test_three_choice_collision_still_requires_interacting_equations():
+    artifact, questions = _questions(_COLLISION, "hard", num_distractors=2)
+    evidence = next(
+        check
+        for check in artifact.validation.evidence
+        if check.check == "physics_validate_options"
+    )
+    assert artifact.validation.examples_checked == len(
+        evidence.details["contrast_choices"]
+    )
+    assert all(len(choices) == 2 for choices in evidence.details["contrast_choices"])
+    assert len({q.answer for q in questions}) == 6
+
+
+def test_historical_motion_or_request_varies_which_graph_operation_is_asked():
+    _, questions = _questions(
+        "Write an H2 Physics outcome 3(c) question with a displayed motion graph "
+        "that students use to find displacement or acceleration.",
+        "medium",
+        num_distractors=10,
+    )
+    assert {q.answer.rsplit(" ", maxsplit=1)[-1] for q in questions} == {"m", "m/s²"}
+    assert all(q.stimulus.y == "Velocity v / (m/s)" for q in questions)
+
+
+def test_built_in_graph_is_available_for_the_teachers_students():
+    request = PhysicsTemplateRequest(
+        prompt="Create a question for my H2 Physics students with a velocity–time "
+        "graph to assess displacement.",
+        difficulty="medium",
+    )
+    proposal = H2CompactUnsupported(unsupported="outside_catalogue")
+    result = PhysicsDomain().build_candidate(request, proposal)
+    assert result.item.family_id == "motion_graph_displacement"

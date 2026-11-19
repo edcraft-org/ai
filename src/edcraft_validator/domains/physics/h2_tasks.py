@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 from edcraft_validator.domains.domain_support import (
     ReviewCasePreview,
     build_template_id,
@@ -20,6 +22,7 @@ from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateRequest,
 )
 from edcraft_validator.domains.physics.physics_types import (
+    PHYSICS_ITEM_TOOL,
     PHYSICS_OPTIONS_TOOL,
     PHYSICS_TOOL_VERSION,
 )
@@ -68,6 +71,27 @@ def _choices(spec: H2TaskSpec, case: TaskCase) -> list[str]:
     return choices
 
 
+def _check_elastic_options(case: TaskCase, choices: list[str]) -> None:
+    m_p, m_q, u_p, u_q = (
+        Fraction(case.parameters[name]) for name in ("m_P", "m_Q", "u_P", "u_Q")
+    )
+    if not (m_p > 0 and m_q > 0 and m_p != m_q and u_p > 0 > u_q):
+        raise ValueError("The two unequal-mass carts must approach each other")
+
+    def satisfies_laws(choice: str) -> tuple[bool, bool]:
+        p, q = (Fraction(component.split()[0]) for component in choice.split(", "))
+        return (
+            m_p * p + m_q * q == m_p * u_p + m_q * u_q,
+            q - p == u_p - u_q,
+        )
+
+    key, *wrong = [satisfies_laws(choice) for choice in choices]
+    if key != (True, True) or (True, True) in wrong:
+        raise ValueError("Only the keyed pair may satisfy both elastic collision laws")
+    if len(wrong) >= 2 and not {(True, False), (False, True)} <= set(wrong):
+        raise ValueError("The choices must distinguish both collision laws")
+
+
 def verify_task(spec: H2TaskSpec, tool: str, *, timeout_seconds: float) -> ToolEvidence:
     run = PropertyCheckRun(PropertyCheckSettings(timeout_seconds=timeout_seconds))
     findings = []
@@ -78,7 +102,12 @@ def verify_task(spec: H2TaskSpec, tool: str, *, timeout_seconds: float) -> ToolE
         def check(row: dict[str, int], budget: PropertyCheckRun) -> None:
             budget.reserve_execution()
             case = family.cases[row["case"]]
-            _choices(spec, case)
+            choices = _choices(spec, case)
+            if spec.family_id == "elastic_cart_velocities" and tool in (
+                PHYSICS_ITEM_TOOL,
+                PHYSICS_OPTIONS_TOOL,
+            ):
+                _check_elastic_options(case, choices)
             if not case.question.endswith("?") or not case.worked_solution:
                 raise ValueError(
                     "The Physics task requires a question and worked solution"

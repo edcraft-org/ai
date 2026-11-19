@@ -54,6 +54,7 @@ from edcraft_validator.domains.physics.h2_task_data import (
     H2TaskProposal,
     H2TaskSpec,
     match_task,
+    references_external_stimulus,
 )
 from edcraft_validator.domains.physics.h2_tasks import (
     build_task_candidate,
@@ -207,6 +208,11 @@ class PhysicsDomain:
         self, request: BaseModel, proposal: BaseModel
     ) -> PhysicsTemplateCandidate:
         typed_request = require_type(request, PhysicsTemplateRequest)
+        if references_external_stimulus(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "The requested graph, diagram or data must be included in the "
+                "question. This Physics request depends on external material."
+            )
         task_id = match_task(typed_request.prompt)
         if task_id is not None:
             return build_task_candidate(typed_request, task_id)
@@ -282,12 +288,22 @@ class PhysicsDomain:
 
         item_spec = _item_spec_evidence(evidence)
         checked = _checked_property_details(item_spec)
-        saved_evidence = [
-            save_checked_evidence(
-                item, template_sha256(template), advisory_checks=advisory_checks
-            )
-            for item in evidence
-        ]
+        digest = template_sha256(template)
+        saved_evidence = []
+        for item in evidence:
+            saved = save_checked_evidence(item, digest, advisory_checks=advisory_checks)
+            if isinstance(template_spec, H2TaskSpec):
+                fields = {
+                    PHYSICS_ITEM_TOOL: ("operations", "worked_solutions"),
+                    PHYSICS_OPTIONS_TOOL: ("contrast_choices",),
+                }.get(item.tool, ())
+                task_details = {
+                    key: item.details[key] for key in fields if key in item.details
+                }
+                saved = saved.model_copy(
+                    update={"details": saved.details | task_details}
+                )
+            saved_evidence.append(saved)
 
         summary = PhysicsValidationSummary(
             **checked,

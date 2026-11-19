@@ -449,7 +449,7 @@ _MOTION_GRAPHS = tuple(
         ((0, -5), (2, -2), (5, 4), (7, 6)),
         ((0, 2), (2, 6), (6, -2), (8, -6)),
         ((0, -4), (3, -1), (7, 3), (9, 9)),
-        ((0, 4), (1, 6), (5, -2), (8, -5)),
+        ((0, 2), (1, 6), (5, -2), (10, -7)),
     )
 )
 _POTENTIAL_GRAPHS = tuple(
@@ -531,14 +531,28 @@ FAMILIES: dict[TaskId, TaskFamily] = {
 }
 
 
+def _normalise(prompt: str) -> str:
+    return prompt.casefold().translate(str.maketrans("‐‑–—", "----"))
+
+
+def references_external_stimulus(prompt: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(?:attached|uploaded) (?:[\w-]+ ){0,7}"
+            r"(?:graph|diagram|image|data|dataset)\b"
+            r"|\b(?:my|our) (?:(?:own|original|recorded|supplied|experimental|"
+            r"[a-z]+-[a-z]+) ){0,2}(?:graph|diagram|image|data|dataset)\b",
+            _normalise(prompt),
+        )
+    )
+
+
 def match_task(prompt: str) -> TaskId | None:
-    """Match explicit actions in the request before trusting a topic suggestion."""
-    words = prompt.casefold().translate(str.maketrans("‐‑–—", "----"))
+    """Match the requested student action before trusting a topic suggestion."""
+    words = _normalise(prompt)
     outcome = requested_skill(words)
-    if re.search(
-        r"\b(?:attached|uploaded) (?:[\w-]+ ){0,7}(?:graph|diagram|image|dataset)\b"
-        r"|\b(?:my|our) (?:[\w-]+ ){0,7}(?:graph|diagram|data)\b"
-        r"|\b(?:students?|learners?) (?:to |must |should )(?:draw|plot|sketch)\b"
+    if references_external_stimulus(prompt) or re.search(
+        r"\b(?:students?|learners?) (?:to |must |should )(?:draw|plot|sketch)\b"
         r"|\b(?:measure|record|upload|submit|draw)\b.{0,55}"
         r"\b(?:actual|own|live|measurements|readings|sketch|drawing)\b",
         words,
@@ -563,10 +577,14 @@ def match_task(prompt: str) -> TaskId | None:
         )
     ):
         pair = re.search(
-            r"\b(?:velocities|velocity of (?:each|both)|speeds? and directions?)\b",
+            r"\b(?:velocities|velocity of (?:each|both)|speeds? and directions?)\b"
+            r"|\b(?:each|both) (?:cart'?s|trolley'?s) (?:final |signed )?velocity\b"
+            r"|\bsigned (?:final |outgoing )?speeds\b",
             words,
         )
-        final = re.search(r"\b(?:after|outgoing|final|post[- ]collision)\b", words)
+        final = re.search(
+            r"\b(?:after|outgoing|final|post[- ](?:collision|impact))\b", words
+        )
         if pair and final:
             return "elastic_cart_velocities"
         if re.search(
@@ -577,7 +595,8 @@ def match_task(prompt: str) -> TaskId | None:
             return "elastic_cart_approach"
     if outcome in (None, "3c") and re.search(r"\bgraph\b", words):
         velocity_graph = re.search(
-            r"\bvelocity[- /]+(?:against |versus |vs\.? )?time\b", words
+            r"\b(?:velocity[- /]+(?:against |versus |vs\.? )?time|v[- ]t)\b",
+            words,
         )
         generic_motion = re.search(r"\bmotion graph\b", words)
         foreign_axes = re.search(
@@ -603,7 +622,7 @@ def match_task(prompt: str) -> TaskId | None:
         outcome in (None, "14f")
         and re.search(r"\b(?:graph|plot|trace)\b", words)
         and re.search(
-            r"\bpotential[- /]+(?:versus |against |vs\.? )?position\b"
+            r"\b(?:potential[- /]+(?:versus |against |vs\.? )?position|v[- ]x)\b"
             r"|\bpotential (?:along|against|versus) (?:the )?"
             r"(?:x[- ]axis|x|position)\b",
             words,
