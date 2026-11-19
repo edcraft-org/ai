@@ -345,6 +345,8 @@ def _math_finding_cause(finding, details):
 
     if code.startswith("FIDELITY_"):
         return "fidelity"
+    if code.startswith("CHEM_"):
+        return _chemistry_cause(code)
     if (
         code == "VALIDATION_TIMEOUT"
         or "BUDGET_EXCEEDED" in code
@@ -401,6 +403,13 @@ def _math_finding_cause(finding, details):
     ):
         return "engine_unknown_or_unsupported"
     return "other"
+
+
+def _chemistry_cause(code):
+    """Chemistry findings carry stable codes, so the code decides the cause."""
+    if code in {"CHEM_DISTRACTOR_CORRECT", "CHEM_DISTRACTOR_DUPLICATE"}:
+        return "distractor_collision"
+    return "schema"
 
 
 def _detail_causes(details):

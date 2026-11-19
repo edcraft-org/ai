@@ -103,3 +103,15 @@ def test_chemistry_corruption_leaves_a_single_distractor_unchanged():
     proposal = _proposal(DISTRACTORS[:1])
 
     assert evaluation._corrupt_proposal(proposal) is proposal
+
+
+def test_chemistry_finding_codes_are_classified():
+    def cause(code):
+        return evaluation._math_finding_cause(
+            {"code": code, "message": "reaction comb.methane option 2"}, {}
+        )
+
+    assert cause("CHEM_DISTRACTOR_DUPLICATE") == "distractor_collision"
+    assert cause("CHEM_DISTRACTOR_CORRECT") == "distractor_collision"
+    assert cause("CHEM_DISTRACTOR_UNUSABLE") == "schema"
+    assert cause("CHEM_SKELETON_MISMATCH") == "schema"
