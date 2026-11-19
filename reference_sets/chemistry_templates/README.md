@@ -121,6 +121,32 @@ Until the owner fields are filled, treat these labels as advisory evidence for
 educator review. Do not use them as measured learner difficulty or as an
 accuracy threshold.
 
+## Second AI rater
+
+`astra-ratings.json` holds blind ratings from Codex `gpt-6-astra` (19 November 2026), which did
+not see the proposals. Its prompt is `astra-prompt.md`, which carries only the rubric and the
+questions with their options, and Codex ran from an empty directory so it could not read this
+dataset. Both raters are AI models, so their agreement measures rubric consistency between
+models, not human or learner difficulty.
+
+| Proposal (rater A) | Astra easy | Astra medium | Astra hard |
+| --- | ---: | ---: | ---: |
+| easy | 8 | 2 | 0 |
+| medium | 4 | 5 | 1 |
+| hard | 3 | 5 | 2 |
+
+Exact agreement 0.50, adjacent agreement 0.90, quadratic-weighted kappa 0.37 and
+Krippendorff's alpha (interval) 0.34. Per-dimension exact agreement: system size 0.57,
+balancing procedure 0.53, formula structure 0.67 and answer discrimination 0.40. Astra rated
+15 items easy, 12 medium and 3 hard, against the proposal's 10 of each. It confirmed 2 of the
+10 proposed hard items.
+
+The largest disagreement is the three hydrate items. The proposal rated them hard because the
+rubric scores a hydrate as high formula structure, while Astra rated all three easy because
+the salt ratio is fixed at 1:1 and the water count is read directly from the formula. This
+suggests the rubric's formula-structure dimension overweights hydrate notation. The owner's
+labels decide the reference.
+
 ## Known limitations
 
 - The balance check proves element conservation and a unique positive reduced

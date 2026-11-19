@@ -4,7 +4,8 @@ Rubric version: `chem-balance-v0.1`.
 
 Proposed ratings are AI drafted and become reference labels only after
 owner review. For each item, read the question and options first, then
-compare your own rating with the proposal below it.
+compare your own rating with the ratings below it. Rater A drafted the
+proposal. Rater B rated blind, without seeing rater A.
 
 ## alkane-combustion-01
 
@@ -24,6 +25,11 @@ Proposed level: **easy**
 Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
 
 Proposed reason: Closest anchor is the easy synthesis. Methane combustion has three species and two elements, carbon then hydrogen fix the products in one pass, and the options are separated by a quick atom count.
+
+Rater B level: **medium** (confidence 0.90)  
+Rater B dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=low, answer_discrimination=moderate
+
+Rater B reason: Carbon fixes CO2 at 1, hydrogen fixes water at 2, and the four product oxygen atoms require 2 O2 without revisiting coefficients. B is an obvious doubling and C fails the combined oxygen count; this follows the medium anchor with smaller coefficients.
 
 Your level:
 
@@ -53,6 +59,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula
 
 Proposed reason: Closest anchor is the medium combustion. Propane and butane have four species and three elements, the coefficients must be found in order, and each option needs a full count of one element.
 
+Rater B level: **hard** (confidence 0.94)  
+Rater B dimensions: system_size=moderate, balancing_procedure=high, formula_structure=moderate, answer_discrimination=moderate
+
+Rater B reason: Carbon and hydrogen first give 4 CO2 and 5 H2O, requiring 13/2 O2 and doubling the entire equation. The multi-digit hydrogen subscript adds formula demand; A is unreduced, C fails oxygen, and D changes O2 to O, making discrimination easier than in the hard anchor.
+
 Your level:
 
 Your dimensions:
@@ -81,6 +92,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=high, formula_str
 
 Proposed reason: Closest anchor is the hard combustion. Ethane and octane both pass through a fractional oxygen intermediate that must be cleared by doubling, and the coefficient options need the reduction rule as well as an atom count.
 
+Rater B level: **hard** (confidence 0.98)  
+Rater B dimensions: system_size=moderate, balancing_procedure=high, formula_structure=moderate, answer_discrimination=high
+
+Rater B reason: Carbon fixes 8 CO2 and hydrogen fixes 9 H2O, giving 25/2 O2 before doubling to 25. The multi-digit subscript and absent coefficient scaffold increase demand; 24 and 26 fail the derived oxygen requirement, while 50 represents an unreduced scaling.
+
 Your level:
 
 Your dimensions:
@@ -107,6 +123,11 @@ Proposed level: **medium**
 Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=moderate, answer_discrimination=moderate
 
 Proposed reason: Closest anchor is the medium combustion. Ethanol has four species and three elements, and the hydroxy group must be read before carbon and hydrogen fix the products in order.
+
+Rater B level: **medium** (confidence 0.95)  
+Rater B dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=low, answer_discrimination=moderate
+
+Rater B reason: Carbon fixes 2 CO2 and the six hydrogens fix 3 H2O; subtracting the alcohol's oxygen leaves six oxygen atoms supplied by 3 O2. B is doubled and C fails the full oxygen count, closely matching ordered inspection in the medium anchor.
 
 Your level:
 
@@ -136,6 +157,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=high, formula_str
 
 Proposed reason: Closest anchor is the hard combustion. Methanol needs a fractional oxygen intermediate cleared by doubling, while butanol is a longer ordered count, so the family varies within the hard band.
 
+Rater B level: **medium** (confidence 0.95)  
+Rater B dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=low, answer_discrimination=moderate
+
+Rater B reason: Carbon fixes 4 CO2 and hydrogen fixes 5 H2O, after which the alcohol's one oxygen leaves 12 oxygen atoms supplied by 6 O2. No fraction occurs; A is doubled, C fails oxygen, and D improperly changes the oxygen formula, so the slightly larger coefficient does not substantially exceed the medium anchor.
+
 Your level:
 
 Your dimensions:
@@ -163,6 +189,11 @@ Proposed level: **hard**
 Proposed dimensions: system_size=moderate, balancing_procedure=high, formula_structure=moderate, answer_discrimination=high
 
 Proposed reason: Closest anchor is the hard combustion. Propanol and butanol need a fractional intermediate and coefficients up to nine, and the coefficient options are separated by an atom count or the reduction rule.
+
+Rater B level: **hard** (confidence 0.97)  
+Rater B dimensions: system_size=moderate, balancing_procedure=high, formula_structure=low, answer_discrimination=high
+
+Rater B reason: Carbon and hydrogen give 3 CO2 and 4 H2O; accounting for the alcohol's oxygen requires 9/2 O2, then doubling gives 9. The scalar options require deriving the complete balance: 8 and 10 fail oxygen, and 18 is an unreduced scaling.
 
 Your level:
 
@@ -192,6 +223,11 @@ Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure
 
 Proposed reason: Closest anchor is the easy synthesis. Both reactions have three species and two elements, and a single pass fixes the product coefficient before the diatomic reactant.
 
+Rater B level: **easy** (confidence 0.99)  
+Rater B dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Hydrogen fixes 2 HCl and chlorine then agrees immediately in this three-species, two-element system. B is an obvious doubling, while C and D fail either quick atom count, directly matching the easy anchor.
+
 Your level:
 
 Your dimensions:
@@ -218,6 +254,11 @@ Proposed level: **easy**
 Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
 
 Proposed reason: Closest anchor is the easy synthesis. The asked diatomic coefficients are one or three, and every wrong option is rejected by one atom count.
+
+Rater B level: **easy** (confidence 0.99)  
+Rater B dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Starting with one O2 fixes 2 MgO and then 2 Mg in a single pass. O2 coefficients 2 and 3 only generate reducible multiples, so the small system and direct minimum-coefficient choice match the easy anchor.
 
 Your level:
 
@@ -247,6 +288,11 @@ Proposed dimensions: system_size=low, balancing_procedure=moderate, formula_stru
 
 Proposed reason: Closest anchor is the medium combustion without its fourth species. Three synthesis reactions need ordered inspection because the product coefficient fixes the metal or phosphorus first, and the options need one full count.
 
+Rater B level: **easy** (confidence 0.97)  
+Rater B dimensions: system_size=low, balancing_procedure=low, formula_structure=moderate, answer_discrimination=low
+
+Rater B reason: Phosphorus already gives a 1:1 ratio, and ten product oxygen atoms require 5 O2 without revision. The multi-digit subscript raises formula structure only; B is doubled and C and D fail phosphorus immediately.
+
 Your level:
 
 Your dimensions:
@@ -274,6 +320,11 @@ Proposed level: **easy**
 Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
 
 Proposed reason: Closest anchor is the easy synthesis. Both carbonates already balance with every coefficient one, so one inspection pass is enough and the wrong options fail an atom count.
+
+Rater B level: **easy** (confidence 0.91)  
+Rater B dimensions: system_size=moderate, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: This three-species system has three elements, but Mg and C each fix unit product coefficients and oxygen already totals 3 on both sides. B is doubled, while C and D fail magnesium, so the complete MCQ remains as direct as the easy anchor.
 
 Your level:
 
@@ -303,6 +354,11 @@ Proposed dimensions: system_size=low, balancing_procedure=moderate, formula_stru
 
 Proposed reason: Closest anchor is the medium combustion at three species. Both chlorates need the potassium or sodium coefficient before oxygen, and one product option needs a full count.
 
+Rater B level: **medium** (confidence 0.83)  
+Rater B dimensions: system_size=moderate, balancing_procedure=high, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Matching K and Cl first gives 1 KCl and 3/2 O2, requiring doubling to 2, 2, 3. Unlike the hard anchor, this three-species system has no distributed oxygen sum: C and D fail a quick oxygen count and B is visibly doubled, lowering the complete MCQ to medium.
+
 Your level:
 
 Your dimensions:
@@ -330,6 +386,11 @@ Proposed level: **medium**
 Proposed dimensions: system_size=low, balancing_procedure=moderate, formula_structure=low, answer_discrimination=moderate
 
 Proposed reason: Closest anchor is the medium combustion at three species. Silver oxide and hydrogen peroxide both need the oxide coefficient before oxygen, so the count is ordered rather than immediate.
+
+Rater B level: **easy** (confidence 0.95)  
+Rater B dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Starting with one O2 fixes 2 Ag2O and then 4 Ag directly, avoiding any need to revisit coefficients. B is doubled and both C and D fail oxygen immediately, matching the easy anchor's short inspection.
 
 Your level:
 
@@ -359,6 +420,11 @@ Proposed dimensions: system_size=high, balancing_procedure=moderate, formula_str
 
 Proposed reason: Closest anchor is the hard combustion. Both formulas carry a hydrate dot and a multi-digit water count, which is high formula structure, and the water coefficient needs the hydrate multiplication.
 
+Rater B level: **easy** (confidence 0.88)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=high, answer_discrimination=low
+
+Rater B reason: Calcium fixes the salt ratio at 1:1, and the hydrate directly supplies 2 H2O without revision. Despite four elements and hydrate notation, B is simply doubled and C and D fail hydrogen, so the structural shortcut keeps the task near the easy anchor.
+
 Your level:
 
 Your dimensions:
@@ -386,6 +452,11 @@ Proposed level: **hard**
 Proposed dimensions: system_size=high, balancing_procedure=moderate, formula_structure=high, answer_discrimination=moderate
 
 Proposed reason: Closest anchor is the hard combustion. Two hydrates with different water counts must be read as one formula each, and the product options are separated only by the multiplied water count.
+
+Rater B level: **easy** (confidence 0.89)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=high, answer_discrimination=low
+
+Rater B reason: Barium fixes a 1:1 salt ratio, and the two waters of crystallisation directly fix 2 H2O. The four elements and hydrate notation do not require coupled balancing: A is doubled and B and C fail a quick hydrogen count.
 
 Your level:
 
@@ -415,6 +486,11 @@ Proposed dimensions: system_size=high, balancing_procedure=moderate, formula_str
 
 Proposed reason: Closest anchor is the hard combustion. The asked water coefficients are ten and seven after multiplying the hydrate, so the learner must read the dot and then count hydrogen and oxygen.
 
+Rater B level: **easy** (confidence 0.94)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=high, answer_discrimination=low
+
+Rater B reason: Sodium fixes the unchanged salt at a 1:1 ratio, making the displayed ten waters directly determine the answer. The adjacent choices 9 and 11 miscount those units, and 20 doubles them; no full four-element balance is needed despite the hydrate notation.
+
 Your level:
 
 Your dimensions:
@@ -442,6 +518,11 @@ Proposed level: **easy**
 Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
 
 Proposed reason: Closest anchor is the easy synthesis. Hydrochloric acid and sodium hydroxide balance with every coefficient one, so inspection in one pass is enough.
+
+Rater B level: **easy** (confidence 0.96)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Sodium and chlorine fix unit coefficients, and the two reactant hydrogens already match one water, requiring no revision. Although four elements make system size high, A is doubled and C and D fail chlorine immediately, preserving easy-anchor demand.
 
 Your level:
 
@@ -471,6 +552,11 @@ Proposed dimensions: system_size=high, balancing_procedure=moderate, formula_str
 
 Proposed reason: Closest anchor is the medium combustion. The sulfate and hydroxide groups force the acid coefficient before water, and each wrong option needs one element counted.
 
+Rater B level: **medium** (confidence 0.86)  
+Rater B dimensions: system_size=high, balancing_procedure=moderate, formula_structure=low, answer_discrimination=low
+
+Rater B reason: With sulfate matched 1:1, potassium fixes 2 KOH, and the four reactant hydrogens then require 2 H2O. This is ordered inspection across four species and four elements, although C and D fail potassium and A is visibly doubled, making the options weaker than the medium anchor.
+
 Your level:
 
 Your dimensions:
@@ -498,6 +584,11 @@ Proposed level: **hard**
 Proposed dimensions: system_size=high, balancing_procedure=moderate, formula_structure=high, answer_discrimination=high
 
 Proposed reason: Closest anchor is the hard combustion. Aluminium sulfate and calcium phosphate each need a group read twice, the coefficients reach six, and the balanced but scaled option must be rejected by the reduction rule.
+
+Rater B level: **medium** (confidence 0.81)  
+Rater B dimensions: system_size=high, balancing_procedure=moderate, formula_structure=high, answer_discrimination=low
+
+Rater B reason: For one salt unit, phosphorus fixes 2 acid units and calcium fixes 3 base units; their 12 hydrogens then require 6 waters without back-tracking. Several parenthesised groups increase formula demand, but C and D fail phosphorus immediately and A is an obvious doubling, keeping this complete MCQ at medium.
 
 Your level:
 
@@ -527,6 +618,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula
 
 Proposed reason: Closest anchor is the medium combustion. The chloride fixes the acid first and hydrogen fixes the gas second, so the inspection is ordered even though the coefficients stay small.
 
+Rater B level: **easy** (confidence 0.96)  
+Rater B dimensions: system_size=moderate, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Chlorine fixes 2 HCl, which directly supplies one H2 while iron stays 1:1. A is doubled, B fails iron, and D changes the hydrogen formula, so the fourth species adds little demand beyond the easy anchor.
+
 Your level:
 
 Your dimensions:
@@ -555,6 +651,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=high, formula_str
 
 Proposed reason: Closest anchor is the hard combustion. Aluminium with hydrochloric or sulfuric acid leaves a fractional hydrogen intermediate that must be cleared by doubling, and the sulfate option carries a group.
 
+Rater B level: **medium** (confidence 0.85)  
+Rater B dimensions: system_size=moderate, balancing_procedure=high, formula_structure=low, answer_discrimination=low
+
+Rater B reason: For one AlCl3, chlorine fixes 3 HCl and hydrogen gives 3/2 H2, requiring doubling to 2, 6, 2, 3. Unlike the hard anchor's closer distractors, B is visibly doubled, C fails aluminium, and D changes H2 to H, lowering the complete MCQ to medium.
+
 Your level:
 
 Your dimensions:
@@ -581,6 +682,11 @@ Proposed level: **easy**
 Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
 
 Proposed reason: Closest anchor is the easy synthesis. The asked metal coefficients are one or two, and the two perturbed options are separated by one atom count.
+
+Rater B level: **easy** (confidence 0.98)  
+Rater B dimensions: system_size=moderate, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Chlorine fixes 2 HCl, supplying one H2 and allowing the zinc ratio to remain 1:1. Zinc coefficients 2 and 3 merely scale this integer balance, so the requested slot is directly resolved with small coefficients.
 
 Your level:
 
@@ -610,6 +716,11 @@ Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure
 
 Proposed reason: Closest anchor is the easy synthesis. Iron and copper sulfate balance with every coefficient one, so one pass and a quick count are enough.
 
+Rater B level: **easy** (confidence 0.98)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Iron fixes a 1:1 ratio, and copper plus unchanged sulfate already balance with all coefficients 1. Despite four elements, A is doubled and B and C fail iron, making this a quick inspection task.
+
 Your level:
 
 Your dimensions:
@@ -637,6 +748,11 @@ Proposed level: **medium**
 Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=low, answer_discrimination=moderate
 
 Proposed reason: Closest anchor is the medium combustion. Aluminium displaces copper with coefficients up to three, and the halogen displacement needs the product coefficient before the halogen molecule.
+
+Rater B level: **easy** (confidence 0.95)  
+Rater B dimensions: system_size=moderate, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Chlorine fixes 2 KCl, potassium fixes 2 KBr, and bromine then matches one Br2 without revision. A is doubled and B and D fail chlorine, so the four-species equation still has easy-anchor inspection demand.
 
 Your level:
 
@@ -666,6 +782,11 @@ Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure
 
 Proposed reason: Closest anchor is the easy synthesis. Both alkali metals give a coefficient of two, and the options differ by one or by the reduction rule.
 
+Rater B level: **medium** (confidence 0.80)  
+Rater B dimensions: system_size=moderate, balancing_procedure=high, formula_structure=low, answer_discrimination=high
+
+Rater B reason: Sodium and oxygen first give equal unit coefficients for Na, H2O and NaOH, leaving 1/2 H2 and requiring doubling. The choices require recognising that 1 and 3 cannot complete an integer balance and 4 is unreduced, but the tiny counts and direct 1:1 relationships make this less demanding than the hard combustion anchor.
+
 Your level:
 
 Your dimensions:
@@ -693,6 +814,11 @@ Proposed level: **easy**
 Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure=low, answer_discrimination=low
 
 Proposed reason: Closest anchor is the easy synthesis. Silver nitrate and sodium chloride balance with every coefficient one, and the options fail a single atom count.
+
+Rater B level: **easy** (confidence 0.97)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Silver and sodium fix unit product coefficients, while chloride and unchanged nitrate already match. Five elements increase nominal system size, but B is doubled and C and D fail silver immediately, keeping the task easy.
 
 Your level:
 
@@ -722,6 +848,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula
 
 Proposed reason: Closest anchor is the medium combustion. Lead iodide and iron hydroxide need the metal nitrate or chloride coefficient before the hydroxide or iodide, so the count is ordered.
 
+Rater B level: **medium** (confidence 0.79)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=moderate, answer_discrimination=low
+
+Rater B reason: For one PbI2, iodine fixes 2 KI, then potassium fixes 2 KNO3 and the parenthesised nitrate count agrees without revision. Five elements and one parenthesised group add bookkeeping, although A is doubled, B fails iodine and D fails lead, making this easier procedurally than the medium anchor.
+
 Your level:
 
 Your dimensions:
@@ -749,6 +880,11 @@ Proposed level: **hard**
 Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=high, answer_discrimination=high
 
 Proposed reason: Closest anchor is the hard combustion. Calcium phosphate carries a phosphate group with a coefficient of six for sodium chloride, and the balanced scaled option needs the reduction rule.
+
+Rater B level: **medium** (confidence 0.87)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=moderate, answer_discrimination=low
+
+Rater B reason: For one product salt, phosphorus fixes 2 Na3PO4, calcium fixes 3 CaCl2, and sodium then fixes 6 NaCl without revisiting coefficients. Five elements and one parenthesised group add work, but A is doubled and C and D fail sodium, supporting medium rather than hard.
 
 Your level:
 
@@ -778,6 +914,11 @@ Proposed dimensions: system_size=low, balancing_procedure=low, formula_structure
 
 Proposed reason: Closest anchor is the easy synthesis. Sodium bicarbonate and hydrochloric acid already balance with every coefficient one, so inspection is immediate.
 
+Rater B level: **easy** (confidence 0.91)  
+Rater B dimensions: system_size=high, balancing_procedure=low, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Sodium, chlorine and carbon fix unit coefficients, after which hydrogen is 2:2 and oxygen is 3:3 with no changes. Although there are five species and five elements, A is doubled and B and C fail sodium, so the options preserve easy-anchor demand.
+
 Your level:
 
 Your dimensions:
@@ -806,6 +947,11 @@ Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula
 
 Proposed reason: Closest anchor is the medium combustion. Five species and three elements need the acid coefficient before water and carbon dioxide, and every option needs a full count.
 
+Rater B level: **medium** (confidence 0.84)  
+Rater B dimensions: system_size=high, balancing_procedure=moderate, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Matching magnesium first lets chlorine fix 2 HCl, hydrogen fix one water, and carbon fix one CO2; oxygen is then checked across both products. Five species and five elements require more tracking, but A is doubled and C and D fail chlorine immediately.
+
 Your level:
 
 Your dimensions:
@@ -833,6 +979,11 @@ Proposed level: **hard**
 Proposed dimensions: system_size=moderate, balancing_procedure=moderate, formula_structure=high, answer_discrimination=high
 
 Proposed reason: Closest anchor is the hard combustion. Calcium or potassium nitrate carries a parenthesised group, the acid coefficient must be found first, and the scaled option needs the reduction rule.
+
+Rater B level: **medium** (confidence 0.90)  
+Rater B dimensions: system_size=high, balancing_procedure=moderate, formula_structure=low, answer_discrimination=low
+
+Rater B reason: Potassium fixes 2 KNO3, nitrogen fixes 2 HNO3, and hydrogen and carbon fix one water and one CO2; oxygen finally totals 9 on each side. This five-species, five-element equation needs ordered inspection, although B is doubled and C and D fail nitrogen, keeping discrimination low.
 
 Your level:
 
