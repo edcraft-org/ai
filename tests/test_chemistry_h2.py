@@ -1,11 +1,14 @@
 import json
 
 import pytest
+from authoring_helpers import CandidateProposalProvider
 from pydantic import ValidationError
 
+from edcraft_validator.application.authoring_api import summarize_authoring
 from edcraft_validator.application.template_difficulty import (
     build_template_decision_request,
 )
+from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
@@ -325,3 +328,50 @@ def test_direct_practical_performance_has_no_mcq_proposal():
     )
     with pytest.raises(ValueError, match="needs assessment beyond this MCQ"):
         ChemistryDomain().generation_request(request)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "status", "code", "attempts"),
+    [
+        (
+            "Grade the actual pipette technique.",
+            "needs_review",
+            "UNSUPPORTED_REQUEST",
+            1,
+        ),
+        (
+            "H2 skill 6.practical-data-9. Assess practical handling.",
+            "needs_review",
+            "UNSUPPORTED_REQUEST",
+            0,
+        ),
+        ("H2 skill 99.a-1. Generate practice.", "error", "ValueError", 0),
+    ],
+)
+def test_workflow_distinguishes_intentional_declines_from_invalid_requests(
+    prompt, status, code, attempts
+):
+    decline = ChemistryTemplateContent.model_validate(
+        {
+            "item": {
+                "schema_version": "chem-unsupported/0.1",
+                "reason": "Requires observation of equipment handling",
+            }
+        }
+    )
+    provider = CandidateProposalProvider(decline, checks=(CHEMISTRY_CONTENT_TOOL,))
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty="medium")
+    report = TemplateApplication(max_correction_attempts=2).author_template(
+        request, domain=ChemistryDomain(), provider=provider
+    )
+    assert report.status == status
+    assert report.failure is not None and report.failure.code == code
+    assert report.artifact is None
+    assert len(report.attempts) == attempts
+    assert len(report.model_calls) == attempts
+    assert all(not attempt.executions for attempt in report.attempts)
+    public = summarize_authoring(report)
+    assert public.error is not None
+    if code == "UNSUPPORTED_REQUEST":
+        assert public.error.code == code
+        assert public.error.message == report.reason

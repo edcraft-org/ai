@@ -32,6 +32,7 @@ from edcraft_validator.domains.chemistry.concept_catalogue import (
     resolve_contexts,
 )
 from edcraft_validator.domains.chemistry.validation.isolation import run_isolated
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     build_template_id,
     content_sha256,
@@ -48,7 +49,9 @@ def build_chemistry_candidate(
     """Build the canonical chemistry template from the model proposal."""
     item = proposal.item
     if isinstance(item, ChemistryUnsupportedItem):
-        raise ValueError(f"Unsupported chemistry request: {item.reason}")
+        raise UnsupportedAuthoringRequest(
+            f"Unsupported chemistry request: {item.reason}"
+        )
     skill = requested_skill(request.prompt)
     if skill is not None and (
         not isinstance(item, ChemistryConceptItemSpec)

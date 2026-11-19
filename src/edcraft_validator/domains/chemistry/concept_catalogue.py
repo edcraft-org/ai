@@ -9,6 +9,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
+
 CONCEPT_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.1"
 SKILL_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.2"
 _Text = Annotated[str, Field(min_length=1, max_length=500)]
@@ -182,7 +184,7 @@ def requested_skill(prompt: str) -> ConceptSkill | None:
     if skill.mode == "umbrella":
         raise ValueError(f"Choose a specific skill under {skill.reference}.")
     if skill.mode != "selection":
-        raise ValueError(
+        raise UnsupportedAuthoringRequest(
             f"Skill {skill_id!r} needs assessment beyond this MCQ. {skill.limitation}"
         )
     return skill
