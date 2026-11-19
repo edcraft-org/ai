@@ -496,6 +496,12 @@ class TemplateApplication:
         remaining_revisions,
     ):
         """Build the revision conversation from the latest candidate and feedback."""
+        checked = _returnable_fields(attempt.candidate, type(response.proposal))
+        latest = (
+            response.proposal.model_dump(mode="json")
+            if generation_request.revise_from_authored_pool
+            else checked
+        )
         return generation_messages(generation_request) + [
             {
                 "role": "user",
@@ -533,14 +539,19 @@ class TemplateApplication:
                         ),
                         "revision_policy": REVISION_POLICY,
                         "author_request": author_request,
-                        # A selected candidate contains only the n finalists. The
-                        # author needs its full original pool for a replacement.
-                        "latest_candidate": (
-                            response.proposal.model_dump(mode="json")
-                            if generation_request.revise_from_authored_pool
-                            else _returnable_fields(
-                                attempt.candidate, type(response.proposal)
-                            )
+                        "latest_candidate": latest,
+                        # Later checks number options in the frozen shortlist.
+                        # Include it alongside the pool only when they differ.
+                        **(
+                            {
+                                "checked_candidate": checked,
+                                "feedback_scope": (
+                                    "Check findings refer to the checked candidate. "
+                                    "Revise the complete original recipe pool."
+                                ),
+                            }
+                            if checked != latest
+                            else {}
                         ),
                         "failed_attempt": attempt.number,
                         "remaining_revisions": remaining_revisions,
