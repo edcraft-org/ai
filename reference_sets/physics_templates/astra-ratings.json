@@ -1,0 +1,400 @@
+{
+ "rater": "codex gpt-6-astra",
+ "rater_role": "blind second AI rater; did not see the proposed ratings",
+ "tool": "codex-cli 0.169.0 exec, model_reasoning_effort=high, read-only sandbox, --output-schema",
+ "rated_on": "2026-11-19",
+ "rubric_version": "physics-1d-v0.1",
+ "prompt_sha256": "4ac2b1650c9251a864ade6886d37186fba79e8ae731c82b916d58c8f03c2f197",
+ "ratings": [
+  {
+   "question_id": "acceleration-single-force-01",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.99,
+   "reason": "The resultant is supplied, so a = 20/2 = 10 requires one direct substitution with positive direction. Multiplication, doubling and halving distractors fall to a magnitude check, matching the easy anchor."
+  },
+  {
+   "question_id": "acceleration-single-force-02",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.94,
+   "reason": "The supplied leftward resultant gives a = -12/4 = -3, adding only a stated-direction conversion to the easy anchor. All option magnitudes differ, so the unsigned product and doubled or halved answers can be eliminated without resolving a same-magnitude sign pair."
+  },
+  {
+   "question_id": "acceleration-single-force-03",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.98,
+   "reason": "The supplied resultant gives a = 10/4 = 2.5 in one positive-direction substitution. Product, doubled and halved distractors require only a magnitude check; the noninteger result adds no structural demand under calculator conditions."
+  },
+  {
+   "question_id": "acceleration-opposing-forces-01",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "moderate",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.99,
+   "reason": "Two stated opposing forces give a = (20 - 5)/5 = 3 to the right, exactly matching the medium anchor's structure. The distractors add opposing forces, omit drag or reverse the correct direction; the shared magnitude requires a direction check."
+  },
+  {
+   "question_id": "acceleration-opposing-forces-02",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "moderate",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.99,
+   "reason": "Combining two opposing forces before substitution gives a = (20 - 10)/4 = 2.5 to the right. Adding forces, ignoring drag and reversing direction reproduce the medium anchor's distractor structure."
+  },
+  {
+   "question_id": "acceleration-opposing-forces-03",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "moderate",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.98,
+   "reason": "The learner subtracts two opposing forces and divides by mass, obtaining 2.5 to the right. The options include adding forces, copying the push's numerical value and reversing the correct direction, so the same-magnitude pair needs the medium anchor's direction check."
+  },
+  {
+   "question_id": "acceleration-three-forces-01",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "low",
+    "direction_reasoning": "high",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.86,
+   "reason": "Three known forces give a = (20 + 15 - 5)/2 = 15, with the resultant's sign determined from their combination. Compared with the medium anchor, one extra known force adds bookkeeping, but no unknown-force isolation is needed; adding all magnitudes, omitting drag and reversing the sign are eliminated by the force sum and a direction check."
+  },
+  {
+   "question_id": "acceleration-three-forces-02",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "low",
+    "direction_reasoning": "high",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.85,
+   "reason": "The signed sum gives a = (10 + 5 - 55)/5 = -8, requiring inference of the resultant direction from three known forces. The extra force increases bookkeeping relative to the medium anchor, but relation use remains direct; adding magnitudes, ignoring drag and reversing the resultant sign explain the alternatives."
+  },
+  {
+   "question_id": "acceleration-three-forces-03",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "low",
+    "direction_reasoning": "high",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.86,
+   "reason": "Three known forces yield a = (30 + 15 - 5)/2 = 20, and the answer sign follows from the resultant. This extends the medium anchor's force combination without unknown-force algebra; the alternatives add magnitudes, omit drag or reverse the correct sign."
+  },
+  {
+   "question_id": "acceleration-from-net-force-01",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.99,
+   "reason": "The resultant is supplied directly, giving a = 20/10 = 2 to the right. All options share the stated direction, and multiplication, doubling and halving errors fall to a magnitude check."
+  },
+  {
+   "question_id": "acceleration-from-net-force-02",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.99,
+   "reason": "Left is explicitly positive, so a = 20/2 = 10 is a direct positive-direction substitution. Every option points left, leaving only product, doubled and halved magnitudes to reject."
+  },
+  {
+   "question_id": "acceleration-from-net-force-03",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.99,
+   "reason": "The supplied resultant gives a = 15/3 = 5 to the right in one substitution. The product and factor-of-two distractors differ in magnitude, exactly matching the easy anchor's demand."
+  },
+  {
+   "question_id": "net-force-single-01",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.94,
+   "reason": "Finding F = 5 × 2 = 10 requires direct substitution with no force combination, like the easy anchor. Doubled and halved values fail the magnitude check, while the opposite-direction duplicate requires the single rule that net force follows acceleration."
+  },
+  {
+   "question_id": "net-force-single-02",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.81,
+   "reason": "F = 10 × 3 = 30 to the left remains a direct substitution, and the requested physical direction is supplied by the acceleration. Although the nonpositive direction and opposite-direction duplicate add a direction rule beyond the easy anchor, there is no force combination or required signed output; doubled and halved magnitudes are routine eliminations."
+  },
+  {
+   "question_id": "net-force-single-03",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.94,
+   "reason": "Direct substitution gives F = 4 × 2.5 = 10 to the right, with no additional model construction. The opposite-direction duplicate adds one direction rule to the easy anchor, while doubled and halved options fall to magnitude checking."
+  },
+  {
+   "question_id": "net-force-leftward-01",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "low",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.93,
+   "reason": "Left is defined as positive, so F = 5 × 3 = +15 is one direct positive-direction substitution. The negative duplicate requires respecting the stated axis, while doubled and halved distractors fail by magnitude; this is a small discrimination increase over the easy anchor."
+  },
+  {
+   "question_id": "net-force-leftward-02",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.74,
+   "reason": "Direct substitution gives F = 4 × (-1.5) = -6, but the learner must encode the stated leftward acceleration against a right-positive axis. Unlike the easy anchor, the positive duplicate prevents magnitude-only selection, making the combined coordinate conversion and sign discrimination a borderline medium demand."
+  },
+  {
+   "question_id": "net-force-leftward-03",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "low",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.74,
+   "reason": "The rightward acceleration is negative on the stated left-positive axis, giving F = 2 × (-2) = -4. Direct relation use resembles the easy anchor, but coordinate conversion and a same-magnitude positive distractor make sign discrimination essential, placing this at the medium boundary."
+  },
+  {
+   "question_id": "mass-single-01",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "moderate",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.91,
+   "reason": "The resultant is supplied and both vectors are positive, so the only added demand over the easy anchor is rearranging to m = F/a = 20. Product, reciprocal and half-value distractors fall to magnitude checking, leaving just one moderate dimension."
+  },
+  {
+   "question_id": "mass-single-02",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "moderate",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.91,
+   "reason": "One routine rearrangement gives m = 12/3 = 4, with the resultant already supplied and no opposing directions. Compared with the easy anchor, only relation use increases; product, reciprocal and half-value alternatives are distinguished by magnitude."
+  },
+  {
+   "question_id": "mass-single-03",
+   "difficulty": "easy",
+   "dimensions": {
+    "model_setup": "low",
+    "relation_use": "moderate",
+    "direction_reasoning": "low",
+    "answer_discrimination": "low"
+   },
+   "nearest_anchor": "Easy net force given",
+   "confidence": 0.9,
+   "reason": "Rearranging once gives m = 20/8 = 2.5, without force combination or sign reasoning. Product, reciprocal and half-value distractors require a magnitude check, and the noninteger quotient adds no structural demand under calculator conditions."
+  },
+  {
+   "question_id": "mass-two-forces-01",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "moderate",
+    "relation_use": "moderate",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.96,
+   "reason": "Two opposing forces must be combined before rearranging to m = (20 - 5)/5 = 3. Relative to the medium anchor, the target adds a routine rearrangement; subtraction rejects the summed-force and push-only alternatives, while 12.5 uses an incorrect divisor on the force sum."
+  },
+  {
+   "question_id": "mass-two-forces-02",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "moderate",
+    "relation_use": "moderate",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.96,
+   "reason": "The learner combines two stated opposing forces and rearranges to m = (40 - 15)/8 = 3.125. The alternatives use summed forces, ignore drag or divide the force sum by an incorrect value, so the medium anchor's subtraction rule plus routine rearrangement decides the answer."
+  },
+  {
+   "question_id": "mass-two-forces-03",
+   "difficulty": "medium",
+   "dimensions": {
+    "model_setup": "moderate",
+    "relation_use": "moderate",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "moderate"
+   },
+   "nearest_anchor": "Medium two opposing forces",
+   "confidence": 0.94,
+   "reason": "The two-force model gives m = (10 - 35)/(-4) = 6.25, with acceleration explicitly stated leftward. A magnitude-difference shortcut avoids any need to infer an unknown direction; the alternatives add magnitudes or use either force alone, keeping the demand near the medium anchor."
+  },
+  {
+   "question_id": "missing-force-single-01",
+   "difficulty": "hard",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "high",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "high"
+   },
+   "nearest_anchor": "Hard missing force",
+   "confidence": 0.98,
+   "reason": "Two physical forces include one unknown, requiring 10 - D = 2(-2) and hence D = 14, matching the hard anchor's isolation and sign-aware algebra. The alternatives report net force, reverse the acceleration contribution or double that contribution; both 14 and 18 exceed the push, so a direction-only inequality does not settle the answer."
+  },
+  {
+   "question_id": "missing-force-single-02",
+   "difficulty": "hard",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "high",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "high"
+   },
+   "nearest_anchor": "Hard missing force",
+   "confidence": 0.98,
+   "reason": "The unknown in the two-force model must be isolated through 15 - D = 4(-3), giving D = 27. As in the hard anchor, net-force reporting and the wrong acceleration sign must be rejected, and the doubled-contribution option 39 prevents selection merely by requiring drag to exceed the push."
+  },
+  {
+   "question_id": "missing-force-single-03",
+   "difficulty": "hard",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "high",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "high"
+   },
+   "nearest_anchor": "Hard missing force",
+   "confidence": 0.98,
+   "reason": "The two-force equation 30 - D = 4(-3) requires isolation of the unknown and gives D = 42. Reporting 12 as the net force, subtracting to obtain 18 or doubling the acceleration contribution to obtain 54 are rejected through the complete signed relation, closely matching the hard anchor."
+  },
+  {
+   "question_id": "missing-force-two-known-01",
+   "difficulty": "hard",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "high",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "high"
+   },
+   "nearest_anchor": "Hard missing force",
+   "confidence": 0.99,
+   "reason": "Three physical forces include one unknown, requiring 20 - 5 - D = 2(-2) and D = 19. This adds a known-force removal to the hard anchor; ignoring the pull gives 24, reporting net force gives 4 and reversing the acceleration contribution gives 11."
+  },
+  {
+   "question_id": "missing-force-two-known-02",
+   "difficulty": "hard",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "high",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "high"
+   },
+   "nearest_anchor": "Hard missing force",
+   "confidence": 0.99,
+   "reason": "The learner must isolate an unknown among three forces using 30 - 10 - D = 2(-2), yielding D = 24. Compared with the hard anchor, the extra known force adds bookkeeping, and the alternatives correspond to ignoring that force, reporting net force or reversing the acceleration contribution."
+  },
+  {
+   "question_id": "missing-force-two-known-03",
+   "difficulty": "hard",
+   "dimensions": {
+    "model_setup": "high",
+    "relation_use": "high",
+    "direction_reasoning": "moderate",
+    "answer_discrimination": "high"
+   },
+   "nearest_anchor": "Hard missing force",
+   "confidence": 0.99,
+   "reason": "Three forces with one unknown require 45 - 5 - D = 2(-1.5), giving D = 43 through sign-aware isolation. The alternatives ignore the known leftward pull, report the net force or reverse the acceleration contribution, preserving the hard anchor's full-solution discrimination demand."
+  }
+ ]
+}

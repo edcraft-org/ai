@@ -117,6 +117,28 @@ notes. The proposed ratings remain advisory until that review is complete.
   not by itself make an item hard, so level labels should be read with the
   recorded dimensions and reasons.
 
+## Second AI rater
+
+`astra-ratings.json` holds blind ratings from Codex `gpt-6-astra` (19 November 2026,
+reasoning effort high, read-only, structured output), which did not see the
+proposals. Its prompt is `astra-prompt.md`, which contains only the rubric and the
+questions with their options and keys. Both raters are AI models, so their agreement
+measures rubric consistency between models. It says nothing about human or learner
+difficulty.
+
+| Proposal (rater A) | Astra easy | Astra medium | Astra hard |
+| --- | ---: | ---: | ---: |
+| easy | 9 | 0 | 0 |
+| medium | 4 | 7 | 0 |
+| hard | 0 | 4 | 6 |
+
+Exact agreement 0.73, adjacent agreement 1.00, quadratic-weighted kappa 0.79 and
+Krippendorff's alpha (interval) 0.79. Per-dimension exact agreement: model set-up
+1.00, relation use 0.90, direction reasoning 0.90 and answer discrimination 0.70.
+Every disagreement is one level, and in every case Astra rated lower than the
+proposal (4 medium to easy, 4 hard to medium). The owner's labels decide the
+reference.
+
 ## Regenerating
 
 ```bash

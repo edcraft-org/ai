@@ -4,7 +4,8 @@ Rubric version: `physics-1d-v0.1`.
 
 Proposed ratings are AI drafted and become reference labels only after
 owner review. For each item, read the question and options first, then
-compare your own rating with the ratings below it.
+compare your own rating with the ratings below it. Rater A drafted the
+proposal. Rater B rated blind, without seeing rater A.
 
 ## acceleration-single-force-01
 
@@ -26,6 +27,11 @@ Proposed level: **easy**
 Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
 
 Proposed reason: Nearest anchor is the easy net-force case. The net force is given directly, every answer is positive and whole or terminating, and the options fall to a magnitude check.
+
+Rater B level: **easy** (confidence 0.99)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: The resultant is supplied, so a = 20/2 = 10 requires one direct substitution with positive direction. Multiplication, doubling and halving distractors fall to a magnitude check, matching the easy anchor.
 
 Your level:
 
@@ -56,6 +62,11 @@ Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=mode
 
 Proposed reason: Nearest anchor is the easy net-force case with one moderate direction step. The stem states that the net force points against the positive axis, so the learner keeps a negative sign through one substitution, while the options still fall to a magnitude check.
 
+Rater B level: **easy** (confidence 0.94)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=moderate, answer_discrimination=low
+
+Rater B reason: The supplied leftward resultant gives a = -12/4 = -3, adding only a stated-direction conversion to the easy anchor. All option magnitudes differ, so the unsigned product and doubled or halved answers can be eliminated without resolving a same-magnitude sign pair.
+
 Your level:
 
 Your dimensions:
@@ -84,6 +95,11 @@ Proposed level: **easy**
 Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
 
 Proposed reason: Nearest anchor is the easy net-force case with awkward magnitudes. The relation is supplied, the values stay exact at three decimals, and the three options differ from the key in magnitude.
+
+Rater B level: **easy** (confidence 0.98)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: The supplied resultant gives a = 10/4 = 2.5 in one positive-direction substitution. Product, doubled and halved distractors require only a magnitude check; the noninteger result adds no structural demand under calculator conditions.
 
 Your level:
 
@@ -114,6 +130,11 @@ Proposed dimensions: model_setup=moderate, relation_use=low, direction_reasoning
 
 Proposed reason: Nearest anchor is the medium two-force case. Two collinear forces must be combined, the stem states the drag direction, and the equal-magnitude sign-error option makes the learner check the direction.
 
+Rater B level: **medium** (confidence 0.99)  
+Rater B dimensions: model_setup=moderate, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: Two stated opposing forces give a = (20 - 5)/5 = 3 to the right, exactly matching the medium anchor's structure. The distractors add opposing forces, omit drag or reverse the correct direction; the shared magnitude requires a direction check.
+
 Your level:
 
 Your dimensions:
@@ -142,6 +163,11 @@ Proposed level: **medium**
 Proposed dimensions: model_setup=moderate, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
 
 Proposed reason: Nearest anchor is the medium two-force case with awkward magnitudes. Two collinear forces must be combined, the drag direction is stated, and the options separate only after the subtraction and the sign are kept.
+
+Rater B level: **medium** (confidence 0.99)  
+Rater B dimensions: model_setup=moderate, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: Combining two opposing forces before substitution gives a = (20 - 10)/4 = 2.5 to the right. Adding forces, ignoring drag and reversing direction reproduce the medium anchor's distractor structure.
 
 Your level:
 
@@ -172,6 +198,11 @@ Proposed dimensions: model_setup=moderate, relation_use=low, direction_reasoning
 
 Proposed reason: Nearest anchor is the medium two-force case with a direction that changes across the family. The learner must combine the forces, notice that the net force changes side, and use the sign-aware solution to discard the reversed option.
 
+Rater B level: **medium** (confidence 0.98)  
+Rater B dimensions: model_setup=moderate, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: The learner subtracts two opposing forces and divides by mass, obtaining 2.5 to the right. The options include adding forces, copying the push's numerical value and reversing the correct direction, so the same-magnitude pair needs the medium anchor's direction check.
+
 Your level:
 
 Your dimensions:
@@ -200,6 +231,11 @@ Proposed level: **hard**
 Proposed dimensions: model_setup=high, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
 
 Proposed reason: Nearest anchor is the hard three-force case. Three forces must be combined, the drag direction is stated, and the three options use different force combinations before the division by the mass.
+
+Rater B level: **medium** (confidence 0.86)  
+Rater B dimensions: model_setup=high, relation_use=low, direction_reasoning=high, answer_discrimination=moderate
+
+Rater B reason: Three known forces give a = (20 + 15 - 5)/2 = 15, with the resultant's sign determined from their combination. Compared with the medium anchor, one extra known force adds bookkeeping, but no unknown-force isolation is needed; adding all magnitudes, omitting drag and reversing the sign are eliminated by the force sum and a direction check.
 
 Your level:
 
@@ -230,6 +266,11 @@ Proposed dimensions: model_setup=high, relation_use=low, direction_reasoning=hig
 
 Proposed reason: Nearest anchor is the hard three-force case with a net force that always points against the positive axis. The learner combines three forces and keeps a negative sign through the division.
 
+Rater B level: **medium** (confidence 0.85)  
+Rater B dimensions: model_setup=high, relation_use=low, direction_reasoning=high, answer_discrimination=moderate
+
+Rater B reason: The signed sum gives a = (10 + 5 - 55)/5 = -8, requiring inference of the resultant direction from three known forces. The extra force increases bookkeeping relative to the medium anchor, but relation use remains direct; adding magnitudes, ignoring drag and reversing the resultant sign explain the alternatives.
+
 Your level:
 
 Your dimensions:
@@ -258,6 +299,11 @@ Proposed level: **hard**
 Proposed dimensions: model_setup=high, relation_use=low, direction_reasoning=high, answer_discrimination=high
 
 Proposed reason: Nearest anchor is the hard three-force case with a net force that changes side across the family. The full sign-aware solution is needed because the reversed option repeats the correct magnitude.
+
+Rater B level: **medium** (confidence 0.86)  
+Rater B dimensions: model_setup=high, relation_use=low, direction_reasoning=high, answer_discrimination=moderate
+
+Rater B reason: Three known forces yield a = (30 + 15 - 5)/2 = 20, and the answer sign follows from the resultant. This extends the medium anchor's force combination without unknown-force algebra; the alternatives add magnitudes, omit drag or reverse the correct sign.
 
 Your level:
 
@@ -288,6 +334,11 @@ Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low,
 
 Proposed reason: Nearest anchor is the easy net-force case. The net force is supplied, the answer is positive and the options differ in magnitude, so the learner needs one substitution and one magnitude check.
 
+Rater B level: **easy** (confidence 0.99)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: The resultant is supplied directly, giving a = 20/10 = 2 to the right. All options share the stated direction, and multiplication, doubling and halving errors fall to a magnitude check.
+
 Your level:
 
 Your dimensions:
@@ -316,6 +367,11 @@ Proposed level: **easy**
 Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
 
 Proposed reason: Nearest anchor is the easy net-force case with the positive axis pointing left. Every answer is positive along that axis, so the direction wording adds no extra reasoning.
+
+Rater B level: **easy** (confidence 0.99)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: Left is explicitly positive, so a = 20/2 = 10 is a direct positive-direction substitution. Every option points left, leaving only product, doubled and halved magnitudes to reject.
 
 Your level:
 
@@ -346,6 +402,11 @@ Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low,
 
 Proposed reason: Nearest anchor is the easy net-force case with terminating fractions. The net force is supplied and the magnitude check still separates every option.
 
+Rater B level: **easy** (confidence 0.99)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: The supplied resultant gives a = 15/3 = 5 to the right in one substitution. The product and factor-of-two distractors differ in magnitude, exactly matching the easy anchor's demand.
+
 Your level:
 
 Your dimensions:
@@ -374,6 +435,11 @@ Proposed level: **easy**
 Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
 
 Proposed reason: Nearest anchor is the easy net-force case. The mass and the acceleration are supplied, the product is a whole number and the options fall to a magnitude check.
+
+Rater B level: **easy** (confidence 0.94)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=moderate
+
+Rater B reason: Finding F = 5 × 2 = 10 requires direct substitution with no force combination, like the easy anchor. Doubled and halved values fail the magnitude check, while the opposite-direction duplicate requires the single rule that net force follows acceleration.
 
 Your level:
 
@@ -404,6 +470,11 @@ Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=mode
 
 Proposed reason: Nearest anchor is the medium one-rule case. The acceleration points against the positive axis and the reversed option repeats the correct magnitude, so the direction rule is needed to eliminate it.
 
+Rater B level: **easy** (confidence 0.81)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: F = 10 × 3 = 30 to the left remains a direct substitution, and the requested physical direction is supplied by the acceleration. Although the nonpositive direction and opposite-direction duplicate add a direction rule beyond the easy anchor, there is no force combination or required signed output; doubled and halved magnitudes are routine eliminations.
+
 Your level:
 
 Your dimensions:
@@ -432,6 +503,11 @@ Proposed level: **easy**
 Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=low
 
 Proposed reason: Nearest anchor is the easy net-force case with terminating magnitudes. The relation is supplied and the options differ in magnitude.
+
+Rater B level: **easy** (confidence 0.94)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=moderate
+
+Rater B reason: Direct substitution gives F = 4 × 2.5 = 10 to the right, with no additional model construction. The opposite-direction duplicate adds one direction rule to the easy anchor, while doubled and halved options fall to magnitude checking.
 
 Your level:
 
@@ -462,6 +538,11 @@ Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=low,
 
 Proposed reason: Nearest anchor is the easy net-force case with the positive axis pointing left. The acceleration is along that axis, so the signed component is positive and one product settles the answer.
 
+Rater B level: **easy** (confidence 0.93)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=low, answer_discrimination=moderate
+
+Rater B reason: Left is defined as positive, so F = 5 × 3 = +15 is one direct positive-direction substitution. The negative duplicate requires respecting the stated axis, while doubled and halved distractors fail by magnitude; this is a small discrimination increase over the easy anchor.
+
 Your level:
 
 Your dimensions:
@@ -490,6 +571,11 @@ Proposed level: **medium**
 Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
 
 Proposed reason: Nearest anchor is the medium one-rule case. The acceleration points left while the positive axis points right, and the reversed option keeps the same magnitude, so the signed component and the sign rule are both needed.
+
+Rater B level: **medium** (confidence 0.74)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: Direct substitution gives F = 4 × (-1.5) = -6, but the learner must encode the stated leftward acceleration against a right-positive axis. Unlike the easy anchor, the positive duplicate prevents magnitude-only selection, making the combined coordinate conversion and sign discrimination a borderline medium demand.
 
 Your level:
 
@@ -520,6 +606,11 @@ Proposed dimensions: model_setup=low, relation_use=low, direction_reasoning=mode
 
 Proposed reason: Nearest anchor is the medium one-rule case. The acceleration points right while the positive axis points left, so the signed component is negative and the reversed option needs the same sign rule.
 
+Rater B level: **medium** (confidence 0.74)  
+Rater B dimensions: model_setup=low, relation_use=low, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: The rightward acceleration is negative on the stated left-positive axis, giving F = 2 × (-2) = -4. Direct relation use resembles the easy anchor, but coordinate conversion and a same-magnitude positive distractor make sign discrimination essential, placing this at the medium boundary.
+
 Your level:
 
 Your dimensions:
@@ -548,6 +639,11 @@ Proposed level: **medium**
 Proposed dimensions: model_setup=low, relation_use=moderate, direction_reasoning=low, answer_discrimination=moderate
 
 Proposed reason: Nearest anchor is the medium one-rearrangement case. The learner rearranges F = m a for the mass, and the inverted ratio is the single rule that removes one option.
+
+Rater B level: **easy** (confidence 0.91)  
+Rater B dimensions: model_setup=low, relation_use=moderate, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: The resultant is supplied and both vectors are positive, so the only added demand over the easy anchor is rearranging to m = F/a = 20. Product, reciprocal and half-value distractors fall to magnitude checking, leaving just one moderate dimension.
 
 Your level:
 
@@ -578,6 +674,11 @@ Proposed dimensions: model_setup=low, relation_use=moderate, direction_reasoning
 
 Proposed reason: Nearest anchor is the medium one-rearrangement case with larger multiples. The learner rearranges for the mass and uses the inverted-ratio option to test whether the division is the right way round.
 
+Rater B level: **easy** (confidence 0.91)  
+Rater B dimensions: model_setup=low, relation_use=moderate, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: One routine rearrangement gives m = 12/3 = 4, with the resultant already supplied and no opposing directions. Compared with the easy anchor, only relation use increases; product, reciprocal and half-value alternatives are distinguished by magnitude.
+
 Your level:
 
 Your dimensions:
@@ -606,6 +707,11 @@ Proposed level: **medium**
 Proposed dimensions: model_setup=low, relation_use=moderate, direction_reasoning=low, answer_discrimination=moderate
 
 Proposed reason: Nearest anchor is the medium one-rearrangement case with a wider pair of values. The relation is rearranged once and the options are separated by the direction of the division.
+
+Rater B level: **easy** (confidence 0.90)  
+Rater B dimensions: model_setup=low, relation_use=moderate, direction_reasoning=low, answer_discrimination=low
+
+Rater B reason: Rearranging once gives m = 20/8 = 2.5, without force combination or sign reasoning. Product, reciprocal and half-value distractors require a magnitude check, and the noninteger quotient adds no structural demand under calculator conditions.
 
 Your level:
 
@@ -636,6 +742,11 @@ Proposed dimensions: model_setup=moderate, relation_use=high, direction_reasonin
 
 Proposed reason: Nearest anchor is the medium two-force case with a rearrangement. The learner removes the drag from the push and then rearranges F = m a for the mass.
 
+Rater B level: **medium** (confidence 0.96)  
+Rater B dimensions: model_setup=moderate, relation_use=moderate, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: Two opposing forces must be combined before rearranging to m = (20 - 5)/5 = 3. Relative to the medium anchor, the target adds a routine rearrangement; subtraction rejects the summed-force and push-only alternatives, while 12.5 uses an incorrect divisor on the force sum.
+
 Your level:
 
 Your dimensions:
@@ -664,6 +775,11 @@ Proposed level: **medium**
 Proposed dimensions: model_setup=moderate, relation_use=high, direction_reasoning=moderate, answer_discrimination=moderate
 
 Proposed reason: Nearest anchor is the medium two-force case with awkward magnitudes. The net force is formed first, then the mass follows from one rearrangement.
+
+Rater B level: **medium** (confidence 0.96)  
+Rater B dimensions: model_setup=moderate, relation_use=moderate, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: The learner combines two stated opposing forces and rearranges to m = (40 - 15)/8 = 3.125. The alternatives use summed forces, ignore drag or divide the force sum by an incorrect value, so the medium anchor's subtraction rule plus routine rearrangement decides the answer.
 
 Your level:
 
@@ -694,6 +810,11 @@ Proposed dimensions: model_setup=moderate, relation_use=high, direction_reasonin
 
 Proposed reason: Nearest anchor is the hard sign-aware case. The drag is larger than the push and the acceleration points left, so the learner must keep both negatives, remove the known forces and then rearrange for the mass.
 
+Rater B level: **medium** (confidence 0.94)  
+Rater B dimensions: model_setup=moderate, relation_use=moderate, direction_reasoning=moderate, answer_discrimination=moderate
+
+Rater B reason: The two-force model gives m = (10 - 35)/(-4) = 6.25, with acceleration explicitly stated leftward. A magnitude-difference shortcut avoids any need to infer an unknown direction; the alternatives add magnitudes or use either force alone, keeping the demand near the medium anchor.
+
 Your level:
 
 Your dimensions:
@@ -722,6 +843,11 @@ Proposed level: **hard**
 Proposed dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
 
 Proposed reason: Nearest anchor is the hard missing-force case. The unknown drag must balance the known push and also supply the net force, while the acceleration points away from the positive axis.
+
+Rater B level: **hard** (confidence 0.98)  
+Rater B dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
+
+Rater B reason: Two physical forces include one unknown, requiring 10 - D = 2(-2) and hence D = 14, matching the hard anchor's isolation and sign-aware algebra. The alternatives report net force, reverse the acceleration contribution or double that contribution; both 14 and 18 exceed the push, so a direction-only inequality does not settle the answer.
 
 Your level:
 
@@ -752,6 +878,11 @@ Proposed dimensions: model_setup=high, relation_use=high, direction_reasoning=mo
 
 Proposed reason: Nearest anchor is the hard missing-force case with larger known forces. The learner adds the net force to the known push before isolating the unknown force.
 
+Rater B level: **hard** (confidence 0.98)  
+Rater B dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
+
+Rater B reason: The unknown in the two-force model must be isolated through 15 - D = 4(-3), giving D = 27. As in the hard anchor, net-force reporting and the wrong acceleration sign must be rejected, and the doubled-contribution option 39 prevents selection merely by requiring drag to exceed the push.
+
 Your level:
 
 Your dimensions:
@@ -780,6 +911,11 @@ Proposed level: **hard**
 Proposed dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
 
 Proposed reason: Nearest anchor is the hard missing-force case with a wider mass range. The unknown is isolated from one known force, and the net force is added with the correct sign.
+
+Rater B level: **hard** (confidence 0.98)  
+Rater B dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
+
+Rater B reason: The two-force equation 30 - D = 4(-3) requires isolation of the unknown and gives D = 42. Reporting 12 as the net force, subtracting to obtain 18 or doubling the acceleration contribution to obtain 54 are rejected through the complete signed relation, closely matching the hard anchor.
 
 Your level:
 
@@ -810,6 +946,11 @@ Proposed dimensions: model_setup=high, relation_use=high, direction_reasoning=mo
 
 Proposed reason: Nearest anchor is the hard missing-force case with two known forces. The learner combines the push and the pull, adds the net force and then isolates the unknown drag.
 
+Rater B level: **hard** (confidence 0.99)  
+Rater B dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
+
+Rater B reason: Three physical forces include one unknown, requiring 20 - 5 - D = 2(-2) and D = 19. This adds a known-force removal to the hard anchor; ignoring the pull gives 24, reporting net force gives 4 and reversing the acceleration contribution gives 11.
+
 Your level:
 
 Your dimensions:
@@ -839,6 +980,11 @@ Proposed dimensions: model_setup=high, relation_use=high, direction_reasoning=mo
 
 Proposed reason: Nearest anchor is the hard missing-force case with larger known forces. Two known forces must be combined before the net force is added and the unknown isolated.
 
+Rater B level: **hard** (confidence 0.99)  
+Rater B dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
+
+Rater B reason: The learner must isolate an unknown among three forces using 30 - 10 - D = 2(-2), yielding D = 24. Compared with the hard anchor, the extra known force adds bookkeeping, and the alternatives correspond to ignoring that force, reporting net force or reversing the acceleration contribution.
+
 Your level:
 
 Your dimensions:
@@ -867,6 +1013,11 @@ Proposed level: **hard**
 Proposed dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
 
 Proposed reason: Nearest anchor is the hard missing-force case with terminating decimals. The learner combines two known forces, adds the net force and isolates the unknown drag.
+
+Rater B level: **hard** (confidence 0.99)  
+Rater B dimensions: model_setup=high, relation_use=high, direction_reasoning=moderate, answer_discrimination=high
+
+Rater B reason: Three forces with one unknown require 45 - 5 - D = 2(-1.5), giving D = 43 through sign-aware isolation. The alternatives ignore the known leftward pull, report the net force or reverse the acceleration contribution, preserving the hard anchor's full-solution discrimination demand.
 
 Your level:
 

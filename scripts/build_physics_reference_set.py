@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET_DIR = ROOT / "reference_sets" / "physics_templates"
 DATASET_PATH = DATASET_DIR / "dataset.json"
 REVIEW_PATH = DATASET_DIR / "review-sheet.md"
+SECOND_RATER_PATH = DATASET_DIR / "astra-ratings.json"
 RUBRIC_VERSION = "physics-1d-v0.1"
 ASSESSMENT_CONDITIONS = (
     "Use a scientific calculator, with no time limit, and assume Newton's second "
@@ -1469,7 +1470,16 @@ def build_dataset(items: list[Item]) -> dict[str, Any]:
     }
 
 
+def _second_ratings() -> dict[str, dict[str, Any]]:
+    """Blind ratings from the second AI rater, when they have been recorded."""
+    if not SECOND_RATER_PATH.exists():
+        return {}
+    recorded = json.loads(SECOND_RATER_PATH.read_text())
+    return {rating["question_id"]: rating for rating in recorded["ratings"]}
+
+
 def render_review_sheet(dataset: dict[str, Any]) -> str:
+    second = _second_ratings()
     lines = [
         "# Physics difficulty review sheet",
         "",
@@ -1477,7 +1487,8 @@ def render_review_sheet(dataset: dict[str, Any]) -> str:
         "",
         "Proposed ratings are AI drafted and become reference labels only after",
         "owner review. For each item, read the question and options first, then",
-        "compare your own rating with the ratings below it.",
+        "compare your own rating with the ratings below it. Rater A drafted the",
+        "proposal. Rater B rated blind, without seeing rater A.",
         "",
     ]
     for entry in dataset["questions"]:
@@ -1515,6 +1526,26 @@ def render_review_sheet(dataset: dict[str, Any]) -> str:
                 "",
                 f"Proposed reason: {entry['proposed_reason']}",
                 "",
+            ]
+        )
+        rating = second.get(entry["question_id"])
+        if rating is not None:
+            lines.extend(
+                [
+                    f"Rater B level: **{rating['difficulty']}**"
+                    f" (confidence {rating['confidence']:.2f})  ",
+                    "Rater B dimensions: "
+                    + ", ".join(
+                        f"{name}={value}"
+                        for name, value in rating["dimensions"].items()
+                    ),
+                    "",
+                    f"Rater B reason: {rating['reason']}",
+                    "",
+                ]
+            )
+        lines.extend(
+            [
                 "Your level:",
                 "",
                 "Your dimensions:",
