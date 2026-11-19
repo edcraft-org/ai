@@ -31,6 +31,8 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
     CONCEPT_CATALOGUE_VERSION,
+    SKILL_CATALOGUE_VERSION,
+    concept_snapshot_digest,
     load_concepts,
 )
 from edcraft_validator.domains.chemistry.extensions import evaluate_extension
@@ -157,12 +159,15 @@ def check_content(
     snapshot = spec.catalogue
     if not isinstance(snapshot, ConceptCatalogueSnapshot):
         return check_balance(spec, settings)
-    catalogue, digest = load_concepts()
+    version = snapshot.catalogue_version
+    recognised = version in {CONCEPT_CATALOGUE_VERSION, SKILL_CATALOGUE_VERSION}
+    catalogue = load_concepts(version)[0] if recognised else {}
     run = PropertyCheckRun(settings)
     first = snapshot.contexts[0]
     if (
-        snapshot.catalogue_version != CONCEPT_CATALOGUE_VERSION
-        or snapshot.catalogue_sha256 != digest
+        not recognised
+        or snapshot.catalogue_sha256
+        != concept_snapshot_digest(version, snapshot.contexts)
         or snapshot.family.title != first.topic_title
         or snapshot.family.description != f"H2 Chemistry 9476 topic {first.topic}."
         or any(catalogue.get(context.id) != context for context in snapshot.contexts)

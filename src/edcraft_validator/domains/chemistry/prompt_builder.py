@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import re
+from collections import Counter
+
 from edcraft_validator.domains.chemistry.catalogue import Catalogue, load_catalogue
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
@@ -12,7 +16,12 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_REACTIONS,
     MIN_DISTRACTORS,
 )
-from edcraft_validator.domains.chemistry.concept_catalogue import load_concepts
+from edcraft_validator.domains.chemistry.concept_catalogue import (
+    SKILL_CATALOGUE_VERSION,
+    load_concepts,
+    load_skill_catalogue,
+    requested_skill,
+)
 from edcraft_validator.domains.chemistry.options import format_equation
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
@@ -20,7 +29,15 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v6"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v8"
+_WORDS = re.compile(r"[a-z]{3,}")
+_NON_SKILL_WORDS = frozenset(
+    "and both can case cases chemistry classroom contexts create different examples "
+    "form four from generate given include make option options practice provided "
+    "question questions regenerate reusable same singapore skill stated supplied that "
+    "the two "
+    "use using variants vetted which with".split()
+)
 
 CHEMISTRY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable Singapore H2 chemistry MCQ template and recommend its fixed
@@ -44,6 +61,10 @@ ITEM KINDS
   `second_extent`, `larger_extent`, `sum_extents`, `mean_extent`,
   `ignore_reactant_coefficients`, `invert_product_coefficient`, `multiply_by_1000`
   and `divide_by_1000`. Ties and rounding can make some recipes equal the key.
+  Include `sum_extents`, `multiply_by_1000` and `divide_by_1000` as candidates.
+  Keep all requested axis values. Extent recipes based on a single side can
+  equal the key whenever that side limits the reaction, and either side can
+  limit it when the teacher asks for independent varying amounts.
 - For a concept or other curated classroom multiple-choice question use
   `schema_version: chem-concept/0.1`. Copy one listed concept family and matching
   context IDs into a single `context` parameter with a `values` array. Set target
@@ -52,8 +73,14 @@ ITEM KINDS
   Include indices 1, 2 and 3 when three distractors are requested. Additional
   indices may be unavailable in some contexts. Select two matching contexts
   when the educator requests general practice. Use one for a specific scenario.
+- Prefer the syllabus skill that assesses the requested calculation, reasoning
+  or interpretation. A matching topic alone is insufficient. Copy the supplied
+  `family` ID exactly. The skill ID is a reference and the context IDs belong
+  only in `parameters[0].values`. Use both reviewed contexts if requested.
+  An explicit `H2 skill` ID limits the choices to that skill.
 - If the requested subject or response is unsupported, use
-  `schema_version: chem-unsupported/0.1` with a short `reason`. Preserve the
+  `schema_version: chem-unsupported/0.1` with `reason` at most 300 characters.
+  Preserve the
   intended assessment, including practical performance, open-written reasoning
   or drawing when explicitly requested. Offer an MCQ only if it meets the request.
 
@@ -143,7 +170,31 @@ def build_chemistry_generation_request(
     request: ChemistryTemplateRequest,
 ) -> StructuredGenerationRequest[PlannedGenerationResponse[ChemistryTemplateContent]]:
     """Return the provider-independent chemistry proposal contract."""
-    catalogue = load_catalogue()
+    skill = requested_skill(request.prompt)
+    if skill is None:
+        catalogue = load_catalogue()
+        offer = (
+            f"Catalogue version: {catalogue.catalogue_version}\n\n"
+            "Potentially relevant syllabus skills (review the actual questions):\n"
+            f"{render_skill_matches(request.prompt)}\n\n"
+            "Syllabus skill index (skill ID | family | skill | two context IDs):\n"
+            f"{render_skill_index()}\n\n"
+            f"Families and reactions (choose 1 to {MAX_REACTIONS} from one family):\n"
+            f"{render_catalogue(catalogue)}\n\n"
+            "Other concept contexts (family | context ID | question):\n"
+            f"{render_concepts()}"
+        )
+    else:
+        fields = {
+            "family": skill.family,
+            "parameters": [{"name": "context", "values": skill.contexts}],
+        }
+        offer = (
+            f"Requested 9476 skill {skill.id}: {skill.label}\n"
+            f"Use these fields inside the concept item: {json.dumps(fields)}\n"
+            "Use only these contexts for the skill (context ID | question).\n"
+            + render_concepts(skill.contexts)
+        )
     user_prompt = f"""\
 Author request (preserve its meaning):
 {request.prompt}
@@ -153,13 +204,7 @@ Required usable distractors: {request.num_distractors}
 Candidate distractor recipes to supply: {request.num_distractors + SURPLUS_RECIPES}
 Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 
-Catalogue version: {catalogue.catalogue_version}
-
-Families and reactions (choose one family and 1 to {MAX_REACTIONS} reactions from it):
-{render_catalogue(catalogue)}
-
-Concept contexts (each line is family | context ID | question):
-{render_concepts()}
+{offer}
 """
 
     return StructuredGenerationRequest(
@@ -198,11 +243,50 @@ def render_catalogue(catalogue: Catalogue) -> str:
     return "\n".join(lines)
 
 
-def render_concepts() -> str:
+def render_concepts(ids: list[str] | None = None) -> str:
+    if ids is not None:
+        concepts, _ = load_concepts(SKILL_CATALOGUE_VERSION)
+        return "\n".join(
+            f"{context_id} | {concepts[context_id].question}" for context_id in ids
+        )
     concepts, _ = load_concepts()
     return "\n".join(
         f"{context.family} | {context.id} | {context.question}"
         for context in concepts.values()
+    )
+
+
+def render_skill_index() -> str:
+    bank, _ = load_skill_catalogue()
+    return "\n".join(
+        f"{skill.id} | {skill.family} | {skill.label} | {', '.join(skill.contexts)}"
+        for skill in bank.skills
+        if skill.mode == "selection"
+    )
+
+
+def render_skill_matches(prompt: str) -> str:
+    """Expose full stems for nearby skill matches while retaining the full index."""
+    bank, _ = load_skill_catalogue()
+    skills = [skill for skill in bank.skills if skill.mode == "selection"]
+    query = set(_WORDS.findall(prompt.casefold())) - _NON_SKILL_WORDS
+    matches = {
+        skill.id: query & set(_WORDS.findall(f"{skill.label} {skill.scope}".casefold()))
+        for skill in skills
+    }
+    frequencies = Counter(word for words in matches.values() for word in words)
+    ranked = sorted(
+        skills,
+        key=lambda skill: sum(
+            1 / frequencies[word] for word in sorted(matches[skill.id])
+        ),
+        reverse=True,
+    )
+    return "\n".join(
+        f"{skill.id} | family {skill.family} | {skill.label}\n"
+        f"{render_concepts(skill.contexts)}"
+        for skill in ranked[:8]
+        if matches[skill.id]
     )
 
 

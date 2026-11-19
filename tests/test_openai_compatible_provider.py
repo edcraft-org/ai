@@ -556,7 +556,8 @@ def test_generation_budget_can_be_configured(monkeypatch, provider_name):
     client = client_with(code_response())
     provider = OpenAICompatibleProvider(provider_name, client, model="test")
     provider.generate(generation_request())
-    assert client.chat.completions.arguments["max_tokens"] == 32768
+    limit_name = "max_completion_tokens" if provider_name == "openai" else "max_tokens"
+    assert client.chat.completions.arguments[limit_name] == 32768
     assert provider.generation_settings()["generation_max_tokens"] == 32768
 
 

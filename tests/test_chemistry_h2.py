@@ -10,12 +10,16 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_CONTENT_TOOL,
     CHEMISTRY_OPTIONS_TOOL,
 )
+from edcraft_validator.domains.chemistry.concept_catalogue import (
+    SKILL_CATALOGUE_VERSION,
+)
 from edcraft_validator.mcp.chemistry_tools import (
     ChemistryToolRequest,
     verify_balance,
     verify_content,
     verify_options,
 )
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
 def test_limiting_reactant_yield_checks_saves_and_generates():
@@ -133,3 +137,89 @@ def test_explicit_unsupported_format_cannot_form_candidate():
     )
     with pytest.raises(ValueError, match="Unsupported chemistry request"):
         domain.build_candidate(request, proposal)
+
+
+def test_explicit_unknown_h2_skill_cannot_route_to_another_valid_context():
+    request = ChemistryTemplateRequest(
+        prompt="H2 skill 99.a-1 practise this exact skill", difficulty="medium"
+    )
+    with pytest.raises(ValueError, match="Unknown 9476 skill"):
+        ChemistryDomain().generation_request(request)
+
+
+def test_explicit_h2_skill_saves_and_regenerates_only_vetted_contexts():
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(
+        prompt="H2 skill 1.d-1. Use both vetted variants.", difficulty="medium"
+    )
+    offered = domain.generation_request(request).messages[-1]["content"]
+    assert "skill-1-d-1-a" in offered and "skill-1-d-1-b" in offered
+    assert "skill-1-a-1-b" not in offered
+    item = {
+        "schema_version": "chem-concept/0.1",
+        "family": "atomic_structure",
+        "parameters": [
+            {"name": "context", "values": ["skill-1-a-1-a", "skill-1-d-1-b"]}
+        ],
+        "target": {"kind": "concept"},
+        "answer_recipe": {"kind": "concept_key"},
+        "distractors": [
+            {"kind": "concept_alternative", "index": index} for index in range(1, 7)
+        ],
+    }
+    with pytest.raises(DistractorPoolError, match="requested 9476 skill 1.d-1"):
+        domain.build_candidate(
+            request, ChemistryTemplateContent.model_validate({"item": item})
+        )
+
+    item["parameters"] = [
+        {"name": "context", "values": ["skill-1-d-1-a", "skill-1-d-1-b"]}
+    ]
+    proposal = ChemistryTemplateContent.model_validate({"item": item})
+    candidate = domain.build_candidate(request, proposal)
+    spec = candidate.template_spec()
+    assert spec.catalogue.catalogue_version == SKILL_CATALOGUE_VERSION
+    assert len(proposal.item.distractors) == 6
+    assert len(candidate.item.distractors) == 3
+    binding = ChemistryToolRequest(template=spec)
+    artifact = domain.finalize_checked_template(
+        candidate,
+        [verify_content(binding), verify_options(binding)],
+        advisory_checks=frozenset(),
+    )
+    loaded = domain.validated_model.model_validate_json(artifact.model_dump_json())
+    variants = [domain.generate_question(loaded, seed=seed) for seed in range(16)]
+    assert {variant.answer for variant in variants} == {
+        "12, 13, 12",
+        "17 protons, 20 neutrons, 18 electrons",
+    }
+    assert all(len(set(variant.choices)) == 4 for variant in variants)
+
+
+def test_unspecified_h2_skill_practice_keeps_normal_catalogue_route():
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(
+        prompt="H2 skill practice in chemistry", difficulty="medium"
+    )
+    offered = domain.generation_request(request).messages[-1]["content"]
+    assert "atomic_structure" in offered
+
+
+def test_skill_search_previews_molar_mass_cases_and_real_family():
+    request = ChemistryTemplateRequest(
+        prompt="Calculate molar mass from gas mass, volume, pressure and temperature.",
+        difficulty="medium",
+    )
+    offered = ChemistryDomain().generation_request(request).messages[-1]["content"]
+    preview = offered.split("Syllabus skill index", 1)[0]
+    assert "3.c-2 | family gaseous_state" in preview
+    assert "skill-3-c-2-a | A gas sample of mass" in preview
+
+
+def test_direct_practical_performance_has_no_mcq_proposal():
+    request = ChemistryTemplateRequest(
+        prompt="H2 skill 6.practical-data-9. Assess practical handling.",
+        difficulty="medium",
+    )
+    with pytest.raises(ValueError, match="needs assessment beyond this MCQ"):
+        ChemistryDomain().generation_request(request)

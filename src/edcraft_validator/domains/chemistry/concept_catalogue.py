@@ -1,14 +1,20 @@
 """Versioned, application-owned H2 textbook contexts and misconception choices."""
 
 import hashlib
+import json
+import re
 from functools import lru_cache
 from importlib import resources
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CONCEPT_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.1"
+SKILL_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.2"
 _Text = Annotated[str, Field(min_length=1, max_length=500)]
+_SKILL_REQUEST = re.compile(
+    r"^\s*(?:Singapore\s+)?H2\s+skill\s+(\d+[a-z0-9.-]*-\d+)\b", re.I
+)
 
 
 def answer_identity(value: str) -> str:
@@ -36,20 +42,82 @@ class ConceptContext(BaseModel):
         return self
 
 
+class ConceptSkill(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    id: str = Field(pattern=r"^[a-z0-9.-]+$", max_length=64)
+    reference: str = Field(pattern=r"^[a-z0-9.-]+$", max_length=64)
+    family: str = Field(pattern=r"^[a-z0-9_]+$", max_length=64)
+    label: _Text
+    mode: Literal["selection", "performance", "umbrella"]
+    scope: _Text
+    limitation: str = Field(max_length=500)
+    contexts: list[str] = Field(max_length=2)
+
+    @model_validator(mode="after")
+    def check_assessment_mode(self) -> "ConceptSkill":
+        if self.mode == "selection" and len(set(self.contexts)) != 2:
+            raise ValueError(f"skill {self.id!r} needs two different contexts")
+        if self.mode != "selection" and self.contexts:
+            raise ValueError(f"skill {self.id!r} does not directly generate an MCQ")
+        return self
+
+
+class SkillCatalogue(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    skills: list[ConceptSkill]
+    contexts: list[ConceptContext]
+
+    @model_validator(mode="after")
+    def check_skill_contexts(self) -> "SkillCatalogue":
+        ids = [skill.id for skill in self.skills]
+        if len(ids) != len(set(ids)):
+            raise ValueError("skill IDs must be unique")
+        expected = [
+            (context_id, skill.family)
+            for skill in self.skills
+            for context_id in skill.contexts
+        ]
+        actual = [(context.id, context.family) for context in self.contexts]
+        if sorted(expected) != sorted(actual) or len(
+            {context_id for context_id, _ in actual}
+        ) != len(actual):
+            raise ValueError(
+                "each skill context must belong to one declared family and skill"
+            )
+        return self
+
+
 @lru_cache(maxsize=1)
-def load_concepts() -> tuple[dict[str, ConceptContext], str]:
+def load_skill_catalogue() -> tuple[SkillCatalogue, bytes]:
+    payload = resources.files(__package__).joinpath("skill_bank.json").read_bytes()
+    return SkillCatalogue.model_validate_json(payload), payload
+
+
+@lru_cache(maxsize=2)
+def load_concepts(
+    version: str = CONCEPT_CATALOGUE_VERSION,
+) -> tuple[dict[str, ConceptContext], str]:
     from pydantic import TypeAdapter
 
     payload = resources.files(__package__).joinpath("concepts.json").read_bytes()
     records = TypeAdapter(list[ConceptContext]).validate_json(payload)
+    digest = hashlib.sha256(payload)
+    if version == SKILL_CATALOGUE_VERSION:
+        bank, extension = load_skill_catalogue()
+        records += bank.contexts
+        digest.update(b"\0" + extension)
+    elif version != CONCEPT_CATALOGUE_VERSION:
+        raise ValueError(f"Unknown concept catalogue version {version!r}")
     entries = {record.id: record for record in records}
     if len(entries) != len(records):
         raise ValueError("concept context ids must be unique")
-    return entries, hashlib.sha256(payload).hexdigest()
+    return entries, digest.hexdigest()
 
 
 def resolve_contexts(family: str, ids: list[str]) -> list[ConceptContext]:
-    catalogue, _ = load_concepts()
+    catalogue, _ = load_concepts(SKILL_CATALOGUE_VERSION)
     contexts = []
     for context_id in ids:
         entry = catalogue.get(context_id)
@@ -59,3 +127,45 @@ def resolve_contexts(family: str, ids: list[str]) -> list[ConceptContext]:
             )
         contexts.append(entry)
     return contexts
+
+
+def concept_catalogue_version(ids: list[str]) -> str:
+    legacy, _ = load_concepts()
+    return (
+        CONCEPT_CATALOGUE_VERSION
+        if all(context_id in legacy for context_id in ids)
+        else SKILL_CATALOGUE_VERSION
+    )
+
+
+def concept_snapshot_digest(version: str, contexts: list[ConceptContext]) -> str:
+    if version == CONCEPT_CATALOGUE_VERSION:
+        return load_concepts()[1]
+    if version != SKILL_CATALOGUE_VERSION:
+        raise ValueError(f"Unknown concept catalogue version {version!r}")
+    # Adding unrelated questions must not change an existing artifact's identity.
+    payload = json.dumps(
+        [context.model_dump(mode="json") for context in contexts],
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def requested_skill(prompt: str) -> ConceptSkill | None:
+    match = _SKILL_REQUEST.match(prompt)
+    if match is None:
+        return None
+    skill_id = match[1].lower().rstrip(".")
+    bank, _ = load_skill_catalogue()
+    skill = next((skill for skill in bank.skills if skill.id == skill_id), None)
+    if skill is None:
+        raise ValueError(f"Unknown 9476 skill {skill_id!r}")
+    if skill.mode == "umbrella":
+        raise ValueError(f"Choose a specific skill under {skill.reference}.")
+    if skill.mode != "selection":
+        raise ValueError(
+            f"Skill {skill_id!r} needs assessment beyond this MCQ. {skill.limitation}"
+        )
+    return skill

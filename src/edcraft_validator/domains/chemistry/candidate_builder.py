@@ -26,8 +26,9 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     reaction_ids,
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
-    CONCEPT_CATALOGUE_VERSION,
-    load_concepts,
+    concept_catalogue_version,
+    concept_snapshot_digest,
+    requested_skill,
     resolve_contexts,
 )
 from edcraft_validator.domains.chemistry.validation.isolation import run_isolated
@@ -48,6 +49,14 @@ def build_chemistry_candidate(
     item = proposal.item
     if isinstance(item, ChemistryUnsupportedItem):
         raise ValueError(f"Unsupported chemistry request: {item.reason}")
+    skill = requested_skill(request.prompt)
+    if skill is not None and (
+        not isinstance(item, ChemistryConceptItemSpec)
+        or not set(item.parameters[0].values) <= set(skill.contexts)
+    ):
+        raise DistractorPoolError(
+            f"Use only the listed contexts for the requested 9476 skill {skill.id}."
+        )
     required = request.num_distractors
     expected = required + SURPLUS_RECIPES
     if len(item.distractors) != expected:
@@ -100,10 +109,10 @@ def _catalogue_snapshot(
 ) -> CatalogueSnapshot | ConceptCatalogueSnapshot:
     if isinstance(item, ChemistryConceptItemSpec):
         contexts = resolve_contexts(item.family, item.parameters[0].values)
-        _, digest = load_concepts()
+        version = concept_catalogue_version(item.parameters[0].values)
         return ConceptCatalogueSnapshot(
-            catalogue_version=CONCEPT_CATALOGUE_VERSION,
-            catalogue_sha256=digest,
+            catalogue_version=version,
+            catalogue_sha256=concept_snapshot_digest(version, contexts),
             family=FamilySnapshot(
                 id=item.family,
                 title=contexts[0].topic_title,
