@@ -10,9 +10,8 @@ kind restricts the offer to cases with that kind. If the request names one
 side of a contrast covered by separate catalogue cases, the offer can narrow
 to cases that assess the named term directly. Review a seeded preview and
 approve the exact artifact before generating a batch.
-When a selection contains multiple cases, the review page also shows the
-stem, selected answer choices, marked key, syllabus outcome and any figure
-for each case.
+The review page shows each selected case's stem, saved answer choices,
+marked key, syllabus outcome and any figure, including single-case templates.
 Approval covers the full selection.
 
 The `bio-h2/1` proposal names between one and 32 case IDs from one topic and

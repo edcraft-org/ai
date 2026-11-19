@@ -118,8 +118,6 @@ class BiologyDomain:
         item = artifact.template.item
         if not isinstance(item, H2TemplateSpec):
             return view
-        if len(item.cases) == 1 and item.cases[0] not in SUPERSEDED_H2_CASES:
-            return view
         try:
             view.case_previews = [
                 ReviewCasePreview(
