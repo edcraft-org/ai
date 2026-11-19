@@ -26,6 +26,11 @@ submit six vetted distractor indices and retain three. Paired questions also
 support two distractors. Earlier saved snapshots continue to replay from their
 embedded content.
 
+A supplied numerical `Ksp` restricts eligible cases to that exact value across
+decimal and scientific notation. A recognised precipitate name or formula
+restricts the precipitation cases to that substance. Explicit inputs beyond the
+verified cases produce an unsupported-request outcome.
+
 The `chem-yield/0.1` schema calculates theoretical product amount in mmol from
 two independently variable initial reactant amounts. The application recomputes
 the balanced coefficients and derives the extent from the limiting reactant.

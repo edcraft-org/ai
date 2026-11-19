@@ -1,9 +1,13 @@
 """Recognise method-specific H2 calculation requests that the catalogue can satisfy."""
 
 import re
+from decimal import Decimal, InvalidOperation
 from typing import Literal
 
+from edcraft_validator.domains.chemistry.calculation_cases import KSP_INPUTS
 from edcraft_validator.domains.chemistry.chemistry_types import Difficulty
+from edcraft_validator.domains.chemistry.formula import FormulaError, parse_formula
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 
 CELL_CASES = ("calc-cell-cu-zn", "calc-cell-ag-cu")
 PRECIPITATION_CASES = ("calc-precipitate-forms", "calc-precipitate-absent")
@@ -27,6 +31,26 @@ _CALCULATION_SKILLS = {
     "10.2.b-1": SOLUBILITY_CASES,
 }
 _FIND = r"(?:calculate|calculating|compute|work out|find|determine|deduce|derive)"
+_KSP = r"(?:k_?\s*sp|solubility[- ]product)"
+_STOICHIOMETRY_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉ₛₚ", "0123456789sp")
+_NUMERICAL_SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻−⁺", "0123456789--+")
+_KSP_VALUE = re.compile(
+    rf"(?P<symbol>\b{_KSP}\b)(?:\s+value)?"
+    r"(?:\s+(?:for|of)\s+[a-z][a-z0-9]*(?:\s+[a-z][a-z0-9]*){0,3}?)?"
+    r"[\s$`]*"
+    r"(?:(?:=|:|\b(?:is(?: equal to)?|of|as|equals?|given as|set to)\b)[\s$`]*"
+    r"|(?=[+-]?(?:\d+\.\d|\.\d|\d+e)))"
+    r"(?P<mantissa>[+-]?(?:\d+(?:\.\d+)?|\.\d+))"
+    r"(?:\s*(?:e|(?:[×x*]|\\times)\s*10\s*\^?)\s*\{?\s*"
+    r"(?P<exponent>[+-]?\d+)\s*\}?)?(?![\w:]|\.\d)"
+)
+_SALT_NAME = re.compile(
+    r"\b(?:ammonium|barium|calcium|caesium|cesium|strontium|magnesium|"
+    r"sodium|potassium|lead|silver|aluminium|aluminum|lithium|copper|"
+    r"iron|zinc|nickel|chromium|manganese|cobalt)(?:\s*\([ivx]+\))?"
+    r"\s+[a-z]+(?:ide|ate|ite)\b"
+)
+_FORMULA = re.compile(r"\b(?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*){2,}\b")
 
 
 def calculation_skill_cases(skill_id: str) -> tuple[str, ...]:
@@ -40,16 +64,59 @@ def paired_calculation_case(context_id: str) -> bool:
 def requested_calculation_cases(
     prompt: str, difficulty: Difficulty, skill_id: str | None
 ) -> tuple[str, ...]:
-    """Keep broad, numerically specified and out-of-scope requests on the old route."""
+    """Select calculation cases that preserve the supplied method and inputs."""
     if skill_id is not None and skill_id not in _CALCULATION_SKILLS:
         return ()
-    text = prompt.casefold().translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
-    text = re.sub(
+    prompt = re.sub(
         r"\b(?:rather than|instead of|as opposed to|not just|not simply|"
         r"not (?:predict|calculate|combine|asking about))\b[^.!?;]*",
         " ",
-        text,
+        prompt.translate(_STOICHIOMETRY_SUBSCRIPTS),
+        flags=re.IGNORECASE,
     )
+    text = re.sub(r"\bk\s*_\s*\{\s*sp\s*\}", "ksp", prompt.casefold())
+    ksp_mentioned = re.search(rf"\b{_KSP}\b", text)
+    numerical_text = text.translate(_NUMERICAL_SUPERSCRIPTS)
+    conversion = skill_id == "10.2.b-1" or (
+        skill_id is None
+        and ksp_mentioned
+        and (
+            re.search(r"\b(?:molar solubility|solubility in pure water)\b", text)
+            or (
+                re.search(r"\bsolubility\b(?![- ]product)", text)
+                and _KSP_VALUE.search(numerical_text)
+            )
+        )
+    )
+    precipitate_mentioned = re.search(r"\bprecipitat\w*\b", text)
+    ionic_product = re.search(r"\b(?:ionic product|ion product)\b", text)
+    species = (
+        _precipitation_species(prompt)
+        if skill_id == "10.2.a-1" or (skill_id is None and precipitate_mentioned)
+        else set()
+    )
+    precipitation = skill_id == "10.2.a-1" or (
+        skill_id is None
+        and (
+            (ksp_mentioned and (precipitate_mentioned or ionic_product))
+            or (ionic_product and precipitate_mentioned)
+            or (
+                species and re.search(r"\b(?:predict|determine|decide|whether)\b", text)
+            )
+        )
+    )
+    specified_ksp: set[Decimal] = set()
+    if conversion or precipitation:
+        specified_ksp = _specified_ksp(numerical_text)
+        if specified_ksp:
+            text = _KSP_VALUE.sub(r"\g<symbol> ", numerical_text)
+    if not precipitation:
+        species = set()
+    if species - {"calcium fluoride", "CaF2"}:
+        raise UnsupportedAuthoringRequest(
+            "No verified precipitation case uses the specified precipitate."
+        )
+
     if re.search(
         r"\b(?:electrolysis|nernst|disproportionation|common[- ]ion|non[- ]?standard|"
         r"draw|titrate|titration|open[- ]ended|written explanation|"
@@ -58,7 +125,7 @@ def requested_calculation_cases(
         r"|\b\d(?:\.\d+)?\s*(?:[×x]\s*10|e[−-]\d)",
         text,
     ):
-        return ()
+        return _match_solubility_inputs((), specified_ksp, species)
 
     potentials = (
         r"\b(?:reduction|electrode|half[- ]cell) potentials?\b"
@@ -124,30 +191,65 @@ def requested_calculation_cases(
             return CELL_CASES[1:]
         return CELL_CASES
 
-    ksp = bool(re.search(r"\b(?:k_?\s*sp|solubility product)\b", text))
-    conversion = skill_id == "10.2.b-1" or (
-        skill_id is None
-        and ksp
-        and re.search(r"\b(?:molar solubility|solubility in pure water)\b", text)
-    )
-    precipitation = skill_id == "10.2.a-1" or (
-        skill_id is None
-        and ksp
-        and re.search(r"\b(?:precipitat\w*|ionic product|ion product)\b", text)
-    )
+    solubility_cases: tuple[str, ...] = ()
     if conversion and not precipitation:
-        return _solubility_cases(text)
-    if difficulty != "medium":
-        return ()
-    if (
+        solubility_cases = _solubility_cases(text)
+    elif (
         precipitation
         and not conversion
+        and difficulty == "medium"
         and not re.search(
             r"\b(?:mixing volumes?|dilution|minimum|threshold concentration)\b", text
         )
     ):
-        return PRECIPITATION_CASES
-    return ()
+        solubility_cases = PRECIPITATION_CASES
+    return _match_solubility_inputs(solubility_cases, specified_ksp, species)
+
+
+def _specified_ksp(text: str) -> set[Decimal]:
+    try:
+        return {
+            Decimal(f"{match['mantissa']}E{match['exponent'] or '0'}")
+            for match in _KSP_VALUE.finditer(text)
+        }
+    except InvalidOperation as error:
+        raise UnsupportedAuthoringRequest(
+            "The specified Ksp is outside the supported range."
+        ) from error
+
+
+def _precipitation_species(prompt: str) -> set[str]:
+    species = set(_SALT_NAME.findall(prompt.casefold()))
+    for token in _FORMULA.findall(prompt):
+        if token == "KSP":
+            continue
+        try:
+            if len(parse_formula(token)) >= 2:
+                species.add(token)
+        except FormulaError:
+            continue
+    return species
+
+
+def _match_solubility_inputs(
+    cases: tuple[str, ...], specified_ksp: set[Decimal], species: set[str]
+) -> tuple[str, ...]:
+    if specified_ksp:
+        selected = tuple(
+            case
+            for case in cases
+            if case in KSP_INPUTS and Decimal(KSP_INPUTS[case]) in specified_ksp
+        )
+        if {Decimal(KSP_INPUTS[case]) for case in selected} != specified_ksp:
+            raise UnsupportedAuthoringRequest(
+                "No verified case uses the specified Ksp."
+            )
+        return selected
+    if species and not cases:
+        raise UnsupportedAuthoringRequest(
+            "No verified case preserves the specified precipitate and conditions."
+        )
+    return cases
 
 
 def _solubility_cases(text: str) -> tuple[str, ...]:
@@ -161,11 +263,10 @@ def _solubility_cases(text: str) -> tuple[str, ...]:
             text,
         )
     )
-    ksp = r"(?:k_?\s*sp|solubility product)"
     forward = bool(
         re.search(
-            rf"\b{_FIND}\s+(?:the\s+)?(?:numerical\s+)?{ksp}\b"
-            rf"|(?:molar )?solubility to (?:the )?{ksp}\b"
+            rf"\b{_FIND}\s+(?:the\s+)?(?:numerical\s+)?{_KSP}\b"
+            rf"|(?:molar )?solubility to (?:the )?{_KSP}\b"
             r"|from (?:the |given )?(?:molar )?solubility\b",
             text,
         )
@@ -173,7 +274,7 @@ def _solubility_cases(text: str) -> tuple[str, ...]:
     inverse = bool(
         re.search(
             rf"\b{_FIND}\s+(?:the\s+)?(?:molar )?solubility\b(?! product)"
-            rf"|from (?:the |given )?{ksp}\b",
+            rf"|from (?:the |given )?{_KSP}\b",
             text,
         )
     )

@@ -16,6 +16,7 @@ from edcraft_validator.domains.chemistry.concept_catalogue import (
     CALCULATION_CATALOGUE_VERSION,
     load_concepts,
 )
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.mcp.chemistry_tools import (
     ChemistryToolRequest,
     verify_content,
@@ -199,6 +200,79 @@ def test_narrow_routing_does_not_substitute_target_cases(prompt, difficulty):
         domain.build_candidate(
             request, _proposal("electrochemistry", ["calc-reduction-hard-overall"])
         )
+
+
+@pytest.mark.parametrize(
+    ("prompt", "fallback_case", "message"),
+    [
+        (
+            "Given Ksp = 0.000001, calculate the molar solubility of CaF₂.",
+            "skill-10-2-b-1-b",
+            "specified Ksp",
+        ),
+        (
+            "The Ksp of calcium fluoride is .000001. Find its solubility.",
+            "skill-10-2-b-1-b",
+            "specified Ksp",
+        ),
+        (
+            "H2 skill 10.2.b-1. Use a solubility product of 4.0 × 10⁻⁸ "
+            "to find the molar solubility of calcium fluoride.",
+            "skill-10-2-b-1-b",
+            "specified Ksp",
+        ),
+        (
+            "Use Ksp and ionic product to predict whether silver chloride forms "
+            "a precipitate.",
+            "calc-precipitate-forms",
+            "specified precipitate",
+        ),
+        (
+            "Use Ksp to decide whether BaSO₄ will precipitate.",
+            "calc-precipitate-forms",
+            "specified precipitate",
+        ),
+        (
+            "Predict whether AgCl will precipitate after mixing.",
+            "calc-precipitate-forms",
+            "specified precipitate",
+        ),
+    ],
+)
+def test_explicit_inputs_that_lack_vetted_cases_decline_before_authoring(
+    prompt, fallback_case, message
+):
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty="medium")
+    with pytest.raises(UnsupportedAuthoringRequest, match=message):
+        domain.generation_request(request)
+    with pytest.raises(UnsupportedAuthoringRequest, match=message):
+        domain.build_candidate(
+            request, _proposal("solubility_equilibria", [fallback_case])
+        )
+
+
+@pytest.mark.parametrize(
+    "ksp", ["0.000000000037", "3.7e-11", "3.7 × 10⁻¹¹", r"$3.7 \times 10^{-11}$"]
+)
+def test_available_fixed_ksp_routes_only_to_the_case_using_that_value(ksp):
+    request = ChemistryTemplateRequest(
+        prompt=f"Calculate molar solubility in pure water given Ksp = {ksp}.",
+        difficulty="medium",
+    )
+    offer = ChemistryDomain().generation_request(request).messages[-1]["content"]
+    assert "calc-solubility-double-solubility" in offer
+    assert "calc-solubility-equal-solubility" not in offer
+
+
+def test_supported_named_precipitate_is_preserved():
+    request = ChemistryTemplateRequest(
+        prompt="Use Ksp to predict precipitation of calcium fluoride (CaF₂).",
+        difficulty="medium",
+    )
+    offer = ChemistryDomain().generation_request(request).messages[-1]["content"]
+    assert "calc-precipitate-forms" in offer
+    assert "calc-precipitate-absent" in offer
 
 
 def test_paired_options_check_rejects_a_set_that_can_ignore_one_result():

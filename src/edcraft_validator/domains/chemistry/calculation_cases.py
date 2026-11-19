@@ -12,6 +12,12 @@ if TYPE_CHECKING:
 
 _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 _SOLUBILITY_UNIT = " mol dm⁻³"
+KSP_INPUTS = {
+    "calc-solubility-equal-solubility": "2.5e-5",
+    "calc-solubility-double-solubility": "3.7e-11",
+    "calc-precipitate-forms": "3.7e-11",
+    "calc-precipitate-absent": "3.7e-11",
+}
 
 
 def _case(
@@ -60,6 +66,7 @@ class SuccessiveReduction:
         half2 = f"{intermediate} + {_electrons(second)} → {metal}"
         overall = f"{initial} + {_electrons(total)} → {metal}"
         p1, given = self.first_potential, self.known_potential
+        wrong: list[Fraction | int]
         if self.unknown == "step":
             tested = half2
             known_reaction = overall
@@ -279,16 +286,26 @@ def calculation_cases() -> list[ConceptContext]:
         _cell("calc-cell-ag-cu", "Ag⁺/Ag", 80, "Cu²⁺/Cu", 34),
         sulfate.solubility_case("calc-solubility-equal-ksp", "0.0050", "ksp"),
         sulfate.solubility_case(
-            "calc-solubility-equal-solubility", "2.5e-5", "solubility"
+            "calc-solubility-equal-solubility",
+            KSP_INPUTS["calc-solubility-equal-solubility"],
+            "solubility",
         ),
         fluoride.solubility_case("calc-solubility-double-ksp", "0.00024", "ksp"),
         fluoride.solubility_case(
-            "calc-solubility-double-solubility", "3.7e-11", "solubility"
+            "calc-solubility-double-solubility",
+            KSP_INPUTS["calc-solubility-double-solubility"],
+            "solubility",
         ),
         fluoride.precipitation_case(
-            "calc-precipitate-forms", "0.00020", "0.00050", "3.7e-11"
+            "calc-precipitate-forms",
+            "0.00020",
+            "0.00050",
+            KSP_INPUTS["calc-precipitate-forms"],
         ),
         fluoride.precipitation_case(
-            "calc-precipitate-absent", "0.00010", "0.00020", "3.7e-11"
+            "calc-precipitate-absent",
+            "0.00010",
+            "0.00020",
+            KSP_INPUTS["calc-precipitate-absent"],
         ),
     ]
