@@ -40,3 +40,57 @@ def test_required_misconception_must_survive_property_testing():
         select_fixed_subset(
             [(key, [*options[:4], key, options[-1]])], 3, required_slots=(4,)
         )
+
+
+def test_teacher_citations_are_resolved_by_the_application():
+    from edcraft_validator.domains.h2.task_requirements import (
+        RequirementSelection,
+        resolve_requirements,
+    )
+    from edcraft_validator.validation.distractor_pool import DistractorPoolError
+
+    prompt = "Show a sample. Calculate the variance."
+    selection = RequirementSelection(value="unbiased_variance", clause=1)
+    assert (
+        resolve_requirements(prompt, [selection])[0].wording
+        == "Calculate the variance."
+    )
+    with pytest.raises(DistractorPoolError):
+        resolve_requirements(prompt, [selection.model_copy(update={"clause": 9})])
+
+
+def test_classroom_h2_routes_without_a_subject_name():
+    from edcraft_validator.domains.domain_registry import create_domain
+    from edcraft_validator.domains.h2.domain import H2Domain
+
+    domain = create_domain("math")
+    req = domain.request_model(
+        prompt="My H2 class needs estimates from totals.", difficulty="medium"
+    )
+    assert isinstance(domain.for_authoring(req), H2Domain)
+    assert (
+        domain.for_authoring(req.model_copy(update={"prompt": "Find variable h2."}))
+        is domain
+    )
+
+
+def test_boundary_predicates_have_different_truth_sets():
+    import operator
+
+    from edcraft_validator.domains.h2.code_families import boundary_predicate
+
+    ops = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
+
+    def truth(expr, x):
+        tokens = expr.split()
+        first = ops[tokens[1]](x, int(tokens[2]))
+        if len(tokens) == 3:
+            return first
+        second = ops[tokens[5]](x, int(tokens[6]))
+        return (first and second) if tokens[3] == "and" else (first or second)
+
+    for i in (0, 1, 30, 31, 998):
+        item = boundary_predicate(i)
+        tests = [n / 2 for n in range(-50, 80)]
+        options = [item.answer, *item.distractors]
+        assert len({tuple(truth(expr, x) for x in tests) for expr in options}) == 7

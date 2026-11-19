@@ -4,6 +4,30 @@ from edcraft_validator.domains.h2.families import Family, Item, question
 from edcraft_validator.domains.h2.operation_traces import FAMILIES as TRACE_FAMILIES
 
 
+def boundary_predicate(i: int) -> Item:
+    low = i % 31 - 15
+    high = low + 4 + (i // 31) % 13
+    left_closed = bool(i % 2)
+    left = ">=" if left_closed else ">"
+    right = "<" if left_closed else "<="
+    flip_left = ">" if left_closed else ">="
+    flip_right = "<=" if left_closed else "<"
+    return question(
+        f"A real reading x must be {'at least' if left_closed else 'greater than'} "
+        f"{low} and {'less than' if left_closed else 'at most'} {high}. "
+        "Which Boolean predicate accepts exactly the valid readings?",
+        f"x {left} {low} and x {right} {high}",
+        (
+            f"x {flip_left} {low} and x {right} {high}",
+            f"x {left} {low} and x {flip_right} {high}",
+            f"x {flip_left} {low} and x {flip_right} {high}",
+            f"x {left} {low} or x {right} {high}",
+            f"x < {low}",
+            f"x > {high}",
+        ),
+    )
+
+
 def decision_table(i: int) -> Item:
     # Each row is a reviewed Boolean rule and the count of true truth-table rows.
     policies = (
@@ -361,6 +385,13 @@ def security(i: int) -> Item:
 
 
 FAMILIES = (
+    Family(
+        "2.4.boundary-predicate",
+        "Input validation",
+        "Choose a Boolean predicate with one included and one excluded endpoint.",
+        boundary_predicate,
+        answer_type="exact_text",
+    ),
     Family(
         "1.1",
         "Algorithmic representation",

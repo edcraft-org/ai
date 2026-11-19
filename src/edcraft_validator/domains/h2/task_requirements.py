@@ -1,8 +1,11 @@
 """Check quoted author interpretations against capabilities of trusted task variants."""
 
+import re
+
 from pydantic import Field
 
 from edcraft_validator.domains.h2.schemas import ClosedModel, Proposal
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
 class TaskRequirement(ClosedModel):
@@ -10,10 +13,34 @@ class TaskRequirement(ClosedModel):
     wording: str = Field(min_length=1, max_length=300)
 
 
+class RequirementSelection(ClosedModel):
+    value: str = Field(min_length=1, max_length=64)
+    clause: int = Field(ge=0, description="Zero-based teacher clause number.")
+
+
 class AuthoredProposal(Proposal):
-    task_requirements: list[TaskRequirement] = Field(
+    task_requirements: list[RequirementSelection] = Field(
         default_factory=list, max_length=16
     )
+
+
+def teacher_clauses(prompt: str) -> list[str]:
+    return [
+        chunk.strip()
+        for chunk in re.split(r"(?<=[.!?;])\s+|\n+", prompt)
+        if chunk.strip()
+    ]
+
+
+def resolve_requirements(
+    prompt: str, selections: list[RequirementSelection]
+) -> list[TaskRequirement]:
+    clauses = teacher_clauses(prompt)
+    if any(s.clause >= len(clauses) for s in selections):
+        raise DistractorPoolError("Use the numbered clauses in the teacher request.")
+    return [
+        TaskRequirement(value=s.value, wording=clauses[s.clause]) for s in selections
+    ]
 
 
 # Each entry describes a complete family, or an individual legacy case below.
@@ -43,6 +70,7 @@ FAMILY_TASKS = {
         "two_groups",
         "unbiased_variance",
     },
+    "2.4.boundary-predicate": {"boolean_predicate"},
     "1.2.merge-output": {"concrete_runs", "ordered_run"},
     "1.2.stable-merge-output": {
         "concrete_runs",

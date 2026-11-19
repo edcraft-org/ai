@@ -43,7 +43,9 @@ from edcraft_validator.domains.h2.task_requirements import (
     FAMILY_TASKS,
     AuthoredProposal,
     compatible_cases,
+    resolve_requirements,
     supported_requirements,
+    teacher_clauses,
 )
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
@@ -187,13 +189,14 @@ class H2Domain:
                 label = f"Case {i}" if curated else "Parameterised example"
                 entries.append(f"{label}: {item.stem}\nChoices: {' | '.join(choices)}")
         catalogue = "\n\n".join(entries)
+        clauses = list(enumerate(teacher_clauses(request.prompt)))
         instructions = (
             f"Select one 2026 Singapore H2 {self.name} family. Each entry lists "
             "its scope and an example. Only select a family that addresses the "
             "requested skill AND the required student response across its variants. "
             f"Allowed requirement terms: {supported_requirements(offered)}. "
             "For each explicit positive requirement described by these terms, "
-            "cite the term and quote the teacher. Ignore negated terms. "
+            "give its term and clause number. Ignore negated terms. "
             "A term describing an input is different from a term describing an answer. "
             "For unrelated skills use []. If difficulty and task conflict, "
             "preserve the task. Add errors or combine groups only when requested. "
@@ -220,14 +223,15 @@ class H2Domain:
                 {
                     "role": "user",
                     "content": (
-                        f"{request.prompt}\nRequested difficulty {request.difficulty}, "
+                        f"{request.prompt}\nTeacher clauses: {clauses}\n"
+                        f"Requested difficulty {request.difficulty}, "
                         f"{request.num_distractors} distractors."
                     ),
                 },
             ],
             # Pydantic specialises the response with a request-specific model.
             response_model=PlannedGenerationResponse[proposal_type(offered)],  # type: ignore[misc, arg-type]
-            prompt_version="h2-syllabus-2026.7",
+            prompt_version="h2-syllabus-2026.8",
         )
 
     def build_candidate(
@@ -242,7 +246,9 @@ class H2Domain:
                 f"{proposal.example_answer}"
             )
         requirements = (
-            proposal.task_requirements if isinstance(proposal, AuthoredProposal) else []
+            resolve_requirements(request.prompt, proposal.task_requirements)
+            if isinstance(proposal, AuthoredProposal)
+            else []
         )
         if (
             isinstance(proposal, AuthoredProposal)
@@ -429,7 +435,15 @@ class H2SyllabusModes:
             request.prompt,
             flags=re.IGNORECASE,
         )
-        if syllabus_reference:
+        # Uppercase H2 in a classroom request can precede any syllabus topic.
+        # Keep code identifiers and HTML heading tags on the ordinary path.
+        classroom = re.search(r"(?<![<\w])H2(?![>\w])", request.prompt) and re.search(
+            r"\b(class|classroom|students?|pupils?|teachers?|question|problem|"
+            r"examinations?|exam|mark|grade|score|learners?|statistics|syllabus)\b",
+            request.prompt,
+            re.IGNORECASE,
+        )
+        if syllabus_reference or classroom:
             return H2Domain(self.name)
         return self
 
