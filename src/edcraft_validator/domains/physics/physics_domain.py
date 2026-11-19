@@ -55,6 +55,7 @@ from edcraft_validator.domains.physics.h2_task_data import (
     H2TaskSpec,
     match_task,
     references_external_stimulus,
+    requests_fixed_graph_data,
 )
 from edcraft_validator.domains.physics.h2_tasks import (
     build_task_candidate,
@@ -213,6 +214,11 @@ class PhysicsDomain:
                 "The requested graph, diagram or data must be included in the "
                 "question. This Physics request depends on external material."
             )
+        if requests_fixed_graph_data(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "The requested graph uses fixed points or values. Available Physics "
+                "graph templates generate their own data."
+            )
         task_id = match_task(typed_request.prompt)
         if task_id is not None:
             return build_task_candidate(typed_request, task_id)
@@ -264,7 +270,7 @@ class PhysicsDomain:
         return len(template.body.distractors)
 
     def required_checks(self, candidate: BaseModel) -> frozenset[str]:
-        """Correctness, options, text and the blind parse-back gate a template."""
+        """Require correctness, options, text and fidelity evidence."""
         require_type(candidate, PhysicsTemplateCandidate)
         return _PHYSICS_TOOLS
 
@@ -296,6 +302,7 @@ class PhysicsDomain:
                 fields = {
                     PHYSICS_ITEM_TOOL: ("operations", "worked_solutions"),
                     PHYSICS_OPTIONS_TOOL: ("contrast_choices",),
+                    PHYSICS_FIDELITY_TOOL: ("fidelity_method", "verified_graph_values"),
                 }.get(item.tool, ())
                 task_details = {
                     key: item.details[key] for key in fields if key in item.details

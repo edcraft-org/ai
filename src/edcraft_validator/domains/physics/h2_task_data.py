@@ -170,6 +170,28 @@ def _collision_cases(
     )
 
     easy_answer = f"{_decimal(approach)} m/s"
+    approach_foils: list[tuple[int | Fraction, str]] = [
+        (
+            u_p + u_q,
+            "Adds signed velocities instead of taking the difference.",
+        ),
+        (u_p, "Uses only P's speed relative to the track."),
+        (u_q, "Uses only Q's speed relative to the track."),
+        (Fraction(approach, 2), "Averages the two speed magnitudes."),
+        (2 * approach, "Counts the closing speed twice."),
+        (centre, "Uses the centre-of-mass speed."),
+        (approach + u_p, "Counts P's motion twice."),
+        (approach - u_q, "Counts Q's motion twice."),
+        (v_p, "Reports P's speed after the collision."),
+        (v_q, "Reports Q's speed after the collision."),
+        (Fraction(approach, 4), "Divides the closing speed by four."),
+        (Fraction(3 * approach, 2), "Scales the closing speed by 1.5."),
+        (
+            Fraction(3 * approach, 4),
+            "Uses only three quarters of the closing speed.",
+        ),
+        (3 * approach, "Counts the closing speed three times."),
+    ]
     easy = TaskCase(
         question=context + " What is the relative speed of approach just before "
         "the collision?",
@@ -177,29 +199,8 @@ def _collision_cases(
         distractors=_choices(
             easy_answer,
             [
-                (f"{_decimal(abs(value))} m/s", reason)
-                for value, reason in [
-                    (
-                        u_p + u_q,
-                        "Adds signed velocities instead of taking the difference.",
-                    ),
-                    (u_p, "Uses only P's speed relative to the track."),
-                    (u_q, "Uses only Q's speed relative to the track."),
-                    (Fraction(approach, 2), "Averages the two speed magnitudes."),
-                    (2 * approach, "Counts the closing speed twice."),
-                    (centre, "Uses the centre-of-mass speed."),
-                    (approach + u_p, "Counts P's motion twice."),
-                    (approach - u_q, "Counts Q's motion twice."),
-                    (v_p, "Reports P's speed after the collision."),
-                    (v_q, "Reports Q's speed after the collision."),
-                    (Fraction(approach, 4), "Divides the closing speed by four."),
-                    (Fraction(3 * approach, 2), "Scales the closing speed by 1.5."),
-                    (
-                        Fraction(3 * approach, 4),
-                        "Uses only three quarters of the closing speed.",
-                    ),
-                    (3 * approach, "Counts the closing speed three times."),
-                ]
+                (f"{_decimal(abs(Fraction(value)))} m/s", reason)
+                for value, reason in approach_foils
             ],
         ),
         worked_solution=(
@@ -235,7 +236,7 @@ def _motion_cases(
         for ((start, a), (end, b)), area in zip(segments, areas, strict=True)
     )
     (ta, va), (tb, vb) = segments[-1]
-    displacement = sum(areas)
+    displacement = sum(areas, Fraction(0))
     acceleration = Fraction(vb - va, tb - ta)
     stimulus = _graph("Time t / s", "Velocity v / (m/s)", "Trolley", points)
     context = (
@@ -566,8 +567,31 @@ FAMILIES: dict[TaskId, TaskFamily] = {
 }
 
 
+_GRAPH_WORD = re.compile(r"\b(?:graph|graphed|plot|plotted|trace)\b")
+_NUMBER = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?"
+_GRAPH_DATA = re.compile(
+    rf"[('\[\"“‘]\s*{_NUMBER}\s*,\s*{_NUMBER}\s*[)'\]\"”’]"
+    rf"|\b(?:t|v|x|time|velocity|position|potential)\s*=\s*{_NUMBER}"
+    rf"|\b(?:points|coordinates|vertices|times|velocities|positions|potentials)"
+    rf"\s*(?:are|=|:)\s*[\[(]?\s*{_NUMBER}\s*[,;]"
+    rf"|{_NUMBER}\s*(?:s|ms|seconds?|m|cm|metres?|meters?|v|volts?)\b"
+    rf"|\|\s*{_NUMBER}\s*\|\s*{_NUMBER}\s*\|"
+)
+_EXCLUDED_MOTION_QUANTITY = re.compile(
+    r"\b(?:not|rather than|instead of|exclude|omit|without)\s+"
+    r"(?:ask(?:ing)?\s+(?:(?:students|learners)\s+)?(?:(?:to|for)\s+)?)?"
+    r"(?:(?:find(?:ing)?|calculat(?:e|ing)|determin(?:e|ing)|assess(?:ing)?)\s+)?"
+    r"(?:(?:the|its|signed|net|local)\s+)*(displacement|acceleration)\b"
+)
+
+
 def _normalise(prompt: str) -> str:
-    return prompt.casefold().translate(str.maketrans("‐‑–—", "----"))
+    return prompt.casefold().translate(str.maketrans("‐‑–—−", "-----"))
+
+
+def requests_fixed_graph_data(prompt: str) -> bool:
+    words = _normalise(prompt)
+    return bool(_GRAPH_WORD.search(words) and _GRAPH_DATA.search(words))
 
 
 def references_external_stimulus(prompt: str) -> bool:
@@ -586,11 +610,15 @@ def match_task(prompt: str) -> TaskId | None:
     """Match the requested student action before trusting a topic suggestion."""
     words = _normalise(prompt)
     outcome = requested_skill(words)
-    if references_external_stimulus(prompt) or re.search(
-        r"\b(?:students?|learners?) (?:to |must |should )(?:draw|plot|sketch)\b"
-        r"|\b(?:measure|record|upload|submit|draw)\b.{0,55}"
-        r"\b(?:actual|own|live|measurements|readings|sketch|drawing)\b",
-        words,
+    if (
+        references_external_stimulus(prompt)
+        or requests_fixed_graph_data(prompt)
+        or re.search(
+            r"\b(?:students?|learners?) (?:to |must |should )(?:draw|plot|sketch)\b"
+            r"|\b(?:measure|record|upload|submit|draw)\b.{0,55}"
+            r"\b(?:actual|own|live|measurements|readings|sketch|drawing)\b",
+            words,
+        )
     ):
         return None
 
@@ -652,8 +680,13 @@ def match_task(prompt: str) -> TaskId | None:
             r"\b(?:position|displacement|acceleration)[- /]+time\b", words
         )
         if (velocity_graph or generic_motion) and not foreign_axes:
-            displacement = re.search(r"\bdisplacement\b", words)
-            acceleration = re.search(r"\bacceleration\b", words)
+            excluded = set(_EXCLUDED_MOTION_QUANTITY.findall(words))
+            displacement = "displacement" not in excluded and re.search(
+                r"\bdisplacement\b", words
+            )
+            acceleration = "acceleration" not in excluded and re.search(
+                r"\bacceleration\b", words
+            )
             if displacement and acceleration:
                 if re.search(
                     r"\b(?:displacement or acceleration|acceleration or displacement)"
@@ -669,7 +702,7 @@ def match_task(prompt: str) -> TaskId | None:
 
     if (
         outcome in (None, "14f")
-        and re.search(r"\b(?:graph|graphed|plot|plotted|trace)\b", words)
+        and _GRAPH_WORD.search(words)
         and re.search(
             r"\bpotential[- /]+(?:versus |against |vs\.? )?(?:position|distance)\b"
             r"|\bv[- ]x\b|\bpotential (?:graph|plot|trace)\b"

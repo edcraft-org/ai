@@ -62,7 +62,7 @@ _FIDELITY_TIMEOUT_LIMIT = 310
 
 
 class PhysicsFidelityRequest(BaseModel):
-    """Blind parse-back check for a template's representative variants."""
+    """Fidelity check for a template's representative variants."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -181,13 +181,11 @@ def register_physics_tools(
         tags={"domain:physics", "validation:fidelity"},
         annotations={**_ANNOTATIONS, "openWorldHint": True},
         description=(
-            "Run the independent NL-fidelity gate for a physics template. The "
-            "deterministic text anchors run first. Then a blind parse-back model "
-            "reads up to three representative rendered questions without seeing "
-            "the template and restates the object, its mass, acceleration, net "
-            "force, every force, the target and the answer form. A mismatch "
-            "quarantines the item and judge failures are inconclusive, never "
-            "approved."
+            "Check physics text fidelity. Built-in H2 families use deterministic "
+            "checks against their pinned renderer, including a numerical check "
+            "of graph task values. Free-text templates use deterministic anchors "
+            "and blind model parse-back of up to three rendered questions. A "
+            "mismatch blocks approval."
         ),
     )
     async def physics_verify_text_fidelity(

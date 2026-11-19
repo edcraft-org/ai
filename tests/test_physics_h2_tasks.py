@@ -9,9 +9,14 @@ from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.physics.h2_authoring import H2CompactUnsupported
 from edcraft_validator.domains.physics.h2_statement_data import H2StatementProposal
+from edcraft_validator.domains.physics.h2_task_data import FAMILIES as TASK_FAMILIES
 from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
 from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateRequest
 from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
+from edcraft_validator.mcp.physics_tools import (
+    PhysicsFidelityRequest,
+    verify_text_fidelity_tool,
+)
 
 _COLLISION = (
     "Write a Singapore H2 Physics MCQ about a perfectly elastic head-on collision "
@@ -165,7 +170,14 @@ def test_field_choices_require_both_the_signed_slope_and_zero_interval():
 
 
 def test_motion_choices_require_signed_area_and_local_acceleration():
-    _, questions = _questions(_MOTION, "medium")
+    artifact, questions = _questions(_MOTION, "medium")
+    fidelity = next(
+        evidence
+        for evidence in artifact.validation.evidence
+        if evidence.check == "physics_verify_text_fidelity"
+    )
+    assert fidelity.details["fidelity_method"] == "pinned_native_renderer"
+    assert fidelity.details["verified_graph_values"] is True
     for question in questions:
         coordinates = question.stimulus.series[0].points
         segments = list(pairwise(coordinates))
@@ -278,3 +290,131 @@ def test_potential_gradient_and_vanishing_field_phrasing_keeps_both_actions():
     )
     assert artifact.template.item.family_id == "potential_graph_signed_zero"
     assert all("zero" in question.question for question in questions)
+
+
+@pytest.mark.parametrize(
+    ("instruction", "unit"),
+    [
+        ("Ask for signed displacement, not acceleration.", "m"),
+        ("Ask for signed acceleration rather than displacement.", "m/s²"),
+        ("Ask for signed displacement. Do not ask students to find acceleration.", "m"),
+    ],
+)
+def test_motion_graph_keeps_only_the_requested_quantity(instruction, unit):
+    _, questions = _questions(
+        f"Set an H2 Physics MCQ with a velocity–time graph. {instruction}",
+        "medium",
+    )
+    for question in questions:
+        values = [
+            tuple(Fraction(str(value)) for value in point)
+            for point in question.stimulus.series[0].points
+        ]
+        segments = list(pairwise(values))
+        if unit == "m":
+            assert "acceleration" not in question.question
+            expected = sum((t1 - t0) * (v0 + v1) / 2 for (t0, v0), (t1, v1) in segments)
+        else:
+            assert "displacement" not in question.question
+            ((t0, v0), (t1, v1)) = segments[-1]
+            expected = (v1 - v0) / (t1 - t0)
+        assert question.answer.endswith(f" {unit}")
+        assert Fraction(question.answer.split()[0]) == expected
+
+
+def test_motion_graph_not_only_instructions_keep_both_quantities():
+    artifact, _ = _questions(
+        "Set an H2 Physics MCQ with a velocity–time graph. Ask students to find "
+        "not only acceleration but also signed displacement.",
+        "medium",
+    )
+    assert artifact.template.item.family_id == "motion_graph_both"
+
+
+@pytest.mark.parametrize(
+    ("prompt", "skill"),
+    [
+        (
+            "Make an H2 Physics velocity–time graph using points (0, 0), "
+            "(2, 4), and (5, −2). Ask for signed displacement and acceleration.",
+            "3c",
+        ),
+        (
+            "Draw a potential–position graph in an H2 Physics MCQ from points "
+            "[-2.5, 8], [0.5, 2], [3.5, 2]. Ask for the signed electric field "
+            "and the zero-field interval.",
+            "14f",
+        ),
+        (
+            "H2 Physics outcome 3(c). Use a velocity–time graph. At time t = 2 s "
+            "velocity is 4 m/s and at t = 7 s velocity is −3 m/s. "
+            "Ask for acceleration.",
+            "3c",
+        ),
+        (
+            'Set an H2 Physics velocity–time graph question with points "0, 0", '
+            '"2, 4" and "5, −2". Ask for signed displacement.',
+            "3c",
+        ),
+        (
+            "Use an H2 Physics velocity–time graph. Times are 0, 2 and 5. "
+            "Velocities are 0, 4 and −2. Ask for signed displacement.",
+            "3c",
+        ),
+    ],
+)
+def test_physics_cannot_replace_supplied_graph_values_with_builtin_data(prompt, skill):
+    request = PhysicsTemplateRequest(prompt=prompt, difficulty="medium")
+    adjacent = H2StatementProposal(
+        skill_id=skill, key=0, distractors=[1, 2, 4, 8, 3, 5]
+    )
+    with pytest.raises(UnsupportedAuthoringRequest, match="graph uses fixed"):
+        PhysicsDomain().build_candidate(request, adjacent)
+    _, result = _author(prompt, "medium")
+    assert result.status == "needs_review"
+    assert result.artifact is None
+
+
+@pytest.mark.parametrize(
+    ("prompt", "family_id", "incorrect_answer"),
+    [
+        (_MOTION, "motion_graph_both", "+800 m, -900 m/s²"),
+        (_FIELD, "potential_graph_signed_zero", "+100 V/m; 47 < x/m < 61"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_native_fidelity_reads_the_graph_independently(
+    monkeypatch, prompt, family_id, incorrect_answer
+):
+    request = PhysicsTemplateRequest(prompt=prompt, difficulty="medium")
+    proposal = H2CompactUnsupported(unsupported="outside_catalogue")
+
+    def reject_model():
+        raise AssertionError("Native fidelity must use local computation")
+
+    domain = PhysicsDomain()
+    family = TASK_FAMILIES[family_id]
+    correct = domain.build_candidate(request, proposal).item
+    passed = await verify_text_fidelity_tool(
+        PhysicsFidelityRequest(template=correct),
+        provider_factory=reject_model,
+        timeout_seconds=2.0,
+    )
+    assert passed.status == "passed"
+    assert passed.details["fidelity_method"] == "pinned_native_renderer"
+    assert passed.details["verified_graph_values"] is True
+
+    changed = family.cases[0].model_copy(update={"answer": incorrect_answer})
+    monkeypatch.setitem(
+        TASK_FAMILIES,
+        family_id,
+        family.model_copy(update={"cases": (changed, *family.cases[1:])}),
+    )
+    newly_pinned = domain.build_candidate(request, proposal).item
+    failed = await verify_text_fidelity_tool(
+        PhysicsFidelityRequest(template=newly_pinned),
+        provider_factory=reject_model,
+        timeout_seconds=2.0,
+    )
+    assert failed.status == "failed"
+    assert "plotted data" in failed.findings[0].message
