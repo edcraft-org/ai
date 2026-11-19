@@ -22,6 +22,9 @@ _OFFER_LIMIT = 12
 _MC_FORMAT = re.compile(
     r"\b(?:mcqs?|multiple[- ]choice|single[- ]best[- ]answer)\b", re.I
 )
+_COMPARISON = re.compile(
+    r"\b(?:compar\w*|contrast\w*|distinguish\w*|versus|vs)\b", re.I
+)
 _WRITTEN_WORK = re.compile(
     r"\b(?:essay|free[- ](?:form|response)|open[- ]ended|"
     r"constructed[- ]response|extended[- ]response)\b",
@@ -106,8 +109,12 @@ def _required_visual(prompt: str) -> frozenset[FigureKind]:
     return frozenset()
 
 
+def _normalize_terms(text: str) -> str:
+    return re.sub(r"\bnon[ -](?=[a-z])", "non", text.lower())
+
+
 def _terms(text: str) -> frozenset[str]:
-    text = re.sub(r"non[ -]competitive", "noncompetitive", text.lower())
+    text = _normalize_terms(text)
     return frozenset(
         word.removesuffix("s")
         for word in re.findall(r"[a-z]+", text)
@@ -123,6 +130,52 @@ def _case_vocabulary() -> dict[str, frozenset[str]]:
         )
         for case in h2_catalogue().values()
     }
+
+
+@cache
+def _catalogue_contrasts() -> dict[tuple[str, str], tuple[H2Case, ...]]:
+    # Recognize a term and its non-prefixed counterpart only when the
+    # catalogue itself assesses both in the same family. Ignore distractors and
+    # explanations, which often mention the term the item is contrasting.
+    cases = tuple(h2_catalogue().values())
+    primary_terms = {
+        case.id: _terms(f"{case.question} {case.answer}") for case in cases
+    }
+    contrasts = {}
+    for case in cases:
+        label = case.id.rsplit(".", 1)[-1]
+        counterpart = label.removeprefix("non")
+        if label == counterpart or label not in primary_terms[case.id]:
+            continue
+        siblings = tuple(sibling for sibling in cases if sibling.topic == case.topic)
+        direct = tuple(
+            sibling
+            for sibling in siblings
+            if counterpart in primary_terms[sibling.id]
+            and label not in primary_terms[sibling.id]
+        )
+        if direct:
+            contrasts[counterpart, label] = direct
+            contrasts[label, counterpart] = tuple(
+                sibling
+                for sibling in siblings
+                if label in primary_terms[sibling.id]
+                and counterpart not in primary_terms[sibling.id]
+            )
+    return contrasts
+
+
+def _single_contrast(prompt: str) -> tuple[H2Case, ...]:
+    if _COMPARISON.search(prompt):
+        return ()
+    normalized = _normalize_terms(prompt)
+    matches = [
+        cases
+        for (focus, counterpart), cases in _catalogue_contrasts().items()
+        if _requested(rf"\b{re.escape(focus)}\b", normalized)
+        and not _requested(rf"\b{re.escape(counterpart)}\b", normalized)
+    ]
+    return matches[0] if len(matches) == 1 else ()
 
 
 def biology_author_offer(prompt: str) -> BiologyAuthorOffer:
@@ -143,6 +196,10 @@ def biology_author_offer(prompt: str) -> BiologyAuthorOffer:
         # The visual sets are small. Include every case with the requested kind.
         kinds = " or ".join(sorted(visual))
         return BiologyAuthorOffer(cases, False, f"Use an actual {kinds}.")
+
+    direct = _single_contrast(prompt)
+    if direct:
+        return BiologyAuthorOffer(direct, False)
 
     # A named family is a direct route to all of its canonical variants.
     identifiers = set(re.findall(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+", prompt.lower()))

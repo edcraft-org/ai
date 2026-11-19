@@ -52,6 +52,38 @@ def test_offer_names_valid_enzymes_and_rejects_invented_ids() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("inhibitor", "matching", "other"),
+    [
+        ("non-competitive", "skill.cell.noncompetitive", "cell.inhibition"),
+        ("competitive", "cell.inhibition", "skill.cell.noncompetitive"),
+    ],
+)
+def test_explicit_inhibitor_type_rules_out_the_opposite_case(
+    inhibitor, matching, other
+) -> None:
+    generation = BiologyDomain().generation_request(
+        request(f"Assess how {inhibitor} inhibition affects an enzyme's activity.")
+    )
+    generation.response_model.model_validate(proposal(h2_item(matching)))
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(proposal(h2_item(other)))
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(
+            proposal(conditional_count_pool_template())
+        )
+
+
+def test_comparison_does_not_force_a_single_inhibitor_type() -> None:
+    generation = BiologyDomain().generation_request(
+        request("Contrast how competitive and noncompetitive inhibitors change rate.")
+    )
+    generation.response_model.model_validate(proposal(h2_item("cell.inhibition")))
+    generation.response_model.model_validate(
+        proposal(h2_item("skill.cell.noncompetitive"))
+    )
+
+
 def test_visual_offer_distinguishes_tem_from_a_labelled_schematic() -> None:
     generation = BiologyDomain().generation_request(
         request(

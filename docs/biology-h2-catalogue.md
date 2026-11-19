@@ -6,8 +6,10 @@ independently assorting dihybrid crosses. The provider selects matching cases
 from the source-controlled catalogue. Each request offers a closed list of case IDs.
 The offer identifies whether each case uses text, a schematic, a light
 photomicrograph or a transmission electron micrograph. Naming an image
-kind restricts the offer to cases with that kind. Review a seeded preview
-and approve the exact artifact before generating a batch.
+kind restricts the offer to cases with that kind. If the request names one
+side of a contrast covered by separate catalogue cases, the offer can narrow
+to cases that assess the named term directly. Review a seeded preview and
+approve the exact artifact before generating a batch.
 
 The `bio-h2/1` proposal names between one and 32 case IDs from one topic and
 lists ordered distractor slots. Slot zero is the correct answer. Slots one
