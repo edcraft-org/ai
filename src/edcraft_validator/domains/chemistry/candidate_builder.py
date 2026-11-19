@@ -12,14 +12,23 @@ from edcraft_validator.domains.chemistry.catalogue import (
     load_catalogue,
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    AuthoredChemistryItem,
     CatalogueSnapshot,
+    ChemistryConceptItemSpec,
     ChemistryTemplateCandidate,
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
     ChemistryTemplateSpec,
+    ChemistryUnsupportedItem,
+    ConceptCatalogueSnapshot,
     FamilySnapshot,
     ReactionSnapshot,
     reaction_ids,
+)
+from edcraft_validator.domains.chemistry.concept_catalogue import (
+    CONCEPT_CATALOGUE_VERSION,
+    load_concepts,
+    resolve_contexts,
 )
 from edcraft_validator.domains.chemistry.validation.isolation import run_isolated
 from edcraft_validator.domains.domain_support import (
@@ -37,6 +46,8 @@ def build_chemistry_candidate(
 ) -> ChemistryTemplateCandidate:
     """Build the canonical chemistry template from the model proposal."""
     item = proposal.item
+    if isinstance(item, ChemistryUnsupportedItem):
+        raise ValueError(f"Unsupported chemistry request: {item.reason}")
     required = request.num_distractors
     expected = required + SURPLUS_RECIPES
     if len(item.distractors) != expected:
@@ -45,19 +56,7 @@ def build_chemistry_candidate(
             f"{required} distractors. Received {len(item.distractors)}."
         )
 
-    catalogue = load_catalogue()
-    family = catalogue.family(item.family)
-    reactions = [catalogue.reaction(reaction_id) for reaction_id in reaction_ids(item)]
-    snapshot = CatalogueSnapshot(
-        catalogue_version=catalogue.catalogue_version,
-        catalogue_sha256=catalogue_sha256(),
-        family=FamilySnapshot(
-            id=family.id,
-            title=family.title,
-            description=family.description,
-        ),
-        reactions=[_snapshot(reaction) for reaction in reactions],
-    )
+    snapshot = _catalogue_snapshot(item)
     selection = run_isolated(
         {
             "operation": "select_distractors",
@@ -94,6 +93,35 @@ def build_chemistry_candidate(
 def template_sha256(candidate: ChemistryTemplateCandidate) -> str:
     """Identify the exact reusable content independently of any assessment."""
     return content_sha256(candidate)
+
+
+def _catalogue_snapshot(
+    item: AuthoredChemistryItem,
+) -> CatalogueSnapshot | ConceptCatalogueSnapshot:
+    if isinstance(item, ChemistryConceptItemSpec):
+        contexts = resolve_contexts(item.family, item.parameters[0].values)
+        _, digest = load_concepts()
+        return ConceptCatalogueSnapshot(
+            catalogue_version=CONCEPT_CATALOGUE_VERSION,
+            catalogue_sha256=digest,
+            family=FamilySnapshot(
+                id=item.family,
+                title=contexts[0].topic_title,
+                description=f"H2 Chemistry 9476 topic {contexts[0].topic}.",
+            ),
+            contexts=contexts,
+        )
+    catalogue = load_catalogue()
+    family = catalogue.family(item.family)
+    reactions = [catalogue.reaction(reaction_id) for reaction_id in reaction_ids(item)]
+    return CatalogueSnapshot(
+        catalogue_version=catalogue.catalogue_version,
+        catalogue_sha256=catalogue_sha256(),
+        family=FamilySnapshot(
+            id=family.id, title=family.title, description=family.description
+        ),
+        reactions=[_snapshot(reaction) for reaction in reactions],
+    )
 
 
 def _snapshot(reaction: ReactionEntry) -> ReactionSnapshot:

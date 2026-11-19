@@ -12,6 +12,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_REACTIONS,
     MIN_DISTRACTORS,
 )
+from edcraft_validator.domains.chemistry.concept_catalogue import load_concepts
 from edcraft_validator.domains.chemistry.options import format_equation
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
@@ -19,15 +20,42 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v5"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v6"
 
 CHEMISTRY_TEMPLATE_SYSTEM_PROMPT = """\
-Generate one reusable chemistry balancing template and recommend its fixed
+Generate one reusable Singapore H2 chemistry MCQ template and recommend its fixed
 validation checks in the same structured response. Do not generate one concrete
 question. The local application derives identity, difficulty and question type;
 you author the reusable task and its wrong choices.
 
 Return one item in the `item` field.
+
+ITEM KINDS
+- For balancing or finding one coefficient use `schema_version: chem-balance/0.1`
+  and follow the balancing instructions below.
+- For theoretical product amount in mmol from two reactant amounts use
+  `schema_version: chem-yield/0.1`. Set the target to
+  {"kind":"theoretical_yield","product":"product:1"} (use the requested product
+  slot). The answer recipe is {"kind":"limiting_extent"}. Declare reaction IDs
+  with exactly two reactants, and two independent integer axes `reactant_1_mmol`
+  and `reactant_2_mmol`, each with unique values between 1 and 1000. Every option
+  uses mmol to two decimal places. Specify each distractor as
+  {"kind":"yield_alternative","method":...}. Allowed methods are `first_extent`,
+  `second_extent`, `larger_extent`, `sum_extents`, `mean_extent`,
+  `ignore_reactant_coefficients`, `invert_product_coefficient`, `multiply_by_1000`
+  and `divide_by_1000`. Ties and rounding can make some recipes equal the key.
+- For a concept or other curated classroom multiple-choice question use
+  `schema_version: chem-concept/0.1`. Copy one listed concept family and matching
+  context IDs into a single `context` parameter with a `values` array. Set target
+  to {"kind":"concept"} and answer recipe to {"kind":"concept_key"}. Candidate
+  distractors are {"kind":"concept_alternative","index":1} and so on up to 6.
+  Include indices 1, 2 and 3 when three distractors are requested. Additional
+  indices may be unavailable in some contexts. Select two matching contexts
+  when the educator requests general practice. Use one for a specific scenario.
+- If the requested subject or response is unsupported, use
+  `schema_version: chem-unsupported/0.1` with a short `reason`. Preserve the
+  intended assessment, including practical performance, open-written reasoning
+  or drawing when explicitly requested. Offer an MCQ only if it meets the request.
 
 CATALOGUE AND REACTIONS
 - Choose one family and 1 to 16 reaction ids ONLY from the catalogue listed
@@ -51,7 +79,7 @@ CATALOGUE AND REACTIONS
   learner-facing prose.
 
 TARGETS
-- `item.target.kind` is `balanced_equation` or `coefficient`.
+- For `chem-balance/0.1`, `item.target.kind` is `balanced_equation` or `coefficient`.
 - `balanced_equation` asks the learner to balance the whole equation. It declares
   only the `reaction` parameter.
 - `coefficient` asks for one coefficient. It declares the `reaction` parameter
@@ -64,11 +92,11 @@ TARGETS
   slot declared by the `species` parameter.
 
 DISTRACTOR RECIPES
-- `item.answer_recipe` is always `{"kind": "normalised_coefficients"}`.
+- For `chem-balance/0.1` the answer recipe is {"kind": "normalised_coefficients"}.
 - Provide exactly the stated number of candidate distractor recipes, including
   the surplus alternatives. Order them by plausible misconceptions. Each has
   one closed recipe kind, a
-  `misconception` tag and an optional short `reason`:
+  `misconception` tag and an optional short `reason` for balancing:
   - `perturb_coefficient`: `slot` (a slot or `asked`) and `delta` in
     -2, -1, 1, 2. Misconception `unbalanced_element`.
   - `scale_balanced`: `factor` 2 or 3. Misconception
@@ -96,9 +124,9 @@ CHECK PLAN
   descriptions. Use each tool name at most once and do not invent names. Supply
   each selected check's model-owned arguments using its planning schema; use {}
   for checks without model-owned arguments.
-- The application always runs chemistry_verify_balance and
-  chemistry_verify_options, whether or not you select them. They recompute every
-  balance and prove every option over the declared reaction grid.
+- The application always runs chemistry_verify_options and the matching
+  authority check, chemistry_verify_content for concepts or
+  chemistry_verify_balance for reaction items.
 - Select assess_template_difficulty and assess_template_relevance. They are
   advisory evidence for educator review and never block a technically checked
   template. The difficulty rubric is provisional and uncalibrated.
@@ -129,6 +157,9 @@ Catalogue version: {catalogue.catalogue_version}
 
 Families and reactions (choose one family and 1 to {MAX_REACTIONS} reactions from it):
 {render_catalogue(catalogue)}
+
+Concept contexts (each line is family | context ID | question):
+{render_concepts()}
 """
 
     return StructuredGenerationRequest(
@@ -165,6 +196,14 @@ def render_catalogue(catalogue: Catalogue) -> str:
             )
             lines.append(f"  - {reaction.id}: {skeleton} (variants: {variants})")
     return "\n".join(lines)
+
+
+def render_concepts() -> str:
+    concepts, _ = load_concepts()
+    return "\n".join(
+        f"{context.family} | {context.id} | {context.question}"
+        for context in concepts.values()
+    )
 
 
 __all__ = [

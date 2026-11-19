@@ -1,6 +1,25 @@
-# Chemistry domain: curated reactions, exact balancing, checked options
+# Chemistry domain
 
-The `chemistry` domain authors reusable multiple-choice templates about balancing
+The `chem-concept/0.1` schema selects original textbook contexts from a
+versioned catalogue. It has two contexts per family across all 13 numbered H2
+9476 topics, with separate families for both aqueous-equilibrium and all ten
+organic subsections. The content check authenticates the embedded contexts and
+the options check verifies the fixed selected choices. This covers selected
+MCQ outcomes in each topic. [SEAB 2026 H2 Chemistry 9476 syllabus](https://isomer-user-content.by.gov.sg/334/4dd1835f-d26b-4967-a4c5-657c92a60767/9476_y26_sy.pdf)
+
+The `chem-yield/0.1` schema calculates theoretical product amount in mmol from
+two independently variable initial reactant amounts. The application recomputes
+the balanced coefficients and derives the extent from the limiting reactant.
+The key and wrong choices use rational arithmetic before rounding to two
+decimal places. The options check also detects collisions at displayed
+precision. Both H2 schemas keep the existing `n + 3` proposal and fixed `n`
+artifact contract, with deterministic seeded generation from saved snapshots.
+
+The author can report unsupported tasks explicitly, including directly marking
+constructed drawings, open reasoning and practical performance. The rest of
+this document describes the original reaction-balancing schema.
+
+The `chem-balance/0.1` schema authors reusable multiple-choice templates about balancing
 equations and reading single coefficients. The model chooses reactions from a
 curated catalogue and writes distractor recipes. It never supplies species,
 formulas or coefficients as answer data. The application recomputes every balance
@@ -15,7 +34,7 @@ materialised.
 
 ## Scope
 
-The domain supports two answer targets:
+The balancing schema supports two answer targets:
 
 | Target | Learner task | Declared parameters |
 | --- | --- | --- |

@@ -10,6 +10,7 @@ from fastmcp import Client, FastMCP
 
 from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_BALANCE_TOOL,
+    CHEMISTRY_CONTENT_TOOL,
     CHEMISTRY_OPTIONS_TOOL,
     CHEMISTRY_TOOL_VERSION,
 )
@@ -200,7 +201,7 @@ def test_real_isolated_worker_runs_balance_and_options_end_to_end() -> None:
     assert options.details["execution_calls"] == 2
 
 
-async def test_registration_lists_both_chemistry_tools() -> None:
+async def test_registration_lists_chemistry_tools() -> None:
     server = FastMCP(name="chemistry tools")
     register_chemistry_tools(server)
 
@@ -209,10 +210,12 @@ async def test_registration_lists_both_chemistry_tools() -> None:
 
     assert [tool.name for tool in tools] == [
         CHEMISTRY_BALANCE_TOOL,
+        CHEMISTRY_CONTENT_TOOL,
         CHEMISTRY_OPTIONS_TOOL,
     ]
     expected_tags = {
         CHEMISTRY_BALANCE_TOOL: {"domain:chemistry", "validation:balance"},
+        CHEMISTRY_CONTENT_TOOL: {"domain:chemistry", "validation:content"},
         CHEMISTRY_OPTIONS_TOOL: {"domain:chemistry", "validation:options"},
     }
     for tool in tools:

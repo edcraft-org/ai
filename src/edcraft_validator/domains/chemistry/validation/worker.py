@@ -6,7 +6,11 @@ import json
 import sys
 from typing import Any
 
-from edcraft_validator.domains.chemistry.checks import check_balance, check_options
+from edcraft_validator.domains.chemistry.checks import (
+    check_balance,
+    check_content,
+    check_options,
+)
 from edcraft_validator.domains.chemistry.chemistry_schemas import ChemistryTemplateSpec
 from edcraft_validator.domains.chemistry.distractor_selection import (
     select_chemistry_distractors,
@@ -31,12 +35,14 @@ def main() -> int:
 
 def _run(payload: dict[str, Any]) -> dict[str, Any]:
     operation = payload.get("operation")
-    if operation not in {"balance", "options", "select_distractors"}:
+    if operation not in {"balance", "content", "options", "select_distractors"}:
         raise ValueError(f"unknown validation operation {operation!r}")
 
     spec = ChemistryTemplateSpec.model_validate(payload["template"])
     if operation == "balance":
         return {"report": check_balance(spec)}
+    if operation == "content":
+        return {"report": check_content(spec)}
     if operation == "select_distractors":
         try:
             return {"indices": select_chemistry_distractors(spec, payload["required"])}

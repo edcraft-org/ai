@@ -3,7 +3,12 @@
 from collections.abc import Iterable, Iterator, Mapping
 
 from edcraft_validator.domains.chemistry.balance import balance_equation
-from edcraft_validator.domains.chemistry.chemistry_schemas import ChemistryTemplateSpec
+from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    CatalogueSnapshot,
+    ChemistryItemSpec,
+    ChemistryTemplateSpec,
+)
+from edcraft_validator.domains.chemistry.extensions import evaluate_extension
 from edcraft_validator.domains.chemistry.options import (
     OptionValue as ChemistryOption,
 )
@@ -33,13 +38,28 @@ def select_chemistry_distractors(
 
 
 def _option_rows(
-    template: ChemistryTemplateSpec, assignments: Iterable[Mapping[str, str]]
+    template: ChemistryTemplateSpec, assignments: Iterable[Mapping[str, str | int]]
 ) -> Iterator[tuple[OptionValue, list[OptionValue | UnusableOption]]]:
     item = template.item
+    if not isinstance(item, ChemistryItemSpec):
+        for assignment in assignments:
+            row = evaluate_extension(template, assignment)
+            yield (
+                row.key,
+                [
+                    option
+                    if option is not None
+                    else UnusableOption("is absent from this context")
+                    for option in row.options
+                ],
+            )
+        return
+    assert isinstance(template.catalogue, CatalogueSnapshot)
     snapshots = {reaction.id: reaction for reaction in template.catalogue.reactions}
     for assignment in assignments:
-        reaction = snapshots[assignment["reaction"]]
-        slot = assignment.get("species")
+        reaction = snapshots[str(assignment["reaction"])]
+        species = assignment.get("species")
+        slot = species if isinstance(species, str) else None
         coefficients = balance_equation(
             reaction.reactants, reaction.products
         ).coefficients

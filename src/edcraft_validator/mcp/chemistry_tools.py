@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from edcraft_validator.domains.chemistry.chemistry_schemas import ChemistryTemplateSpec
 from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_BALANCE_TOOL,
+    CHEMISTRY_CONTENT_TOOL,
     CHEMISTRY_OPTIONS_TOOL,
     CHEMISTRY_TOOL_VERSION,
 )
@@ -78,16 +79,29 @@ def register_chemistry_tools(server: FastMCP) -> None:
         )
 
     @server.tool(
+        name=CHEMISTRY_CONTENT_TOOL,
+        version=CHEMISTRY_TOOL_VERSION,
+        tags={"domain:chemistry", "validation:content"},
+        annotations=annotations,
+        description=(
+            "Deterministically verify concept statements and choices against the "
+            "curated H2 catalogue. It never runs model-authored code."
+        ),
+    )
+    async def chemistry_verify_content(template: ChemistryTemplateSpec) -> ToolEvidence:
+        return verify_content(ChemistryToolRequest(template=template))
+
+    @server.tool(
         name=CHEMISTRY_OPTIONS_TOOL,
         version=CHEMISTRY_TOOL_VERSION,
         tags={"domain:chemistry", "validation:options"},
         annotations=annotations,
         description=(
-            "Deterministically check that a chemistry template's answer is the "
-            "reduced balance and that every distractor is a well-formed, "
-            "genuinely wrong, unique option. It checks every sampled reaction "
-            "(the whole domain when it is small), recomputes each key from the "
-            "embedded snapshot, and never runs model-authored code."
+            "Deterministically check a balancing, theoretical-yield or conceptual H2 "
+            "item. It verifies "
+            "that every sampled expansion has the correct key and unique wrong options "
+            "using exact arithmetic or the curated concept snapshot. It never runs "
+            "model-authored code."
         ),
     )
     async def chemistry_verify_options(
@@ -122,9 +136,13 @@ def verify_options(request: ChemistryToolRequest) -> ToolEvidence:
     )
 
 
+def verify_content(request: ChemistryToolRequest) -> ToolEvidence:
+    return _verify(CHEMISTRY_CONTENT_TOOL, "content", request)
+
+
 def _verify(
     name: str,
-    operation: Literal["balance", "options"],
+    operation: Literal["balance", "content", "options"],
     request: ChemistryToolRequest,
 ) -> ToolEvidence:
     started = time.perf_counter()
@@ -232,5 +250,6 @@ __all__ = [
     "ChemistryToolRequest",
     "register_chemistry_tools",
     "verify_balance",
+    "verify_content",
     "verify_options",
 ]

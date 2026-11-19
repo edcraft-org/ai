@@ -26,8 +26,14 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     CatalogueSnapshot,
     ChemistryItemSpec,
     ChemistryTemplateSpec,
+    ConceptCatalogueSnapshot,
     ReactionSnapshot,
 )
+from edcraft_validator.domains.chemistry.concept_catalogue import (
+    CONCEPT_CATALOGUE_VERSION,
+    load_concepts,
+)
+from edcraft_validator.domains.chemistry.extensions import evaluate_extension
 from edcraft_validator.domains.chemistry.formula import (
     FormulaError,
     canonical_formula,
@@ -57,6 +63,8 @@ def check_balance(
     settings: PropertyCheckSettings = _DEFAULT_SETTINGS,
 ) -> dict[str, Any]:
     """Check that every snapshot reaction still matches the catalogue and balances."""
+    if isinstance(spec.catalogue, ConceptCatalogueSnapshot):
+        return check_content(spec, settings)
     run = PropertyCheckRun(settings)
     reactions = spec.catalogue.reactions
     findings = [
@@ -109,8 +117,10 @@ def check_options(
     settings: PropertyCheckSettings = _DEFAULT_SETTINGS,
 ) -> dict[str, Any]:
     """Check the key and every distractor recipe over the declared grid."""
-    run = PropertyCheckRun(settings)
     item = spec.item
+    if not isinstance(item, ChemistryItemSpec):
+        return _check_extension_options(spec, settings)
+    run = PropertyCheckRun(settings)
     parameters = _parameters(item)
     failure_rows: list[dict[str, Any]] = []
 
@@ -140,10 +150,104 @@ def check_options(
     return _run_check(spec, run, parameters, property_check, failure_rows)
 
 
+def check_content(
+    spec: ChemistryTemplateSpec, settings: PropertyCheckSettings = _DEFAULT_SETTINGS
+) -> dict[str, Any]:
+    """Authenticate the embedded H2 context and options against the vetted catalogue."""
+    snapshot = spec.catalogue
+    if not isinstance(snapshot, ConceptCatalogueSnapshot):
+        return check_balance(spec, settings)
+    catalogue, digest = load_concepts()
+    run = PropertyCheckRun(settings)
+    first = snapshot.contexts[0]
+    if (
+        snapshot.catalogue_version != CONCEPT_CATALOGUE_VERSION
+        or snapshot.catalogue_sha256 != digest
+        or snapshot.family.title != first.topic_title
+        or snapshot.family.description != f"H2 Chemistry 9476 topic {first.topic}."
+        or any(catalogue.get(context.id) != context for context in snapshot.contexts)
+    ):
+        run.declared_domain_size = len(snapshot.contexts)
+        return _report(
+            spec,
+            run,
+            [
+                _finding(
+                    "CHEM_CONCEPT_MISMATCH",
+                    "A concept snapshot does not match the curated H2 catalogue",
+                )
+            ],
+            [],
+        )
+
+    contexts = {context.id: context for context in snapshot.contexts}
+
+    def check(inputs: dict[str, Any], budget: PropertyCheckRun) -> list[dict[str, Any]]:
+        budget.reserve_execution()
+        context = contexts[inputs["context"]]
+        return [
+            {
+                "context_id": context.id,
+                "topic": context.topic,
+                "question": context.question,
+            }
+        ]
+
+    return _run_check(spec, run, {"context": list(contexts)}, check, [])
+
+
+def _check_extension_options(
+    spec: ChemistryTemplateSpec, settings: PropertyCheckSettings
+) -> dict[str, Any]:
+    run = PropertyCheckRun(settings)
+    failure_rows: list[dict[str, Any]] = []
+    parameters: dict[str, Any] = {
+        axis.name: axis.values for axis in spec.item.parameters
+    }
+
+    def check(inputs: dict[str, Any], budget: PropertyCheckRun) -> list[dict[str, Any]]:
+        budget.reserve_execution()
+        result = evaluate_extension(spec, inputs)
+        verdicts = ("key", *result.verdicts())
+        recipes = (spec.item.answer_recipe, *spec.item.distractors)
+        values = (result.key, *result.options)
+        rows = [
+            {
+                "reaction_id": result.context_id,
+                "inputs": inputs,
+                "option": index,
+                "recipe": recipe.model_dump(mode="json"),
+                "rendered": value.display if value else None,
+                "verdict": verdict,
+                "reason": {},
+            }
+            for index, (recipe, value, verdict) in enumerate(
+                zip(recipes, values, verdicts, strict=True)
+            )
+        ]
+        failure_rows[:] = rows
+        findings = [
+            finding
+            for index, verdict in enumerate(verdicts)
+            if (finding := _option_finding(result.context_id, index, verdict))
+            is not None
+        ]
+        if findings:
+            raise ValidationFailure(
+                findings[0]["message"],
+                code=findings[0]["code"],
+                field="template.item.distractors",
+                context={"findings": findings, "inputs": inputs},
+            )
+        return rows
+
+    return _run_check(spec, run, parameters, check, failure_rows)
+
+
 def _run_check(
     spec: ChemistryTemplateSpec,
     run: PropertyCheckRun,
-    parameters: dict[str, list[str]],
+    parameters: dict[str, Any],
     property_check: Callable[[dict[str, Any], PropertyCheckRun], Any],
     failure_rows: list[dict[str, Any]],
 ) -> dict[str, Any]:
@@ -171,6 +275,7 @@ def _parameters(item: ChemistryItemSpec) -> dict[str, list[str]]:
 
 
 def _reaction(spec: ChemistryTemplateSpec, reaction_id: str) -> ReactionSnapshot:
+    assert isinstance(spec.catalogue, CatalogueSnapshot)
     for reaction in spec.catalogue.reactions:
         if reaction.id == reaction_id:
             return reaction
@@ -417,4 +522,4 @@ def _failed_report(
     return _report(spec, run, findings, rows)
 
 
-__all__ = ["MAX_ROWS", "check_balance", "check_options"]
+__all__ = ["MAX_ROWS", "check_balance", "check_content", "check_options"]

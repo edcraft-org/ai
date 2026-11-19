@@ -16,6 +16,7 @@ from edcraft_validator.domain_types import (
 
 CHEMISTRY_SCHEMA_VERSION: Literal["chem-balance/0.1"] = "chem-balance/0.1"
 CHEMISTRY_BALANCE_TOOL = "chemistry_verify_balance"
+CHEMISTRY_CONTENT_TOOL = "chemistry_verify_content"
 CHEMISTRY_OPTIONS_TOOL = "chemistry_verify_options"
 CHEMISTRY_TOOL_VERSION = "0.1.0"
 CHEMISTRY_VALIDATOR_VERSION: Literal["mcp-chemistry-template-v1"] = (

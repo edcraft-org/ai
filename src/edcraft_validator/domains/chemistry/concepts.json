@@ -1,0 +1,706 @@
+[
+  {
+    "id": "atomic-chloride",
+    "answer": "18",
+    "alternatives": [
+      "16",
+      "17",
+      "19",
+      "20",
+      "37"
+    ],
+    "family": "atomic_structure",
+    "topic": "1",
+    "topic_title": "Atomic structure",
+    "question": "A chloride ion has mass number 37 and atomic number 17. How many electrons does it contain?"
+  },
+  {
+    "id": "atomic-aluminium",
+    "answer": "14",
+    "alternatives": [
+      "12",
+      "13",
+      "15",
+      "27",
+      "40"
+    ],
+    "family": "atomic_structure",
+    "topic": "1",
+    "topic_title": "Atomic structure",
+    "question": "An aluminium-27 atom has atomic number 13. How many neutrons does its nucleus contain?"
+  },
+  {
+    "id": "bond-ammonia",
+    "answer": "Trigonal pyramidal",
+    "alternatives": [
+      "Trigonal planar",
+      "Tetrahedral",
+      "Bent",
+      "Linear",
+      "Square planar"
+    ],
+    "family": "chemical_bonding",
+    "topic": "2",
+    "topic_title": "Chemical bonding",
+    "question": "Which describes the molecular shape around nitrogen in NH3, counting only the positions of atoms?"
+  },
+  {
+    "id": "bond-carbon-dioxide",
+    "answer": "Linear",
+    "alternatives": [
+      "Bent",
+      "Trigonal planar",
+      "Tetrahedral",
+      "Trigonal pyramidal"
+    ],
+    "family": "chemical_bonding",
+    "topic": "2",
+    "topic_title": "Chemical bonding",
+    "question": "Which describes the molecular shape around carbon in CO2?"
+  },
+  {
+    "id": "gas-isothermal",
+    "answer": "Halved",
+    "alternatives": [
+      "Doubled",
+      "Unchanged",
+      "Quartered",
+      "Tripled",
+      "Quadrupled"
+    ],
+    "family": "gaseous_state",
+    "topic": "3",
+    "topic_title": "The gaseous state",
+    "question": "The pressure of a fixed amount of ideal gas is doubled at constant temperature. What happens to its volume?"
+  },
+  {
+    "id": "gas-isobaric",
+    "answer": "Doubled",
+    "alternatives": [
+      "Halved",
+      "Unchanged",
+      "Quartered",
+      "Tripled",
+      "Quadrupled"
+    ],
+    "family": "gaseous_state",
+    "topic": "3",
+    "topic_title": "The gaseous state",
+    "question": "The absolute temperature of a fixed amount of ideal gas is doubled at constant pressure. What happens to its volume?"
+  },
+  {
+    "id": "acid-ammonia",
+    "answer": "NH3",
+    "alternatives": [
+      "H2O",
+      "NH4+",
+      "OH−",
+      "Both NH3 and H2O",
+      "Neither reactant"
+    ],
+    "family": "acid_base_theories",
+    "topic": "4",
+    "topic_title": "Acid and base theories",
+    "question": "In the reaction NH3 + H2O ⇌ NH4+ + OH−, which forward reactant accepts a proton?"
+  },
+  {
+    "id": "acid-water",
+    "answer": "H3O+",
+    "alternatives": [
+      "OH−",
+      "H2O",
+      "HCl",
+      "Cl−",
+      "H2O+"
+    ],
+    "family": "acid_base_theories",
+    "topic": "4",
+    "topic_title": "Acid and base theories",
+    "question": "When HCl donates a proton to H2O, what is the conjugate acid of H2O?"
+  },
+  {
+    "id": "periodic-sodium-magnesium",
+    "answer": "Mg has a greater nuclear charge and the outer electron is removed from the same shell.",
+    "alternatives": [
+      "Mg has a larger atomic radius, so its outer electron is less attracted.",
+      "Mg loses an electron from a 2p orbital.",
+      "Na has a higher effective nuclear charge.",
+      "Mg has more shielding by inner electrons.",
+      "Mg has a full 3s subshell, making electron removal easier.",
+      "Mg has a lower nuclear charge but stronger shielding."
+    ],
+    "family": "periodic_table",
+    "topic": "5",
+    "topic_title": "The periodic table",
+    "question": "Why is the first ionisation energy of Mg greater than that of Na?"
+  },
+  {
+    "id": "periodic-magnesium-aluminium",
+    "answer": "Al's outer electron is in a 3p orbital, which is higher in energy and more shielded than Mg's 3s electron.",
+    "alternatives": [
+      "Al has one fewer proton than Mg.",
+      "Al's outer electron is removed from a 3s orbital.",
+      "Al has a larger atomic radius than Mg.",
+      "Al has greater shielding by inner shells than Mg.",
+      "Al's 3p electron is less shielded than Mg's 3s electron.",
+      "Al has a full 3p subshell."
+    ],
+    "family": "periodic_table",
+    "topic": "5",
+    "topic_title": "The periodic table",
+    "question": "Why does first ionisation energy decrease from Mg to Al?"
+  },
+  {
+    "id": "moles-carbon-dioxide",
+    "answer": "0.80 mol",
+    "alternatives": [
+      "0.20 mol",
+      "0.40 mol",
+      "0.60 mol",
+      "1.20 mol",
+      "1.60 mol",
+      "2.40 mol"
+    ],
+    "family": "mole_stoichiometry",
+    "topic": "6",
+    "topic_title": "Moles and stoichiometry",
+    "question": "How many moles of oxygen atoms are present in 0.40 mol of CO2 molecules?"
+  },
+  {
+    "id": "moles-water",
+    "answer": "0.70 mol",
+    "alternatives": [
+      "0.175 mol",
+      "0.35 mol",
+      "0.525 mol",
+      "1.05 mol",
+      "1.40 mol",
+      "2.10 mol"
+    ],
+    "family": "mole_stoichiometry",
+    "topic": "6",
+    "topic_title": "Moles and stoichiometry",
+    "question": "How many moles of hydrogen atoms are present in 0.35 mol of water molecules?"
+  },
+  {
+    "id": "energy-calorimetry",
+    "answer": "2100 J",
+    "alternatives": [
+      "420 J",
+      "1050 J",
+      "210 J",
+      "4200 J",
+      "21000 J",
+      "21 J"
+    ],
+    "family": "chemical_energetics",
+    "topic": "7",
+    "topic_title": "Chemical energetics",
+    "question": "A 100 g water sample with specific heat capacity 4.2 J g−1 K−1 warms by 5.0 K. How much energy does the water absorb?"
+  },
+  {
+    "id": "energy-gibbs",
+    "answer": "-15 kJ mol-1",
+    "alternatives": [
+      "+15 kJ mol-1",
+      "-45 kJ mol-1",
+      "+45 kJ mol-1",
+      "-30 kJ mol-1",
+      "0 kJ mol-1",
+      "-10 kJ mol-1"
+    ],
+    "family": "chemical_energetics",
+    "topic": "7",
+    "topic_title": "Chemical energetics",
+    "question": "At 300 K, a process has ΔH° = −30 kJ mol−1 and ΔS° = −50 J K−1 mol−1. What is ΔG°?"
+  },
+  {
+    "id": "kinetics-first-order",
+    "answer": "The initial rate doubles.",
+    "alternatives": [
+      "The initial rate triples.",
+      "The initial rate is unchanged.",
+      "The initial rate increases sixfold.",
+      "The initial rate increases fourfold.",
+      "The initial rate increases by a factor of 1.5.",
+      "The initial rate halves."
+    ],
+    "family": "reaction_kinetics",
+    "topic": "8",
+    "topic_title": "Reaction kinetics",
+    "question": "A reaction is first order in A and zero order in B. At a fixed temperature, [A] doubles and [B] triples. How does the initial rate change?"
+  },
+  {
+    "id": "kinetics-second-order",
+    "answer": "9",
+    "alternatives": [
+      "3",
+      "2",
+      "1",
+      "6",
+      "12",
+      "1.5"
+    ],
+    "family": "reaction_kinetics",
+    "topic": "8",
+    "topic_title": "Reaction kinetics",
+    "question": "A reaction obeys rate = k[A]² at constant temperature. What is the rate multiplier when [A] triples?"
+  },
+  {
+    "id": "equilibrium-catalyst",
+    "answer": "No change in equilibrium composition",
+    "alternatives": [
+      "More products at equilibrium",
+      "More reactants at equilibrium",
+      "Both amounts increase",
+      "Both amounts decrease",
+      "Product amount doubles",
+      "Reactant amount doubles"
+    ],
+    "family": "chemical_equilibria",
+    "topic": "9",
+    "topic_title": "Chemical equilibria",
+    "question": "A catalyst is introduced to a closed, isothermal reversible reaction already at dynamic equilibrium. What happens to the equilibrium composition?"
+  },
+  {
+    "id": "equilibrium-pressure",
+    "answer": "Towards N2O4, because its side has fewer moles of gas.",
+    "alternatives": [
+      "Towards NO2, because its side has more moles of gas.",
+      "No shift, because the equilibrium constant is unchanged.",
+      "Towards N2O4, because compression lowers the equilibrium constant.",
+      "Towards NO2, because compression increases the equilibrium constant."
+    ],
+    "family": "chemical_equilibria",
+    "topic": "9",
+    "topic_title": "Chemical equilibria",
+    "question": "For ideal gases at fixed temperature, N2O4(g) ⇌ 2NO2(g) is initially at equilibrium. Which prediction and reason are correct when the mixture is compressed?"
+  },
+  {
+    "id": "aqueous-buffer",
+    "answer": "Ethanoate ion",
+    "alternatives": [
+      "Ethanoic acid",
+      "Water",
+      "Sodium ion",
+      "Hydronium ion",
+      "Both ions equally",
+      "No species consumes H+"
+    ],
+    "family": "acid_base_equilibria",
+    "topic": "10.1",
+    "topic_title": "Acid and base equilibria",
+    "question": "Which substance primarily consumes a small amount of added H+ in a buffer containing ethanoic acid and ethanoate?"
+  },
+  {
+    "id": "aqueous-ph",
+    "answer": "pH 3.0",
+    "alternatives": [
+      "pH 1.0",
+      "pH 2.0",
+      "pH 4.0",
+      "pH 7.0",
+      "pH 11.0",
+      "pH 10.0"
+    ],
+    "family": "acid_base_equilibria",
+    "topic": "10.1",
+    "topic_title": "Acid and base equilibria",
+    "question": "What is the pH of a fully dissociated monoprotic acid solution with [H+] = 1.0 × 10−3 mol dm−3?"
+  },
+  {
+    "id": "solubility-ionic-product",
+    "answer": "Precipitation of the salt",
+    "alternatives": [
+      "Dissolution of more salt",
+      "No net change",
+      "Increase in Ksp",
+      "Decrease in Ksp",
+      "Increase in ion concentration",
+      "Solution becomes unsaturated"
+    ],
+    "family": "solubility_equilibria",
+    "topic": "10.2",
+    "topic_title": "Solubility equilibria",
+    "question": "At fixed temperature, an ionic product Q exceeds Ksp for a sparingly soluble salt. What change is thermodynamically favoured?"
+  },
+  {
+    "id": "solubility-common-ion",
+    "answer": "Decreases",
+    "alternatives": [
+      "Increases",
+      "No change",
+      "Becomes exactly zero"
+    ],
+    "family": "solubility_equilibria",
+    "topic": "10.2",
+    "topic_title": "Solubility equilibria",
+    "question": "At fixed temperature, extra sulfate ions are added to a saturated calcium sulfate solution. Ignore complex formation and activity effects. How does the equilibrium Ca2+ concentration change?"
+  },
+  {
+    "id": "organic-ester",
+    "answer": "Ester",
+    "alternatives": [
+      "Amide",
+      "Carboxylic acid",
+      "Ketone",
+      "Aldehyde",
+      "Alcohol",
+      "Ether"
+    ],
+    "family": "organic_introduction",
+    "topic": "11.1",
+    "topic_title": "Introduction to organic chemistry",
+    "question": "Which functional class contains the group −C(=O)−O− linking two carbon-containing groups?"
+  },
+  {
+    "id": "organic-amide",
+    "answer": "Amide",
+    "alternatives": [
+      "Ester",
+      "Carboxylic acid",
+      "Ketone",
+      "Aldehyde",
+      "Amine",
+      "Nitrile"
+    ],
+    "family": "organic_introduction",
+    "topic": "11.1",
+    "topic_title": "Introduction to organic chemistry",
+    "question": "Which functional class contains a carbonyl carbon directly bonded to nitrogen, as in CH3CONH2?"
+  },
+  {
+    "id": "isomer-butene",
+    "answer": "but-2-ene",
+    "alternatives": [
+      "but-1-ene",
+      "butane",
+      "2-methylpropene",
+      "cyclobutane",
+      "methylcyclopropane"
+    ],
+    "family": "organic_isomerism",
+    "topic": "11.2",
+    "topic_title": "Isomerism",
+    "question": "Which of the following four-carbon hydrocarbons can exhibit E/Z isomerism about a carbon–carbon double bond?"
+  },
+  {
+    "id": "isomer-butanol",
+    "answer": "butan-2-ol",
+    "alternatives": [
+      "butan-1-ol",
+      "2-methylpropan-1-ol",
+      "2-methylpropan-2-ol",
+      "propan-1-ol",
+      "propan-2-ol"
+    ],
+    "family": "organic_isomerism",
+    "topic": "11.2",
+    "topic_title": "Isomerism",
+    "question": "Which of the following alcohols has a stereogenic carbon atom?"
+  },
+  {
+    "id": "mechanism-electron-rich",
+    "answer": "pi electrons of the C=C bond",
+    "alternatives": [
+      "sigma electrons of the C=C bond",
+      "sigma electrons of a C–H bond",
+      "lone-pair electrons on an alkene carbon",
+      "vacant p orbital on an alkene carbon",
+      "electrons from the attacking proton"
+    ],
+    "family": "organic_mechanisms",
+    "topic": "11.3",
+    "topic_title": "Organic reactions and mechanisms",
+    "question": "In the electrophilic addition of a proton to an alkene, which part of the alkene supplies the electron pair for the new bond?"
+  },
+  {
+    "id": "mechanism-carbonyl",
+    "answer": "the carbonyl carbon",
+    "alternatives": [
+      "the carbonyl oxygen",
+      "the alpha carbon",
+      "the hydrogen on the carbonyl carbon",
+      "the alkyl carbon attached to the carbonyl",
+      "the oxygen of the nucleophile"
+    ],
+    "family": "organic_mechanisms",
+    "topic": "11.3",
+    "topic_title": "Organic reactions and mechanisms",
+    "question": "In nucleophilic addition to a simple aldehyde, which atom of the carbonyl group is attacked by the nucleophile?"
+  },
+  {
+    "id": "hydrocarbon-benzene",
+    "answer": "Electrophilic substitution",
+    "alternatives": [
+      "Electrophilic addition",
+      "Nucleophilic substitution",
+      "Nucleophilic addition",
+      "Free-radical substitution",
+      "Elimination"
+    ],
+    "family": "hydrocarbons",
+    "topic": "11.4",
+    "topic_title": "Hydrocarbons",
+    "question": "Which general reaction type allows benzene to retain its aromatic ring when a ring hydrogen is replaced by an electrophile?"
+  },
+  {
+    "id": "hydrocarbon-ethene",
+    "answer": "Addition",
+    "alternatives": [
+      "Substitution",
+      "Elimination",
+      "Condensation",
+      "Free-radical substitution",
+      "Electrophilic substitution"
+    ],
+    "family": "hydrocarbons",
+    "topic": "11.4",
+    "topic_title": "Hydrocarbons",
+    "question": "Which general reaction type converts ethene to a saturated product by adding atoms across its C=C bond?"
+  },
+  {
+    "id": "halogen-leaving",
+    "answer": "iodoethane",
+    "alternatives": [
+      "fluoroethane",
+      "chloroethane",
+      "bromoethane"
+    ],
+    "family": "halogen_derivatives",
+    "topic": "11.5",
+    "topic_title": "Halogen derivatives",
+    "question": "Among the four monohaloethanes, which has the weakest carbon–halogen bond?"
+  },
+  {
+    "id": "halogen-bonds",
+    "answer": "Partial double-bond character of the C–Cl bond",
+    "alternatives": [
+      "A longer C–Cl bond in chlorobenzene",
+      "A larger chlorine atom in chlorobenzene",
+      "Absence of a leaving group in chlorobenzene",
+      "Greater stability of a phenyl carbocation than an ethyl carbocation"
+    ],
+    "family": "halogen_derivatives",
+    "topic": "11.5",
+    "topic_title": "Halogen derivatives",
+    "question": "Which property helps explain why chlorobenzene is less susceptible to ordinary nucleophilic substitution than chloroethane?"
+  },
+  {
+    "id": "hydroxy-primary",
+    "answer": "propan-1-ol",
+    "alternatives": [
+      "propan-2-ol",
+      "2-methylpropan-2-ol",
+      "phenol",
+      "propanal",
+      "propanone",
+      "methoxyethane"
+    ],
+    "family": "hydroxy_compounds",
+    "topic": "11.6",
+    "topic_title": "Hydroxy compounds",
+    "question": "Which of the given compounds is a primary alcohol?"
+  },
+  {
+    "id": "hydroxy-phenol",
+    "answer": "The phenoxide ion is stabilised by delocalisation into the benzene ring.",
+    "alternatives": [
+      "The ethoxide ion is stabilised by delocalisation into the alkyl chain.",
+      "Phenol has more hydrogen atoms available for donation.",
+      "Ethanol has an electron-withdrawing alkyl group that destabilises ethoxide.",
+      "The phenoxide ion has a localised negative charge on oxygen.",
+      "Phenol has a higher relative molecular mass.",
+      "Ethanol forms stronger hydrogen bonds than phenol."
+    ],
+    "family": "hydroxy_compounds",
+    "topic": "11.6",
+    "topic_title": "Hydroxy compounds",
+    "question": "Why is phenol more acidic than ethanol?"
+  },
+  {
+    "id": "carbonyl-ketone",
+    "answer": "propanone",
+    "alternatives": [
+      "propanal",
+      "ethanal",
+      "ethanoic acid",
+      "propan-1-ol",
+      "methyl ethanoate",
+      "butan-1-amine"
+    ],
+    "family": "carbonyl_compounds",
+    "topic": "11.7",
+    "topic_title": "Carbonyl compounds",
+    "question": "Which of the given compounds is a ketone?"
+  },
+  {
+    "id": "carbonyl-reduction",
+    "answer": "secondary alcohol",
+    "alternatives": [
+      "primary alcohol",
+      "tertiary alcohol",
+      "aldehyde",
+      "carboxylic acid",
+      "ester",
+      "alkene"
+    ],
+    "family": "carbonyl_compounds",
+    "topic": "11.7",
+    "topic_title": "Carbonyl compounds",
+    "question": "What class of alcohol is formed by reduction of a simple ketone such as propanone?"
+  },
+  {
+    "id": "carboxylic-conjugate",
+    "answer": "ethanoate ion",
+    "alternatives": [
+      "ethoxide ion",
+      "ethanol",
+      "ethanal",
+      "carbonate ion",
+      "hydrogencarbonate ion",
+      "ethanoic anhydride"
+    ],
+    "family": "carboxylic_derivatives",
+    "topic": "11.8",
+    "topic_title": "Carboxylic acids and derivatives",
+    "question": "What is the conjugate base of ethanoic acid?"
+  },
+  {
+    "id": "carboxylic-ester",
+    "answer": "ester",
+    "alternatives": [
+      "carboxylic acid",
+      "ketone",
+      "aldehyde",
+      "alcohol",
+      "ether",
+      "amide"
+    ],
+    "family": "carboxylic_derivatives",
+    "topic": "11.8",
+    "topic_title": "Carboxylic acids and derivatives",
+    "question": "Which functional class is represented by CH3CH2C(=O)OCH3?"
+  },
+  {
+    "id": "nitrogen-amine",
+    "answer": "The lone pair on nitrogen can accept a proton.",
+    "alternatives": [
+      "The N-H bond is strongly polar and loses a proton.",
+      "Nitrogen already has four bonds and a positive charge.",
+      "The alkyl group withdraws electron density from nitrogen.",
+      "The lone pair is delocalised into an aromatic ring.",
+      "The amine has a high relative molecular mass.",
+      "Nitrogen has a vacant orbital that accepts a proton."
+    ],
+    "family": "nitrogen_compounds",
+    "topic": "11.9",
+    "topic_title": "Nitrogen compounds",
+    "question": "What feature of methylamine allows it to act as a Brønsted base?"
+  },
+  {
+    "id": "nitrogen-zwitterion",
+    "answer": "amino group +1; carboxyl group -1",
+    "alternatives": [
+      "amino group 0; carboxyl group 0",
+      "amino group +1; carboxyl group 0",
+      "amino group 0; carboxyl group -1",
+      "amino group -1; carboxyl group +1",
+      "amino group +2; carboxyl group -1",
+      "amino group +1; carboxyl group -2"
+    ],
+    "family": "nitrogen_compounds",
+    "topic": "11.9",
+    "topic_title": "Nitrogen compounds",
+    "question": "Which formal charges occur on the amino and carboxyl groups of the zwitterion of glycine?"
+  },
+  {
+    "id": "polymer-ethene",
+    "answer": "ethene",
+    "alternatives": [
+      "ethane",
+      "ethyne",
+      "propene",
+      "methane",
+      "ethanol"
+    ],
+    "family": "polymers",
+    "topic": "11.10",
+    "topic_title": "Polymers",
+    "question": "Which small molecule is the monomer of poly(ethene)?"
+  },
+  {
+    "id": "polymer-ester",
+    "answer": "ester linkage",
+    "alternatives": [
+      "Amide linkage",
+      "Ether linkage",
+      "Alkene linkage",
+      "Glycosidic linkage"
+    ],
+    "family": "polymers",
+    "topic": "11.10",
+    "topic_title": "Polymers",
+    "question": "Which linkage distinguishes a polyester backbone?"
+  },
+  {
+    "id": "electro-cathode",
+    "answer": "reduction",
+    "alternatives": [
+      "oxidation",
+      "ionisation",
+      "hydrolysis",
+      "precipitation",
+      "combustion"
+    ],
+    "family": "electrochemistry",
+    "topic": "12",
+    "topic_title": "Electrochemistry",
+    "question": "In either a galvanic or an electrolytic cell, which process occurs at the cathode?"
+  },
+  {
+    "id": "electro-cell",
+    "answer": "+1.10 V",
+    "alternatives": [
+      "+0.42 V",
+      "−0.42 V",
+      "−1.10 V",
+      "+0.34 V",
+      "−0.76 V"
+    ],
+    "family": "electrochemistry",
+    "topic": "12",
+    "topic_title": "Electrochemistry",
+    "question": "Two standard reduction potentials are +0.34 V at the cathode and −0.76 V at the anode. What is the standard cell potential?"
+  },
+  {
+    "id": "transition-ligand",
+    "answer": "a lone pair",
+    "alternatives": [
+      "a proton",
+      "a hydrogen atom",
+      "an electron",
+      "a hydride ion",
+      "a cation"
+    ],
+    "family": "transition_elements",
+    "topic": "13",
+    "topic_title": "Transition elements",
+    "question": "When NH3 forms a coordinate bond to a transition-metal ion, what does NH3 supply?"
+  },
+  {
+    "id": "transition-d-count",
+    "answer": "6",
+    "alternatives": [
+      "4",
+      "5",
+      "7",
+      "8",
+      "2"
+    ],
+    "family": "transition_elements",
+    "topic": "13",
+    "topic_title": "Transition elements",
+    "question": "A neutral iron atom has ground-state configuration [Ar] 3d6 4s2. How many 3d electrons remain in Fe2+?"
+  }
+]

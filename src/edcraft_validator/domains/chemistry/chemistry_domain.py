@@ -18,6 +18,7 @@ from edcraft_validator.domains.chemistry.candidate_builder import (
     template_sha256,
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    ChemistryConceptItemSpec,
     ChemistryQuestionInstance,
     ChemistryTemplateCandidate,
     ChemistryTemplateContent,
@@ -27,6 +28,7 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
 )
 from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_BALANCE_TOOL,
+    CHEMISTRY_CONTENT_TOOL,
     CHEMISTRY_OPTIONS_TOOL,
 )
 from edcraft_validator.domains.chemistry.difficulty import (
@@ -131,9 +133,14 @@ class ChemistryDomain:
         return len(require_type(candidate, ChemistryTemplateCandidate).item.distractors)
 
     def required_checks(self, candidate: BaseModel) -> frozenset[str]:
-        """Balance and options are always required for a chemistry template."""
-        require_type(candidate, ChemistryTemplateCandidate)
-        return frozenset({CHEMISTRY_BALANCE_TOOL, CHEMISTRY_OPTIONS_TOOL})
+        """Require content or reaction authority, as well as option validity."""
+        item = require_type(candidate, ChemistryTemplateCandidate).item
+        authority = (
+            CHEMISTRY_CONTENT_TOOL
+            if isinstance(item, ChemistryConceptItemSpec)
+            else CHEMISTRY_BALANCE_TOOL
+        )
+        return frozenset({authority, CHEMISTRY_OPTIONS_TOOL})
 
     def finalize_checked_template(
         self,

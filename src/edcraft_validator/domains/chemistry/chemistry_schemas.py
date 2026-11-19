@@ -23,6 +23,10 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_SPECIES,
     Difficulty,
 )
+from edcraft_validator.domains.chemistry.concept_catalogue import (
+    ConceptContext,
+    resolve_contexts,
+)
 from edcraft_validator.domains.chemistry.slots import ASKED, SLOT_PATTERN, slot_formula
 from edcraft_validator.domains.domain_support import TemplateRequest
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
@@ -203,7 +207,121 @@ class ChemistryItemSpec(_Record):
         return self
 
 
-def reaction_ids(item: ChemistryItemSpec) -> list[str]:
+class AmountParameter(_Record):
+    name: Literal["reactant_1_mmol", "reactant_2_mmol"]
+    values: list[Annotated[int, Field(ge=1, le=1000)]] = Field(
+        min_length=1, max_length=32
+    )
+
+    @field_validator("values")
+    @classmethod
+    def require_unique_amounts(cls, values: list[int]) -> list[int]:
+        if len(values) != len(set(values)):
+            raise ValueError("amount parameter values must be unique")
+        return values
+
+
+class YieldTarget(_Record):
+    kind: Literal["theoretical_yield"]
+    product: Annotated[str, Field(pattern=r"^product:[1-8]$")]
+
+
+class LimitingExtentRecipe(_Record):
+    kind: Literal["limiting_extent"]
+
+
+class YieldAlternative(_Distractor):
+    kind: Literal["yield_alternative"]
+    method: Literal[
+        "first_extent",
+        "second_extent",
+        "larger_extent",
+        "sum_extents",
+        "mean_extent",
+        "ignore_reactant_coefficients",
+        "invert_product_coefficient",
+        "multiply_by_1000",
+        "divide_by_1000",
+    ]
+
+
+class ChemistryYieldItemSpec(_Record):
+    schema_version: Literal["chem-yield/0.1"]
+    family: str = Field(min_length=1)
+    parameters: list[
+        Annotated[ReactionParameter | AmountParameter, Field(discriminator="name")]
+    ] = Field(min_length=3, max_length=3)
+    target: YieldTarget
+    answer_recipe: LimitingExtentRecipe
+    distractors: list[YieldAlternative] = Field(
+        min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
+    )
+
+    @model_validator(mode="after")
+    def require_amount_axes(self) -> ChemistryYieldItemSpec:
+        if {axis.name for axis in self.parameters} != {
+            "reaction",
+            "reactant_1_mmol",
+            "reactant_2_mmol",
+        }:
+            raise ValueError(
+                "yield requires one reaction axis and one amount axis per reactant"
+            )
+        return self
+
+
+class ConceptParameter(_Record):
+    name: Literal["context"]
+    values: list[str] = Field(min_length=1, max_length=16)
+
+    @field_validator("values")
+    @classmethod
+    def require_unique_contexts(cls, values: list[str]) -> list[str]:
+        if len(values) != len(set(values)):
+            raise ValueError("concept context ids must be unique")
+        return values
+
+
+class ConceptTarget(_Record):
+    kind: Literal["concept"]
+
+
+class ConceptKeyRecipe(_Record):
+    kind: Literal["concept_key"]
+
+
+class ConceptAlternative(_Record):
+    kind: Literal["concept_alternative"]
+    index: int = Field(ge=1, le=6)
+
+
+class ChemistryConceptItemSpec(_Record):
+    schema_version: Literal["chem-concept/0.1"]
+    family: str = Field(min_length=1)
+    parameters: list[ConceptParameter] = Field(min_length=1, max_length=1)
+    target: ConceptTarget
+    answer_recipe: ConceptKeyRecipe
+    distractors: list[ConceptAlternative] = Field(
+        min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
+    )
+
+
+class ChemistryUnsupportedItem(_Record):
+    schema_version: Literal["chem-unsupported/0.1"]
+    reason: str = Field(min_length=1, max_length=300)
+
+
+ReactionItemSpec = ChemistryItemSpec | ChemistryYieldItemSpec
+AuthoredChemistryItem = Annotated[
+    ReactionItemSpec | ChemistryConceptItemSpec, Field(discriminator="schema_version")
+]
+ChemistryProposalItem = Annotated[
+    ReactionItemSpec | ChemistryConceptItemSpec | ChemistryUnsupportedItem,
+    Field(discriminator="schema_version"),
+]
+
+
+def reaction_ids(item: ReactionItemSpec) -> list[str]:
     """The declared values of the item's reaction parameter."""
     return next(
         parameter.values
@@ -234,7 +352,7 @@ def _named_slots(item: ChemistryItemSpec) -> list[str]:
 
 
 def require_reactions_fit_item(
-    item: ChemistryItemSpec,
+    item: ReactionItemSpec,
     reactions: list[ReactionSnapshot] | list[ReactionEntry],
 ) -> None:
     """Check the item against the reactions it expands over.
@@ -254,7 +372,16 @@ def require_reactions_fit_item(
                 f"reaction {reaction.id!r} belongs to family "
                 f"{reaction.family!r}, not {item.family!r}"
             )
-        for slot in item_slots(item):
+        if isinstance(item, ChemistryYieldItemSpec) and len(reaction.reactants) != 2:
+            raise ValueError(
+                f"reaction {reaction.id!r} must have exactly two reactants for yield"
+            )
+        slots = (
+            [item.target.product]
+            if isinstance(item, ChemistryYieldItemSpec)
+            else item_slots(item)
+        )
+        for slot in slots:
             if slot_formula(slot, reaction.reactants, reaction.products) is None:
                 raise ValueError(
                     f"slot {slot!r} is out of range for family {item.family!r}"
@@ -270,7 +397,9 @@ def require_reactions_fit_item(
                 )
 
 
-def require_family_fits_item(item: ChemistryItemSpec, family: FamilySnapshot) -> None:
+def require_family_fits_item(
+    item: AuthoredChemistryItem, family: FamilySnapshot
+) -> None:
     """The snapshot's family must be the family the item declares.
 
     Proposals carry no snapshot family, so they resolve the family from the live
@@ -283,7 +412,7 @@ def require_family_fits_item(item: ChemistryItemSpec, family: FamilySnapshot) ->
         )
 
 
-def _catalogue_reactions(item: ChemistryItemSpec) -> list[ReactionEntry]:
+def _catalogue_reactions(item: ReactionItemSpec) -> list[ReactionEntry]:
     """Resolve the proposal's reaction ids in the live catalogue."""
     catalogue = load_catalogue()
     try:
@@ -341,27 +470,58 @@ class CatalogueSnapshot(_Record):
     reactions: list[ReactionSnapshot] = Field(min_length=1, max_length=MAX_REACTIONS)
 
 
+class ConceptCatalogueSnapshot(_Record):
+    catalogue_version: str = Field(min_length=1, max_length=64)
+    catalogue_sha256: str = Field(pattern=_SHARED_HEX_PATTERN)
+    family: FamilySnapshot
+    contexts: list[ConceptContext] = Field(min_length=1, max_length=16)
+
+
+def _require_snapshot(
+    item: AuthoredChemistryItem, snapshot: CatalogueSnapshot | ConceptCatalogueSnapshot
+) -> None:
+    require_family_fits_item(item, snapshot.family)
+    if isinstance(item, ChemistryConceptItemSpec):
+        if (
+            not isinstance(snapshot, ConceptCatalogueSnapshot)
+            or [x.id for x in snapshot.contexts] != item.parameters[0].values
+        ):
+            raise ValueError(
+                "snapshot contexts must match the concept parameter in order"
+            )
+        if any(context.family != item.family for context in snapshot.contexts):
+            raise ValueError("snapshot contexts must belong to the declared topic")
+    elif isinstance(snapshot, CatalogueSnapshot):
+        require_reactions_fit_item(item, snapshot.reactions)
+    else:
+        raise ValueError("reaction item requires a reaction catalogue snapshot")
+
+
 class ChemistryTemplateSpec(_Record):
     """What the chemistry validation tools check."""
 
-    item: ChemistryItemSpec
-    catalogue: CatalogueSnapshot
+    item: AuthoredChemistryItem
+    catalogue: CatalogueSnapshot | ConceptCatalogueSnapshot
 
     @model_validator(mode="after")
     def require_snapshot_fits_item(self) -> ChemistryTemplateSpec:
-        require_family_fits_item(self.item, self.catalogue.family)
-        require_reactions_fit_item(self.item, self.catalogue.reactions)
+        _require_snapshot(self.item, self.catalogue)
         return self
 
 
 class ChemistryTemplateContent(_Record):
     """What the model proposes, checked against the live catalogue."""
 
-    item: ChemistryItemSpec
+    item: ChemistryProposalItem
 
     @model_validator(mode="after")
     def require_catalogue_reactions(self) -> ChemistryTemplateContent:
-        require_reactions_fit_item(self.item, _catalogue_reactions(self.item))
+        if isinstance(self.item, ChemistryUnsupportedItem):
+            return self
+        if isinstance(self.item, ChemistryConceptItemSpec):
+            resolve_contexts(self.item.family, self.item.parameters[0].values)
+        else:
+            require_reactions_fit_item(self.item, _catalogue_reactions(self.item))
         return self
 
 
@@ -372,11 +532,11 @@ class ChemistryTemplateCandidate(_Record):
     depend on the current catalogue.
     """
 
-    item: ChemistryItemSpec
+    item: AuthoredChemistryItem
     template_id: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")
     difficulty: Difficulty
     question_type: Literal["mcq"] = "mcq"
-    catalogue: CatalogueSnapshot
+    catalogue: CatalogueSnapshot | ConceptCatalogueSnapshot
 
     @model_validator(mode="after")
     def require_snapshot_fits_item(self) -> ChemistryTemplateCandidate:
@@ -384,8 +544,7 @@ class ChemistryTemplateCandidate(_Record):
             raise ValueError(
                 f"A chemistry candidate allows up to {MAX_DISTRACTORS} distractors"
             )
-        require_family_fits_item(self.item, self.catalogue.family)
-        require_reactions_fit_item(self.item, self.catalogue.reactions)
+        _require_snapshot(self.item, self.catalogue)
         return self
 
     def template_spec(self) -> ChemistryTemplateSpec:

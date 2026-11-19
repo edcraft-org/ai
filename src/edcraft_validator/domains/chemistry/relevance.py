@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateCandidate,
+    ChemistryYieldItemSpec,
+    ConceptCatalogueSnapshot,
 )
 from edcraft_validator.domains.chemistry.options import format_equation
 
@@ -18,6 +20,22 @@ def template_relevance_text(candidate: ChemistryTemplateCandidate) -> str:
     """Render the reusable task without answers, coefficients or distractors."""
     item = candidate.item
     family = candidate.catalogue.family
+    if isinstance(candidate.catalogue, ConceptCatalogueSnapshot):
+        questions = "\n".join(
+            f"- {context.question}" for context in candidate.catalogue.contexts
+        )
+        return (
+            f"H2 Chemistry multiple-choice template\nTopic: {family.title}\n{questions}"
+        )
+    if isinstance(item, ChemistryYieldItemSpec):
+        skeletons = "; ".join(
+            " + ".join(reaction.reactants) + " → " + " + ".join(reaction.products)
+            for reaction in candidate.catalogue.reactions
+        )
+        return (
+            "Calculate theoretical product amount in mmol from two reactant amounts. "
+            f"Product slot: {item.target.product}. Reactions: {skeletons}"
+        )
     target = (
         "balanced equation"
         if item.target.kind == "balanced_equation"

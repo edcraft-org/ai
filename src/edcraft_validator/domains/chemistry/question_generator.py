@@ -8,11 +8,14 @@ the live catalogue changes.
 
 from __future__ import annotations
 
+from math import prod
+
 from edcraft_validator.domains.chemistry.balance import (
     BalanceError,
     balance_equation,
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    CatalogueSnapshot,
     ChemistryItemSpec,
     ChemistryQuestionInstance,
     ChemistryTemplateCandidate,
@@ -22,6 +25,7 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ValidatedChemistryTemplate,
     reaction_ids,
 )
+from edcraft_validator.domains.chemistry.extensions import evaluate_extension
 from edcraft_validator.domains.chemistry.formula import FormulaError
 from edcraft_validator.domains.chemistry.options import (
     OptionValue,
@@ -44,6 +48,8 @@ def generate_chemistry_question(
 ) -> ChemistryQuestionInstance:
     """Expand one approved template without AI calls, MCP or catalogue reads."""
     template = validated.template
+    if not isinstance(template.item, ChemistryItemSpec):
+        return _generate_extension(validated, seed)
     combinations = _combinations(template.item)
     if not combinations:
         raise ValueError("validated template has an empty parameter domain")
@@ -65,6 +71,42 @@ def generate_chemistry_question(
     raise ValueError("Could not produce a usable question from this template")
 
 
+def _generate_extension(
+    validated: ValidatedChemistryTemplate, seed: int
+) -> ChemistryQuestionInstance:
+    template = validated.template
+    axes = template.item.parameters
+    size = prod(len(axis.values) for axis in axes)
+    start = seeded_index(template.template_id, seed, "parameter-combination", size)
+    spec = template.template_spec()
+    for attempt in range(min(size, 32)):
+        index = (start + attempt) % size
+        inputs: dict[str, str | int] = {}
+        for axis in reversed(axes):
+            index, position = divmod(index, len(axis.values))
+            inputs[axis.name] = axis.values[position]
+        result = evaluate_extension(spec, inputs)
+        if any(verdict != "wrong" for verdict in result.verdicts()):
+            continue
+        choices = [option.display for option in result.options if option is not None]
+        correct_index = seeded_index(
+            template.template_id, seed, "correct-index", len(choices) + 1
+        )
+        choices.insert(correct_index, result.key.display)
+        return ChemistryQuestionInstance(
+            template_id=template.template_id,
+            artifact_id=validated.artifact_id,
+            seed=seed,
+            parameters={axis.name: str(inputs[axis.name]) for axis in axes},
+            reaction_id=result.context_id,
+            question=result.question,
+            choices=choices,
+            correct_index=correct_index,
+            answer=result.key.display,
+        )
+    raise UnusableVariant("Could not produce a usable H2 question from this template")
+
+
 def _combinations(item: ChemistryItemSpec) -> list[tuple[str, str | None]]:
     """Enumerate the declared grid in declaration order."""
     reactions = reaction_ids(item)
@@ -82,6 +124,7 @@ def _combinations(item: ChemistryItemSpec) -> list[tuple[str, str | None]]:
 def _reaction(
     template: ChemistryTemplateCandidate, reaction_id: str
 ) -> ReactionSnapshot:
+    assert isinstance(template.catalogue, CatalogueSnapshot)
     for reaction in template.catalogue.reactions:
         if reaction.id == reaction_id:
             return reaction
@@ -96,6 +139,7 @@ def _build_instance(
     artifact_id: str | None,
 ) -> ChemistryQuestionInstance:
     """Evaluate the approved recipes for one reaction and asked slot."""
+    assert isinstance(template.item, ChemistryItemSpec)
     key = balance_equation(reaction.reactants, reaction.products).coefficients
     key_option = evaluate_recipe(template.item.answer_recipe, reaction, key, asked_slot)
     if key_option.verdict != "key":
