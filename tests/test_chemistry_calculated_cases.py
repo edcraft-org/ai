@@ -1,0 +1,313 @@
+import re
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from edcraft_validator.domains.chemistry.calculation_cases import SuccessiveReduction
+from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
+from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    ChemistryTemplateContent,
+    ChemistryTemplateRequest,
+)
+from edcraft_validator.domains.chemistry.concept_catalogue import (
+    CALCULATION_CATALOGUE_VERSION,
+    load_concepts,
+)
+from edcraft_validator.mcp.chemistry_tools import (
+    ChemistryToolRequest,
+    verify_content,
+    verify_options,
+)
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
+
+WEIGHTED = (
+    "Create four-option H2 electrochemistry practice requiring students to combine "
+    "successive standard reduction potentials through Gibbs energies. Include one "
+    "example with an unknown step potential and a second asking for the overall "
+    "potential."
+)
+SOLUBILITY = (
+    "Write four-option H2 Chemistry practice converting between Ksp and molar "
+    "solubility in pure water. Include one example with equal numbers of the two "
+    "ions and one with twice as many of one ion."
+)
+CELL = "Calculate the standard cell potential from two supplied reduction potentials."
+PRECIPITATION = "Use Ksp and ionic product to predict whether a precipitate forms."
+
+
+def _proposal(family, ids, indices=(1, 2, 3, 4, 5, 6)):
+    return ChemistryTemplateContent.model_validate(
+        {
+            "item": {
+                "schema_version": "chem-concept/0.1",
+                "family": family,
+                "parameters": [{"name": "context", "values": ids}],
+                "target": {"kind": "concept"},
+                "answer_recipe": {"kind": "concept_key"},
+                "distractors": [
+                    {"kind": "concept_alternative", "index": i} for i in indices
+                ],
+            }
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("prompt", "difficulty", "family", "ids"),
+    [
+        (
+            WEIGHTED,
+            "hard",
+            "electrochemistry",
+            [
+                "calc-reduction-hard-step",
+                "calc-reduction-hard-overall",
+            ],
+        ),
+        (
+            SOLUBILITY,
+            "medium",
+            "solubility_equilibria",
+            [
+                "calc-solubility-equal-ksp",
+                "calc-solubility-double-solubility",
+            ],
+        ),
+        (CELL, "easy", "electrochemistry", ["calc-cell-cu-zn", "calc-cell-ag-cu"]),
+        (
+            PRECIPITATION,
+            "medium",
+            "solubility_equilibria",
+            [
+                "calc-precipitate-forms",
+                "calc-precipitate-absent",
+            ],
+        ),
+    ],
+)
+def test_matched_h2_calculations_save_and_replay(prompt, difficulty, family, ids):
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty=difficulty)
+    offer = domain.generation_request(request).messages[-1]["content"]
+    assert all(context_id in offer for context_id in ids)
+    assert "Syllabus skill index" not in offer
+
+    proposal = _proposal(family, ids, (6, 5, 4, 3, 2, 1))
+    candidate = domain.build_candidate(request, proposal)
+    assert len(proposal.item.distractors) == 6
+    assert len(candidate.item.distractors) == 3
+    binding = ChemistryToolRequest(template=candidate.template_spec())
+    artifact = domain.finalize_checked_template(
+        candidate,
+        [verify_content(binding), verify_options(binding)],
+        advisory_checks=frozenset(),
+    )
+    loaded = domain.validated_model.model_validate_json(artifact.model_dump_json())
+    questions = [domain.generate_question(loaded, seed=i) for i in range(20)]
+    assert {q.reaction_id for q in questions} == set(ids)
+    assert all(
+        len(set(q.choices)) == 4 and q.choices.count(q.answer) == 1 for q in questions
+    )
+    if difficulty == "hard":
+        for q in questions:
+            pairs = [choice.split(", ") for choice in q.choices]
+            voltage, cathode = q.answer.split(", ")
+            assert re.match(r"[+−]\d\.\d{2} V", voltage)
+            assert any(v == voltage and c != cathode for v, c in pairs)
+            assert any(v != voltage and c == cathode for v, c in pairs)
+
+
+def test_mechanical_voltage_case_cannot_displace_weighted_reasoning():
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=WEIGHTED, difficulty="hard")
+    with pytest.raises(DistractorPoolError, match="required calculation cases"):
+        domain.build_candidate(
+            request, _proposal("electrochemistry", ["skill-12-i-2-a", "skill-12-i-2-b"])
+        )
+
+
+def test_solubility_subset_cannot_omit_unequal_stoichiometry():
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=SOLUBILITY, difficulty="medium")
+    with pytest.raises(DistractorPoolError, match="required calculation cases"):
+        domain.build_candidate(
+            request, _proposal("solubility_equilibria", ["skill-10-2-b-1-a"])
+        )
+
+
+@pytest.mark.parametrize(
+    ("prompt", "difficulty", "expected", "excluded"),
+    [
+        (
+            "H2 skill 12.i-2. Calculate the missing standard reduction step potential.",
+            "hard",
+            "calc-reduction-hard-step",
+            "calc-reduction-hard-overall",
+        ),
+        (
+            "Compute molar solubility from Ksp for CaF₂ in pure water rather than "
+            "predicting precipitation.",
+            "medium",
+            "calc-solubility-double-solubility",
+            "calc-precipitate-forms",
+        ),
+        (
+            "Calculate Ksp from the molar solubility for calcium sulfate.",
+            "medium",
+            "calc-solubility-equal-ksp",
+            "calc-solubility-equal-solubility",
+        ),
+        (
+            "Find the standard cell voltage for a zinc–copper pair.",
+            "easy",
+            "calc-cell-cu-zn",
+            "calc-cell-ag-cu",
+        ),
+    ],
+)
+def test_explicit_subtask_and_contrasts_limit_eligible_cases(
+    prompt, difficulty, expected, excluded
+):
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty=difficulty)
+    offer = ChemistryDomain().generation_request(request).messages[-1]["content"]
+    assert expected in offer
+    assert excluded not in offer
+
+
+@pytest.mark.parametrize(
+    ("prompt", "difficulty"),
+    [
+        ("Calculate the standard cell voltage for Mg and Cu.", "easy"),
+        ("Calculate non-standard cell voltage via the Nernst equation.", "easy"),
+        ("Find Ksp from molar solubility for calcium hydroxide.", "medium"),
+        ("Find the molar solubility from Ksp with a common ion.", "medium"),
+        (
+            "Draw successive half-reactions and label standard reduction potentials.",
+            "hard",
+        ),
+    ],
+)
+def test_narrow_routing_does_not_substitute_target_cases(prompt, difficulty):
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty=difficulty)
+    offer = domain.generation_request(request).messages[-1]["content"]
+    assert "Required vetted calculation cases" not in offer
+    with pytest.raises(DistractorPoolError, match="do not assess the requested task"):
+        domain.build_candidate(
+            request, _proposal("electrochemistry", ["calc-reduction-hard-overall"])
+        )
+
+
+def test_paired_options_check_rejects_a_set_that_can_ignore_one_result():
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=WEIGHTED, difficulty="hard")
+    ids = ["calc-reduction-hard-step", "calc-reduction-hard-overall"]
+    candidate = domain.build_candidate(request, _proposal("electrochemistry", ids))
+    dumped = candidate.template_spec().model_dump()
+    for slot, index in zip(dumped["item"]["distractors"], [1, 3, 4], strict=True):
+        slot["index"] = index
+    report = verify_options(ChemistryToolRequest(template=dumped))
+    assert report.status == "failed"
+    assert report.findings[0].code == "CHEM_PAIRED_CONTRAST_MISSING"
+
+
+_SUPERSCRIPT_DIGITS = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
+_SCIENTIFIC = r"\d+\.\d+ × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+"
+_POTENTIAL = r"[+−]\d+\.\d{2} V"
+
+
+def _number(text: str) -> Decimal:
+    return Decimal(text.replace(" × 10", "E").translate(_SUPERSCRIPT_DIGITS))
+
+
+def _potential(text: str) -> Fraction:
+    return Fraction(text.removesuffix(" V").replace("−", "-"))
+
+
+def _cases():
+    return [
+        case
+        for case in load_concepts(CALCULATION_CATALOGUE_VERSION)[0].values()
+        if case.id.startswith("calc-")
+    ]
+
+
+def _rounded_interval(text: str) -> tuple[Decimal, Decimal]:
+    value = _number(text)
+    half_last_place = Decimal("0.5").scaleb(value.as_tuple().exponent)
+    return value - half_last_place, value + half_last_place
+
+
+def test_all_calculation_keys_agree_with_independent_chemistry_from_rendered_stems():
+    for case in _cases():
+        if case.topic == "12":
+            potentials = [_potential(e) for e in re.findall(_POTENTIAL, case.question)]
+            shown = _potential(case.answer.split(", ")[0])
+            if case.id.startswith("calc-cell"):
+                assert shown == potentials[0] - potentials[1]
+                continue
+            electrons = [int(x or "1") for x in re.findall(r"(\d*)e⁻", case.question)]
+            # Verify thermodynamic additivity in J/mol from the displayed
+            # half-equations. The constant cancels in a potential calculation.
+            faraday = 96485
+            first_g, second_g = [
+                -n * faraday * e for n, e in zip(electrons, potentials, strict=False)
+            ][:2]
+            target_g = -electrons[2] * faraday * shown
+            if case.id.endswith("-step"):
+                assert first_g + target_g == second_g
+            else:
+                assert first_g + second_g == target_g
+            if "hard" in case.id:
+                own = re.search(r"\b([XY])³⁺", case.question)[1]
+                other = re.search(r"\b([RT])²⁺", case.question)[1]
+                reference = potentials[2]
+                expected = own if shown > reference else other
+                assert case.answer.endswith(f"{expected} couple")
+                # The voltage comparison alone cannot justify a unique choice.
+                consistent = []
+                for choice in (case.answer, *case.alternatives[:3]):
+                    potential, label = choice.split(", ")
+                    cathode = own if _potential(potential) > reference else other
+                    if label == f"{cathode} couple":
+                        consistent.append(choice)
+                assert len(consistent) >= 2
+        else:
+            coefficients = re.search(r"\+ (\d*)(?:SO₄²⁻|F⁻)\(aq\)", case.question)
+            count = int(coefficients[1] or "1")
+            data = [_number(value) for value in re.findall(_SCIENTIFIC, case.question)]
+            display = re.match(_SCIENTIFIC, case.answer)[0]
+            lo, hi = _rounded_interval(display)
+            if case.id.startswith("calc-precipitate"):
+                calcium, anion, ksp = data
+                product = calcium * anion**count
+                assert lo <= product < hi
+                expected = "precipitate forms" if product > ksp else "no precipitation"
+                assert case.answer.endswith(expected)
+            elif case.id.endswith("-solubility"):
+                # Monotonicity checks the inversion without a second root routine.
+                assert (
+                    lo * (count * lo) ** count <= data[0] < hi * (count * hi) ** count
+                )
+            else:
+                solubility = data[0]
+                assert lo <= solubility * (count * solubility) ** count < hi
+
+        assert len({case.answer, *case.alternatives}) == 7
+
+
+@given(given_total=st.integers(10, 20), first=st.integers(70, 89))
+def test_missing_reduction_step_conserves_free_energy_across_values(given_total, first):
+    case = SuccessiveReduction("X", 1, 2, first, given_total, "step").context(
+        "calc-reduction-property"
+    )
+    inferred = _potential(case.answer)
+    # Display precision is one centivolt. Shift by at most half a centivolt
+    # and test that the independently recombined complete reaction brackets E°.
+    half_centivolt = Fraction(1, 200)
+    lower = (Fraction(first, 100) + 2 * (inferred - half_centivolt)) / 3
+    upper = (Fraction(first, 100) + 2 * (inferred + half_centivolt)) / 3
+    assert lower <= Fraction(given_total, 100) <= upper

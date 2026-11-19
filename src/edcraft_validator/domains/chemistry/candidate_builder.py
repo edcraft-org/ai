@@ -6,6 +6,10 @@ choices from the authored pool before the required template checks run.
 
 from __future__ import annotations
 
+from edcraft_validator.domains.chemistry.calculation_requests import (
+    paired_calculation_case,
+    requested_calculation_cases,
+)
 from edcraft_validator.domains.chemistry.catalogue import (
     ReactionEntry,
     catalogue_sha256,
@@ -48,14 +52,35 @@ def build_chemistry_candidate(
 ) -> ChemistryTemplateCandidate:
     """Build the canonical chemistry template from the model proposal."""
     item = proposal.item
+    skill = requested_skill(request.prompt)
+    calculation = requested_calculation_cases(
+        request.prompt, request.difficulty, skill.id if skill else None
+    )
+    context_ids = (
+        item.parameters[0].values if isinstance(item, ChemistryConceptItemSpec) else []
+    )
+    if calculation:
+        if set(context_ids) != set(calculation):
+            raise DistractorPoolError(
+                "Use all required calculation cases for this request: "
+                + ", ".join(calculation)
+                + "."
+            )
+    elif any(case.startswith("calc-") for case in context_ids):
+        raise DistractorPoolError(
+            "These calculation cases do not assess the requested task."
+        )
     if isinstance(item, ChemistryUnsupportedItem):
         raise UnsupportedAuthoringRequest(
             f"Unsupported chemistry request: {item.reason}"
         )
-    skill = requested_skill(request.prompt)
-    if skill is not None and (
-        not isinstance(item, ChemistryConceptItemSpec)
-        or not set(item.parameters[0].values) <= set(skill.contexts)
+    if (
+        skill is not None
+        and not calculation
+        and (
+            not isinstance(item, ChemistryConceptItemSpec)
+            or not set(item.parameters[0].values) <= set(skill.contexts)
+        )
     ):
         raise DistractorPoolError(
             f"Use only the listed contexts for the requested 9476 skill {skill.id}."
@@ -67,6 +92,30 @@ def build_chemistry_candidate(
             f"Expected exactly {expected} candidate recipes for "
             f"{required} distractors. Received {len(item.distractors)}."
         )
+
+    if calculation and isinstance(item, ChemistryConceptItemSpec):
+        options = {recipe.index for recipe in item.distractors}
+        if len(options) != expected:
+            raise DistractorPoolError(
+                "Use distinct calculation candidate indices between 1 and 6."
+            )
+        paired = any(paired_calculation_case(case) for case in calculation)
+        if paired:
+            if required < 2:
+                raise UnsupportedAuthoringRequest(
+                    "These paired calculations require two or three distractors."
+                )
+            if not set(range(1, required + 1)) <= options:
+                raise DistractorPoolError(
+                    "Include the leading indices that distinguish both results."
+                )
+            item = item.model_copy(
+                update={
+                    "distractors": sorted(
+                        item.distractors, key=lambda recipe: recipe.index
+                    )
+                }
+            )
 
     snapshot = _catalogue_snapshot(item)
     selection = run_isolated(

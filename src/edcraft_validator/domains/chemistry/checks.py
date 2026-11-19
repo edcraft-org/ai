@@ -17,6 +17,9 @@ from edcraft_validator.domains.chemistry.balance import (
     BalanceError,
     balance_equation,
 )
+from edcraft_validator.domains.chemistry.calculation_requests import (
+    paired_calculation_case,
+)
 from edcraft_validator.domains.chemistry.catalogue import (
     ReactionEntry,
     catalogue_sha256,
@@ -24,14 +27,14 @@ from edcraft_validator.domains.chemistry.catalogue import (
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     CatalogueSnapshot,
+    ChemistryConceptItemSpec,
     ChemistryItemSpec,
     ChemistryTemplateSpec,
     ConceptCatalogueSnapshot,
     ReactionSnapshot,
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
-    CONCEPT_CATALOGUE_VERSION,
-    SKILL_CATALOGUE_VERSION,
+    CONCEPT_CATALOGUE_VERSIONS,
     concept_snapshot_digest,
     load_concepts,
 )
@@ -160,7 +163,7 @@ def check_content(
     if not isinstance(snapshot, ConceptCatalogueSnapshot):
         return check_balance(spec, settings)
     version = snapshot.catalogue_version
-    recognised = version in {CONCEPT_CATALOGUE_VERSION, SKILL_CATALOGUE_VERSION}
+    recognised = version in CONCEPT_CATALOGUE_VERSIONS
     catalogue = load_concepts(version)[0] if recognised else {}
     run = PropertyCheckRun(settings)
     first = snapshot.contexts[0]
@@ -209,6 +212,23 @@ def _check_extension_options(
     parameters: dict[str, Any] = {
         axis.name: axis.values for axis in spec.item.parameters
     }
+    if (
+        isinstance(spec.item, ChemistryConceptItemSpec)
+        and any(paired_calculation_case(case) for case in parameters["context"])
+        and not {1, 2} <= {recipe.index for recipe in spec.item.distractors}
+    ):
+        run.declared_domain_size = len(parameters["context"])
+        return _report(
+            spec,
+            run,
+            [
+                _finding(
+                    "CHEM_PAIRED_CONTRAST_MISSING",
+                    "Keep both alternatives that differ from the key in one result.",
+                )
+            ],
+            [],
+        )
 
     def check(inputs: dict[str, Any], budget: PropertyCheckRun) -> list[dict[str, Any]]:
         budget.reserve_execution()

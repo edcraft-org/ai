@@ -7,6 +7,25 @@ organic subsections. The content check authenticates the embedded contexts and
 the options check verifies the fixed selected choices. This covers selected
 MCQ outcomes in each topic. [SEAB 2026 H2 Chemistry 9476 syllabus](https://isomer-user-content.by.gov.sg/334/4dd1835f-d26b-4967-a4c5-657c92a60767/9476_y26_sy.pdf)
 
+Vetted calculation contexts in `chem-h2-9476-concepts/0.3` derive their keys
+from the classroom data before the catalogue is used. Explicit skills and
+recognised calculation requests constrain the proposal to the applicable
+cases. A matched request for both unknown-step and overall reduction
+potentials requires both targets. For each hard case, learners apply
+`ΔG° = −nFE°` to the successive reductions, then compare the derived
+potential with another couple to determine the cathode. Two retained wrong
+choices each agree with exactly one part of the key. Easy cell-voltage
+questions supply both electrode roles and ask for the signed difference.
+
+Medium solubility conversion uses pure water, stipulated assumptions and
+balanced dissolution equations for calcium sulfate and calcium fluoride.
+Conversion can require the solubility product or its inverse, depending on the
+request. Precipitation cases instead give the dissolved ion concentrations to
+calculate and compare the ionic product with `Ksp`. Four-option proposals
+submit six vetted distractor indices and retain three. Paired questions also
+support two distractors. Earlier saved snapshots continue to replay from their
+embedded content.
+
 The `chem-yield/0.1` schema calculates theoretical product amount in mmol from
 two independently variable initial reactant amounts. The application recomputes
 the balanced coefficients and derives the extent from the limiting reactant.

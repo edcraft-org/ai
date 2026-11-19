@@ -6,6 +6,10 @@ import json
 import re
 from collections import Counter
 
+from edcraft_validator.domains.chemistry.calculation_requests import (
+    paired_calculation_case,
+    requested_calculation_cases,
+)
 from edcraft_validator.domains.chemistry.catalogue import Catalogue, load_catalogue
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
@@ -17,19 +21,20 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MIN_DISTRACTORS,
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
-    SKILL_CATALOGUE_VERSION,
+    CALCULATION_CATALOGUE_VERSION,
     load_concepts,
     load_skill_catalogue,
     requested_skill,
 )
 from edcraft_validator.domains.chemistry.options import format_equation
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v9"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v10"
 _WORDS = re.compile(r"[a-z]{3,}")
 _NON_SKILL_WORDS = frozenset(
     "and both can case cases chemistry classroom contexts create different examples "
@@ -173,7 +178,30 @@ def build_chemistry_generation_request(
 ) -> StructuredGenerationRequest[PlannedGenerationResponse[ChemistryTemplateContent]]:
     """Return the provider-independent chemistry proposal contract."""
     skill = requested_skill(request.prompt)
-    if skill is None:
+    calculation = requested_calculation_cases(
+        request.prompt, request.difficulty, skill.id if skill else None
+    )
+    if calculation:
+        contexts, _ = load_concepts(CALCULATION_CATALOGUE_VERSION)
+        paired = any(paired_calculation_case(case) for case in calculation)
+        if request.num_distractors > 3 or (paired and request.num_distractors < 2):
+            raise UnsupportedAuthoringRequest(
+                "These calculation cases support "
+                + ("two or three" if paired else "one to three")
+                + " distractors with the required candidate surplus."
+            )
+        fields = {
+            "family": contexts[calculation[0]].family,
+            "parameters": [{"name": "context", "values": list(calculation)}],
+        }
+        indices = list(range(1, request.num_distractors + SURPLUS_RECIPES + 1))
+        offer = (
+            "Required vetted calculation cases. Use all listed contexts.\n"
+            f"Use these fields inside a chem-concept/0.1 item: {json.dumps(fields)}\n"
+            f"Use the distinct concept_alternative indices {indices}.\n"
+            + render_concepts(list(calculation))
+        )
+    elif skill is None:
         catalogue = load_catalogue()
         offer = (
             f"Catalogue version: {catalogue.catalogue_version}\n\n"
@@ -247,7 +275,7 @@ def render_catalogue(catalogue: Catalogue) -> str:
 
 def render_concepts(ids: list[str] | None = None) -> str:
     if ids is not None:
-        concepts, _ = load_concepts(SKILL_CATALOGUE_VERSION)
+        concepts, _ = load_concepts(CALCULATION_CATALOGUE_VERSION)
         return "\n".join(
             f"{context_id} | {concepts[context_id].question}" for context_id in ids
         )
