@@ -9,11 +9,11 @@ from __future__ import annotations
 
 from edcraft_validator.domains.physics import text as physics_text
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES
-from edcraft_validator.domains.physics.h2_statement_data import (
-    H2StatementSpec,
-    catalogue,
+from edcraft_validator.domains.physics.h2_statement_data import H2StatementSpec
+from edcraft_validator.domains.physics.h2_statements import (
+    pinned_statement_family,
+    statement_stem,
 )
-from edcraft_validator.domains.physics.h2_statements import statement_stem
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsTemplateCandidate,
@@ -25,7 +25,7 @@ def template_relevance_text(candidate: PhysicsTemplateCandidate) -> str:
     """Render the reusable task without answers, hints or distractor recipes."""
     template = candidate.item
     if isinstance(template, H2StatementSpec):
-        statement_family = catalogue()[template.skill_id]
+        statement_family = pinned_statement_family(template)
         examples = [
             statement_stem(case, (0, 1, 2, 3), ask_false=False)
             + (

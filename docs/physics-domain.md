@@ -33,6 +33,8 @@ the selected statement group. The usual selection keeps one fixed set of
 specific scenario family and reference used at checking time.
 The approval panel shows each scenario once in its canonical statement order,
 with the correct set and its stimulus.
+When the bank adds a scenario, a checked artefact can still resolve an archived
+family with its exact fingerprint. New proposals select the current family.
 
 The four required Physics tools cover both H2 forms. Numeric item and option
 checks use rational arithmetic and repeat at generation. Statement checks
@@ -48,7 +50,8 @@ The bank covers selected-response tasks across the twenty numbered topics.
 It assesses recognition of correct diagrams, interpretation of apparatus and
 experimental results, and identification of a valid derivation step.
 Freehand drawings, extended derivations and hands-on measurement require
-different assessment formats. Where a skill has one curated scenario, seeds
+different assessment formats. A request the author cannot match ends in
+Needs review with a scope explanation. Where a skill has one curated scenario, seeds
 change the presentation, with the context and observations held fixed. The
 numeric families also vary the values. Difficulty and relevance remain
 advisory. H2 questions use the provisional [H2 Physics difficulty rubric](physics-h2-difficulty-rubric.md).

@@ -1,0 +1,314 @@
+{
+  "20f": [
+    {
+      "skill": "Identify background radiation and correct measured counting rates.",
+      "cases": [
+        {
+          "context": "The same detector took one background-only measurement, then one total measurement at the fixed source position. Assume background and source rates are steady.",
+          "statements": [
+            {
+              "text": "The estimated background is 1.5 counts/s.",
+              "valid": true,
+              "reason": "90 counts over 60 s."
+            },
+            {
+              "text": "The estimated source contribution is 4.5 counts/s.",
+              "valid": true,
+              "reason": "Total rate 120/20=6.0; subtract the background rate."
+            },
+            {
+              "text": "Subtracting 90 directly from 120 and dividing by 20 gives the corrected source rate.",
+              "valid": false,
+              "reason": "The raw counts refer to different durations."
+            },
+            {
+              "text": "Background can never be recorded if the instrument is operating correctly.",
+              "valid": false,
+              "reason": "Environmental radiation contributes real counts."
+            }
+          ],
+          "stimulus": {
+            "kind": "table",
+            "headers": [
+              "Detector exposure",
+              "Duration / s",
+              "Counts"
+            ],
+            "rows": [
+              [
+                "Background only",
+                "60",
+                "90"
+              ],
+              [
+                "Total with source",
+                "20",
+                "120"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "16j": [
+    {
+      "skill": "Solve mixed resistor networks and interpret light/temperature-sensitive potential dividers.",
+      "cases": [
+        {
+          "context": "A 2 Ω resistor feeds node P and 6 Ω and 3 Ω branches in parallel to the reference rail Q. The supply is 12 V. A separate sensor variant replaces only the 3 Ω branch by a light-dependent resistor whose resistance falls as illumination rises.",
+          "statements": [
+            {
+              "text": "The original parallel pair is equivalent to 2 Ω, so total current is 3 A.",
+              "valid": true,
+              "reason": "The pair's reciprocal resistance is 1/2 Ω⁻¹ and total resistance is 4 Ω."
+            },
+            {
+              "text": "The original potential difference P to Q has magnitude 6 V.",
+              "valid": true,
+              "reason": "The equal series resistances each receive half of the supply."
+            },
+            {
+              "text": "Increasing illumination in the sensor variant reduces the magnitude of the output between P and Q.",
+              "valid": true,
+              "reason": "The lower branch equivalent decreases and takes a smaller fraction of the supply voltage."
+            },
+            {
+              "text": "Replacing the 3 Ω branch with an open circuit cuts off all source current.",
+              "valid": false,
+              "reason": "A complete path remains through 2 Ω and 6 Ω."
+            }
+          ],
+          "stimulus": {
+            "kind": "diagram",
+            "nodes": [
+              [
+                "A",
+                0.0,
+                3.0
+              ],
+              [
+                "P",
+                3.0,
+                3.0
+              ],
+              [
+                "B",
+                6.0,
+                3.0
+              ],
+              [
+                "C",
+                3.0,
+                0.0
+              ],
+              [
+                "D",
+                6.0,
+                0.0
+              ],
+              [
+                "Q",
+                0.0,
+                0.0
+              ]
+            ],
+            "edges": [
+              [
+                "A",
+                "P",
+                "2 Ω",
+                false
+              ],
+              [
+                "P",
+                "B",
+                "",
+                false
+              ],
+              [
+                "P",
+                "C",
+                "6 Ω",
+                false
+              ],
+              [
+                "B",
+                "D",
+                "3 Ω",
+                false
+              ],
+              [
+                "C",
+                "D",
+                "",
+                false
+              ],
+              [
+                "Q",
+                "C",
+                "",
+                false
+              ],
+              [
+                "A",
+                "Q",
+                "12 V",
+                false
+              ]
+            ],
+            "components": {
+              "0": "resistor",
+              "2": "resistor",
+              "3": "resistor",
+              "6": "battery"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "16a": [
+    {
+      "skill": "Recognise and choose electrical component symbols.",
+      "cases": [
+        {
+          "context": "Identify the circuit symbols labelled A–F in the diagram. The symbols are shown separately, rather than connected in a circuit.",
+          "statements": [
+            {
+              "text": "A and D are respectively a resistor and an ammeter.",
+              "valid": true,
+              "reason": "A is a rectangle; D is a circle containing A."
+            },
+            {
+              "text": "B is a cell, C a capacitor, and F a variable resistor.",
+              "valid": true,
+              "reason": "B has unequal bars, C has equal bars, and F adds an arrow to the resistor."
+            },
+            {
+              "text": "E is a closed switch.",
+              "valid": false,
+              "reason": "Its moving contact visibly stops short of the fixed contact."
+            },
+            {
+              "text": "In position B the shorter bar marks the positive terminal.",
+              "valid": false,
+              "reason": "A cell's longer line marks its positive side."
+            }
+          ],
+          "stimulus": {
+            "kind": "diagram",
+            "nodes": [
+              [
+                "P",
+                0.0,
+                2.0
+              ],
+              [
+                "Q",
+                3.0,
+                2.0
+              ],
+              [
+                "R",
+                4.0,
+                2.0
+              ],
+              [
+                "S",
+                7.0,
+                2.0
+              ],
+              [
+                "T",
+                8.0,
+                2.0
+              ],
+              [
+                "U",
+                11.0,
+                2.0
+              ],
+              [
+                "V",
+                0.0,
+                0.0
+              ],
+              [
+                "W",
+                3.0,
+                0.0
+              ],
+              [
+                "X",
+                4.0,
+                0.0
+              ],
+              [
+                "Y",
+                7.0,
+                0.0
+              ],
+              [
+                "Z",
+                8.0,
+                0.0
+              ],
+              [
+                "J",
+                11.0,
+                0.0
+              ]
+            ],
+            "edges": [
+              [
+                "P",
+                "Q",
+                "A",
+                false
+              ],
+              [
+                "R",
+                "S",
+                "B",
+                false
+              ],
+              [
+                "T",
+                "U",
+                "C",
+                false
+              ],
+              [
+                "V",
+                "W",
+                "D",
+                false
+              ],
+              [
+                "X",
+                "Y",
+                "E",
+                false
+              ],
+              [
+                "Z",
+                "J",
+                "F",
+                false
+              ]
+            ],
+            "components": {
+              "0": "resistor",
+              "1": "cell",
+              "2": "capacitor",
+              "3": "ammeter",
+              "4": "switch_open",
+              "5": "variable_resistor"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

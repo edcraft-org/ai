@@ -195,6 +195,21 @@ def catalogue() -> dict[str, ChoiceFamily]:
     )
 
 
+@lru_cache(maxsize=1)
+def historical_statement_families() -> dict[tuple[str, str], ChoiceFamily]:
+    path = files("edcraft_validator.domains.physics").joinpath(
+        "h2_statement_family_history.json"
+    )
+    versions = TypeAdapter(dict[str, list[ChoiceFamily]]).validate_json(
+        path.read_text(encoding="utf8")
+    )
+    return {
+        (skill_id, family.fingerprint): family
+        for skill_id, families in versions.items()
+        for family in families
+    }
+
+
 def requested_skill(prompt: str) -> str | None:
     match = _OUTCOME.search(prompt)
     return f"{match[1]}{(match[2] or match[3]).lower()}" if match else None

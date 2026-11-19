@@ -43,10 +43,10 @@ from edcraft_validator.domains.physics.h2_catalog import FAMILIES
 from edcraft_validator.domains.physics.h2_statement_data import (
     H2StatementProposal,
     H2StatementSpec,
-    catalogue,
 )
 from edcraft_validator.domains.physics.h2_statements import (
     build_statement_candidate,
+    pinned_statement_family,
     statement_case_previews,
 )
 from edcraft_validator.domains.physics.physics_schemas import (
@@ -129,7 +129,7 @@ class PhysicsDomain:
         spec = artifact.template.item
         if isinstance(spec, H2StatementSpec):
             view.case_previews = statement_case_previews(spec)
-            statement_family = catalogue()[spec.skill_id]
+            statement_family = pinned_statement_family(spec)
             item = view.candidate["item"]
             item.update(
                 topic=f"H2 Physics 9478 · Outcome {spec.skill_id}",

@@ -43,6 +43,33 @@ def test_numeric_token_in_legacy_prompt_is_not_a_syllabus_outcome():
     assert requested_skill("Write an H2 Physics question on outcome 3(c).") == "3c"
 
 
+def test_saved_statement_skill_projects_only_its_original_pinned_scenario():
+    spec = H2StatementSpec.model_validate(
+        {
+            "schema_version": "physics-h2-statements/1.0",
+            "skill_id": "16a",
+            "family_sha256": (
+                "05b8e4ccf78b831c88ad2d3b98dfc06a9ee5cb2c56c60444fc644ebc721d31f4"
+            ),
+            "body": {"distractors": [1, 2, 4], "key": 0},
+        }
+    )
+    assert len(catalogue()["16a"].cases) == 2
+    previews = h2_statements.statement_case_previews(spec)
+    assert [(row.case_id, row.answer) for row in previews] == [
+        ("16a-1", "A and B only")
+    ]
+    assert "labelled A–F" in previews[0].question
+    question = roll_question(
+        spec, template_id="physics.test", artifact_id=None, seed=31
+    )
+    assert "labelled A–F" in question.question
+
+    altered = spec.model_copy(update={"skill_id": "16j"})
+    with pytest.raises(ValueError, match="no longer matches"):
+        h2_statements.statement_case_previews(altered)
+
+
 @pytest.fixture
 def circuit_spec():
     return H2StatementSpec.model_validate(

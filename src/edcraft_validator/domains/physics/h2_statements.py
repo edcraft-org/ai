@@ -16,6 +16,7 @@ from edcraft_validator.domains.physics.h2_statement_data import (
     H2StatementSpec,
     StatementCase,
     catalogue,
+    historical_statement_families,
     requested_skill,
 )
 from edcraft_validator.domains.physics.physics_schemas import (
@@ -65,13 +66,18 @@ def labelled_mask(mask: int) -> str:
     ) + " only"
 
 
-def _family(spec: H2StatementSpec) -> ChoiceFamily:
+def pinned_statement_family(spec: H2StatementSpec) -> ChoiceFamily:
     family = catalogue().get(spec.skill_id)
+    if family is not None and spec.family_sha256 == family.fingerprint:
+        return family
+    historical = historical_statement_families().get(
+        (spec.skill_id, spec.family_sha256)
+    )
+    if historical is not None and historical.fingerprint == spec.family_sha256:
+        return historical
     if family is None:
         raise ValueError(f"Unsupported 9478 skill {spec.skill_id}")
-    if spec.family_sha256 != family.fingerprint:
-        raise ValueError("The checked statement case no longer matches its fingerprint")
-    return family
+    raise ValueError("The checked statement case no longer matches its fingerprint")
 
 
 def _options(
@@ -132,7 +138,7 @@ def build_statement_candidate(
 
 
 def _checked_body(spec: H2StatementSpec) -> ChoiceFamily:
-    family = _family(spec)
+    family = pinned_statement_family(spec)
     _validate_answer_and_masks(spec)
     return family
 
@@ -165,7 +171,7 @@ def verify_statement(
     calls = 0
     timed_out = False
     try:
-        family = _family(spec)
+        family = pinned_statement_family(spec)
         if tool == PHYSICS_ITEM_TOOL and spec.body.key != 0:
             raise ValueError("The answer must use the verified statement truth pattern")
         if tool == PHYSICS_OPTIONS_TOOL:
