@@ -107,3 +107,14 @@ def test_student_submission_boundary_and_conjugate():
         z = complex(item.stem.split(" = ")[1].split(".")[0].replace("i", "j"))
         assert complex(item.answer.replace("i", "j")) == z.conjugate()
         assert len({item.answer, *item.distractors}) == 7
+
+
+def test_traversal_example_requires_the_same_integers_in_the_same_order():
+    from edcraft_validator.domains.h2.checks import matches_example
+    from edcraft_validator.domains.h2.families import Item
+
+    item = Item("Traverse the tree.", "(4, 2, 3)", ())
+    assert matches_example("4, 2, 3", item, "exact_text", integer_traversal=True)
+    assert not matches_example("4, 2, 3", item, "exact_text")
+    for wrong in ("4, 3, 2", "4, 2, -3", "4, 2", "4, 2, 3, junk"):
+        assert not matches_example(wrong, item, "exact_text", integer_traversal=True)

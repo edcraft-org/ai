@@ -1,5 +1,6 @@
 """Check H2 worked answers and select fixed options across sampled inputs."""
 
+import re
 from time import monotonic
 
 from fastmcp import FastMCP
@@ -42,14 +43,49 @@ def option_row(
     ] * (count - len(options))
 
 
+def matches_example(
+    actual: str,
+    example: Item,
+    answer_type: AnswerType,
+    *,
+    integer_traversal: bool = False,
+) -> bool:
+    if identity(actual, answer_type) == identity(example.answer, answer_type):
+        return True
+    # An author can copy an integer traversal with or without its list wrapper.
+    # The student still sees the exact approved choice. Preserve order and signs.
+    if not integer_traversal:
+        return False
+    expected = example.answer.strip()
+    if not (
+        (expected.startswith("(") and expected.endswith(")"))
+        or (expected.startswith("[") and expected.endswith("]"))
+    ):
+        return False
+    sequence = r"[+-]?\d+(?:\s*,\s*[+-]?\d+)+"
+    given = actual.strip()
+    if (given.startswith("(") and given.endswith(")")) or (
+        given.startswith("[") and given.endswith("]")
+    ):
+        given = given[1:-1].strip()
+    target = expected[1:-1].strip()
+    if not re.fullmatch(sequence, target) or not re.fullmatch(sequence, given):
+        return False
+    return tuple(map(int, given.split(","))) == tuple(map(int, target.split(",")))
+
+
 def verify(candidate: Candidate) -> ToolEvidence:
     start = monotonic()
     try:
         family = family_for(candidate.subject, candidate.family)
         cases = eligible_cases(family, candidate.allowed_cases)
         example = family.render(cases[0])
-        if identity(candidate.example_answer, family.answer_type) != identity(
-            example.answer, family.answer_type
+        if not matches_example(
+            candidate.example_answer,
+            example,
+            family.answer_type,
+            integer_traversal=candidate.subject == "code"
+            and family.number in {"1.3.preorder", "1.3.inorder", "1.3.postorder"},
         ):
             raise ValueError(
                 f"The example answer does not match family {family.number}. "
