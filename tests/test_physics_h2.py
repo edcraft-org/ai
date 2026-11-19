@@ -143,9 +143,9 @@ def test_compact_pool_count_still_equals_n_plus_three():
 def test_compact_authoring_runs_all_checks_and_completes_a_revision():
     domain = PhysicsDomain()
     request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
-    assert (
-        domain.generation_request(request).prompt_version == H2_COMPACT_PROMPT_VERSION
-    )
+    generation = domain.generation_request(request)
+    assert generation.prompt_version == H2_COMPACT_PROMPT_VERSION
+    assert generation.reasoning_effort == "low"
 
     class Author:
         provider, model = "scripted", "compact-h2"

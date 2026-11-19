@@ -73,6 +73,7 @@ def build_compact_h2_generation_request(
         prompt_version=H2_COMPACT_PROMPT_VERSION,
         schema_name="template_proposal_and_check_plan",
         check_argument_models=(),
+        reasoning_effort="low",
         revise_from_authored_pool=True,
     )
 
