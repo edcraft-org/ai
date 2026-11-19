@@ -1,6 +1,6 @@
 """Computing families that distinguish an algorithm's rule from a concrete trace."""
 
-from itertools import pairwise
+from itertools import pairwise, permutations
 from typing import NamedTuple
 
 from edcraft_validator.domains.h2.families import Family, Item, question
@@ -317,6 +317,94 @@ def circular_queue_trace(case: int) -> Item:
     )
 
 
+class QueueBuffer(NamedTuple):
+    array: tuple[int, ...]
+    front: int
+    size: int
+
+    def peek(self) -> int:
+        assert self.size > 0
+        return self.array[self.front]
+
+    def dequeue(self) -> "QueueBuffer":
+        assert self.size > 0
+        return self._replace(
+            front=(self.front + 1) % len(self.array), size=self.size - 1
+        )
+
+    def enqueue(self, value: int) -> "QueueBuffer":
+        assert self.size < len(self.array)
+        array = list(self.array)
+        array[(self.front + self.size) % len(array)] = value
+        return self._replace(array=tuple(array), size=self.size + 1)
+
+
+def conditional_queue_trace(case: int) -> Item:
+    capacity = 5 + case % 4
+    front = capacity - 4
+    pivot = 28 + case // 16
+    first = pivot + 13 if case & 4 else pivot - 14
+    before_wrap = (pivot - 5, pivot + 6)
+    if case & 8:
+        before_wrap = before_wrap[::-1]
+    array = [pivot + 20 + i for i in range(capacity)]
+    array[front] = first
+    a, b = pivot + 10, pivot - 9
+
+    start = QueueBuffer(tuple(array), front, 1)
+    ready = start.dequeue().enqueue(before_wrap[0]).enqueue(before_wrap[1])
+    take_extra = ready.peek() < start.peek()
+    before_writes = ready.dequeue() if take_extra else ready
+    other_path = ready if take_extra else ready.dequeue()
+    order = (a, b) if before_writes.peek() < pivot else (b, a)
+    correct = before_writes.enqueue(order[0]).enqueue(order[1]).dequeue()
+
+    def label(state: QueueBuffer) -> str:
+        return (
+            f"front = {state.front}, size = {state.size}, array = {list(state.array)}"
+        )
+
+    def relabel_writes(state: QueueBuffer, values: tuple[int, ...]) -> str:
+        penultimate, last, zero = values
+        array = (zero, *state.array[1:-2], penultimate, last)
+        return label(state._replace(array=array))
+
+    # Dequeue leaves storage alone. Both paths therefore write the same
+    # positions, and the answer can test the metadata and array separately.
+    other = other_path.enqueue(order[0]).enqueue(order[1]).dequeue()
+    written = (before_wrap[1], *order)
+    reversed_order = (before_wrap[1], *order[::-1])
+    alternatives = [
+        relabel_writes(correct, reversed_order),
+        label(other),
+        relabel_writes(other, reversed_order),
+    ]
+    for values in permutations(written):
+        if values[0] != before_wrap[1]:
+            alternatives.extend(
+                (relabel_writes(other, values), relabel_writes(correct, values))
+            )
+    return question(
+        f"A circular queue starts with this array in index order: {array}\n"
+        f"The initial front index is {front} and size is {start.size}.\n"
+        "Indices start at 0 and size counts occupied slots. "
+        "Peek() reads the front item without removing it. "
+        "Dequeue() returns that item, advances front with wraparound, and reduces "
+        "size without clearing the array cell. Enqueue() writes to index "
+        "(front + size) MOD the array length, then increases size.\n"
+        "x = Dequeue()\n"
+        f"Enqueue({before_wrap[0]}), Enqueue({before_wrap[1]})\n"
+        "IF Peek() < x THEN Dequeue()\n"
+        f"IF Peek() < {pivot} THEN Enqueue({a}), Enqueue({b})\n"
+        f"ELSE Enqueue({b}), Enqueue({a})\n"
+        "Dequeue()\n"
+        "What is the resulting queue state "
+        "(front, size and stored array in index order)?",
+        label(correct),
+        alternatives,
+    )
+
+
 FAMILIES = (
     Family(
         "1.2.merge-trace",
@@ -354,6 +442,15 @@ FAMILIES = (
         merge_tie_rule,
     ),
     Family(
+        "1.3.circular-queue-conditional",
+        "Data structures",
+        "Trace a circular queue that wraps around, then removes an item. "
+        "Determine the resulting queue state after data-dependent operations "
+        "(front, size and the stored array)",
+        conditional_queue_trace,
+        (QueueBuffer,),
+    ),
+    Family(
         "1.3.circular-queue-trace",
         "Data structures",
         "Trace circular queue contents, full-state rejection and subsequent FIFO "
@@ -376,6 +473,11 @@ REQUIRED_CONTRASTS = {
     "1.2.merge-output": (
         (0, "Writes the larger of the first compared keys before the smaller one"),
         (1, "Omits the last write when appending the remaining run"),
+    ),
+    "1.3.circular-queue-conditional": (
+        (0, "Reverses the order of the two enqueues with the right front and size"),
+        (1, "Takes the wrong optional dequeue branch with the right stored array"),
+        (2, "Takes the wrong dequeue branch and uses its enqueue order"),
     ),
     "1.3.circular-queue-trace": (
         (0, "Overwrites the oldest record when a full queue must reject an enqueue"),

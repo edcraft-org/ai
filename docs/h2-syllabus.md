@@ -18,3 +18,11 @@ For example, Mathematics 3.3 gives a line and plane and asks for their intersect
 A teacher request may narrow a curated family to at least two listed case numbers. The checker verifies the worked answer for the first selected case and samples the selected inputs. The stored family digest binds the case numbers to an immutable bank revision. Older artifacts omit this field and replay the entire original family. Parameterised families keep their existing sampled input strategy.
 
 Family fingerprints use the same compact syntax-tree representation across supported Python versions. Replay also recognizes the historical Python 3.12 representation when it hashes to the same current family source.
+
+Computing family `1.3.circular-queue-conditional` asks for the final front
+index, size and stored array. An optional dequeue changes the value read by a
+later condition, which determines the order of two writes across the array
+boundary. The four standard choices pair both candidate arrays with both
+candidate front and size values. The check requires three distractors to
+retain those combinations. A request for only the next item needs a
+different family.

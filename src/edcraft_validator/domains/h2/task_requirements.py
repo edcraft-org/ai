@@ -91,6 +91,7 @@ FAMILY_TASKS = {
         "stable_ties",
         "record_identities",
     },
+    "1.3.circular-queue-conditional": {"wraparound", "queue_state", "later_operation"},
     "1.3.circular-queue-trace": {"wraparound", "queue_state", "later_operation"},
 }
 CASE_TASKS = {
@@ -139,6 +140,65 @@ TERM_CUES = {
 
 # Extra conditions change the teacher's task and need affirmative evidence.
 EXTRA_CONDITIONS = {"recording_error", "two_groups"}
+
+
+QUEUE_OUTPUTS = {
+    "1.3": "front",
+    "1.3.circular-queue": "mixed",
+    "1.3.circular-queue-trace": "mixed",
+    "1.3.circular-queue-conditional": "state",
+}
+_NEXT_QUEUE_ITEM = (
+    r"(?:which|what) (?:item|value) (?:(?:will|would|should) be |is |gets )?"
+    r"(?:removed|dequeued) next"
+)
+_QUEUE_STATE = r"(?:the )?(?:final |resulting )?queue state"
+_QUEUE_OUTPUT_LIMITS = {
+    "front": r"front(?: index| pointer)?",
+    "state": r"queue state",
+    "single": (
+        r"next (?:item|value)(?: to be (?:removed|dequeued))?"
+        r"|next (?:removed|dequeued) (?:item|value)"
+        r"|(?:logical |FIFO |queue )?contents(?: in FIFO order)?"
+        r"|FIFO order|(?:stored |backing )?array|size|count|nextWrite|write index"
+    ),
+}
+
+
+def accepts_queue_output(family: str, prompt: str) -> bool:
+    output = QUEUE_OUTPUTS.get(family)
+    if output is None:
+        return True
+    if re.search(
+        r"\b(?:without (?:(?:asking|reporting|giving|showing) )?|"
+        r"(?:do not|don't) (?:ask|report|give|show) )(?:for )?(?:the )?"
+        r"(?:queue )?(?:front(?: index| pointer)?|indices|pointers)\b",
+        prompt,
+        re.I,
+    ):
+        return False
+    for clause in teacher_clauses(prompt):
+        if clause_mentions(rf"\b{_NEXT_QUEUE_ITEM}\b", clause):
+            # A state-only item fulfils the state alternative in either order.
+            return output == "state" and bool(
+                re.search(
+                    rf"\bqueue state or {_NEXT_QUEUE_ITEM}\b"
+                    rf"|\b{_NEXT_QUEUE_ITEM} or (?:for )?{_QUEUE_STATE}\b",
+                    clause,
+                    re.I,
+                )
+            )
+    for needed, wording in _QUEUE_OUTPUT_LIMITS.items():
+        target = rf"(?:the )?(?:final |resulting )?(?:{wording})"
+        if re.search(
+            rf"\b(?:only|just) (?:(?:ask|require)(?: students? to)? )?"
+            rf"(?:(?:report|give|show|identify|determine) )?(?:for )?{target}\b"
+            rf"|\b{target} (?:only|alone|and nothing else)\b",
+            prompt,
+            re.I,
+        ):
+            return output == needed
+    return True
 
 
 def supported_requirements(offered: tuple[str, ...] | list[str]) -> list[str]:

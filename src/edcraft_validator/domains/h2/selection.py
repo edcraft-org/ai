@@ -10,7 +10,10 @@ from pydantic import Field, create_model
 
 from edcraft_validator.domains.h2.catalogue import CATALOGUES
 from edcraft_validator.domains.h2.schemas import Proposal
-from edcraft_validator.domains.h2.task_requirements import AuthoredProposal
+from edcraft_validator.domains.h2.task_requirements import (
+    AuthoredProposal,
+    accepts_queue_output,
+)
 
 _REFERENCE = re.compile(
     r"^\s*(?:Singapore\s+)?H2\s+(?:(skill|topic)\s+)?"
@@ -34,6 +37,12 @@ def _terms(text: str) -> set[str]:
 
 def offered_families(subject: str, prompt: str) -> tuple[str, ...]:
     families = CATALOGUES[subject]
+    if subject == "code":
+        families = {
+            key: family
+            for key, family in families.items()
+            if accepts_queue_output(key, prompt)
+        }
     ref = _REFERENCE.match(prompt)
     if ref:
         number = ref[2].lower()
