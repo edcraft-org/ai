@@ -132,8 +132,9 @@ def test_biology_authoring_and_question_generation_round_trip(
         if first_failure == "wrong_claim":
             assert len(result.attempts[0].candidate["item"]["distractors"]) == 3
             revision = json.loads(author_messages[1])
-            assert revision["checked_candidate"]["item"]["distractors"] == (
-                result.attempts[0].candidate["item"]["distractors"]
+            assert (
+                revision["checked_candidate"]["item"]["distractors"]
+                == (result.attempts[0].candidate["item"]["distractors"])
             )
             original = revision["latest_candidate"]["item"]["distractors"]
             assert original == proposal.model_dump(mode="json")["item"]["distractors"]
