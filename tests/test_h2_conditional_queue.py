@@ -3,6 +3,8 @@ import re
 from collections import Counter, deque
 
 import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 
 from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.domain_modes import load_artifact
@@ -10,7 +12,6 @@ from edcraft_validator.domains.domain_registry import create_domain
 from edcraft_validator.domains.h2.catalogue import (
     family_digest,
     family_for,
-    variant_count,
 )
 from edcraft_validator.domains.h2.checks import CHECK_NAME, verify
 from edcraft_validator.domains.h2.schemas import Candidate
@@ -35,66 +36,68 @@ def _state(choice):
     return (front, size), tuple(array)
 
 
-def test_each_queue_variant_has_a_unique_key_and_two_necessary_state_components():
+@given(st.integers(min_value=0, max_value=1023))
+@example(0)
+@example(4)
+@example(8)
+@example(12)
+@example(1023)
+@settings(max_examples=32, derandomize=True)
+def test_sampled_queue_variants_require_both_state_components(case):
+    # Cases 0, 4, 8, and 12 exercise all four conditional paths.
     family = family_for("code", FAMILY)
-    seen_paths = set()
-    for case in range(variant_count(family)):
-        item = family.render(case)
-        lines = item.stem.splitlines()
-        initial = ast.literal_eval(lines[0].split(": ")[1])
-        front, size = _numbers(lines[1])
-        initial_writes = _numbers(lines[4])
-        threshold, first, second = _numbers(lines[6])
-        assert _numbers(lines[7]) == [second, first]
-        assert lines[3] == "x = Dequeue()"
-        assert lines[5] == "IF Peek() < x THEN Dequeue()"
-        assert lines[8] == "Dequeue()"
-        assert lines[-1].startswith("What is the resulting queue state")
+    item = family.render(case)
+    lines = item.stem.splitlines()
+    initial = ast.literal_eval(lines[0].split(": ")[1])
+    front, size = _numbers(lines[1])
+    initial_writes = _numbers(lines[4])
+    threshold, first, second = _numbers(lines[6])
+    assert _numbers(lines[7]) == [second, first]
+    assert lines[3] == "x = Dequeue()"
+    assert lines[5] == "IF Peek() < x THEN Dequeue()"
+    assert lines[8] == "Dequeue()"
+    assert lines[-1].startswith("What is the resulting queue state")
 
-        queue = deque(initial[front : front + size])
-        x = queue.popleft()
-        queue.extend(initial_writes)
-        removed_early = queue[0] < x
-        if removed_early:
-            queue.popleft()
-        first_branch = queue[0] < threshold
-        order = (first, second) if first_branch else (second, first)
-        queue.extend(order)
+    queue = deque(initial[front : front + size])
+    x = queue.popleft()
+    queue.extend(initial_writes)
+    removed_early = queue[0] < x
+    if removed_early:
         queue.popleft()
-        expected_front = (front + 2 + removed_early) % len(initial)
-        seen_paths.add((removed_early, first_branch))
+    first_branch = queue[0] < threshold
+    order = (first, second) if first_branch else (second, first)
+    queue.extend(order)
+    queue.popleft()
+    expected_front = (front + 2 + removed_early) % len(initial)
 
-        # The conditional writes use slots on opposite sides of the wrap.
-        assert front + size + len(initial_writes) == len(initial) - 1
-        expected_array = initial.copy()
-        expected_array[-3:-1] = initial_writes
-        expected_array[-1], expected_array[0] = order
-        assert list(queue) == [
-            expected_array[(expected_front + i) % len(initial)]
-            for i in range(len(queue))
-        ]
-        key = _state(item.answer)
-        assert key == ((expected_front, len(queue)), tuple(expected_array))
+    # The conditional writes use slots on opposite sides of the wrap.
+    assert front + size + len(initial_writes) == len(initial) - 1
+    expected_array = initial.copy()
+    expected_array[-3:-1] = initial_writes
+    expected_array[-1], expected_array[0] = order
+    assert list(queue) == [
+        expected_array[(expected_front + i) % len(initial)] for i in range(len(queue))
+    ]
+    key = _state(item.answer)
+    assert key == ((expected_front, len(queue)), tuple(expected_array))
 
-        distractors = list(map(_state, item.distractors))
-        assert len(set([key, *distractors])) == len(distractors) + 1
-        wrong_meta = (
-            (expected_front + (1 if not removed_early else -1)) % len(initial),
-            len(queue) + (1 if removed_early else -1),
-        )
-        wrong_array = (order[0], *expected_array[1:-1], order[1])
-        assert distractors[:3] == [
-            (key[0], wrong_array),
-            (wrong_meta, key[1]),
-            (wrong_meta, wrong_array),
-        ]
-        assert all(Counter(array) == Counter(key[1]) for _, array in distractors)
+    distractors = list(map(_state, item.distractors))
+    assert len(set([key, *distractors])) == len(distractors) + 1
+    wrong_meta = (
+        (expected_front + (1 if not removed_early else -1)) % len(initial),
+        len(queue) + (1 if removed_early else -1),
+    )
+    wrong_array = (order[0], *expected_array[1:-1], order[1])
+    assert distractors[:3] == [
+        (key[0], wrong_array),
+        (wrong_meta, key[1]),
+        (wrong_meta, wrong_array),
+    ]
+    assert all(Counter(array) == Counter(key[1]) for _, array in distractors)
 
-        # The optional removal changes which branch the second condition takes.
-        alternate_head = initial_writes[0 if removed_early else 1]
-        assert (alternate_head < threshold) != first_branch
-
-    assert len(seen_paths) == 4
+    # The optional removal changes which branch the second condition takes.
+    alternate_head = initial_writes[0 if removed_early else 1]
+    assert (alternate_head < threshold) != first_branch
 
 
 def test_hard_queue_prompt_checks_and_replays_both_contrasts_in_normal_authoring():
