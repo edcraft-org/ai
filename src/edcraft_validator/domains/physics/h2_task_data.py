@@ -28,6 +28,8 @@ TaskId = Literal[
     "motion_graph_either",
     "potential_graph_signed_zero",
     "potential_graph_gradient",
+    "si_prefix_conversion",
+    "turntable_angle_and_arc",
 ]
 
 
@@ -472,6 +474,108 @@ def _potential_cases(
     return joint, gradient
 
 
+SI_PREFIX_POWERS = {
+    "p": -12,
+    "n": -9,
+    "μ": -6,
+    "m": -3,
+    "c": -2,
+    "d": -1,
+    "k": 3,
+    "M": 6,
+    "G": 9,
+    "T": 12,
+}
+
+
+def _si_prefix_case(quantity: str, value: str, prefix: str, unit: str) -> TaskCase:
+    power = SI_PREFIX_POWERS[prefix]
+
+    def label(exponent: int) -> str:
+        scale = f"e{exponent}" if exponent else ""
+        return f"{value}{scale} {unit}"
+
+    answer = label(power)
+    nearby = sorted(SI_PREFIX_POWERS.items(), key=lambda item: abs(power - item[1]))
+    alternatives = [
+        (label(0), "Drops the prefix without scaling the measured value."),
+        (label(-power), "Reverses the sign of the prefix exponent."),
+        *[
+            (label(exponent), f"Uses the scale for the prefix {other}.")
+            for other, exponent in nearby
+            if other != prefix
+        ],
+    ]
+    return TaskCase(
+        question=(
+            f"A measured {quantity} is {value} {prefix}{unit}. "
+            f"What is the equivalent value in {unit}?"
+        ),
+        answer=answer,
+        distractors=_choices(answer, alternatives),
+        worked_solution=(
+            f"The prefix {prefix} means × 10^{power}, so the reading is {answer}."
+        ),
+        parameters={"value": value, "prefixed_unit": prefix + unit, "unit": unit},
+    )
+
+
+def _turntable_case(radius: str, revolutions: str) -> TaskCase:
+    angle = 2 * Fraction(revolutions)
+    arc = Fraction(radius) * angle
+
+    def radians(coefficient: Fraction | int) -> str:
+        return f"{_decimal(coefficient)}π rad"
+
+    def metres(coefficient: Fraction | int) -> str:
+        return f"{_decimal(coefficient)}π m"
+
+    angle_label, arc_label = radians(angle), metres(arc)
+    return TaskCase(
+        question=(
+            f"A turntable of radius {radius} m rotates through {revolutions} "
+            "revolution. "
+            "What are its angular displacement in radians and the arc length travelled "
+            "by a point on its rim, respectively?"
+        ),
+        answer=f"{angle_label}, {arc_label}",
+        distractors=_joint_choices(
+            angle_label,
+            arc_label,
+            [
+                TaskChoice(
+                    label=radians(angle / 2), reason="Uses π rad per revolution."
+                ),
+                TaskChoice(label=radians(2), reason="Uses the angle of a full turn."),
+                TaskChoice(
+                    label=radians(2 - angle), reason="Uses the remaining turn angle."
+                ),
+            ],
+            [
+                TaskChoice(
+                    label=metres(2 * arc),
+                    reason="Multiplies by diameter instead of radius.",
+                ),
+                TaskChoice(
+                    label=metres(arc / 2),
+                    reason="Halves the radius before multiplying.",
+                ),
+                TaskChoice(
+                    label=metres(2 * Fraction(radius)),
+                    reason="Uses the full rim circumference.",
+                ),
+            ],
+            separator=", ",
+        ),
+        worked_solution=(
+            f"One revolution is 2π rad, so θ = {revolutions} × 2π rad = {angle_label}. "
+            f"The rim arc length is s = rθ = {radius} × {_decimal(angle)}π m "
+            f"= {arc_label}."
+        ),
+        parameters={"radius_m": radius, "revolutions": revolutions},
+    )
+
+
 _MOTION_GRAPHS = tuple(
     _motion_cases(points)
     for points in (
@@ -564,6 +668,42 @@ FAMILIES: dict[TaskId, TaskFamily] = {
         operations=("apply the negative sign to the local potential gradient",),
         cases=tuple(gradient for _, gradient in _POTENTIAL_GRAPHS),
     ),
+    "si_prefix_conversion": TaskFamily(
+        outcome="1b",
+        description="Convert a measured quantity to its equivalent unprefixed SI value",
+        operations=("apply the prefix's power of ten to the given measurement",),
+        cases=tuple(
+            _si_prefix_case(*values)
+            for values in (
+                ("voltage", "2.5", "p", "V"),
+                ("time interval", "3.6", "n", "s"),
+                ("current", "4.2", "μ", "A"),
+                ("force", "6.8", "m", "N"),
+                ("length", "7.2", "c", "m"),
+                ("length", "2.4", "d", "m"),
+                ("frequency", "5.3", "k", "Hz"),
+                ("frequency", "6.4", "M", "Hz"),
+                ("frequency", "8.7", "G", "Hz"),
+                ("frequency", "9.1", "T", "Hz"),
+            )
+        ),
+    ),
+    "turntable_angle_and_arc": TaskFamily(
+        outcome="7a",
+        description="Calculate a turntable angle in radians and its rim arc length",
+        operations=("multiply the fraction of a revolution by 2π", "apply s = rθ"),
+        cases=tuple(
+            _turntable_case(*values)
+            for values in (
+                ("0.40", "0.25"),
+                ("0.60", "0.125"),
+                ("0.80", "0.375"),
+                ("0.25", "0.3"),
+                ("0.45", "0.8"),
+                ("0.35", "0.4"),
+            )
+        ),
+    ),
 }
 
 
@@ -606,6 +746,89 @@ def references_external_stimulus(prompt: str) -> bool:
     )
 
 
+def numerical_task_intent(prompt: str) -> TaskId | None:
+    words = _normalise(prompt)
+    conversion = re.search(r"\b(?:convert\w*|equivalent|express\w*|rewrit\w*)\b", words)
+    target_si_unit = re.search(
+        r"\b(?:to|in) (?:the )?(?:(?:standard|unprefixed) )?si (?:base )?units?\b",
+        words,
+    )
+    prefixed_measurement = (
+        re.search(r"\bsi\b", words)
+        and re.search(r"\b(?:un)?prefix(?:ed|es)?\b", words)
+        and re.search(r"\b(?:values?|measure(?:d|ment)|quantit(?:y|ies))\b", words)
+    )
+    if (target_si_unit and conversion) or (
+        prefixed_measurement and (conversion or target_si_unit)
+    ):
+        return "si_prefix_conversion"
+    if (
+        re.search(r"\bturn[- ]?table\b", words)
+        and re.search(r"\b(?:angle|angular displacement|rad(?:ians?)?)\b", words)
+        and re.search(r"\barc[- ]length\b", words)
+    ):
+        return "turntable_angle_and_arc"
+    return None
+
+
+_NUMERICAL_TASK_COMMON = frozenset(
+    "2026 9478 a an and are as ask asking at author based build by calculate "
+    "calculating choice choose class classroom convert converting corresponding "
+    "create determine draft easy equivalent exercise find for from give given gives "
+    "giving h2 i in is it its learner learners make mcq multiple need of on "
+    "physics practise practice "
+    "present question quiz recognise recognize set short show singapore student "
+    "students test that the them they this through to up use uses using want warm "
+    "warmup what where which with write your".split()
+)
+_NUMERICAL_TASK_WORDS = {
+    "si_prefix_conversion": frozenset(
+        "conversion correct express measurement measured numerical numeric prefix "
+        "prefixed prefixes quantity reading rewrite si standard unit units "
+        "unprefixed value".split()
+    ),
+    "turntable_angle_and_arc": frozenset(
+        "angle angular arc displacement fraction fractional laboratory length moves "
+        "ordered pair part point rad radian radians radius respectively revolution "
+        "revolutions rim rotate rotates rotating rotation table travel traveled "
+        "travelled travels turn turntable turns".split()
+    ),
+}
+
+
+def _matches_numerical_task_scope(
+    words: str, task_id: TaskId, outcome: str | None
+) -> bool:
+    expected = FAMILIES[task_id].outcome
+    if outcome is not None:
+        if outcome != expected:
+            return False
+        number, letter = expected
+        words = re.sub(
+            rf"\b(?:outcome|skill|9478|h2 physics)\s*[:#]?\s*{number}"
+            rf"(?:\(\s*{letter}\s*\)|{letter}\b)",
+            "",
+            words,
+            count=1,
+        )
+    if task_id == "si_prefix_conversion":
+        words = re.sub(
+            r"\bone (?=(?:measured quantity|quantity|measurement)\b)", "", words
+        )
+        if re.search(r"\b(?:to|into) (?:the )?prefixed units?\b", words):
+            return False
+    if task_id == "turntable_angle_and_arc" and not re.search(
+        r"\b(?:revolutions?|fractional turn|part of a turn)\b", words
+    ):
+        return False
+    # Match only the free choice of inputs that these renderers support. An
+    # extra quantity, fixed datum, format or context must not be discarded.
+    if re.search(r"[^a-z0-9\s.,:;?!'-]", words):
+        return False
+    vocabulary = _NUMERICAL_TASK_COMMON | _NUMERICAL_TASK_WORDS[task_id]
+    return set(re.findall(r"[a-z0-9]+", words)) <= vocabulary
+
+
 def match_task(prompt: str) -> TaskId | None:
     """Match the requested student action before trusting a topic suggestion."""
     words = _normalise(prompt)
@@ -621,6 +844,13 @@ def match_task(prompt: str) -> TaskId | None:
         )
     ):
         return None
+
+    if numerical := numerical_task_intent(prompt):
+        return (
+            numerical
+            if _matches_numerical_task_scope(words, numerical, outcome)
+            else None
+        )
 
     if (
         outcome in (None, "6c", "6d")

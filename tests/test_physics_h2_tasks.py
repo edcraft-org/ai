@@ -1,5 +1,6 @@
 """Independent checks of the task-specific H2 Physics renderers."""
 
+import re
 from fractions import Fraction
 from itertools import pairwise
 
@@ -35,6 +36,14 @@ _FIELD = (
 _MOTION = (
     "Write a 2026 H2 Physics 9478 outcome 3(c) question that asks students to use "
     "a displayed velocity-time graph to infer both displacement and acceleration."
+)
+_SI_CONVERSION = (
+    "I need an H2 Physics warm-up giving a measured quantity in prefixed units "
+    "and asking for the equivalent SI value."
+)
+_TURNTABLE = (
+    "Write a Singapore H2 Physics MCQ that uses a turntable to convert part of a "
+    "revolution to radians and recognise the corresponding rim arc length."
 )
 
 
@@ -80,6 +89,159 @@ def _questions(prompt, difficulty, *, num_distractors=3):
 
 def _pair(text):
     return tuple(Fraction(component.split()[0]) for component in text.split(", "))
+
+
+@pytest.mark.parametrize("count", [1, 3, 10])
+def test_si_warm_up_converts_the_displayed_measurement_exactly(count):
+    artifact, questions = _questions(_SI_CONVERSION, "easy", num_distractors=count)
+    assert artifact.template.item.family_id == "si_prefix_conversion"
+    assert artifact.validation.examples_checked == 10
+    prefixes = dict(
+        zip("pnμmcdkMGT", (-12, -9, -6, -3, -2, -1, 3, 6, 9, 12), strict=True)
+    )
+    for question in questions:
+        match = re.search(r"([\d.]+) ([pnμmcdkMGT])([A-Za-z]+)\b", question.question)
+        assert match is not None
+        value, prefix, unit = match.groups()
+        expected = Fraction(value) * Fraction(10) ** prefixes[prefix]
+        labels = [label.split() for label in question.choices]
+        assert all(suffix == unit for _, suffix in labels)
+        assert Fraction(question.answer.split()[0]) == expected
+        assert sum(Fraction(number) == expected for number, _ in labels) == 1
+
+
+@pytest.mark.parametrize("count", [2, 3, 10])
+def test_turntable_requires_both_the_angle_and_the_rim_arc(count):
+    artifact, questions = _questions(_TURNTABLE, "easy", num_distractors=count)
+    assert artifact.template.item.family_id == "turntable_angle_and_arc"
+    assert artifact.validation.examples_checked == 6
+    fidelity = next(
+        check
+        for check in artifact.validation.evidence
+        if check.check == "physics_verify_text_fidelity"
+    )
+    assert fidelity.details["verified_numeric_values"] is True
+    for question in questions:
+        radius, revolutions = map(
+            Fraction, re.findall(r"\d+(?:\.\d+)?", question.question)
+        )
+        expected_angle = 2 * revolutions
+        expected_arc = expected_angle * radius
+        pairs = []
+        for label in question.choices:
+            angle, arc = label.split(", ")
+            assert angle.endswith("π rad") and arc.endswith("π m")
+            pairs.append(
+                (
+                    Fraction(angle.removesuffix("π rad")),
+                    Fraction(arc.removesuffix("π m")),
+                )
+            )
+        assert pairs[question.correct_index] == (expected_angle, expected_arc)
+        assert pairs.count((expected_angle, expected_arc)) == 1
+        assert any(a == expected_angle and s != expected_arc for a, s in pairs)
+        assert any(a != expected_angle and s == expected_arc for a, s in pairs)
+
+
+def test_turntable_needs_two_foils_to_require_both_coordinates():
+    _, result = _author(_TURNTABLE, "easy", num_distractors=1)
+    assert result.status == "needs_review"
+    assert "at least two distractors" in result.reason
+
+
+@pytest.mark.parametrize(
+    ("prompt", "family_id"),
+    [
+        (
+            "Set a 9478 outcome 1(b) MCQ where students convert a prefixed measurement "
+            "to the corresponding unprefixed SI unit.",
+            "si_prefix_conversion",
+        ),
+        (
+            "Create an H2 Physics question on a laboratory turntable. Give its radius "
+            "and a fraction of a revolution. Ask students to calculate the angular "
+            "displacement in radians and the arc length travelled by a point on the rim"
+            ".",
+            "turntable_angle_and_arc",
+        ),
+    ],
+)
+def test_numeric_tasks_match_operation_paraphrases(prompt, family_id):
+    artifact, _ = _questions(prompt, "easy")
+    assert artifact.template.item.family_id == family_id
+
+
+@pytest.mark.parametrize(
+    ("prompt", "skill_id"),
+    [
+        (_SI_CONVERSION + " Use 4.7 µF as the reading.", "1b"),
+        (_SI_CONVERSION + " The context must be a medical imaging scan.", "1b"),
+        (_SI_CONVERSION + " Ask them to find its percentage uncertainty too.", "1b"),
+        (_SI_CONVERSION + " Make the measured quantity a time interval.", "1b"),
+        ("Write an H2 Physics MCQ converting 8.4 MHz to the unprefixed SI unit.", "1b"),
+        (_SI_CONVERSION.replace("equivalent SI value", "value in SI base units"), "1b"),
+        ("Write an H2 Physics MCQ converting an SI value to prefixed units.", "1b"),
+        (_TURNTABLE + " Set the radius to one metre.", "7a"),
+        (_TURNTABLE + " Use a vinyl record on the turntable.", "7a"),
+        (_TURNTABLE + " Also ask how far a point moves in a straight line.", "7a"),
+        (_TURNTABLE + " Use a diagram of the turntable.", "7a"),
+        (_TURNTABLE.replace("and recognise", "without giving"), "7a"),
+        (_TURNTABLE.replace("and recognise", "or recognise"), "7a"),
+    ],
+)
+def test_numeric_authoring_does_not_substitute_unrequested_givens(prompt, skill_id):
+    request = PhysicsTemplateRequest(prompt=prompt, difficulty="easy")
+    proposal = H2StatementProposal(
+        skill_id=skill_id, key=0, distractors=[1, 2, 4, 8, 3, 5]
+    )
+    with pytest.raises(UnsupportedAuthoringRequest):
+        PhysicsDomain().build_candidate(request, proposal)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "family_id", "mutation", "finding"),
+    [
+        (
+            _SI_CONVERSION,
+            "si_prefix_conversion",
+            {"answer": "2.5e-13 V"},
+            "keyed SI value",
+        ),
+        (
+            _SI_CONVERSION,
+            "si_prefix_conversion",
+            {
+                "question": (
+                    "A measured voltage is 3.5 pV. What is the equivalent value in V?"
+                )
+            },
+            "keyed SI value",
+        ),
+        (
+            _TURNTABLE,
+            "turntable_angle_and_arc",
+            {"answer": "0.5π rad, 0.1π m"},
+            "keyed pair",
+        ),
+    ],
+)
+def test_numeric_checks_fail_when_the_key_disagrees_with_the_stem(
+    monkeypatch, prompt, family_id, mutation, finding
+):
+    family = TASK_FAMILIES[family_id]
+    first, *others = family.cases
+    cases = (first.model_copy(update=mutation), *others)
+    monkeypatch.setitem(
+        TASK_FAMILIES, family_id, family.model_copy(update={"cases": cases})
+    )
+    _, result = _author(prompt, "easy")
+    assert result.artifact is None
+    assert any(
+        finding in row.message
+        for execution in result.attempts[0].executions
+        if execution.evidence is not None
+        for row in execution.evidence.findings
+    )
 
 
 @pytest.mark.parametrize("count", [3, 4, 10])

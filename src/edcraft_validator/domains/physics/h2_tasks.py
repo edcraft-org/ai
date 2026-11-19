@@ -6,6 +6,7 @@ import re
 from fractions import Fraction
 from itertools import pairwise
 
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewCasePreview,
     build_template_id,
@@ -14,6 +15,7 @@ from edcraft_validator.domains.domain_support import (
 from edcraft_validator.domains.physics.h2_statement_data import TraceGraph
 from edcraft_validator.domains.physics.h2_task_data import (
     FAMILIES,
+    SI_PREFIX_POWERS,
     H2TaskSpec,
     TaskCase,
     TaskFamily,
@@ -41,6 +43,10 @@ from edcraft_validator.validation.validation_contracts import ValidationFailure
 def build_task_candidate(
     request: PhysicsTemplateRequest, task_id: TaskId
 ) -> PhysicsTemplateCandidate:
+    if task_id == "turntable_angle_and_arc" and request.num_distractors < 2:
+        raise UnsupportedAuthoringRequest(
+            "The turntable task needs at least two distractors to test both quantities."
+        )
     family = FAMILIES[task_id]
     spec = H2TaskSpec.model_validate(
         {
@@ -104,7 +110,7 @@ _POSITION_RANGE = re.compile(r"(-?\d+) < x/m < (-?\d+)")
 def _quantity_value(label: str, unit: str) -> Fraction:
     number, _, actual_unit = label.partition(" ")
     if actual_unit != unit:
-        raise ValueError(f"Expected a graph answer in {unit}")
+        raise ValueError(f"Expected a Physics answer in {unit}")
     return Fraction(number)
 
 
@@ -202,15 +208,85 @@ def _check_graph_options(spec: H2TaskSpec, case: TaskCase, choices: list[str]) -
             raise ValueError("The graph choices must test both requested quantities")
 
 
+_PREFIX_READING = re.compile(
+    r" is (\d+(?:\.\d+)?) (\S+)\. What is the equivalent value in ([A-Za-z]+)\?$"
+)
+_TURNTABLE_GIVENS = re.compile(
+    r"^A turntable of radius (\d+(?:\.\d+)?) m rotates through "
+    r"(\d+(?:\.\d+)?) revolution\. "
+    r"What are its angular displacement in radians and the arc length travelled "
+    r"by a point on its rim, respectively\?$"
+)
+
+
+def _check_prefix_options(case: TaskCase, choices: list[str]) -> None:
+    reading = _PREFIX_READING.search(case.question)
+    if reading is None:
+        raise ValueError("Give a prefixed reading and ask for the equivalent SI value")
+    number, prefixed_unit, unit = reading.groups()
+    if unit not in {"A", "Hz", "N", "V", "m", "s"}:
+        raise ValueError("Ask for one of the registered unprefixed SI units")
+    prefix = prefixed_unit.removesuffix(unit)
+    if prefix == prefixed_unit or prefix not in SI_PREFIX_POWERS:
+        raise ValueError("The displayed reading must use a prefix on the answer unit")
+    expected = Fraction(number) * Fraction(10) ** SI_PREFIX_POWERS[prefix]
+    options = [_quantity_value(choice, unit) for choice in choices]
+    if options[0] != expected or len(set(options)) != len(choices):
+        raise ValueError("The keyed SI value must be exact and the options must differ")
+
+
+def _pi_coefficient(label: str, unit: str) -> Fraction:
+    match = re.fullmatch(rf"(\d+(?:\.\d+)?)π {unit}", label)
+    if match is None:
+        raise ValueError(f"Expected an exact multiple of π in {unit}")
+    return Fraction(match[1])
+
+
+def _check_turntable_options(case: TaskCase, choices: list[str]) -> None:
+    givens = _TURNTABLE_GIVENS.fullmatch(case.question)
+    if givens is None:
+        raise ValueError("Give a turntable radius and fraction of a turn in the stem")
+    radius, turns = map(Fraction, givens.groups())
+    if radius <= 0 or not 0 < turns < 1:
+        raise ValueError("Use a positive radius and a rotation of less than one turn")
+    options = []
+    for choice in choices:
+        angle_label, _, arc_label = choice.partition(", ")
+        options.append(
+            (_pi_coefficient(angle_label, "rad"), _pi_coefficient(arc_label, "m"))
+        )
+
+    angle = 2 * turns
+    arc = 2 * radius * turns
+    if options[0] != (angle, arc) or len(set(options)) != len(choices):
+        raise ValueError(
+            "Only the keyed pair may give the correct angle and arc length"
+        )
+    if not (
+        any(a == angle and s != arc for a, s in options[1:])
+        and any(a != angle and s == arc for a, s in options[1:])
+    ):
+        raise ValueError("The choices must test both the angle and the rim arc length")
+
+
+_NUMERIC_TASK_CHECKS = {
+    "si_prefix_conversion": _check_prefix_options,
+    "turntable_angle_and_arc": _check_turntable_options,
+}
+
+
 def verify_task(spec: H2TaskSpec, tool: str, *, timeout_seconds: float) -> ToolEvidence:
     run = PropertyCheckRun(PropertyCheckSettings(timeout_seconds=timeout_seconds))
     findings = []
     graph_task = spec.family_id.startswith(("motion_graph_", "potential_graph_"))
+    numeric_check = _NUMERIC_TASK_CHECKS.get(spec.family_id)
     details: dict[str, object] = {}
     if tool == PHYSICS_FIDELITY_TOOL:
         details["fidelity_method"] = "pinned_native_renderer"
         if graph_task:
             details["verified_graph_values"] = False
+        if numeric_check:
+            details["verified_numeric_values"] = False
     try:
         family = pinned_task_family(spec)
 
@@ -229,6 +305,8 @@ def verify_task(spec: H2TaskSpec, tool: str, *, timeout_seconds: float) -> ToolE
                 PHYSICS_FIDELITY_TOOL,
             ):
                 _check_graph_options(spec, case, choices)
+            if numeric_check:
+                numeric_check(case, choices)
             if not case.question.endswith("?") or not case.worked_solution:
                 raise ValueError(
                     "The Physics task requires a question and worked solution"
@@ -244,6 +322,8 @@ def verify_task(spec: H2TaskSpec, tool: str, *, timeout_seconds: float) -> ToolE
         )
         if graph_task and tool == PHYSICS_FIDELITY_TOOL:
             details["verified_graph_values"] = True
+        if numeric_check and tool == PHYSICS_FIDELITY_TOOL:
+            details["verified_numeric_values"] = True
         if tool == PHYSICS_OPTIONS_TOOL:
             details["contrast_choices"] = [
                 [case.distractors[index].reason for index in spec.body.distractors]

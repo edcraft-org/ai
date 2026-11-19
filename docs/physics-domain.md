@@ -39,7 +39,17 @@ options.
 When the bank adds a scenario, a checked artefact can still resolve an archived
 family with its exact fingerprint. New proposals select the current family.
 
-The four required Physics tools cover both H2 forms. Numeric item and option
+Specific numerical requests can use a pinned `physics-h2-task/1.0` family. An
+SI prefix warm-up supplies one reading and asks for its value in the
+corresponding unprefixed SI unit (outcome 1(b)). A turntable question supplies a
+radius and fraction of a turn and asks for the angle in radians and rim arc
+length (outcome 7(a)). It needs at least two distractors so each coordinate alone
+matches more than one option. Both families generate their own givens and check
+every rendered case exactly. Requests with additional givens or constraints that
+these families cannot satisfy go to review. The matcher recognizes a limited
+instruction vocabulary, so unfamiliar phrasing may also go to review.
+
+The four required Physics tools cover all H2 forms. Numeric item and option
 checks use rational arithmetic and repeat at generation. Statement checks
 validate the recorded family, displayed choice uniqueness and fidelity to the
 reviewed text across a deterministic sample of up to 12 scenario, order and

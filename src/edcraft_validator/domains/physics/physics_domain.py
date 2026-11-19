@@ -54,6 +54,7 @@ from edcraft_validator.domains.physics.h2_task_data import (
     H2TaskProposal,
     H2TaskSpec,
     match_task,
+    numerical_task_intent,
     references_external_stimulus,
     requests_fixed_graph_data,
 )
@@ -222,6 +223,11 @@ class PhysicsDomain:
         task_id = match_task(typed_request.prompt)
         if task_id is not None:
             return build_task_candidate(typed_request, task_id)
+        if numerical_task_intent(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "Available SI prefix and turntable tasks generate their own givens "
+                "and assess only the requested numerical conversion."
+            )
         if isinstance(proposal, H2TaskProposal):
             raise UnsupportedAuthoringRequest(
                 "The registered Physics task does not match the requested operation."
@@ -302,7 +308,11 @@ class PhysicsDomain:
                 fields = {
                     PHYSICS_ITEM_TOOL: ("operations", "worked_solutions"),
                     PHYSICS_OPTIONS_TOOL: ("contrast_choices",),
-                    PHYSICS_FIDELITY_TOOL: ("fidelity_method", "verified_graph_values"),
+                    PHYSICS_FIDELITY_TOOL: (
+                        "fidelity_method",
+                        "verified_graph_values",
+                        "verified_numeric_values",
+                    ),
                 }.get(item.tool, ())
                 task_details = {
                     key: item.details[key] for key in fields if key in item.details
