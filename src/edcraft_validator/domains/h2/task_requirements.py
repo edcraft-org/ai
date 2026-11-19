@@ -155,12 +155,13 @@ def supported_requirements(offered: tuple[str, ...] | list[str]) -> list[str]:
 
 
 def clause_mentions(cue: str, wording: str) -> bool:
-    # Punctuation bounds this local negation check.
-    # “Without bias” describes the statistical estimator positively.
-    text = re.sub(r"\bwithout bias\b", "unbiased", wording, flags=re.I)
+    # Punctuation bounds this local negation check so independent alternatives
+    # can still provide evidence. A bias-free estimator is a positive requirement.
+    text = re.sub(r"\b(?:without|no)\s+bias\b", "unbiased", wording, flags=re.I)
     negated = re.compile(
-        r"\b(?:not(?! (?:only|just))|never|without|avoid|exclude|"
-        r"instead of|rather than|don['’]t)\b[^,;:.!?]*$",
+        r"\b(?:not(?!\s+(?:only|just)\b)|no|never|without|avoid|exclude|"
+        r"except|unless|cannot|can['’]t|instead of|rather than|don['’]t)"
+        r"\b[^,;:.!?]*$",
         re.I,
     )
     return any(

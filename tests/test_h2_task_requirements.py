@@ -1,8 +1,10 @@
 import pytest
 
 from edcraft_validator.domains.h2.task_requirements import (
+    RequirementSelection,
     TaskRequirement,
     compatible_cases,
+    resolve_requirements,
     supported_requirements,
 )
 from edcraft_validator.validation.distractor_pool import (
@@ -43,10 +45,6 @@ def test_required_misconception_must_survive_property_testing():
 
 
 def test_teacher_citations_are_resolved_by_the_application():
-    from edcraft_validator.domains.h2.task_requirements import (
-        RequirementSelection,
-        resolve_requirements,
-    )
     from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
     prompt = "Show a sample. Calculate the variance."
@@ -162,13 +160,55 @@ def test_a_negated_clue_is_not_evidence_for_the_opposite_task():
         "Do not use 6.4.variance-corrected-totals.",
         [],
     )
-    assert compatible_cases(
-        "6.4.variance-totals",
-        None,
-        "Estimate variance without bias.",
-        [
-            TaskRequirement(
-                value="unbiased_variance", wording="Estimate variance without bias."
-            )
-        ],
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "No raw observations should appear.",
+        "Use any suitable input except raw observations.",
+        "Unless raw observations are available, use summary totals.",
+        "Students cannot use raw observations.",
+    ],
+)
+def test_teacher_exclusions_do_not_support_an_authored_requirement(clause):
+    prompt = f"Make an H2 Mathematics question. {clause}"
+    required = resolve_requirements(
+        prompt, [RequirementSelection(value="raw_observations", clause=1)]
     )
+    with pytest.raises(ValueError, match="cited wording"):
+        compatible_cases("6.4.variance-raw-observations", None, prompt, required)
+
+
+@pytest.mark.parametrize(
+    ("family", "term", "clause"),
+    [
+        (
+            "6.4.variance-totals",
+            "unbiased_variance",
+            "The estimator should have no bias.",
+        ),
+        ("6.4.variance-totals", "unbiased_variance", "Estimate variance without bias."),
+        (
+            "6.4.variance-raw-observations",
+            "raw_observations",
+            "Not only raw observations but also the sample size should be shown.",
+        ),
+        (
+            "6.4.variance-raw-observations",
+            "raw_observations",
+            "Use either summary totals or, if preferred, raw observations.",
+        ),
+        (
+            "6.4.variance-raw-observations",
+            "raw_observations",
+            "No summary totals, use raw observations.",
+        ),
+    ],
+)
+def test_affirmative_evidence_survives_local_exclusions(family, term, clause):
+    prompt = f"Make an H2 Mathematics question. {clause}"
+    required = resolve_requirements(
+        prompt, [RequirementSelection(value=term, clause=1)]
+    )
+    assert compatible_cases(family, None, prompt, required)
