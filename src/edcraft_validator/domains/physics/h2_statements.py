@@ -282,22 +282,22 @@ def statement_case_previews(spec: H2StatementSpec) -> list[ReviewCasePreview]:
     family = _checked_body(spec)
     order = _ORDERS[0]
     outcome = f"{spec.skill_id[:-1]}({spec.skill_id[-1]})"
-    return [
-        ReviewCasePreview(
-            case_id=f"{spec.skill_id}-{number}",
-            outcome=outcome,
-            question=statement_stem(case, order, ask_false=False),
-            answer=labelled_mask(
-                key_mask(
-                    [statement.valid for statement in case.statements],
-                    order,
-                    ask_false=False,
-                )
-            ),
-            stimulus=case.stimulus.model_dump(mode="json") if case.stimulus else None,
+    previews = []
+    for number, case in enumerate(family.cases, start=1):
+        key, distractors = _options(case, spec.body.distractors, order, ask_false=False)
+        previews.append(
+            ReviewCasePreview(
+                case_id=f"{spec.skill_id}-{number}",
+                outcome=outcome,
+                question=statement_stem(case, order, ask_false=False),
+                answer=key.display,
+                choices=[key.display, *(choice.display for choice in distractors)],
+                stimulus=case.stimulus.model_dump(mode="json")
+                if case.stimulus
+                else None,
+            )
         )
-        for number, case in enumerate(family.cases, start=1)
-    ]
+    return previews
 
 
 def roll_question(
@@ -309,11 +309,9 @@ def roll_question(
     ]
     order = _ORDERS[seeded_index(template_id, seed, "statement-order", len(_ORDERS))]
     ask_false = bool(seeded_index(template_id, seed, "statement-polarity", 2))
-    correct = key_mask(
-        [row.valid for row in case.statements], order, ask_false=ask_false
-    )
-    choices = [labelled_mask(correct ^ mask) for mask in spec.body.distractors]
-    answer = labelled_mask(correct)
+    key, distractors = _options(case, spec.body.distractors, order, ask_false=ask_false)
+    choices = [choice.display for choice in distractors]
+    answer = key.display
     index = seeded_index(template_id, seed, "correct-index", len(choices) + 1)
     choices.insert(index, answer)
     return PhysicsQuestionInstance(

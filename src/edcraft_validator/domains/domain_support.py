@@ -54,6 +54,7 @@ class ReviewCasePreview(BaseModel):
     outcome: str | None = None
     question: str
     answer: str
+    choices: list[str] | None = None
     stimulus: dict[str, JsonValue] | None = None
 
 

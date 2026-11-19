@@ -32,7 +32,9 @@ the selected statement group. The usual selection keeps one fixed set of
 `n` distinct changes. The stored fingerprint binds the artefact to the
 specific scenario family and reference used at checking time.
 The approval panel shows each scenario once in its canonical statement order,
-with the correct set and its stimulus.
+with its stimulus and the example choices calculated from the retained masks.
+Seeds can change the statement order, the positive or negative wording, and the
+displayed options.
 When the bank adds a scenario, a checked artefact can still resolve an archived
 family with its exact fingerprint. New proposals select the current family.
 

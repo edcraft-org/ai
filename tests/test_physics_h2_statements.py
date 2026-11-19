@@ -70,6 +70,27 @@ def test_saved_statement_skill_projects_only_its_original_pinned_scenario():
         h2_statements.statement_case_previews(altered)
 
 
+def test_review_choices_use_each_case_truth_pattern_and_the_retained_masks():
+    spec = H2StatementSpec.model_validate(
+        {
+            "schema_version": "physics-h2-statements/1.0",
+            "skill_id": "3c",
+            "family_sha256": catalogue()["3c"].fingerprint,
+            "body": {"distractors": [1, 2, 4], "key": 0},
+        }
+    )
+    velocity, position = h2_statements.statement_case_previews(spec)
+    assert velocity.answer == "A, B and C only"
+    assert velocity.choices == [
+        "A, B and C only",
+        "B and C only",
+        "A and C only",
+        "A and B only",
+    ]
+    assert position.answer == "A and B only"
+    assert position.choices == ["A and B only", "B only", "A only", "A, B and C only"]
+
+
 @pytest.fixture
 def circuit_spec():
     return H2StatementSpec.model_validate(
