@@ -26,6 +26,7 @@ from edcraft_validator.domains.physics.h2_statement_data import (
     H2StatementSpec,
     Stimulus,
 )
+from edcraft_validator.domains.physics.h2_task_data import H2TaskSpec
 from edcraft_validator.domains.physics.physics_types import (
     MAX_DECIMALS,
     MAX_DISTRACTORS,
@@ -578,7 +579,7 @@ class H2ProposalSpec(H2TemplateSpec):
     body: H2ProposalBody
 
 
-PhysicsItem = PhysicsTemplateSpec | H2TemplateSpec | H2StatementSpec
+PhysicsItem = PhysicsTemplateSpec | H2TemplateSpec | H2StatementSpec | H2TaskSpec
 
 
 class UnsupportedPhysicsSpec(BaseModel):
@@ -641,7 +642,7 @@ class PhysicsQuestionInstance(BaseModel):
     correct_index: int = Field(ge=0)
     answer: str = Field(min_length=1)
     topic: str
-    target: Target | Literal["h2_quantity", "h2_statement_set"]
+    target: Target | Literal["h2_quantity", "h2_statement_set", "h2_task"]
     unit: Unit | H2Unit | Literal[""]
     assumptions: list[str]
     stimulus: Stimulus | None = None

@@ -19,6 +19,8 @@ from edcraft_validator.application.difficulty_rubrics import (
 from edcraft_validator.domains.physics.h2 import generate_h2_question
 from edcraft_validator.domains.physics.h2_statement_data import H2StatementSpec
 from edcraft_validator.domains.physics.h2_statements import roll_question
+from edcraft_validator.domains.physics.h2_task_data import H2TaskSpec
+from edcraft_validator.domains.physics.h2_tasks import generate_task_question
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsTemplateCandidate,
@@ -148,7 +150,11 @@ def template_rubric_reference(text: str) -> str:
 def blinded_physics_template_payload(candidate: PhysicsTemplateCandidate) -> str:
     """Remove identity fields and the topic label before judging difficulty."""
     spec = candidate.item
-    if isinstance(spec, H2StatementSpec):
+    if isinstance(spec, H2TaskSpec):
+        example = generate_task_question(
+            spec, template_id=candidate.template_id, artifact_id=None, seed=31
+        )
+    elif isinstance(spec, H2StatementSpec):
         example = roll_question(
             spec, template_id=candidate.template_id, artifact_id=None, seed=31
         )

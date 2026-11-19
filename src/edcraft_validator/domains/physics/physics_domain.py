@@ -15,6 +15,7 @@ from edcraft_validator.application.difficulty_rubrics import (
     register_difficulty_rubric,
 )
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewTemplateView,
     build_review_view,
@@ -48,6 +49,16 @@ from edcraft_validator.domains.physics.h2_statements import (
     build_statement_candidate,
     pinned_statement_family,
     statement_case_previews,
+)
+from edcraft_validator.domains.physics.h2_task_data import (
+    H2TaskProposal,
+    H2TaskSpec,
+    match_task,
+)
+from edcraft_validator.domains.physics.h2_tasks import (
+    build_task_candidate,
+    pinned_task_family,
+    task_case_previews,
 )
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
@@ -127,6 +138,22 @@ class PhysicsDomain:
         if view is None or not isinstance(artifact, ValidatedPhysicsTemplate):
             return view
         spec = artifact.template.item
+        if isinstance(spec, H2TaskSpec):
+            family = pinned_task_family(spec)
+            view.case_previews = task_case_previews(spec)
+            item = view.candidate["item"]
+            item.update(
+                topic=f"H2 Physics 9478 · Outcome {view.case_previews[0].outcome}",
+                rule=family.description,
+                parameters=[],
+            )
+            item["body"].update(
+                target=family.description,
+                text=view.case_previews[0].question,
+                answer_form="selected_response",
+                distractors=[],
+            )
+            return view
         if isinstance(spec, H2StatementSpec):
             view.case_previews = statement_case_previews(spec)
             statement_family = pinned_statement_family(spec)
@@ -170,7 +197,9 @@ class PhysicsDomain:
         self, request: BaseModel
     ) -> StructuredGenerationRequest[Any]:
         typed_request = require_type(request, PhysicsTemplateRequest)
-        if is_explicit_h2_request(typed_request.prompt):
+        if is_explicit_h2_request(typed_request.prompt) or match_task(
+            typed_request.prompt
+        ):
             return build_compact_h2_generation_request(typed_request)
         return build_physics_generation_request(typed_request)
 
@@ -178,6 +207,13 @@ class PhysicsDomain:
         self, request: BaseModel, proposal: BaseModel
     ) -> PhysicsTemplateCandidate:
         typed_request = require_type(request, PhysicsTemplateRequest)
+        task_id = match_task(typed_request.prompt)
+        if task_id is not None:
+            return build_task_candidate(typed_request, task_id)
+        if isinstance(proposal, H2TaskProposal):
+            raise UnsupportedAuthoringRequest(
+                "The registered Physics task does not match the requested operation."
+            )
         if isinstance(proposal, H2StatementProposal):
             return build_statement_candidate(typed_request, proposal)
         if isinstance(proposal, (H2CompactProposal, H2CompactUnsupported)):
@@ -203,7 +239,9 @@ class PhysicsDomain:
             return {
                 "rubric_id": (
                     H2_PHYSICS_DIFFICULTY_RUBRIC_ID
-                    if isinstance(template, (H2TemplateSpec, H2StatementSpec))
+                    if isinstance(
+                        template, (H2TemplateSpec, H2StatementSpec, H2TaskSpec)
+                    )
                     else PHYSICS_DIFFICULTY_RUBRIC_ID
                 ),
                 "question_payload": blinded_physics_template_payload(typed_candidate),

@@ -17,6 +17,8 @@ from edcraft_validator.domains.physics.correctness import PhysicsCheckError
 from edcraft_validator.domains.physics.h2 import generate_h2_question
 from edcraft_validator.domains.physics.h2_statement_data import H2StatementSpec
 from edcraft_validator.domains.physics.h2_statements import roll_question
+from edcraft_validator.domains.physics.h2_task_data import H2TaskSpec
+from edcraft_validator.domains.physics.h2_tasks import generate_task_question
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsQuestionInstance,
@@ -41,6 +43,13 @@ def generate_physics_question(
     """Expand one approved template without AI calls or external I/O."""
     template = validated.template
     spec = template.item
+    if isinstance(spec, H2TaskSpec):
+        return generate_task_question(
+            spec,
+            template_id=template.template_id,
+            artifact_id=validated.artifact_id,
+            seed=seed,
+        )
     if isinstance(spec, H2StatementSpec):
         return roll_question(
             spec,

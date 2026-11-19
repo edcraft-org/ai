@@ -15,6 +15,10 @@ from edcraft_validator.domains.physics.h2_statement_data import (
     requested_skill,
     skill_hints,
 )
+from edcraft_validator.domains.physics.h2_task_data import (
+    FAMILIES as TASK_FAMILIES,
+)
+from edcraft_validator.domains.physics.h2_task_data import H2TaskProposal, match_task
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
@@ -67,6 +71,30 @@ def _statement_hint(key: str, skill: str) -> str:
 def build_compact_h2_generation_request(
     request: PhysicsTemplateRequest,
 ) -> StructuredGenerationRequest[Any]:
+    task = match_task(request.prompt)
+    if task is not None:
+        description = TASK_FAMILIES[task].description
+        return StructuredGenerationRequest(
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        f"The built-in H2 Physics task {task} matches this request. "
+                        f"It requires students to {description.lower()}. "
+                        "Return this task_id and select physics_verify_item with {}. "
+                        "The server renders the question, answer and contrast choices."
+                    ),
+                },
+                {"role": "user", "content": request.prompt},
+            ],
+            response_model=PlannedGenerationResponse[
+                H2TaskProposal | H2StatementProposal | H2CompactUnsupported
+            ],
+            prompt_version="physics-h2-task-v1",
+            schema_name="template_proposal_and_check_plan",
+            check_argument_models=(),
+            reasoning_effort="low",
+        )
     pool_size = request.num_distractors + SURPLUS_RECIPES
     explicit = requested_skill(request.prompt)
     hints = skill_hints(request.prompt)
