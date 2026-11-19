@@ -10,6 +10,7 @@ from pydantic import Field, create_model
 
 from edcraft_validator.domains.h2.catalogue import CATALOGUES
 from edcraft_validator.domains.h2.schemas import Proposal
+from edcraft_validator.domains.h2.task_requirements import AuthoredProposal
 
 _REFERENCE = re.compile(
     r"^\s*(?:Singapore\s+)?H2\s+(?:(skill|topic)\s+)?"
@@ -71,7 +72,7 @@ def proposal_type(offered: tuple[str, ...]) -> type[Proposal]:
     ids = (*offered, "unsupported")
     return create_model(
         "H2FamilyProposal",
-        __base__=Proposal,
+        __base__=AuthoredProposal,
         # Pydantic requires the request's runtime enum in its generated schema.
         family=(
             Literal[ids],  # type: ignore[valid-type]

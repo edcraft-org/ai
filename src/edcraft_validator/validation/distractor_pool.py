@@ -35,6 +35,7 @@ def select_fixed_subset(
     rows: Iterable[tuple[OptionValue, Sequence[OptionValue | UnusableOption | None]]],
     required: int,
     *,
+    required_slots: Sequence[int] = (),
     equivalent: Callable[[Any, Any], bool] = operator.eq,
     assignments: Sequence[Mapping[str, Any]] | None = None,
 ) -> tuple[int, ...]:
@@ -42,6 +43,11 @@ def select_fixed_subset(
     if required < 1:
         raise ValueError("required must be positive")
     size = required + SURPLUS_RECIPES
+    mandatory = frozenset(required_slots)
+    if len(mandatory) > required or any(i < 0 or i >= size for i in mandatory):
+        raise DistractorPoolError(
+            "Requested option count cannot retain the required misconception contrasts."
+        )
     banned: set[int] = set()
     conflicts: set[tuple[int, int]] = set()
     witnesses: list[str] = []
@@ -94,7 +100,9 @@ def select_fixed_subset(
     if not seen:
         raise DistractorPoolError("No input assignments were checked.")
     for group in combinations((i for i in range(size) if i not in banned), required):
-        if all(pair not in conflicts for pair in combinations(group, 2)):
+        if mandatory.issubset(group) and all(
+            pair not in conflicts for pair in combinations(group, 2)
+        ):
             return group
     raise DistractorPoolError(
         f"No fixed set of {required} distinct distractors survived. "

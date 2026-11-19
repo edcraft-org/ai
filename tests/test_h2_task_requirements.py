@@ -1,0 +1,42 @@
+import pytest
+
+from edcraft_validator.domains.h2.task_requirements import (
+    TaskRequirement,
+    compatible_cases,
+    supported_requirements,
+)
+from edcraft_validator.validation.distractor_pool import (
+    OptionValue,
+    select_fixed_subset,
+)
+
+
+def test_requested_output_excludes_a_nearby_merge_rule():
+    required = [
+        TaskRequirement(value="ordered_run", wording="complete merged sequence")
+    ]
+    prompt = "Show both inputs and ask for the complete merged sequence."
+    assert compatible_cases("1.2.merge-tie-rule", None, prompt, required) is False
+    assert compatible_cases("1.2.merge-output", None, prompt, required) is True
+
+
+def test_uncorroborated_or_misattributed_requirements_cannot_certify_a_case():
+    required = [TaskRequirement(value="stable_ties", wording="equal keys")]
+    with pytest.raises(ValueError, match="wording"):
+        compatible_cases(
+            "1.2.stable-merge-output", None, "Merge these integers.", required
+        )
+    assert "stable_ties" in supported_requirements(["1.2.stable-merge-output"])
+    assert not compatible_cases(
+        "6.4.variance-corrected-totals", None, "Use sample sums.", []
+    )
+
+
+def test_required_misconception_must_survive_property_testing():
+    key = OptionValue(0, "0")
+    options = [OptionValue(n, str(n)) for n in (1, 2, 3, 4, 5, 6)]
+    assert select_fixed_subset([(key, options)], 3, required_slots=(4,)) == (0, 1, 4)
+    with pytest.raises(ValueError, match="fixed set"):
+        select_fixed_subset(
+            [(key, [*options[:4], key, options[-1]])], 3, required_slots=(4,)
+        )

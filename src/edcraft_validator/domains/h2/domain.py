@@ -38,6 +38,13 @@ from edcraft_validator.domains.h2.schemas import (
     Subject,
 )
 from edcraft_validator.domains.h2.selection import offered_families, proposal_type
+from edcraft_validator.domains.h2.task_requirements import (
+    CASE_TASKS,
+    FAMILY_TASKS,
+    AuthoredProposal,
+    compatible_cases,
+    supported_requirements,
+)
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
@@ -135,6 +142,9 @@ class H2Domain:
                 "candidate": {
                     **view.candidate,
                     "scope": family.scope,
+                    "verified_task_capabilities": sorted(
+                        FAMILY_TASKS.get(family.number, set())
+                    ),
                     "selected_cases": artifact.template.allowed_cases,
                     "authoring_mode": (
                         "Curated H2 cases"
@@ -163,7 +173,15 @@ class H2Domain:
                 items = (render(0),)
                 curated = False
             entries.append(f"{number} {family.topic} | {family.scope}")
+            if number in FAMILY_TASKS:
+                entries.append(
+                    "Task capabilities: " + ", ".join(sorted(FAMILY_TASKS[number]))
+                )
             for i, item in enumerate(items):
+                if number in CASE_TASKS:
+                    entries.append(
+                        "Case capabilities: " + ", ".join(sorted(CASE_TASKS[number][i]))
+                    )
                 choices = list(dict.fromkeys((item.answer, *item.distractors)))
                 random.Random(f"{self.name}/{number}/{i}").shuffle(choices)
                 label = f"Case {i}" if curated else "Parameterised example"
@@ -173,6 +191,12 @@ class H2Domain:
             f"Select one 2026 Singapore H2 {self.name} family. Each entry lists "
             "its scope and an example. Only select a family that addresses the "
             "requested skill AND the required student response across its variants. "
+            f"Allowed requirement terms: {supported_requirements(offered)}. "
+            "For each explicit positive requirement described by these terms, "
+            "cite the term and quote the teacher. Ignore negated terms. "
+            "A term describing an input is different from a term describing an answer. "
+            "For unrelated skills use []. If difficulty and task conflict, "
+            "preserve the task. Add errors or combine groups only when requested. "
             "Compare the action in the actual questions with the action requested. "
             "Choose the family that consistently asks for the requested result. "
             "For a parameterised family use null for allowed_cases. For a curated "
@@ -203,7 +227,7 @@ class H2Domain:
             ],
             # Pydantic specialises the response with a request-specific model.
             response_model=PlannedGenerationResponse[proposal_type(offered)],  # type: ignore[misc, arg-type]
-            prompt_version="h2-syllabus-2026.6",
+            prompt_version="h2-syllabus-2026.7",
         )
 
     def build_candidate(
@@ -217,10 +241,32 @@ class H2Domain:
                 f"No matching H2 family selected from {list(offered)}. "
                 f"{proposal.example_answer}"
             )
+        requirements = (
+            proposal.task_requirements if isinstance(proposal, AuthoredProposal) else []
+        )
+        if (
+            isinstance(proposal, AuthoredProposal)
+            and proposal.family in FAMILY_TASKS
+            and not requirements
+            and proposal.family not in request.prompt
+        ):
+            raise DistractorPoolError(
+                "Quote the task required by the teacher for this family."
+            )
+        if not compatible_cases(
+            proposal.family, proposal.allowed_cases, request.prompt, requirements
+        ):
+            raise DistractorPoolError(
+                "The selected variants do not support the quoted requirements. "
+                "Select a compatible family or report the missing capability."
+            )
+        saved = Proposal.model_validate(
+            proposal.model_dump(exclude={"task_requirements"})
+        )
         return Candidate(
-            **proposal.model_dump(),
+            **saved.model_dump(),
             subject=self.name,
-            template_id=build_template_id(self.name, request, proposal),
+            template_id=build_template_id(self.name, request, saved),
             difficulty=request.difficulty,
             required=request.num_distractors,
         )

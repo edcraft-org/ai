@@ -8,7 +8,13 @@ from edcraft_validator.domains.domain_support import content_sha256
 from edcraft_validator.domains.h2.answer_identity import identity as identity
 from edcraft_validator.domains.h2.catalogue import eligible_cases, family_for
 from edcraft_validator.domains.h2.families import AnswerType, Item
+from edcraft_validator.domains.h2.operation_traces import (
+    REQUIRED_CONTRASTS as TRACE_CONTRASTS,
+)
 from edcraft_validator.domains.h2.schemas import Candidate
+from edcraft_validator.domains.h2.variance_families import (
+    REQUIRED_CONTRASTS as VARIANCE_CONTRASTS,
+)
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
 from edcraft_validator.validation.distractor_pool import (
     DistractorPoolError,
@@ -63,10 +69,19 @@ def verify(candidate: Candidate) -> ToolEvidence:
                     family.answer_type,
                 )
             )
-        chosen = select_fixed_subset(material, candidate.required, assignments=rows)
+        contrasts = (TRACE_CONTRASTS | VARIANCE_CONTRASTS).get(family.number, ())
+        chosen = select_fixed_subset(
+            material,
+            candidate.required,
+            assignments=rows,
+            required_slots=[i for i, _ in contrasts],
+        )
         details = dict(
             subject_sha256=content_sha256(candidate),
             selected_slots=list(chosen),
+            required_contrasts=[
+                {"slot": i, "misconception": text} for i, text in contrasts
+            ],
             examples_checked=len(rows),
             execution_calls=len(rows),
             max_examples=budget,
