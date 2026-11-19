@@ -1,0 +1,4835 @@
+{
+  "dataset_id": "biology-template-difficulty-2026-11-19-bio-mono-v0.1",
+  "rubric_version": "bio-mono-v0.1",
+  "assessment_conditions": "Assessment conditions: paper-no-calculator-v0.1. Untimed paper practice without calculator or AI assistant, for a learner who knows Mendelian segregation, complete dominance and how to draw a Punnett square. Difficulty is assessed on the typical concrete expansion of the declared parameter family under these conditions.",
+  "review_metadata": {
+    "status": "proposed, awaiting owner review",
+    "reviewer_count": 1,
+    "reviewer": "project owner",
+    "independent_second_rater": false,
+    "note": "Proposed ratings are AI drafted. They become reference labels only after the project owner reviews and fills the owner fields."
+  },
+  "questions": [
+    {
+      "question_id": "genotype-probability-01",
+      "family": "genotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.genotype_probability",
+        "organism": "a hypothetical flowering plant called the glimmerwort",
+        "trait": "petal colour",
+        "gene": {
+          "symbol": "P",
+          "dominant_phenotype": "purple",
+          "recessive_phenotype": "white"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "PP"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "PP",
+              "pp"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "PP",
+              "Pp"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "PP",
+                "parent2": "pp",
+                "target": "Pp"
+              },
+              "answer": "1"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the requested class",
+            "reason": "Reports the chance of the other genotype class.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one quarter from a cross of two heterozygotes.",
+            "value": "1/4"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one half from a cross of a heterozygote with a recessive.",
+            "value": "1/2"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.genotype-probability-01",
+        "artifact_id": "biology-reference-genotype-probability-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "PP",
+          "parent2": "pp",
+          "target": "Pp"
+        },
+        "question": "In a hypothetical flowering plant called the glimmerwort, purple petal colour is completely dominant over white. One PP individual is crossed with one pp individual. What is the probability that an offspring has genotype Pp?",
+        "choices": [
+          "1",
+          "0",
+          "1/4",
+          "1/2"
+        ],
+        "correct_index": 0,
+        "answer": "1",
+        "topic": "genetics.monohybrid.genotype_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "PP",
+          "parent2": "pp"
+        },
+        "gametes": {
+          "parent1": [
+            "P"
+          ],
+          "parent2": [
+            "p"
+          ]
+        },
+        "punnett": [
+          [
+            "Pp",
+            "Pp"
+          ],
+          [
+            "Pp",
+            "Pp"
+          ]
+        ],
+        "genotype_distribution": {
+          "PP": "0",
+          "Pp": "1",
+          "pp": "0"
+        },
+        "phenotype_distribution": {
+          "purple": "1",
+          "white": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "low",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross. One parent is recessive homozygous and the other is dominant homozygous, so the cross has one outcome class and the probability is read directly. Every option fails a simple outcome check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "genotype-probability-02",
+      "family": "genotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.genotype_probability",
+        "organism": "a hypothetical beetle called the dusk-shell",
+        "trait": "wing colour",
+        "gene": {
+          "symbol": "W",
+          "dominant_phenotype": "copper",
+          "recessive_phenotype": "slate"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "WW"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Ww"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "WW",
+              "Ww"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "WW",
+                "parent2": "Ww",
+                "target": "WW"
+              },
+              "answer": "1/2"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "phenotype_for_genotype",
+            "misconception": "reports the phenotype probability",
+            "reason": "Uses every offspring with the dominant wing colour.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one quarter from a cross of two heterozygotes.",
+            "value": "1/4"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the dominant share",
+            "reason": "Uses three quarters for a dominant class.",
+            "value": "3/4"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.genotype-probability-02",
+        "artifact_id": "biology-reference-genotype-probability-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "WW",
+          "parent2": "Ww",
+          "target": "Ww"
+        },
+        "question": "In a hypothetical beetle called the dusk-shell, copper wing colour is completely dominant over slate. One WW individual is crossed with one Ww individual. What is the probability that an offspring has genotype Ww?",
+        "choices": [
+          "1/2",
+          "1",
+          "1/4",
+          "3/4"
+        ],
+        "correct_index": 0,
+        "answer": "1/2",
+        "topic": "genetics.monohybrid.genotype_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "WW",
+          "parent2": "Ww"
+        },
+        "gametes": {
+          "parent1": [
+            "W"
+          ],
+          "parent2": [
+            "W",
+            "w"
+          ]
+        },
+        "punnett": [
+          [
+            "WW",
+            "Ww"
+          ],
+          [
+            "WW",
+            "Ww"
+          ]
+        ],
+        "genotype_distribution": {
+          "WW": "1/2",
+          "Ww": "1/2",
+          "ww": "0"
+        },
+        "phenotype_distribution": {
+          "copper": "1",
+          "slate": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "low",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross. One parent is dominant homozygous, so half the offspring carry the requested genotype. The phenotype option is removed by the dominance rule and the other options by the square.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "genotype-probability-03",
+      "family": "genotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.genotype_probability",
+        "organism": "a hypothetical fern called the mistfern",
+        "trait": "frond shape",
+        "gene": {
+          "symbol": "F",
+          "dominant_phenotype": "curled",
+          "recessive_phenotype": "straight"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Ff"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Ff"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "FF",
+              "Ff"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Ff",
+                "parent2": "Ff",
+                "target": "Ff"
+              },
+              "answer": "1/2"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "phenotype_for_genotype",
+            "misconception": "reports the phenotype probability",
+            "reason": "Uses the dominant frond shape instead of the genotype.",
+            "value": null
+          },
+          {
+            "rule": "uniform_genotype_classes",
+            "misconception": "treats the genotype classes as equally likely",
+            "reason": "Gives each of the three classes one third.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "assumes the requested genotype is certain",
+            "reason": "Uses one for the requested class.",
+            "value": "1"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.genotype-probability-03",
+        "artifact_id": "biology-reference-genotype-probability-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Ff",
+          "parent2": "Ff",
+          "target": "Ff"
+        },
+        "question": "In a hypothetical fern called the mistfern, curled frond shape is completely dominant over straight. One Ff individual is crossed with one Ff individual. What is the probability that an offspring has genotype Ff?",
+        "choices": [
+          "3/4",
+          "1/2",
+          "1/3",
+          "1"
+        ],
+        "correct_index": 1,
+        "answer": "1/2",
+        "topic": "genetics.monohybrid.genotype_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Ff",
+          "parent2": "Ff"
+        },
+        "gametes": {
+          "parent1": [
+            "F",
+            "f"
+          ],
+          "parent2": [
+            "F",
+            "f"
+          ]
+        },
+        "punnett": [
+          [
+            "FF",
+            "Ff"
+          ],
+          [
+            "Ff",
+            "ff"
+          ]
+        ],
+        "genotype_distribution": {
+          "FF": "1/4",
+          "Ff": "1/2",
+          "ff": "1/4"
+        },
+        "phenotype_distribution": {
+          "curled": "3/4",
+          "straight": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "low",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, because both parents are heterozygous. The learner reads one genotype cell from an unequal square and must separate the requested class from the dominant phenotype. The uniform option is removed by the square proportions.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "phenotype-probability-01",
+      "family": "phenotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.phenotype_probability",
+        "organism": "a hypothetical grass called the quillgrass",
+        "trait": "seed coat",
+        "gene": {
+          "symbol": "S",
+          "dominant_phenotype": "smooth",
+          "recessive_phenotype": "wrinkled"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "SS"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "ss"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "dominant"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring shows {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "SS",
+                "parent2": "ss",
+                "target": "dominant"
+              },
+              "answer": "1"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the requested phenotype",
+            "reason": "Reports the chance of the other seed coat.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one half from a cross of a heterozygote with a recessive.",
+            "value": "1/2"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the dominant share",
+            "reason": "Uses three quarters for a dominant class.",
+            "value": "3/4"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.phenotype-probability-01",
+        "artifact_id": "biology-reference-phenotype-probability-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "SS",
+          "parent2": "ss",
+          "target": "dominant"
+        },
+        "question": "In a hypothetical grass called the quillgrass, smooth seed coat is completely dominant over wrinkled. One SS individual is crossed with one ss individual. What is the probability that an offspring shows smooth seed coat?",
+        "choices": [
+          "0",
+          "1/2",
+          "3/4",
+          "1"
+        ],
+        "correct_index": 3,
+        "answer": "1",
+        "topic": "genetics.monohybrid.phenotype_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "SS",
+          "parent2": "ss"
+        },
+        "gametes": {
+          "parent1": [
+            "S"
+          ],
+          "parent2": [
+            "s"
+          ]
+        },
+        "punnett": [
+          [
+            "Ss",
+            "Ss"
+          ],
+          [
+            "Ss",
+            "Ss"
+          ]
+        ],
+        "genotype_distribution": {
+          "SS": "0",
+          "Ss": "1",
+          "ss": "0"
+        },
+        "phenotype_distribution": {
+          "smooth": "1",
+          "wrinkled": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "low",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross. Both parents are homozygous, so every offspring has the dominant seed coat. The answer follows from the single outcome class and the options fail a basic check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "phenotype-probability-02",
+      "family": "phenotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.phenotype_probability",
+        "organism": "a hypothetical fly called the amberwing",
+        "trait": "eye colour",
+        "gene": {
+          "symbol": "E",
+          "dominant_phenotype": "crimson",
+          "recessive_phenotype": "pale"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Ee"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Ee"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "dominant",
+              "recessive"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring shows {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Ee",
+                "parent2": "Ee",
+                "target": "dominant"
+              },
+              "answer": "3/4"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Counts only the dominant homozygote.",
+            "value": null
+          },
+          {
+            "rule": "uniform_genotype_classes",
+            "misconception": "treats the genotype classes as equally likely",
+            "reason": "Gives the phenotype classes one third.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the test cross result",
+            "reason": "Uses one half from a cross with a recessive.",
+            "value": "1/2"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.phenotype-probability-02",
+        "artifact_id": "biology-reference-phenotype-probability-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Ee",
+          "parent2": "Ee",
+          "target": "recessive"
+        },
+        "question": "In a hypothetical fly called the amberwing, crimson eye colour is completely dominant over pale. One Ee individual is crossed with one Ee individual. What is the probability that an offspring shows pale eye colour?",
+        "choices": [
+          "1/4",
+          "3/4",
+          "1/3",
+          "1/2"
+        ],
+        "correct_index": 0,
+        "answer": "1/4",
+        "topic": "genetics.monohybrid.phenotype_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Ee",
+          "parent2": "Ee"
+        },
+        "gametes": {
+          "parent1": [
+            "E",
+            "e"
+          ],
+          "parent2": [
+            "E",
+            "e"
+          ]
+        },
+        "punnett": [
+          [
+            "EE",
+            "Ee"
+          ],
+          [
+            "Ee",
+            "ee"
+          ]
+        ],
+        "genotype_distribution": {
+          "EE": "1/4",
+          "Ee": "1/2",
+          "ee": "1/4"
+        },
+        "phenotype_distribution": {
+          "crimson": "3/4",
+          "pale": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability. Two heterozygous parents give an unequal square and the learner must group the heterozygote with the dominant homozygote. The heterozygote option is removed only by the dominance rule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "phenotype-probability-03",
+      "family": "phenotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.phenotype_probability",
+        "organism": "a hypothetical moth called the thornback",
+        "trait": "wing pattern",
+        "gene": {
+          "symbol": "T",
+          "dominant_phenotype": "banded",
+          "recessive_phenotype": "plain"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Tt"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "tt"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "dominant",
+              "recessive"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring shows {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Tt",
+                "parent2": "tt",
+                "target": "dominant"
+              },
+              "answer": "1/2"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Maps the two offspring classes differently.",
+            "value": null
+          },
+          {
+            "rule": "swap_dominance",
+            "misconception": "treats the recessive allele as dominant",
+            "reason": "Reverses the phenotype mapping.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the dominant share of a heterozygous cross",
+            "reason": "Uses three quarters for a dominant class.",
+            "value": "3/4"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.phenotype-probability-03",
+        "artifact_id": "biology-reference-phenotype-probability-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Tt",
+          "parent2": "tt",
+          "target": "recessive"
+        },
+        "question": "In a hypothetical moth called the thornback, banded wing pattern is completely dominant over plain. One Tt individual is crossed with one tt individual. What is the probability that an offspring shows plain wing pattern?",
+        "choices": [
+          "1",
+          "0",
+          "1/2",
+          "3/4"
+        ],
+        "correct_index": 2,
+        "answer": "1/2",
+        "topic": "genetics.monohybrid.phenotype_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Tt",
+          "parent2": "tt"
+        },
+        "gametes": {
+          "parent1": [
+            "T",
+            "t"
+          ],
+          "parent2": [
+            "t"
+          ]
+        },
+        "punnett": [
+          [
+            "Tt",
+            "Tt"
+          ],
+          [
+            "tt",
+            "tt"
+          ]
+        ],
+        "genotype_distribution": {
+          "TT": "0",
+          "Tt": "1/2",
+          "tt": "1/2"
+        },
+        "phenotype_distribution": {
+          "banded": "1/2",
+          "plain": "1/2"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, reduced to one heterozygous parent and one recessive homozygote. The learner maps both square classes to phenotypes. The reversed-dominance option is removed by the stated dominance relation.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "test-cross-probability-01",
+      "family": "test-cross-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.test_cross_probability",
+        "organism": "a hypothetical snail called the marshbell",
+        "trait": "shell colour",
+        "gene": {
+          "symbol": "M",
+          "dominant_phenotype": "olive",
+          "recessive_phenotype": "sand"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Mm"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "mm"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "mm"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Mm",
+                "parent2": "mm",
+                "target": "mm"
+              },
+              "answer": "1/2"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one quarter from a cross of two heterozygotes.",
+            "value": "1/4"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the dominant share",
+            "reason": "Uses three quarters for a dominant class.",
+            "value": "3/4"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "ignores segregation",
+            "reason": "Treats the requested genotype as certain.",
+            "value": "1"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.test-cross-probability-01",
+        "artifact_id": "biology-reference-test-cross-probability-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Mm",
+          "parent2": "mm",
+          "target": "mm"
+        },
+        "question": "In a hypothetical snail called the marshbell, olive shell colour is completely dominant over sand. One Mm individual is crossed with one mm individual. What is the probability that an offspring has genotype mm?",
+        "choices": [
+          "1/4",
+          "1/2",
+          "3/4",
+          "1"
+        ],
+        "correct_index": 1,
+        "answer": "1/2",
+        "topic": "genetics.monohybrid.test_cross_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Mm",
+          "parent2": "mm"
+        },
+        "gametes": {
+          "parent1": [
+            "M",
+            "m"
+          ],
+          "parent2": [
+            "m"
+          ]
+        },
+        "punnett": [
+          [
+            "Mm",
+            "Mm"
+          ],
+          [
+            "mm",
+            "mm"
+          ]
+        ],
+        "genotype_distribution": {
+          "MM": "0",
+          "Mm": "1/2",
+          "mm": "1/2"
+        },
+        "phenotype_distribution": {
+          "olive": "1/2",
+          "sand": "1/2"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross. One parent is recessive homozygous and one is heterozygous, so half the square carries the requested genotype. The options fall to a direct square check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "test-cross-probability-02",
+      "family": "test-cross-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.test_cross_probability",
+        "organism": "a hypothetical lizard called the sunshade",
+        "trait": "scale colour",
+        "gene": {
+          "symbol": "L",
+          "dominant_phenotype": "gold",
+          "recessive_phenotype": "dull"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Ll"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "ll"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "dominant"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring shows {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Ll",
+                "parent2": "ll",
+                "target": "dominant"
+              },
+              "answer": "1/2"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Leaves the dominant class empty.",
+            "value": null
+          },
+          {
+            "rule": "swap_dominance",
+            "misconception": "treats the recessive allele as dominant",
+            "reason": "Makes the dominant class certain.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the dominant share of a heterozygous cross",
+            "reason": "Uses three quarters for a dominant class.",
+            "value": "3/4"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.test-cross-probability-02",
+        "artifact_id": "biology-reference-test-cross-probability-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Ll",
+          "parent2": "ll",
+          "target": "dominant"
+        },
+        "question": "In a hypothetical lizard called the sunshade, gold scale colour is completely dominant over dull. One Ll individual is crossed with one ll individual. What is the probability that an offspring shows gold scale colour?",
+        "choices": [
+          "0",
+          "1/2",
+          "1",
+          "3/4"
+        ],
+        "correct_index": 1,
+        "answer": "1/2",
+        "topic": "genetics.monohybrid.test_cross_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Ll",
+          "parent2": "ll"
+        },
+        "gametes": {
+          "parent1": [
+            "L",
+            "l"
+          ],
+          "parent2": [
+            "l"
+          ]
+        },
+        "punnett": [
+          [
+            "Ll",
+            "Ll"
+          ],
+          [
+            "ll",
+            "ll"
+          ]
+        ],
+        "genotype_distribution": {
+          "LL": "0",
+          "Ll": "1/2",
+          "ll": "1/2"
+        },
+        "phenotype_distribution": {
+          "gold": "1/2",
+          "dull": "1/2"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability. The cross is a test cross and the learner maps the two square classes to the two phenotypes. The phenotype model options separate only after that mapping is applied.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "test-cross-probability-03",
+      "family": "test-cross-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.test_cross_probability",
+        "organism": "a hypothetical moss called the embercap",
+        "trait": "cap shape",
+        "gene": {
+          "symbol": "C",
+          "dominant_phenotype": "rounded",
+          "recessive_phenotype": "pointed"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Cc"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "cc"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "recessive"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the probability that an offspring shows {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Cc",
+                "parent2": "cc",
+                "target": "recessive"
+              },
+              "answer": "1/2"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Makes the recessive class certain.",
+            "value": null
+          },
+          {
+            "rule": "swap_dominance",
+            "misconception": "treats the recessive allele as dominant",
+            "reason": "Leaves the recessive class empty.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the recessive share of a heterozygous cross",
+            "reason": "Uses one quarter for a recessive class.",
+            "value": "1/4"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.test-cross-probability-03",
+        "artifact_id": "biology-reference-test-cross-probability-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Cc",
+          "parent2": "cc",
+          "target": "recessive"
+        },
+        "question": "In a hypothetical moss called the embercap, rounded cap shape is completely dominant over pointed. One Cc individual is crossed with one cc individual. What is the probability that an offspring shows pointed cap shape?",
+        "choices": [
+          "1",
+          "0",
+          "1/2",
+          "1/4"
+        ],
+        "correct_index": 2,
+        "answer": "1/2",
+        "topic": "genetics.monohybrid.test_cross_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Cc",
+          "parent2": "cc"
+        },
+        "gametes": {
+          "parent1": [
+            "C",
+            "c"
+          ],
+          "parent2": [
+            "c"
+          ]
+        },
+        "punnett": [
+          [
+            "Cc",
+            "Cc"
+          ],
+          [
+            "cc",
+            "cc"
+          ]
+        ],
+        "genotype_distribution": {
+          "CC": "0",
+          "Cc": "1/2",
+          "cc": "1/2"
+        },
+        "phenotype_distribution": {
+          "rounded": "1/2",
+          "pointed": "1/2"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, asking for the recessive class of a test cross. The learner must map both square classes and keep the recessive allele model straight. The swapped dominance option is the specific distractor.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "self-cross-probability-01",
+      "family": "self-cross-probability",
+      "question_kind": "probability",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.self_cross_probability",
+        "organism": "a hypothetical reed called the nightreed",
+        "trait": "stem colour",
+        "gene": {
+          "symbol": "R",
+          "dominant_phenotype": "red",
+          "recessive_phenotype": "buff"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent",
+            "kind": "genotype",
+            "values": [
+              "RR"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "RR"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent",
+          "parent2": "parent"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent} individual is self-crossed. What is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent": "RR",
+                "target": "RR"
+              },
+              "answer": "1"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the requested class",
+            "reason": "Reports the chance of any other genotype.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one half from a cross of two heterozygotes.",
+            "value": "1/2"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses one quarter from a cross of two heterozygotes.",
+            "value": "1/4"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.self-cross-probability-01",
+        "artifact_id": "biology-reference-self-cross-probability-01",
+        "seed": 0,
+        "parameters": {
+          "parent": "RR",
+          "target": "RR"
+        },
+        "question": "In a hypothetical reed called the nightreed, red stem colour is completely dominant over buff. One RR individual is self-crossed. What is the probability that an offspring has genotype RR?",
+        "choices": [
+          "0",
+          "1",
+          "1/2",
+          "1/4"
+        ],
+        "correct_index": 1,
+        "answer": "1",
+        "topic": "genetics.monohybrid.self_cross_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "RR",
+          "parent2": "RR"
+        },
+        "gametes": {
+          "parent1": [
+            "R"
+          ],
+          "parent2": [
+            "R"
+          ]
+        },
+        "punnett": [
+          [
+            "RR",
+            "RR"
+          ],
+          [
+            "RR",
+            "RR"
+          ]
+        ],
+        "genotype_distribution": {
+          "RR": "1",
+          "Rr": "0",
+          "rr": "0"
+        },
+        "phenotype_distribution": {
+          "red": "1",
+          "buff": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "low",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross. The parent is dominant homozygous, so every offspring has the requested genotype. The options fall to a direct outcome check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "self-cross-probability-02",
+      "family": "self-cross-probability",
+      "question_kind": "probability",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.self_cross_probability",
+        "organism": "a hypothetical newt called the reedswimmer",
+        "trait": "belly colour",
+        "gene": {
+          "symbol": "B",
+          "dominant_phenotype": "russet",
+          "recessive_phenotype": "cream"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent",
+            "kind": "genotype",
+            "values": [
+              "Bb"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "BB"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent",
+          "parent2": "parent"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent} individual is self-crossed. Of the offspring that show {given_phenotype} {trait}, what is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent": "Bb",
+                "target": "BB"
+              },
+              "answer": "1/3"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the rest of the conditioned sample space.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.self-cross-probability-02",
+        "artifact_id": "biology-reference-self-cross-probability-02",
+        "seed": 0,
+        "parameters": {
+          "parent": "Bb",
+          "target": "BB"
+        },
+        "question": "In a hypothetical newt called the reedswimmer, russet belly colour is completely dominant over cream. One Bb individual is self-crossed. Of the offspring that show russet belly colour, what is the probability that an offspring has genotype BB?",
+        "choices": [
+          "1/3",
+          "1/4",
+          "1",
+          "2/3"
+        ],
+        "correct_index": 0,
+        "answer": "1/3",
+        "topic": "genetics.monohybrid.self_cross_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Bb",
+          "parent2": "Bb"
+        },
+        "gametes": {
+          "parent1": [
+            "B",
+            "b"
+          ],
+          "parent2": [
+            "B",
+            "b"
+          ]
+        },
+        "punnett": [
+          [
+            "BB",
+            "Bb"
+          ],
+          [
+            "Bb",
+            "bb"
+          ]
+        ],
+        "genotype_distribution": {
+          "BB": "1/4",
+          "Bb": "1/2",
+          "bb": "1/4"
+        },
+        "phenotype_distribution": {
+          "russet": "3/4",
+          "cream": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Nearest anchor is the hard conditional genotype. A heterozygous self-cross is restricted to the dominant offspring and the learner must take one part of the three dominant outcomes. The options encode the unconditioned share and the reversed condition.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "self-cross-probability-03",
+      "family": "self-cross-probability",
+      "question_kind": "probability",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.self_cross_probability",
+        "organism": "a hypothetical cricket called the duskbell",
+        "trait": "leg colour",
+        "gene": {
+          "symbol": "D",
+          "dominant_phenotype": "ochre",
+          "recessive_phenotype": "ash"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent",
+            "kind": "genotype",
+            "values": [
+              "Dd"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "Dd"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent",
+          "parent2": "parent"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent} individual is self-crossed. Of the offspring that show {given_phenotype} {trait}, what is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent": "Dd",
+                "target": "Dd"
+              },
+              "answer": "2/3"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the rest of the conditioned sample space.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.self-cross-probability-03",
+        "artifact_id": "biology-reference-self-cross-probability-03",
+        "seed": 0,
+        "parameters": {
+          "parent": "Dd",
+          "target": "Dd"
+        },
+        "question": "In a hypothetical cricket called the duskbell, ochre leg colour is completely dominant over ash. One Dd individual is self-crossed. Of the offspring that show ochre leg colour, what is the probability that an offspring has genotype Dd?",
+        "choices": [
+          "1/2",
+          "1",
+          "2/3",
+          "1/3"
+        ],
+        "correct_index": 2,
+        "answer": "2/3",
+        "topic": "genetics.monohybrid.self_cross_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Dd",
+          "parent2": "Dd"
+        },
+        "gametes": {
+          "parent1": [
+            "D",
+            "d"
+          ],
+          "parent2": [
+            "D",
+            "d"
+          ]
+        },
+        "punnett": [
+          [
+            "DD",
+            "Dd"
+          ],
+          [
+            "Dd",
+            "dd"
+          ]
+        ],
+        "genotype_distribution": {
+          "DD": "1/4",
+          "Dd": "1/2",
+          "dd": "1/4"
+        },
+        "phenotype_distribution": {
+          "ochre": "3/4",
+          "ash": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Nearest anchor is the hard conditional genotype, asking for the heterozygote within the dominant offspring of a self-cross. The learner restricts the square, then reads the larger of the two dominant genotypes. The options encode competing condition errors.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "expected-genotype-count-01",
+      "family": "expected-genotype-count",
+      "question_kind": "expected_count",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.expected_genotype_count",
+        "organism": "a hypothetical beetle called the copperback",
+        "trait": "wing colour",
+        "gene": {
+          "symbol": "K",
+          "dominant_phenotype": "rust",
+          "recessive_phenotype": "grey"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "KK"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "kk"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "Kk"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "8"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring, how many are expected to have genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "KK",
+                "parent2": "kk",
+                "target": "Kk",
+                "n": "8"
+              },
+              "answer": "8"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the requested class",
+            "reason": "Reports the rest of the offspring.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "halves the requested class",
+            "reason": "Uses half of the offspring.",
+            "value": "4"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "quarters the requested class",
+            "reason": "Uses one quarter of the offspring.",
+            "value": "2"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.expected-genotype-count-01",
+        "artifact_id": "biology-reference-expected-genotype-count-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "KK",
+          "parent2": "kk",
+          "target": "Kk",
+          "n": "8"
+        },
+        "question": "In a hypothetical beetle called the copperback, rust wing colour is completely dominant over grey. One KK individual is crossed with one kk individual. Of 8 offspring, how many are expected to have genotype Kk?",
+        "choices": [
+          "0",
+          "4",
+          "8",
+          "2"
+        ],
+        "correct_index": 2,
+        "answer": "8",
+        "topic": "genetics.monohybrid.expected_genotype_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "KK",
+          "parent2": "kk"
+        },
+        "gametes": {
+          "parent1": [
+            "K"
+          ],
+          "parent2": [
+            "k"
+          ]
+        },
+        "punnett": [
+          [
+            "Kk",
+            "Kk"
+          ],
+          [
+            "Kk",
+            "Kk"
+          ]
+        ],
+        "genotype_distribution": {
+          "KK": "0",
+          "Kk": "1",
+          "kk": "0"
+        },
+        "phenotype_distribution": {
+          "rust": "1",
+          "grey": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "low",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross, scaled to a count. Every offspring has the requested genotype, so the answer is the declared offspring count. The options fall to a basic count check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "expected-genotype-count-02",
+      "family": "expected-genotype-count",
+      "question_kind": "expected_count",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.expected_genotype_count",
+        "organism": "a hypothetical fly called the glasswing",
+        "trait": "wing pattern",
+        "gene": {
+          "symbol": "G",
+          "dominant_phenotype": "striped",
+          "recessive_phenotype": "plain"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Gg"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "gg"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "Gg"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "8"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring, how many are expected to have genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Gg",
+                "parent2": "gg",
+                "target": "Gg",
+                "n": "8"
+              },
+              "answer": "4"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the phenotype count",
+            "reason": "Uses every offspring with the dominant wing pattern.",
+            "value": "8"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "quarters the requested class",
+            "reason": "Uses one quarter of the offspring.",
+            "value": "2"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reports the dominant share",
+            "reason": "Uses three quarters of the offspring.",
+            "value": "6"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.expected-genotype-count-02",
+        "artifact_id": "biology-reference-expected-genotype-count-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Gg",
+          "parent2": "gg",
+          "target": "Gg",
+          "n": "8"
+        },
+        "question": "In a hypothetical fly called the glasswing, striped wing pattern is completely dominant over plain. One Gg individual is crossed with one gg individual. Of 8 offspring, how many are expected to have genotype Gg?",
+        "choices": [
+          "4",
+          "8",
+          "2",
+          "6"
+        ],
+        "correct_index": 0,
+        "answer": "4",
+        "topic": "genetics.monohybrid.expected_genotype_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Gg",
+          "parent2": "gg"
+        },
+        "gametes": {
+          "parent1": [
+            "G",
+            "g"
+          ],
+          "parent2": [
+            "g"
+          ]
+        },
+        "punnett": [
+          [
+            "Gg",
+            "Gg"
+          ],
+          [
+            "gg",
+            "gg"
+          ]
+        ],
+        "genotype_distribution": {
+          "GG": "0",
+          "Gg": "1/2",
+          "gg": "1/2"
+        },
+        "phenotype_distribution": {
+          "striped": "1/2",
+          "plain": "1/2"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, scaled to a count. Half the square carries the requested genotype and the learner must multiply that share by the offspring count. The phenotype count is removed by the genotype mapping.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "expected-genotype-count-03",
+      "family": "expected-genotype-count",
+      "question_kind": "expected_count",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.expected_genotype_count",
+        "organism": "a hypothetical snail called the rainbell",
+        "trait": "shell colour",
+        "gene": {
+          "symbol": "Q",
+          "dominant_phenotype": "violet",
+          "recessive_phenotype": "cream"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Qq"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Qq"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "QQ",
+              "Qq"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "12",
+              "24"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring, how many are expected to have genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Qq",
+                "parent2": "Qq",
+                "target": "QQ",
+                "n": "12"
+              },
+              "answer": "3"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "phenotype_for_genotype",
+            "misconception": "reports the phenotype count",
+            "reason": "Uses the dominant phenotype count instead of the genotype.",
+            "value": null
+          },
+          {
+            "rule": "uniform_genotype_classes",
+            "misconception": "treats the genotype classes as equally likely",
+            "reason": "Gives each of the three classes one third.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "does not scale the ratio to the offspring",
+            "reason": "Uses a fixed small count instead of the scaled share.",
+            "value": "2"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.expected-genotype-count-03",
+        "artifact_id": "biology-reference-expected-genotype-count-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Qq",
+          "parent2": "Qq",
+          "target": "Qq",
+          "n": "12"
+        },
+        "question": "In a hypothetical snail called the rainbell, violet shell colour is completely dominant over cream. One Qq individual is crossed with one Qq individual. Of 12 offspring, how many are expected to have genotype Qq?",
+        "choices": [
+          "6",
+          "9",
+          "4",
+          "2"
+        ],
+        "correct_index": 0,
+        "answer": "6",
+        "topic": "genetics.monohybrid.expected_genotype_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Qq",
+          "parent2": "Qq"
+        },
+        "gametes": {
+          "parent1": [
+            "Q",
+            "q"
+          ],
+          "parent2": [
+            "Q",
+            "q"
+          ]
+        },
+        "punnett": [
+          [
+            "QQ",
+            "Qq"
+          ],
+          [
+            "Qq",
+            "qq"
+          ]
+        ],
+        "genotype_distribution": {
+          "QQ": "1/4",
+          "Qq": "1/2",
+          "qq": "1/4"
+        },
+        "phenotype_distribution": {
+          "violet": "3/4",
+          "cream": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability with two linked steps. The learner reads an unequal genotype share, scales it to the declared count and keeps the requested class apart from the dominant phenotype. The uniform option is removed by the square.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "expected-phenotype-count-01",
+      "family": "expected-phenotype-count",
+      "question_kind": "expected_count",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.expected_phenotype_count",
+        "organism": "a hypothetical skink called the dunrock",
+        "trait": "scale colour",
+        "gene": {
+          "symbol": "H",
+          "dominant_phenotype": "sand",
+          "recessive_phenotype": "charcoal"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "HH"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "hh"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "dominant"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "12"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring, how many are expected to show {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "HH",
+                "parent2": "hh",
+                "target": "dominant",
+                "n": "12"
+              },
+              "answer": "12"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the requested phenotype",
+            "reason": "Reports the rest of the offspring.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "halves the requested class",
+            "reason": "Uses half of the offspring.",
+            "value": "6"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "quarters the requested class",
+            "reason": "Uses one quarter of the offspring.",
+            "value": "3"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.expected-phenotype-count-01",
+        "artifact_id": "biology-reference-expected-phenotype-count-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "HH",
+          "parent2": "hh",
+          "target": "dominant",
+          "n": "12"
+        },
+        "question": "In a hypothetical skink called the dunrock, sand scale colour is completely dominant over charcoal. One HH individual is crossed with one hh individual. Of 12 offspring, how many are expected to show sand scale colour?",
+        "choices": [
+          "0",
+          "6",
+          "3",
+          "12"
+        ],
+        "correct_index": 3,
+        "answer": "12",
+        "topic": "genetics.monohybrid.expected_phenotype_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "HH",
+          "parent2": "hh"
+        },
+        "gametes": {
+          "parent1": [
+            "H"
+          ],
+          "parent2": [
+            "h"
+          ]
+        },
+        "punnett": [
+          [
+            "Hh",
+            "Hh"
+          ],
+          [
+            "Hh",
+            "Hh"
+          ]
+        ],
+        "genotype_distribution": {
+          "HH": "0",
+          "Hh": "1",
+          "hh": "0"
+        },
+        "phenotype_distribution": {
+          "sand": "1",
+          "charcoal": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "low",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross, scaled to a count. Both parents are homozygous and every offspring shows the dominant scale colour. The options fall to a basic count check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "expected-phenotype-count-02",
+      "family": "expected-phenotype-count",
+      "question_kind": "expected_count",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.expected_phenotype_count",
+        "organism": "a hypothetical plant called the fogreed",
+        "trait": "stem colour",
+        "gene": {
+          "symbol": "J",
+          "dominant_phenotype": "silver",
+          "recessive_phenotype": "bronze"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Jj"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "jj"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "recessive"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "8"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring, how many are expected to show {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Jj",
+                "parent2": "jj",
+                "target": "recessive",
+                "n": "8"
+              },
+              "answer": "4"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Makes the recessive class certain.",
+            "value": null
+          },
+          {
+            "rule": "swap_dominance",
+            "misconception": "treats the recessive allele as dominant",
+            "reason": "Leaves the recessive class empty.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "quarters the requested class",
+            "reason": "Uses one quarter of the offspring.",
+            "value": "2"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.expected-phenotype-count-02",
+        "artifact_id": "biology-reference-expected-phenotype-count-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Jj",
+          "parent2": "jj",
+          "target": "recessive",
+          "n": "8"
+        },
+        "question": "In a hypothetical plant called the fogreed, silver stem colour is completely dominant over bronze. One Jj individual is crossed with one jj individual. Of 8 offspring, how many are expected to show bronze stem colour?",
+        "choices": [
+          "8",
+          "0",
+          "2",
+          "4"
+        ],
+        "correct_index": 3,
+        "answer": "4",
+        "topic": "genetics.monohybrid.expected_phenotype_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Jj",
+          "parent2": "jj"
+        },
+        "gametes": {
+          "parent1": [
+            "J",
+            "j"
+          ],
+          "parent2": [
+            "j"
+          ]
+        },
+        "punnett": [
+          [
+            "Jj",
+            "Jj"
+          ],
+          [
+            "jj",
+            "jj"
+          ]
+        ],
+        "genotype_distribution": {
+          "JJ": "0",
+          "Jj": "1/2",
+          "jj": "1/2"
+        },
+        "phenotype_distribution": {
+          "silver": "1/2",
+          "bronze": "1/2"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, scaled to a count. One parent is heterozygous and half the offspring show the recessive stem. The learner scales that share and discards the wrong phenotype model.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "expected-phenotype-count-03",
+      "family": "expected-phenotype-count",
+      "question_kind": "expected_count",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.expected_phenotype_count",
+        "organism": "a hypothetical fungus called the duskcap",
+        "trait": "cap shape",
+        "gene": {
+          "symbol": "N",
+          "dominant_phenotype": "domed",
+          "recessive_phenotype": "flat"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Nn"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Nn"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "phenotype",
+            "values": [
+              "dominant",
+              "recessive"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "12",
+              "24"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "phenotype",
+            "param": "target"
+          },
+          "given": null,
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring, how many are expected to show {target} {trait}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Nn",
+                "parent2": "Nn",
+                "target": "dominant",
+                "n": "12"
+              },
+              "answer": "9"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Counts only the dominant homozygote.",
+            "value": null
+          },
+          {
+            "rule": "uniform_genotype_classes",
+            "misconception": "treats the genotype classes as equally likely",
+            "reason": "Gives the dominant class two thirds.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "does not scale the ratio to the offspring",
+            "reason": "Uses a fixed small count instead of the scaled share.",
+            "value": "2"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.expected-phenotype-count-03",
+        "artifact_id": "biology-reference-expected-phenotype-count-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Nn",
+          "parent2": "Nn",
+          "target": "recessive",
+          "n": "24"
+        },
+        "question": "In a hypothetical fungus called the duskcap, domed cap shape is completely dominant over flat. One Nn individual is crossed with one Nn individual. Of 24 offspring, how many are expected to show flat cap shape?",
+        "choices": [
+          "18",
+          "8",
+          "2",
+          "6"
+        ],
+        "correct_index": 3,
+        "answer": "6",
+        "topic": "genetics.monohybrid.expected_phenotype_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Nn",
+          "parent2": "Nn"
+        },
+        "gametes": {
+          "parent1": [
+            "N",
+            "n"
+          ],
+          "parent2": [
+            "N",
+            "n"
+          ]
+        },
+        "punnett": [
+          [
+            "NN",
+            "Nn"
+          ],
+          [
+            "Nn",
+            "nn"
+          ]
+        ],
+        "genotype_distribution": {
+          "NN": "1/4",
+          "Nn": "1/2",
+          "nn": "1/4"
+        },
+        "phenotype_distribution": {
+          "domed": "3/4",
+          "flat": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability with a scaled count. The learner groups the dominant genotypes, scales the share and keeps the phenotype mapping straight. The heterozygote and uniform options separate only after both steps.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "conditional-genotype-probability-01",
+      "family": "conditional-genotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.conditional_probability",
+        "organism": "a hypothetical finch called the thornquill",
+        "trait": "beak colour",
+        "gene": {
+          "symbol": "A",
+          "dominant_phenotype": "amber",
+          "recessive_phenotype": "ivory"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Aa"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Aa"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "AA"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of the offspring that show {given_phenotype} {trait}, what is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Aa",
+                "parent2": "Aa",
+                "target": "AA"
+              },
+              "answer": "1/3"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the rest of the conditioned sample space.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.conditional-genotype-probability-01",
+        "artifact_id": "biology-reference-conditional-genotype-probability-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Aa",
+          "parent2": "Aa",
+          "target": "AA"
+        },
+        "question": "In a hypothetical finch called the thornquill, amber beak colour is completely dominant over ivory. One Aa individual is crossed with one Aa individual. Of the offspring that show amber beak colour, what is the probability that an offspring has genotype AA?",
+        "choices": [
+          "1/4",
+          "1",
+          "1/3",
+          "2/3"
+        ],
+        "correct_index": 2,
+        "answer": "1/3",
+        "topic": "genetics.monohybrid.conditional_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Aa",
+          "parent2": "Aa"
+        },
+        "gametes": {
+          "parent1": [
+            "A",
+            "a"
+          ],
+          "parent2": [
+            "A",
+            "a"
+          ]
+        },
+        "punnett": [
+          [
+            "AA",
+            "Aa"
+          ],
+          [
+            "Aa",
+            "aa"
+          ]
+        ],
+        "genotype_distribution": {
+          "AA": "1/4",
+          "Aa": "1/2",
+          "aa": "1/4"
+        },
+        "phenotype_distribution": {
+          "amber": "3/4",
+          "ivory": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "This matches the worked hard conditional genotype anchor. The learner restricts the square to the dominant offspring and then reads the homozygous class from the restricted sample. The options encode the unconditioned share and the reversed condition.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "conditional-genotype-probability-02",
+      "family": "conditional-genotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.conditional_probability",
+        "organism": "a hypothetical vine called the mistbell",
+        "trait": "leaf shape",
+        "gene": {
+          "symbol": "V",
+          "dominant_phenotype": "lobed",
+          "recessive_phenotype": "oval"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Vv"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Vv"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "Vv"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of the offspring that show {given_phenotype} {trait}, what is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Vv",
+                "parent2": "Vv",
+                "target": "Vv"
+              },
+              "answer": "2/3"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the other dominant genotype instead.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.conditional-genotype-probability-02",
+        "artifact_id": "biology-reference-conditional-genotype-probability-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Vv",
+          "parent2": "Vv",
+          "target": "Vv"
+        },
+        "question": "In a hypothetical vine called the mistbell, lobed leaf shape is completely dominant over oval. One Vv individual is crossed with one Vv individual. Of the offspring that show lobed leaf shape, what is the probability that an offspring has genotype Vv?",
+        "choices": [
+          "1/2",
+          "1",
+          "2/3",
+          "1/3"
+        ],
+        "correct_index": 2,
+        "answer": "2/3",
+        "topic": "genetics.monohybrid.conditional_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Vv",
+          "parent2": "Vv"
+        },
+        "gametes": {
+          "parent1": [
+            "V",
+            "v"
+          ],
+          "parent2": [
+            "V",
+            "v"
+          ]
+        },
+        "punnett": [
+          [
+            "VV",
+            "Vv"
+          ],
+          [
+            "Vv",
+            "vv"
+          ]
+        ],
+        "genotype_distribution": {
+          "VV": "1/4",
+          "Vv": "1/2",
+          "vv": "1/4"
+        },
+        "phenotype_distribution": {
+          "lobed": "3/4",
+          "oval": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Nearest anchor is the hard conditional genotype, asking for the heterozygote among the dominant offspring. The conditioned sample space has two classes in the ratio one to two. The options encode the unconditioned share and the complement.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "conditional-genotype-probability-03",
+      "family": "conditional-genotype-probability",
+      "question_kind": "probability",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.conditional_probability",
+        "organism": "a hypothetical moth called the palehook",
+        "trait": "wing colour",
+        "gene": {
+          "symbol": "Z",
+          "dominant_phenotype": "pale",
+          "recessive_phenotype": "dark"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Zz"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Zz"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "ZZ",
+              "Zz"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "probability",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": null,
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of the offspring that show {given_phenotype} {trait}, what is the probability that an offspring has genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Zz",
+                "parent2": "Zz",
+                "target": "ZZ"
+              },
+              "answer": "1/3"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "forget_heterozygote",
+            "misconception": "treats heterozygotes as recessive",
+            "reason": "Drops the heterozygote from the conditioned sample space.",
+            "value": null
+          },
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the rest of the conditioned sample space.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.conditional-genotype-probability-03",
+        "artifact_id": "biology-reference-conditional-genotype-probability-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Zz",
+          "parent2": "Zz",
+          "target": "ZZ"
+        },
+        "question": "In a hypothetical moth called the palehook, pale wing colour is completely dominant over dark. One Zz individual is crossed with one Zz individual. Of the offspring that show pale wing colour, what is the probability that an offspring has genotype ZZ?",
+        "choices": [
+          "1/3",
+          "1",
+          "1/4",
+          "2/3"
+        ],
+        "correct_index": 0,
+        "answer": "1/3",
+        "topic": "genetics.monohybrid.conditional_probability",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Zz",
+          "parent2": "Zz"
+        },
+        "gametes": {
+          "parent1": [
+            "Z",
+            "z"
+          ],
+          "parent2": [
+            "Z",
+            "z"
+          ]
+        },
+        "punnett": [
+          [
+            "ZZ",
+            "Zz"
+          ],
+          [
+            "Zz",
+            "zz"
+          ]
+        ],
+        "genotype_distribution": {
+          "ZZ": "1/4",
+          "Zz": "1/2",
+          "zz": "1/4"
+        },
+        "phenotype_distribution": {
+          "pale": "3/4",
+          "dark": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Nearest anchor is the hard conditional genotype with a reusable target parameter. The learner conditions on the dominant phenotype and then distinguishes the two dominant genotypes. The heterozygote option encodes a competing phenotype model.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "conditional-genotype-count-01",
+      "family": "conditional-genotype-count",
+      "question_kind": "expected_count",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.conditional_count",
+        "organism": "a hypothetical sedge called the marshquill",
+        "trait": "seed colour",
+        "gene": {
+          "symbol": "Y",
+          "dominant_phenotype": "olive",
+          "recessive_phenotype": "white"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Yy"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Yy"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "YY"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "24"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring that show {given_phenotype} {trait}, how many are expected to have genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Yy",
+                "parent2": "Yy",
+                "target": "YY",
+                "n": "24"
+              },
+              "answer": "8"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the rest of the conditioned sample space.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.conditional-genotype-count-01",
+        "artifact_id": "biology-reference-conditional-genotype-count-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Yy",
+          "parent2": "Yy",
+          "target": "YY",
+          "n": "24"
+        },
+        "question": "In a hypothetical sedge called the marshquill, olive seed colour is completely dominant over white. One Yy individual is crossed with one Yy individual. Of 24 offspring that show olive seed colour, how many are expected to have genotype YY?",
+        "choices": [
+          "6",
+          "24",
+          "16",
+          "8"
+        ],
+        "correct_index": 3,
+        "answer": "8",
+        "topic": "genetics.monohybrid.conditional_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Yy",
+          "parent2": "Yy"
+        },
+        "gametes": {
+          "parent1": [
+            "Y",
+            "y"
+          ],
+          "parent2": [
+            "Y",
+            "y"
+          ]
+        },
+        "punnett": [
+          [
+            "YY",
+            "Yy"
+          ],
+          [
+            "Yy",
+            "yy"
+          ]
+        ],
+        "genotype_distribution": {
+          "YY": "1/4",
+          "Yy": "1/2",
+          "yy": "1/4"
+        },
+        "phenotype_distribution": {
+          "olive": "3/4",
+          "white": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "This matches the worked hard conditional count case. The learner restricts the offspring to the dominant seed colour, reads one third of that restricted sample and scales it to the declared count. The options encode the unconditioned and reversed shares.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "conditional-genotype-count-02",
+      "family": "conditional-genotype-count",
+      "question_kind": "expected_count",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.conditional_count",
+        "organism": "a hypothetical frog called the fenjump",
+        "trait": "belly colour",
+        "gene": {
+          "symbol": "X",
+          "dominant_phenotype": "yellow",
+          "recessive_phenotype": "green"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Xx"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Xx"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "Xx"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "36"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring that show {given_phenotype} {trait}, how many are expected to have genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Xx",
+                "parent2": "Xx",
+                "target": "Xx",
+                "n": "36"
+              },
+              "answer": "24"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the other dominant genotype instead.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.conditional-genotype-count-02",
+        "artifact_id": "biology-reference-conditional-genotype-count-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Xx",
+          "parent2": "Xx",
+          "target": "Xx",
+          "n": "36"
+        },
+        "question": "In a hypothetical frog called the fenjump, yellow belly colour is completely dominant over green. One Xx individual is crossed with one Xx individual. Of 36 offspring that show yellow belly colour, how many are expected to have genotype Xx?",
+        "choices": [
+          "18",
+          "36",
+          "24",
+          "12"
+        ],
+        "correct_index": 2,
+        "answer": "24",
+        "topic": "genetics.monohybrid.conditional_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Xx",
+          "parent2": "Xx"
+        },
+        "gametes": {
+          "parent1": [
+            "X",
+            "x"
+          ],
+          "parent2": [
+            "X",
+            "x"
+          ]
+        },
+        "punnett": [
+          [
+            "XX",
+            "Xx"
+          ],
+          [
+            "Xx",
+            "xx"
+          ]
+        ],
+        "genotype_distribution": {
+          "XX": "1/4",
+          "Xx": "1/2",
+          "xx": "1/4"
+        },
+        "phenotype_distribution": {
+          "yellow": "3/4",
+          "green": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Nearest anchor is the hard conditional count, asking for the heterozygote among the dominant offspring. Two thirds of the restricted sample carry the heterozygote and that share is scaled to the count. The options repeat the unconditioned and complement errors.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "conditional-genotype-count-03",
+      "family": "conditional-genotype-count",
+      "question_kind": "expected_count",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.conditional_count",
+        "organism": "a hypothetical bee called the goldthorn",
+        "trait": "wing colour",
+        "gene": {
+          "symbol": "U",
+          "dominant_phenotype": "gold",
+          "recessive_phenotype": "brown"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Uu"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Uu"
+            ]
+          },
+          {
+            "name": "target",
+            "kind": "genotype",
+            "values": [
+              "UU",
+              "Uu"
+            ]
+          },
+          {
+            "name": "n",
+            "kind": "count",
+            "values": [
+              "12",
+              "24"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "expected_count",
+          "target": {
+            "kind": "genotype",
+            "param": "target"
+          },
+          "given": {
+            "phenotype": "dominant"
+          },
+          "offspring_count": "n",
+          "ratio_kind": null
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. Of {n} offspring that show {given_phenotype} {trait}, how many are expected to have genotype {target}?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Uu",
+                "parent2": "Uu",
+                "target": "Uu",
+                "n": "24"
+              },
+              "answer": "16"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "unconditioned",
+            "misconception": "ignores the phenotype condition",
+            "reason": "Uses the share of all offspring rather than the conditioned share.",
+            "value": null
+          },
+          {
+            "rule": "reverse_condition",
+            "misconception": "reverses the condition",
+            "reason": "Conditions the phenotype on the genotype instead.",
+            "value": null
+          },
+          {
+            "rule": "complement",
+            "misconception": "reads the complement of the conditioned class",
+            "reason": "Reports the other dominant genotype instead.",
+            "value": null
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.conditional-genotype-count-03",
+        "artifact_id": "biology-reference-conditional-genotype-count-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Uu",
+          "parent2": "Uu",
+          "target": "Uu",
+          "n": "12"
+        },
+        "question": "In a hypothetical bee called the goldthorn, gold wing colour is completely dominant over brown. One Uu individual is crossed with one Uu individual. Of 12 offspring that show gold wing colour, how many are expected to have genotype Uu?",
+        "choices": [
+          "6",
+          "12",
+          "8",
+          "4"
+        ],
+        "correct_index": 2,
+        "answer": "8",
+        "topic": "genetics.monohybrid.conditional_count",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Uu",
+          "parent2": "Uu"
+        },
+        "gametes": {
+          "parent1": [
+            "U",
+            "u"
+          ],
+          "parent2": [
+            "U",
+            "u"
+          ]
+        },
+        "punnett": [
+          [
+            "UU",
+            "Uu"
+          ],
+          [
+            "Uu",
+            "uu"
+          ]
+        ],
+        "genotype_distribution": {
+          "UU": "1/4",
+          "Uu": "1/2",
+          "uu": "1/4"
+        },
+        "phenotype_distribution": {
+          "gold": "3/4",
+          "brown": "1/4"
+        }
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Nearest anchor is the hard conditional count with a reusable target parameter and two declared counts. The learner conditions on the dominant phenotype before scaling to the sample. Every option encodes a different conditioning or scaling error.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "genotype-ratio-01",
+      "family": "genotype-ratio",
+      "question_kind": "ratio",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.genotype_ratio",
+        "organism": "a hypothetical vine called the threadbean",
+        "trait": "flower colour",
+        "gene": {
+          "symbol": "O",
+          "dominant_phenotype": "scarlet",
+          "recessive_phenotype": "cream"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Oo"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "oo"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "ratio",
+          "target": null,
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": "genotype"
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the expected genotype ratio of the offspring?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Oo",
+                "parent2": "oo"
+              },
+              "answer": "1 Oo : 1 oo"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "phenotype_ratio_for_genotype",
+            "misconception": "reports the phenotype ratio instead",
+            "reason": "Uses the two visible flower colours.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses the ratio from a cross of two heterozygotes.",
+            "value": "1 OO : 2 Oo : 1 oo"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "drops one genotype class",
+            "reason": "Pairs the two homozygotes and omits the heterozygote.",
+            "value": "1 OO : 1 oo"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.genotype-ratio-01",
+        "artifact_id": "biology-reference-genotype-ratio-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Oo",
+          "parent2": "oo"
+        },
+        "question": "In a hypothetical vine called the threadbean, scarlet flower colour is completely dominant over cream. One Oo individual is crossed with one oo individual. What is the expected genotype ratio of the offspring?",
+        "choices": [
+          "1 scarlet : 1 cream",
+          "1 Oo : 1 oo",
+          "1 OO : 2 Oo : 1 oo",
+          "1 OO : 1 oo"
+        ],
+        "correct_index": 1,
+        "answer": "1 Oo : 1 oo",
+        "topic": "genetics.monohybrid.genotype_ratio",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Oo",
+          "parent2": "oo"
+        },
+        "gametes": {
+          "parent1": [
+            "O",
+            "o"
+          ],
+          "parent2": [
+            "o"
+          ]
+        },
+        "punnett": [
+          [
+            "Oo",
+            "Oo"
+          ],
+          [
+            "oo",
+            "oo"
+          ]
+        ],
+        "genotype_distribution": {
+          "OO": "0",
+          "Oo": "1/2",
+          "oo": "1/2"
+        },
+        "phenotype_distribution": {
+          "scarlet": "1/2",
+          "cream": "1/2"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross, expressed as a ratio. One parent is recessive homozygous, so the square gives two genotype classes in equal parts. The phenotype ratio is the one rule that removes the first option.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "genotype-ratio-02",
+      "family": "genotype-ratio",
+      "question_kind": "ratio",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.genotype_ratio",
+        "organism": "a hypothetical ant called the sunspur",
+        "trait": "body colour",
+        "gene": {
+          "symbol": "I",
+          "dominant_phenotype": "black",
+          "recessive_phenotype": "tan"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "II"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Ii"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "ratio",
+          "target": null,
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": "genotype"
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the expected genotype ratio of the offspring?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "II",
+                "parent2": "Ii"
+              },
+              "answer": "1 II : 1 Ii"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses the ratio from a cross of two heterozygotes.",
+            "value": "1 II : 2 Ii : 1 ii"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "drops one genotype class",
+            "reason": "Uses the two classes of a test cross instead.",
+            "value": "1 Ii : 1 ii"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "triples the homozygous class",
+            "reason": "Gives the homozygous class an extra share.",
+            "value": "3 II : 1 Ii"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.genotype-ratio-02",
+        "artifact_id": "biology-reference-genotype-ratio-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "II",
+          "parent2": "Ii"
+        },
+        "question": "In a hypothetical ant called the sunspur, black body colour is completely dominant over tan. One II individual is crossed with one Ii individual. What is the expected genotype ratio of the offspring?",
+        "choices": [
+          "1 II : 2 Ii : 1 ii",
+          "1 Ii : 1 ii",
+          "3 II : 1 Ii",
+          "1 II : 1 Ii"
+        ],
+        "correct_index": 3,
+        "answer": "1 II : 1 Ii",
+        "topic": "genetics.monohybrid.genotype_ratio",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "II",
+          "parent2": "Ii"
+        },
+        "gametes": {
+          "parent1": [
+            "I"
+          ],
+          "parent2": [
+            "I",
+            "i"
+          ]
+        },
+        "punnett": [
+          [
+            "II",
+            "Ii"
+          ],
+          [
+            "II",
+            "Ii"
+          ]
+        ],
+        "genotype_distribution": {
+          "II": "1/2",
+          "Ii": "1/2",
+          "ii": "0"
+        },
+        "phenotype_distribution": {
+          "black": "1",
+          "tan": "0"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross, here with one dominant homozygous parent. The square has two genotype classes in equal parts and the ratio is read directly. The options fail a class count check.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "genotype-ratio-03",
+      "family": "genotype-ratio",
+      "question_kind": "ratio",
+      "split": "development",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.genotype_ratio",
+        "organism": "a hypothetical plant called the dewbell",
+        "trait": "petal colour",
+        "gene": {
+          "symbol": "P",
+          "dominant_phenotype": "purple",
+          "recessive_phenotype": "white"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Pp"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Pp"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "ratio",
+          "target": null,
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": "genotype"
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the expected genotype ratio of the offspring?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Pp",
+                "parent2": "Pp"
+              },
+              "answer": "1 PP : 2 Pp : 1 pp"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "phenotype_ratio_for_genotype",
+            "misconception": "reports the phenotype ratio instead",
+            "reason": "Uses the visible petal colours.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "treats the genotype classes as equally likely",
+            "reason": "Gives every genotype class the same share.",
+            "value": "1 PP : 1 Pp : 1 pp"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "drops the heterozygote",
+            "reason": "Pairs the two homozygotes and omits the heterozygote.",
+            "value": "1 PP : 2 pp"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.genotype-ratio-03",
+        "artifact_id": "biology-reference-genotype-ratio-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Pp",
+          "parent2": "Pp"
+        },
+        "question": "In a hypothetical plant called the dewbell, purple petal colour is completely dominant over white. One Pp individual is crossed with one Pp individual. What is the expected genotype ratio of the offspring?",
+        "choices": [
+          "1 PP : 2 Pp : 1 pp",
+          "3 purple : 1 white",
+          "1 PP : 1 Pp : 1 pp",
+          "1 PP : 2 pp"
+        ],
+        "correct_index": 0,
+        "answer": "1 PP : 2 Pp : 1 pp",
+        "topic": "genetics.monohybrid.genotype_ratio",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Pp",
+          "parent2": "Pp"
+        },
+        "gametes": {
+          "parent1": [
+            "P",
+            "p"
+          ],
+          "parent2": [
+            "P",
+            "p"
+          ]
+        },
+        "punnett": [
+          [
+            "PP",
+            "Pp"
+          ],
+          [
+            "Pp",
+            "pp"
+          ]
+        ],
+        "genotype_distribution": {
+          "PP": "1/4",
+          "Pp": "1/2",
+          "pp": "1/4"
+        },
+        "phenotype_distribution": {
+          "purple": "3/4",
+          "white": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, expressed as a genotype ratio. Two heterozygous parents give three unequal classes and the learner must keep them apart from the phenotype ratio. The uniform option is removed by the square proportions.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "phenotype-ratio-01",
+      "family": "phenotype-ratio",
+      "question_kind": "ratio",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.phenotype_ratio",
+        "organism": "a hypothetical gecko called the duskvane",
+        "trait": "scale colour",
+        "gene": {
+          "symbol": "C",
+          "dominant_phenotype": "orange",
+          "recessive_phenotype": "grey"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Cc"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "cc"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "ratio",
+          "target": null,
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": "phenotype"
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the expected phenotype ratio of the offspring?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Cc",
+                "parent2": "cc"
+              },
+              "answer": "1 orange : 1 grey"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "genotype_ratio_for_phenotype",
+            "misconception": "reports the genotype ratio instead",
+            "reason": "Uses the two genotype classes.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the heterozygous cross result",
+            "reason": "Uses the ratio from a cross of two heterozygotes.",
+            "value": "3 orange : 1 grey"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reverses the phenotype proportions",
+            "reason": "Gives the recessive class the larger share.",
+            "value": "1 orange : 3 grey"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.phenotype-ratio-01",
+        "artifact_id": "biology-reference-phenotype-ratio-01",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Cc",
+          "parent2": "cc"
+        },
+        "question": "In a hypothetical gecko called the duskvane, orange scale colour is completely dominant over grey. One Cc individual is crossed with one cc individual. What is the expected phenotype ratio of the offspring?",
+        "choices": [
+          "1 Cc : 1 cc",
+          "3 orange : 1 grey",
+          "1 orange : 3 grey",
+          "1 orange : 1 grey"
+        ],
+        "correct_index": 3,
+        "answer": "1 orange : 1 grey",
+        "topic": "genetics.monohybrid.phenotype_ratio",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Cc",
+          "parent2": "cc"
+        },
+        "gametes": {
+          "parent1": [
+            "C",
+            "c"
+          ],
+          "parent2": [
+            "c"
+          ]
+        },
+        "punnett": [
+          [
+            "Cc",
+            "Cc"
+          ],
+          [
+            "cc",
+            "cc"
+          ]
+        ],
+        "genotype_distribution": {
+          "CC": "0",
+          "Cc": "1/2",
+          "cc": "1/2"
+        },
+        "phenotype_distribution": {
+          "orange": "1/2",
+          "grey": "1/2"
+        }
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "cross_complexity": "moderate",
+        "mapping_steps": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the easy single heterozygote cross, expressed as a phenotype ratio. One parent is recessive homozygous, so the two visible classes are equal. The genotype ratio is the one rule that removes the first option.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "phenotype-ratio-02",
+      "family": "phenotype-ratio",
+      "question_kind": "ratio",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.phenotype_ratio",
+        "organism": "a hypothetical orchid called the moonbell",
+        "trait": "petal colour",
+        "gene": {
+          "symbol": "P",
+          "dominant_phenotype": "purple",
+          "recessive_phenotype": "white"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Pp"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Pp"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "ratio",
+          "target": null,
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": "phenotype"
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the expected phenotype ratio of the offspring?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Pp",
+                "parent2": "Pp"
+              },
+              "answer": "3 purple : 1 white"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "genotype_ratio_for_phenotype",
+            "misconception": "reports the genotype ratio instead",
+            "reason": "Uses the three genotype classes.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "recalls the test cross result",
+            "reason": "Uses equal phenotype classes.",
+            "value": "1 purple : 1 white"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "reverses the phenotype proportions",
+            "reason": "Gives the recessive class the larger share.",
+            "value": "1 purple : 3 white"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.phenotype-ratio-02",
+        "artifact_id": "biology-reference-phenotype-ratio-02",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Pp",
+          "parent2": "Pp"
+        },
+        "question": "In a hypothetical orchid called the moonbell, purple petal colour is completely dominant over white. One Pp individual is crossed with one Pp individual. What is the expected phenotype ratio of the offspring?",
+        "choices": [
+          "1 PP : 2 Pp : 1 pp",
+          "3 purple : 1 white",
+          "1 purple : 1 white",
+          "1 purple : 3 white"
+        ],
+        "correct_index": 1,
+        "answer": "3 purple : 1 white",
+        "topic": "genetics.monohybrid.phenotype_ratio",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Pp",
+          "parent2": "Pp"
+        },
+        "gametes": {
+          "parent1": [
+            "P",
+            "p"
+          ],
+          "parent2": [
+            "P",
+            "p"
+          ]
+        },
+        "punnett": [
+          [
+            "PP",
+            "Pp"
+          ],
+          [
+            "Pp",
+            "pp"
+          ]
+        ],
+        "genotype_distribution": {
+          "PP": "1/4",
+          "Pp": "1/2",
+          "pp": "1/4"
+        },
+        "phenotype_distribution": {
+          "purple": "3/4",
+          "white": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability, expressed as a ratio. Both parents are heterozygous, so the learner groups two genotypes into the dominant class before writing the ratio. The genotype ratio is the specific distractor.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "phenotype-ratio-03",
+      "family": "phenotype-ratio",
+      "question_kind": "ratio",
+      "split": "held_out",
+      "template": {
+        "schema_version": "bio-mono/0.1",
+        "topic": "genetics.monohybrid.phenotype_ratio",
+        "organism": "a hypothetical wasp called the ashwing",
+        "trait": "wing colour",
+        "gene": {
+          "symbol": "W",
+          "dominant_phenotype": "silver",
+          "recessive_phenotype": "black"
+        },
+        "assumptions": {
+          "inheritance": "autosomal",
+          "dominance": "complete",
+          "segregation": "mendelian",
+          "allele_count": 2
+        },
+        "parameters": [
+          {
+            "name": "parent1",
+            "kind": "genotype",
+            "values": [
+              "Ww"
+            ]
+          },
+          {
+            "name": "parent2",
+            "kind": "genotype",
+            "values": [
+              "Ww"
+            ]
+          }
+        ],
+        "cross": {
+          "parent1": "parent1",
+          "parent2": "parent2"
+        },
+        "question": {
+          "quantity": "ratio",
+          "target": null,
+          "given": null,
+          "offspring_count": null,
+          "ratio_kind": "phenotype"
+        },
+        "text": {
+          "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. One {parent1} individual is crossed with one {parent2} individual. What is the expected phenotype ratio of the offspring?"
+        },
+        "answer_recipe": {
+          "rule": "exact",
+          "claimed_examples": [
+            {
+              "parameters": {
+                "parent1": "Ww",
+                "parent2": "Ww"
+              },
+              "answer": "3 silver : 1 black"
+            }
+          ]
+        },
+        "distractors": [
+          {
+            "rule": "genotype_ratio_for_phenotype",
+            "misconception": "reports the genotype ratio instead",
+            "reason": "Uses the three genotype classes.",
+            "value": null
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "doubles the recessive class",
+            "reason": "Gives the recessive class two parts.",
+            "value": "1 silver : 2 black"
+          },
+          {
+            "rule": "fixed_value",
+            "misconception": "gives the dominant class two parts",
+            "reason": "Uses two dominant parts against one recessive part.",
+            "value": "2 silver : 1 black"
+          }
+        ]
+      },
+      "instance": {
+        "template_id": "biology.reference.phenotype-ratio-03",
+        "artifact_id": "biology-reference-phenotype-ratio-03",
+        "seed": 0,
+        "parameters": {
+          "parent1": "Ww",
+          "parent2": "Ww"
+        },
+        "question": "In a hypothetical wasp called the ashwing, silver wing colour is completely dominant over black. One Ww individual is crossed with one Ww individual. What is the expected phenotype ratio of the offspring?",
+        "choices": [
+          "1 WW : 2 Ww : 1 ww",
+          "1 silver : 2 black",
+          "3 silver : 1 black",
+          "2 silver : 1 black"
+        ],
+        "correct_index": 2,
+        "answer": "3 silver : 1 black",
+        "topic": "genetics.monohybrid.phenotype_ratio",
+        "requires_manual_review": true,
+        "cross": {
+          "parent1": "Ww",
+          "parent2": "Ww"
+        },
+        "gametes": {
+          "parent1": [
+            "W",
+            "w"
+          ],
+          "parent2": [
+            "W",
+            "w"
+          ]
+        },
+        "punnett": [
+          [
+            "WW",
+            "Ww"
+          ],
+          [
+            "Ww",
+            "ww"
+          ]
+        ],
+        "genotype_distribution": {
+          "WW": "1/4",
+          "Ww": "1/2",
+          "ww": "1/4"
+        },
+        "phenotype_distribution": {
+          "silver": "3/4",
+          "black": "1/4"
+        }
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "cross_complexity": "high",
+        "mapping_steps": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Nearest anchor is the medium phenotype probability with an unequal square. The learner groups the two dominant genotypes and keeps the three to one proportion. The genotype ratio and the halved ratios are removed by that grouping.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    }
+  ]
+}
