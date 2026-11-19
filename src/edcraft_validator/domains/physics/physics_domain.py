@@ -31,12 +31,14 @@ from edcraft_validator.domains.physics.difficulty import (
     blinded_physics_template_payload,
     load_physics_difficulty_rubric,
 )
+from edcraft_validator.domains.physics.h2_catalog import FAMILIES
 from edcraft_validator.domains.physics.physics_schemas import (
+    H2TemplateSpec,
+    PhysicsItem,
     PhysicsQuestionInstance,
     PhysicsTemplateCandidate,
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
-    PhysicsTemplateSpec,
     PhysicsValidationSummary,
     ValidatedPhysicsTemplate,
 )
@@ -105,7 +107,32 @@ class PhysicsDomain:
     def review_view(
         self, artifact: ValidatedTemplateArtifact
     ) -> ReviewTemplateView | None:
-        return build_review_view(artifact, language=self.template_language)
+        view = build_review_view(artifact, language=self.template_language)
+        if view is None or not isinstance(artifact, ValidatedPhysicsTemplate):
+            return view
+        spec = artifact.template.item
+        if isinstance(spec, H2TemplateSpec):
+            family = FAMILIES[spec.family_id]
+            item = view.candidate["item"]
+            item.update(
+                topic=f"H2 Physics 9478 · Topic {family.topic}",
+                rule=family.rule,
+                parameters=[
+                    {
+                        "name": axis.name,
+                        "quantity": "",
+                        "unit": axis.unit,
+                        "values": spec.parameters[axis.name],
+                    }
+                    for axis in family.axes
+                ],
+            )
+            item["body"].update(
+                target=family.title,
+                text=family.stem,
+                answer_form="signed_component" if family.signed else "magnitude",
+            )
+        return view
 
     def generation_request(
         self, request: BaseModel
@@ -206,7 +233,7 @@ class PhysicsDomain:
         )
 
 
-def _require_distractor_count(template: PhysicsTemplateSpec) -> None:
+def _require_distractor_count(template: PhysicsItem) -> None:
     """Keep the option count within the range the artifact format allows."""
     count = len(template.body.distractors)
     if count < MIN_DISTRACTORS:

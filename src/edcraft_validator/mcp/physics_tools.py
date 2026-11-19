@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from edcraft_validator.application.fidelity.contracts import FidelityReport
 from edcraft_validator.application.fidelity.engine import verify_text_fidelity
+from edcraft_validator.domains.physics import h2
 from edcraft_validator.domains.physics import text as physics_text
 from edcraft_validator.domains.physics.checks import (
     validate_options,
@@ -28,7 +29,10 @@ from edcraft_validator.domains.physics.fidelity import (
     physics_fidelity_plugin,
     representative_variants,
 )
-from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateSpec
+from edcraft_validator.domains.physics.physics_schemas import (
+    H2TemplateSpec,
+    PhysicsItem,
+)
 from edcraft_validator.domains.physics.physics_types import (
     MAX_TOOL_TIMEOUT_SECONDS,
     PHYSICS_FIDELITY_TOOL,
@@ -58,7 +62,7 @@ class PhysicsFidelityRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    template: PhysicsTemplateSpec | None = None
+    template: PhysicsItem | None = None
     timeout_seconds: float = Field(default=60.0, gt=0, le=_FIDELITY_TIMEOUT_LIMIT)
 
 
@@ -92,11 +96,15 @@ def register_physics_tools(
         ),
     )
     async def physics_verify_item(
-        template: PhysicsTemplateSpec,
+        template: PhysicsItem,
         timeout_seconds: Annotated[
             float, Field(gt=0, le=MAX_TOOL_TIMEOUT_SECONDS)
         ] = 30.0,
     ) -> ToolEvidence:
+        if isinstance(template, H2TemplateSpec):
+            return h2.verify_numeric(
+                template, options=False, timeout_seconds=timeout_seconds
+            )
         return verify_item(template, timeout_seconds=timeout_seconds)
 
     @server.tool(
@@ -114,11 +122,15 @@ def register_physics_tools(
         ),
     )
     async def physics_validate_options(
-        template: PhysicsTemplateSpec,
+        template: PhysicsItem,
         timeout_seconds: Annotated[
             float, Field(gt=0, le=MAX_TOOL_TIMEOUT_SECONDS)
         ] = 30.0,
     ) -> ToolEvidence:
+        if isinstance(template, H2TemplateSpec):
+            return h2.verify_numeric(
+                template, options=True, timeout_seconds=timeout_seconds
+            )
         return validate_options(template, timeout_seconds=timeout_seconds)
 
     @server.tool(
@@ -134,7 +146,9 @@ def register_physics_tools(
             "the question sentence itself."
         ),
     )
-    async def physics_verify_text(template: PhysicsTemplateSpec) -> ToolEvidence:
+    async def physics_verify_text(template: PhysicsItem) -> ToolEvidence:
+        if isinstance(template, H2TemplateSpec):
+            return h2.verify_realisation(template, fidelity=False)
         return verify_text(template)
 
     @server.tool(
@@ -153,7 +167,7 @@ def register_physics_tools(
         ),
     )
     async def physics_verify_text_fidelity(
-        template: PhysicsTemplateSpec | None = None,
+        template: PhysicsItem | None = None,
         timeout_seconds: Annotated[
             float, Field(gt=0, le=_FIDELITY_TIMEOUT_LIMIT)
         ] = 60.0,
@@ -180,6 +194,8 @@ async def verify_text_fidelity_tool(
     template = request.template
     if template is None:
         return _missing_subject(PHYSICS_FIDELITY_TOOL, "template")
+    if isinstance(template, H2TemplateSpec):
+        return h2.verify_realisation(template, fidelity=True)
 
     reports: list[tuple[dict[str, str], FidelityReport]] = []
     for parameters in representative_variants(template):

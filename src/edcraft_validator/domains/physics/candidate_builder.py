@@ -8,12 +8,15 @@ from edcraft_validator.domains.domain_support import (
     build_template_id,
     content_sha256,
 )
-from edcraft_validator.domains.physics import correctness
+from edcraft_validator.domains.physics import correctness, h2
 from edcraft_validator.domains.physics.physics_schemas import (
+    H2TemplateSpec,
+    PhysicsItem,
     PhysicsTemplateCandidate,
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
     PhysicsTemplateSpec,
+    UnsupportedPhysicsSpec,
 )
 from edcraft_validator.domains.physics.quantities import (
     QUANTITY_UNITS,
@@ -30,41 +33,70 @@ from edcraft_validator.validation.distractor_pool import (
 )
 
 
+class UnsupportedPhysicsCapability(ValueError):
+    """The requested skill cannot be represented faithfully in these families."""
+
+
 def build_physics_candidate(
     request: PhysicsTemplateRequest, proposal: PhysicsTemplateContent
 ) -> PhysicsTemplateCandidate:
     """Give all required checks and the saved template the same fixed recipes."""
+    spec = proposal.item
+    if isinstance(spec, UnsupportedPhysicsSpec):
+        raise UnsupportedPhysicsCapability(spec.reason.replace("_", " "))
     required = request.num_distractors
-    count = len(proposal.item.body.distractors)
+    count = len(spec.body.distractors)
     if count != required + SURPLUS_RECIPES:
         raise DistractorPoolError(
             f"Author exactly {required + SURPLUS_RECIPES} candidate distractors "
             f"for {required} usable distractors. Received {count}."
         )
 
-    axes = {
-        parameter.name: sorted(parameter.values, key=parse_decimal)
-        for parameter in proposal.item.parameters
-    }
+    if isinstance(spec, H2TemplateSpec):
+        axes = {
+            name: sorted(values, key=Fraction)
+            for name, values in spec.parameters.items()
+        }
+    else:
+        axes = {
+            parameter.name: sorted(parameter.values, key=parse_decimal)
+            for parameter in spec.parameters
+        }
     assignments = sample_assignments(axes)
     chosen = select_fixed_subset(
-        (_option_row(proposal.item, assignment) for assignment in assignments),
+        (_option_row(spec, assignment) for assignment in assignments),
         required,
         assignments=assignments,
     )
-    item = proposal.item.model_dump()
+    item = spec.model_dump()
     authored = item["body"]["distractors"]
     item["body"]["distractors"] = [authored[index] for index in chosen]
 
+    item_model = (
+        H2TemplateSpec if isinstance(spec, H2TemplateSpec) else PhysicsTemplateSpec
+    )
     return PhysicsTemplateCandidate(
         template_id=build_template_id("physics", request, proposal),
         difficulty=request.difficulty,
-        item=PhysicsTemplateSpec.model_validate(item),
+        item=item_model.model_validate(item),
         question_type="mcq",
     )
 
 
 def _option_row(
+    spec: PhysicsItem, assignment: dict[str, str]
+) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
+    try:
+        if isinstance(spec, H2TemplateSpec):
+            return h2.option_row(spec, assignment)
+        return _legacy_option_row(spec, assignment)
+    except correctness.PhysicsCheckError as error:
+        raise DistractorPoolError(
+            f"{error.code} at {assignment!r}: {error.message}"
+        ) from error
+
+
+def _legacy_option_row(
     spec: PhysicsTemplateSpec, assignment: dict[str, str]
 ) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
     body = spec.body
@@ -84,12 +116,7 @@ def _option_row(
             ),
         )
 
-    try:
-        key = correctness.check_key(spec, assignment)
-    except correctness.PhysicsCheckError as error:
-        raise DistractorPoolError(
-            f"{error.code} at {assignment!r}: {error.message}"
-        ) from error
+    key = correctness.check_key(spec, assignment)
 
     options: list[OptionValue | UnusableOption] = []
     for distractor in body.distractors:

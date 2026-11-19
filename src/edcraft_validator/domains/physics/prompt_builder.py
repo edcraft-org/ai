@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from edcraft_validator.domains.physics.h2_catalog import FAMILIES, Family
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
@@ -16,7 +17,48 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v3"
+PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v4"
+
+
+def _family_description(name: str, family: Family) -> str:
+    axes = ", ".join(f"{axis.name}={'/'.join(axis.values)}" for axis in family.axes)
+    sign = "Signed" if family.signed else "Nonnegative"
+    return (
+        f"- {name}, 9478 Topic {family.topic}: {family.title}. {axes}. "
+        f"Key uses {family.rule}. {sign} answer in {family.unit}."
+    )
+
+
+_H2_FAMILIES = "\n".join(
+    _family_description(name, family) for name, family in FAMILIES.items()
+)
+
+_H2_SCOPE = (
+    """\
+REVISED SINGAPORE H2 PHYSICS (9478)
+For a request matching a listed family, use item.schema_version physics-h2/1.0,
+item.family_id from the list and item.body with answer_recipe and distractors.
+Do not supply prose, units, axes or question wording for this shape. Default
+numeric parameter values are chosen by the application. The recipe variables
+are the stated numerical values, including signs and displayed-unit scales.
+Use the same closed arithmetic nodes and exact candidate count described below.
+For multiplication with more than four factors, nest multiplication nodes.
+Candidate decimals must be exact to three places. Negative options are allowed
+only for signed questions. Select the normal Physics tools. The text fidelity
+tool checks the controlled wording structurally for this shape.
+Aim for wrong recipes that stay distinct at the extremes of the listed ranges.
+Division by an arbitrary input can make otherwise plausible options inexact.
+For an explicit request outside these families and the legacy scope below,
+do not substitute an unrelated valid question. Return item.schema_version
+physics-unsupported/1.0 and item.reason from graph_or_diagram,
+practical_investigation or outside_catalogue. Use a recognised Physics check
+in the response plan even for a declared unsupported item.
+
+Supported H2 families
+"""
+    + _H2_FAMILIES
+    + "\n\n"
+)
 
 PHYSICS_WORKED_EXAMPLE = """\
 {
@@ -109,7 +151,8 @@ PHYSICS_WORKED_EXAMPLE = """\
 }"""
 
 PHYSICS_TEMPLATE_SYSTEM_PROMPT = (
-    """\
+    _H2_SCOPE
+    + """\
 Generate one reusable physics multiple-choice template and recommend its fixed
 validation checks in the same structured response. Do not generate one concrete
 question. The local application derives identity, difficulty and question type;
@@ -117,7 +160,7 @@ you author the reusable task and its wrong choices.
 
 Return one item family in the `item` field as `{"item": {...}}`.
 
-SCOPE
+LEGACY PHYSICS SCOPE (physics-1d/0.1)
 - One object of constant positive mass on one horizontal axis, with F_net = m a
   and SI units only: kg for mass, N for force, m/s^2 for acceleration. Do not
   use weight, gravity, vertical motion, friction coefficients, angles or unit
@@ -229,6 +272,8 @@ DISTRACTORS
 - A distractor recipe may carry a different unit or dimension, for example
   reporting an acceleration as a mass. That unit slip is a valid misconception:
   the dimension is reported but does not fail the option.
+- For legacy recipes, addition or subtraction must combine terms with matching
+  physical dimensions even when the final dimension differs from the key.
 
 CHECK PLAN
 - Select a nonempty fixed subset of the available MCP tools using their supplied

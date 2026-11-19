@@ -1,11 +1,30 @@
 # Physics domain (pilot)
 
-The physics domain authors reusable multiple-choice templates for Newton's second
-law on one object moving along one horizontal line. It covers issues #69, #70
-and #71. It is registered in the validator, and the backend shows it only when
-`physics` is listed in `AI_AUTHORING_ENABLED_DOMAINS`.
+The Physics domain authors reusable multiple-choice templates for the original
+Newton's second law pilot and selected quantitative calculations across all
+twenty numbered topics of revised Singapore H2 Physics 9478. The domain is
+available when `physics` is listed in `AI_AUTHORING_ENABLED_DOMAINS`.
 
-## Scope
+## H2 Physics 9478
+
+The `physics-h2/1.0` schema binds a proposal to an audited family in
+`h2_catalog.py`. Each family fixes the question wording, units, numerical axes,
+answer form and canonical rule. The author supplies closed arithmetic recipes
+over exactly those displayed numerical values, including any signs and unit
+scales. Optional parameter restrictions must be nonempty subsets of the family
+axes. The artefact includes a fingerprint of the catalogue entry and only the
+`n` recipes kept from the `n + 3` authored distractors.
+
+The four required Physics tools are the same. Item and option checks use exact
+rational arithmetic and rerun at generation. The H2 text and fidelity tools
+check deterministic realisation of the controlled wording and recipe roles.
+The existing free-text path continues to use blind parse-back. H2 support
+covers representative text-based calculations for every topic. Diagrams,
+practical observation, derivations, and unrestricted models need different
+representations. Difficulty and relevance remain advisory. The legacy difficulty
+anchors have yet to be calibrated for H2.
+
+## Legacy scope
 
 - One object of constant positive mass, one horizontal axis, `F_net = m a`.
 - Targets: `acceleration`, `net_force`, `mass` and `missing_force`.

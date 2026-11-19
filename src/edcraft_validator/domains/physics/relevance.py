@@ -8,7 +8,9 @@ policy can judge a physics template without knowing anything about forces.
 from __future__ import annotations
 
 from edcraft_validator.domains.physics import text as physics_text
+from edcraft_validator.domains.physics.h2_catalog import FAMILIES
 from edcraft_validator.domains.physics.physics_schemas import (
+    H2TemplateSpec,
     PhysicsTemplateCandidate,
 )
 from edcraft_validator.domains.physics.quantities import QUANTITY_UNITS
@@ -17,6 +19,9 @@ from edcraft_validator.domains.physics.quantities import QUANTITY_UNITS
 def template_relevance_text(candidate: PhysicsTemplateCandidate) -> str:
     """Render the reusable task without answers, hints or distractor recipes."""
     template = candidate.item
+    if isinstance(template, H2TemplateSpec):
+        family = FAMILIES[template.family_id]
+        return f"{family.stem}\nParameter values: {template.parameters!r}\n"
     parameters = "; ".join(
         f"{parameter.name} ({parameter.quantity}, {QUANTITY_UNITS[parameter.quantity]})"
         f" in [{', '.join(parameter.values)}]"

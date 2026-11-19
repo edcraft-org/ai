@@ -82,15 +82,30 @@ def evaluate_recipe(
     values: dict[str, Fraction],
 ) -> tuple[Fraction, Dimension]:
     """Evaluate one recipe node to a value and its dimension."""
+    return _evaluate_recipe(
+        node, values, lambda name: QUANTITY_DIMENSIONS[_parameter_quantity(spec, name)]
+    )
+
+
+def evaluate_display_values(node: RecipeNode, values: dict[str, Fraction]) -> Fraction:
+    """Evaluate magnitudes expressed in a constrained H2 family's stated units."""
+    value, _ = _evaluate_recipe(node, values, lambda _: (0, 0, 0))
+    return value
+
+
+def _evaluate_recipe(
+    node: RecipeNode,
+    values: dict[str, Fraction],
+    parameter_dimension: Callable[[str], Dimension],
+) -> tuple[Fraction, Dimension]:
     if node.param is not None:
-        quantity = _parameter_quantity(spec, node.param)
         if node.param not in values:
             raise PhysicsCheckError(
                 PHYSICS_RECIPE_UNDEFINED,
                 f"recipe uses parameter {node.param!r}, which the combination "
                 "does not set",
             )
-        return values[node.param], QUANTITY_DIMENSIONS[quantity]
+        return values[node.param], parameter_dimension(node.param)
     if node.const is not None:
         return Fraction(node.const), (0, 0, 0)
 
@@ -99,7 +114,7 @@ def evaluate_recipe(
         raise PhysicsCheckError(
             PHYSICS_RECIPE_UNDEFINED, "recipe node has no value to evaluate"
         )
-    evaluated = [evaluate_recipe(arg, spec, values) for arg in args]
+    evaluated = [_evaluate_recipe(arg, values, parameter_dimension) for arg in args]
 
     if node.op == "neg":
         value, dimension = evaluated[0]

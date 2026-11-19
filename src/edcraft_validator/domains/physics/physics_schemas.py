@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.domains.physics.h2_catalog import FAMILIES, H2Unit
 from edcraft_validator.domains.physics.physics_types import (
     MAX_DECIMALS,
     MAX_DISTRACTORS,
@@ -494,12 +495,96 @@ class PhysicsProposalSpec(PhysicsTemplateSpec):
     body: PhysicsProposalBody
 
 
+class H2Body(BaseModel):
+    """Recipes over the displayed numeric values of a fixed syllabus family."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    target: Literal["h2_quantity"] = "h2_quantity"
+    answer_recipe: RecipeNode
+    distractors: list[PhysicsDistractor] = Field(
+        min_length=1, max_length=MAX_DISTRACTORS
+    )
+
+
+class H2TemplateSpec(BaseModel):
+    """A learner-facing statement and calculation defined by a versioned family."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    schema_version: Literal["physics-h2/1.0"]
+    family_id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
+    family_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    parameters: dict[str, list[str]] = Field(default_factory=dict)
+    body: H2Body
+
+    @model_validator(mode="after")
+    def validate_family(self) -> H2TemplateSpec:
+        family = FAMILIES.get(self.family_id)
+        if family is None:
+            raise ValueError(f"Unsupported H2 Physics family {self.family_id!r}")
+        family_hash = family.fingerprint
+        if self.family_sha256 is not None and self.family_sha256 != family_hash:
+            raise ValueError(
+                "H2 Physics family content no longer matches this artifact"
+            )
+        self.family_sha256 = family_hash
+        defaults = family.default_axes
+        extra = self.parameters.keys() - defaults.keys()
+        if extra:
+            raise ValueError(f"Unknown parameter axes: {', '.join(sorted(extra))}")
+        for name, values in self.parameters.items():
+            if not values or len(values) > len(defaults[name]):
+                raise ValueError(f"Parameter {name} needs a nonempty allowed subset")
+            if len(set(values)) != len(values):
+                raise ValueError(f"Parameter {name} has duplicate values")
+            if not set(values) <= set(defaults[name]):
+                raise ValueError(f"Parameter {name} is outside the allowed values")
+        self.parameters = defaults | self.parameters
+
+        nodes = [("answer_recipe", self.body.answer_recipe)]
+        nodes.extend(
+            (f"distractor {index}", entry.recipe)
+            for index, entry in enumerate(self.body.distractors, 1)
+        )
+        for name, node in nodes:
+            _check_recipe_size(name, node)
+            unknown = set(_recipe_params(node)) - defaults.keys()
+            if unknown:
+                raise ValueError(
+                    f"{name} uses unknown parameters: {', '.join(sorted(unknown))}"
+                )
+        return self
+
+
+class H2ProposalBody(H2Body):
+    distractors: list[PhysicsDistractor] = Field(
+        min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
+    )
+
+
+class H2ProposalSpec(H2TemplateSpec):
+    body: H2ProposalBody
+
+
+PhysicsItem = PhysicsTemplateSpec | H2TemplateSpec
+
+
+class UnsupportedPhysicsSpec(BaseModel):
+    """An authoring response for a request outside the selected-response catalogue."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    schema_version: Literal["physics-unsupported/1.0"]
+    reason: Literal["graph_or_diagram", "practical_investigation", "outside_catalogue"]
+
+
 class PhysicsTemplateContent(BaseModel):
     """Model-authored physics template proposal with a distractor pool."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    item: PhysicsProposalSpec
+    item: PhysicsProposalSpec | H2ProposalSpec | UnsupportedPhysicsSpec
 
 
 class PhysicsTemplateCandidate(BaseModel):
@@ -507,7 +592,7 @@ class PhysicsTemplateCandidate(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    item: PhysicsTemplateSpec
+    item: PhysicsItem
     template_id: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")
     difficulty: Difficulty
     question_type: Literal["mcq"] = "mcq"
@@ -545,8 +630,8 @@ class PhysicsQuestionInstance(BaseModel):
     correct_index: int = Field(ge=0)
     answer: str = Field(min_length=1)
     topic: str
-    target: Target
-    unit: Unit
+    target: Target | Literal["h2_quantity"]
+    unit: Unit | H2Unit
     assumptions: list[str]
     requires_manual_review: Literal[True] = True
 

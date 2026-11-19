@@ -437,7 +437,7 @@ def test_physics_case_set_and_versions_are_wired_to_the_domain():
     assert {case["set"] for case in natural} == {"natural"}
 
     versions = evaluation._domain_versions("physics")
-    assert versions["prompt_versions"] == ["physics-template-v3+response-v1"]
+    assert versions["prompt_versions"] == ["physics-template-v4+response-v1"]
     assert versions["rubric_versions"][0]["version"] == "physics-1d-v0.1"
 
 
@@ -524,6 +524,6 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     manifest = json.loads(output.with_suffix(".manifest.json").read_text())
     assert manifest["domain"] == "physics"
     assert manifest["cases_version"] == "physics-authoring-baseline-v1"
-    assert manifest["prompt_versions"] == ["physics-template-v3+response-v1"]
+    assert manifest["prompt_versions"] == ["physics-template-v4+response-v1"]
     assert manifest["rubric_versions"][0]["version"] == "physics-1d-v0.1"
     assert manifest["cases"][0]["set"] == "natural"
