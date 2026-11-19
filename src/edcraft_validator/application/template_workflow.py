@@ -533,8 +533,14 @@ class TemplateApplication:
                         ),
                         "revision_policy": REVISION_POLICY,
                         "author_request": author_request,
-                        "latest_candidate": _returnable_fields(
-                            attempt.candidate, type(response.proposal)
+                        # A selected candidate contains only the n finalists. The
+                        # author needs its full original pool for a replacement.
+                        "latest_candidate": (
+                            response.proposal.model_dump(mode="json")
+                            if generation_request.revise_from_authored_pool
+                            else _returnable_fields(
+                                attempt.candidate, type(response.proposal)
+                            )
                         ),
                         "failed_attempt": attempt.number,
                         "remaining_revisions": remaining_revisions,
