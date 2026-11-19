@@ -31,6 +31,16 @@ class UnusableVariant(ValueError):
     """One parameter combination cannot yield a sound question."""
 
 
+ValueKind = Literal["genotype", "count", "word"]
+
+# Letters whose spoken names start with a vowel sound: "an F", "an R".
+_VOWEL_SOUND_LETTERS = frozenset("AEFHILMNORSX")
+_TRAILING_ARTICLE = re.compile(r"(?:^|(?<=\s))(an?)\s+$", re.IGNORECASE)
+_SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|\n\s*)[\"'(]?$")
+# A full stop after these does not end a sentence.
+_ABBREVIATION_END = re.compile(r"\b(?:e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr)\.\s+$")
+
+
 def render_text(template: MonohybridTemplateSpec, values: dict[str, str]) -> str:
     """Substitute one declared combination into the learner-facing text.
 
@@ -66,14 +76,6 @@ def render_text(template: MonohybridTemplateSpec, values: dict[str, str]) -> str
     return text
 
 
-ValueKind = Literal["genotype", "count", "word"]
-
-# Letters whose spoken names start with a vowel sound: "an F", "an R".
-_VOWEL_SOUND_LETTERS = frozenset("AEFHILMNORSX")
-_TRAILING_ARTICLE = re.compile(r"(?:^|(?<=\s))(a|an|A|An)\s+$")
-_SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|\n\s*)$")
-
-
 def needs_an(value: str, kind: ValueKind) -> bool:
     """Whether the rendered value is spoken with a leading vowel sound."""
     if not value:
@@ -88,7 +90,9 @@ def needs_an(value: str, kind: ValueKind) -> bool:
 def with_article(article: str, value: str, kind: ValueKind) -> str:
     """The article that agrees with the value, keeping its capitalisation."""
     wanted = "an" if needs_an(value, kind) else "a"
-    if article[:1].isupper():
+    if article.isupper() and len(article) > 1:
+        wanted = wanted.upper()
+    elif article[:1].isupper():
         wanted = wanted.capitalize()
     return f"{wanted} {value}"
 
@@ -101,7 +105,11 @@ def _append_value(text: str, value: str, kind: ValueKind) -> str:
     match = _TRAILING_ARTICLE.search(text)
     if match is not None:
         return text[: match.start()] + with_article(match.group(1), value, kind)
-    if kind == "word" and _SENTENCE_START.search(text):
+    if (
+        kind == "word"
+        and _SENTENCE_START.search(text)
+        and not _ABBREVIATION_END.search(text)
+    ):
         value = value[:1].upper() + value[1:]
     return text + value
 

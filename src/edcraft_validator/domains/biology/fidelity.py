@@ -578,9 +578,10 @@ def _same_phenotype(
 ) -> bool:
     """A parsed phenotype matches its word, alone or followed by other words.
 
-    The text renders ``{dominant_phenotype} {trait}``, so a faithful reading of
-    "violet petal colour" or "violet petals" is the phenotype "violet". Extra
-    words must not name the other phenotype, so "violet or cream" fails.
+        The text renders ``{dominant_phenotype} {trait}``, so a faithful reading of
+        "violet petal colour" or "violet petals" is the phenotype "violet". Extra
+        words must not contain the whole other phenotype, so "violet or cream" fails
+    while "dark green colour" still matches "dark" when the other is "light green".
     """
     word, reading = _normalise_word(expected), _normalise_word(parsed)
     if word is None or reading is None:
@@ -589,9 +590,9 @@ def _same_phenotype(
         return True
     if not reading.startswith(word + " "):
         return False
-    rest = set(reading[len(word) + 1 :].split())
-    other_words = set((_normalise_word(other) or "").split())
-    return not rest & other_words
+    rest = f" {reading[len(word) + 1 :]} "
+    other_phrase = _normalise_word(other)
+    return not other_phrase or f" {other_phrase} " not in rest
 
 
 def _normalise_word(value: str | None) -> str | None:

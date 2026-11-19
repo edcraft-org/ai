@@ -607,3 +607,11 @@ async def test_extra_words_naming_the_other_phenotype_fail() -> None:
         ITEM, TextKeyedBlindParser(ITEM, {"dominant_phenotype": "purple or white"})
     )
     assert evidence.status == "failed"
+
+
+def test_shared_words_with_the_other_phenotype_do_not_reject() -> None:
+    from edcraft_validator.domains.biology.fidelity import _same_phenotype
+
+    assert _same_phenotype("dark", "dark green colour", "light green")
+    assert not _same_phenotype("dark", "dark or light green", "light green")
+    assert not _same_phenotype("dark", "light green", "light green")

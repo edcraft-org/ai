@@ -180,3 +180,17 @@ def test_rendering_fixes_articles_and_sentence_starts() -> None:
     assert rendered.startswith("Purple petal colour is dominant over white")
     assert "A Pp plant is crossed with a Pp plant." in rendered
     assert "genotype Pp?" in rendered
+
+
+def test_no_capital_after_an_abbreviation_but_after_a_quote() -> None:
+    from edcraft_validator.domains.biology.question_generator import _append_value
+
+    assert _append_value("Colours, e.g. ", "violet", "word").endswith("e.g. violet")
+    assert _append_value('It ends. "', "violet", "word").endswith('"Violet')
+
+
+def test_capital_article_stays_capital() -> None:
+    from edcraft_validator.domains.biology.question_generator import with_article
+
+    assert with_article("AN", "Bb", "genotype") == "A Bb"
+    assert with_article("A", "Ee", "genotype") == "An Ee"
