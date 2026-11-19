@@ -669,7 +669,7 @@ def match_task(prompt: str) -> TaskId | None:
 
     if (
         outcome in (None, "14f")
-        and re.search(r"\b(?:graph|plot|trace)\b", words)
+        and re.search(r"\b(?:graph|graphed|plot|plotted|trace)\b", words)
         and re.search(
             r"\bpotential[- /]+(?:versus |against |vs\.? )?(?:position|distance)\b"
             r"|\bv[- ]x\b|\bpotential (?:graph|plot|trace)\b"

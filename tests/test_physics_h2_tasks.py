@@ -256,7 +256,7 @@ def test_one_dimensional_collision_phrasing_does_not_need_to_name_carts():
 
 def test_potential_gradient_only_prompt_asks_for_signed_field_without_zero_task():
     prompt = (
-        "Make an H2 Physics MCQ with a plot of electric potential versus distance "
+        "Make an H2 Physics MCQ with plotted electric potential versus distance "
         "and ask students to infer the electric field from its gradient."
     )
     artifact, questions = _questions(prompt, "medium", num_distractors=10)
