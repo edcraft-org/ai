@@ -145,3 +145,30 @@ def test_clauses_about_format_cannot_ground_a_subject_requirement(family, term, 
             task + " Print in black.",
             [TaskRequirement(value=term, wording="Print in black.")],
         )
+
+
+def test_a_negated_clue_is_not_evidence_for_the_opposite_task():
+    wording = "Do not use raw observations."
+    with pytest.raises(ValueError, match="cited wording"):
+        compatible_cases(
+            "6.4.variance-raw-observations",
+            None,
+            wording,
+            [TaskRequirement(value="raw_observations", wording=wording)],
+        )
+    assert not compatible_cases(
+        "6.4.variance-corrected-totals",
+        None,
+        "Do not use 6.4.variance-corrected-totals.",
+        [],
+    )
+    assert compatible_cases(
+        "6.4.variance-totals",
+        None,
+        "Estimate variance without bias.",
+        [
+            TaskRequirement(
+                value="unbiased_variance", wording="Estimate variance without bias."
+            )
+        ],
+    )

@@ -114,7 +114,10 @@ TERM_CUES = {
     "raw_observations": r"raw|observations|scores|individual (?:values|readings)",
     "shifted_origin": r"origin|shift|deviation|assumed mean|cod(?:e|ing)",
     "affine_scale": r"scale|scaling|affine|cod(?:e|ing)",
-    "recording_error": r"error|wrong|correct|misrecord|miscop",
+    "recording_error": (
+        r"error|wrong|misrecord|miscop|incorrect (?:entry|value)|"
+        r"correct(?:ing|ed)? (?:a |the )?(?:record|measurement|entry)"
+    ),
     "two_groups": r"group|batch|pool|combine|class(?:es)?",
     "mean_and_variance": r"mean|variance",
     "boolean_predicate": r"boolean|predicate|condition|range check",
@@ -151,6 +154,20 @@ def supported_requirements(offered: tuple[str, ...] | list[str]) -> list[str]:
     )
 
 
+def clause_mentions(cue: str, wording: str) -> bool:
+    # Punctuation bounds this local negation check.
+    # “Without bias” describes the statistical estimator positively.
+    text = re.sub(r"\bwithout bias\b", "unbiased", wording, flags=re.I)
+    negated = re.compile(
+        r"\b(?:not(?! (?:only|just))|never|without|avoid|exclude|"
+        r"instead of|rather than|don['’]t)\b[^,;:.!?]*$",
+        re.I,
+    )
+    return any(
+        not negated.search(text[: m.start()]) for m in re.finditer(cue, text, re.I)
+    )
+
+
 def compatible_cases(
     family: str,
     cases: list[int] | None,
@@ -168,7 +185,7 @@ def compatible_cases(
         )
     for req in requirements:
         cue = TERM_CUES.get(req.value)
-        if cue is None or not re.search(cue, req.wording, re.IGNORECASE):
+        if cue is None or not clause_mentions(cue, req.wording):
             raise DistractorPoolError(
                 f"The cited wording does not describe {req.value!r}. "
                 "Cite its teacher clause or revise the interpretation."
@@ -180,6 +197,11 @@ def compatible_cases(
             0 <= i < len(variants) and terms <= variants[i] for i in selected
         )
     offered = FAMILY_TASKS.get(family, set())
+    explicit = re.match(
+        rf"^\s*(?:Singapore\s+)?H2\s+(?:skill\s+)?{re.escape(family)}(?:\b|$)",
+        prompt,
+        re.IGNORECASE,
+    )
     return terms <= offered and (
-        (offered & EXTRA_CONDITIONS) <= terms or family in prompt
+        (offered & EXTRA_CONDITIONS) <= terms or bool(explicit)
     )
