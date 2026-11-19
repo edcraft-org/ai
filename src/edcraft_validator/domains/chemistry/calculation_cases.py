@@ -12,6 +12,10 @@ if TYPE_CHECKING:
 
 _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 _SOLUBILITY_UNIT = " mol dm⁻³"
+CELL_INPUTS = {
+    "calc-cell-cu-zn": ("Cu²⁺/Cu", 34, "Zn²⁺/Zn", -76),
+    "calc-cell-ag-cu": ("Ag⁺/Ag", 80, "Cu²⁺/Cu", 34),
+}
 KSP_INPUTS = {
     "calc-solubility-equal-solubility": "2.5e-5",
     "calc-solubility-double-solubility": "3.7e-11",
@@ -282,8 +286,7 @@ def calculation_cases() -> list[ConceptContext]:
         SuccessiveReduction("Y", 2, 1, 62, -16, "overall", ("T", 34)).context(
             "calc-reduction-hard-overall"
         ),
-        _cell("calc-cell-cu-zn", "Cu²⁺/Cu", 34, "Zn²⁺/Zn", -76),
-        _cell("calc-cell-ag-cu", "Ag⁺/Ag", 80, "Cu²⁺/Cu", 34),
+        *(_cell(identifier, *inputs) for identifier, inputs in CELL_INPUTS.items()),
         sulfate.solubility_case("calc-solubility-equal-ksp", "0.0050", "ksp"),
         sulfate.solubility_case(
             "calc-solubility-equal-solubility",

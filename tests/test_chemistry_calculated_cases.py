@@ -181,7 +181,6 @@ def test_explicit_subtask_and_contrasts_limit_eligible_cases(
 @pytest.mark.parametrize(
     ("prompt", "difficulty"),
     [
-        ("Calculate the standard cell voltage for Mg and Cu.", "easy"),
         ("Calculate non-standard cell voltage via the Nernst equation.", "easy"),
         ("Find Ksp from molar solubility for calcium hydroxide.", "medium"),
         ("Find the molar solubility from Ksp with a common ion.", "medium"),
@@ -237,6 +236,12 @@ def test_narrow_routing_does_not_substitute_target_cases(prompt, difficulty):
             "calc-precipitate-forms",
             "specified precipitate",
         ),
+        (
+            "Use the ionic product rather than molar solubility, and ask whether "
+            "silver chloride forms a precipitate.",
+            "calc-precipitate-forms",
+            "specified precipitate",
+        ),
     ],
 )
 def test_explicit_inputs_that_lack_vetted_cases_decline_before_authoring(
@@ -273,6 +278,43 @@ def test_supported_named_precipitate_is_preserved():
     offer = ChemistryDomain().generation_request(request).messages[-1]["content"]
     assert "calc-precipitate-forms" in offer
     assert "calc-precipitate-absent" in offer
+
+
+@pytest.mark.parametrize(
+    ("prompt", "message"),
+    [
+        ("Calculate the standard cell voltage for Fe³⁺/Cu.", "specified electrode"),
+        ("Find the standard cell potential for Cd/Cu.", "specified electrode"),
+        ("Calculate the standard cell voltage for Mg and Cu.", "specified electrode"),
+        ("Calculate the standard cell voltage for Cu⁺/Cu.", "specified electrode"),
+        (
+            "Find the standard cell potential from 0.50 volts and −0.20 volts.",
+            "specified voltage",
+        ),
+    ],
+)
+def test_direct_cell_declines_an_unavailable_explicit_input(prompt, message):
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty="easy")
+    domain = ChemistryDomain()
+    with pytest.raises(UnsupportedAuthoringRequest, match=message):
+        domain.generation_request(request)
+    with pytest.raises(UnsupportedAuthoringRequest, match=message):
+        domain.build_candidate(
+            request, _proposal("electrochemistry", ["calc-cell-cu-zn"])
+        )
+
+
+def test_direct_cell_preserves_supported_ions_and_volts():
+    request = ChemistryTemplateRequest(
+        prompt=(
+            "Find the standard cell potential from the reduction potentials of "
+            "Cu²⁺/Cu (0.34 volts) and Zn²⁺/Zn (−0.76 V)."
+        ),
+        difficulty="easy",
+    )
+    offer = ChemistryDomain().generation_request(request).messages[-1]["content"]
+    assert "calc-cell-cu-zn" in offer
+    assert "calc-cell-ag-cu" not in offer
 
 
 def test_paired_options_check_rejects_a_set_that_can_ignore_one_result():

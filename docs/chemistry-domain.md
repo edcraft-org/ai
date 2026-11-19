@@ -30,6 +30,9 @@ A supplied numerical `Ksp` restricts eligible cases to that exact value across
 decimal and scientific notation. A recognised precipitate name or formula
 restricts the precipitation cases to that substance. Explicit inputs beyond the
 verified cases produce an unsupported-request outcome.
+For direct cell calculations, recognised electrode symbols and ion charges
+restrict the available pairs. Values written in volts restrict the tabulated
+potentials offered with those electrodes.
 
 The `chem-yield/0.1` schema calculates theoretical product amount in mmol from
 two independently variable initial reactant amounts. The application recomputes

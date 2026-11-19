@@ -4,12 +4,16 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
-from edcraft_validator.domains.chemistry.calculation_cases import KSP_INPUTS
+from edcraft_validator.domains.chemistry.calculation_cases import (
+    CELL_INPUTS,
+    KSP_INPUTS,
+)
 from edcraft_validator.domains.chemistry.chemistry_types import Difficulty
+from edcraft_validator.domains.chemistry.elements import ELEMENT_SYMBOLS
 from edcraft_validator.domains.chemistry.formula import FormulaError, parse_formula
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 
-CELL_CASES = ("calc-cell-cu-zn", "calc-cell-ag-cu")
+CELL_CASES = tuple(CELL_INPUTS)
 PRECIPITATION_CASES = ("calc-precipitate-forms", "calc-precipitate-absent")
 SOLUBILITY_CASES = (
     "calc-solubility-equal-ksp",
@@ -51,6 +55,30 @@ _SALT_NAME = re.compile(
     r"\s+[a-z]+(?:ide|ate|ite)\b"
 )
 _FORMULA = re.compile(r"\b(?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*){2,}\b")
+_VOLTAGE = re.compile(
+    r"(?<![\w.])([+−-]?(?:\d+(?:\.\d+)?|\.\d+))\s*(?:v|volts?)\b", re.I
+)
+_ION = re.compile(r"\b([A-Z][a-z]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]|\^?(?:\d+[+-]|\+))")
+_ELECTRODE_SYMBOL = re.compile(
+    r"\b([A-Z][a-z]?)\b(?=\s*(?:[/–—-]|and\b|electrodes?\b|couples?\b|\(s\)))"
+    r"|[/–—-]\s*([A-Z][a-z]?)\b"
+)
+_ELECTRODE_NAMES = {
+    "copper": "Cu",
+    "zinc": "Zn",
+    "silver": "Ag",
+    "magnesium": "Mg",
+    "iron": "Fe",
+    "lead": "Pb",
+    "aluminium": "Al",
+    "aluminum": "Al",
+    "nickel": "Ni",
+    "tin": "Sn",
+    "cobalt": "Co",
+    "manganese": "Mn",
+    "platinum": "Pt",
+    "gold": "Au",
+}
 
 
 def calculation_skill_cases(skill_id: str) -> tuple[str, ...]:
@@ -69,7 +97,7 @@ def requested_calculation_cases(
         return ()
     prompt = re.sub(
         r"\b(?:rather than|instead of|as opposed to|not just|not simply|"
-        r"not (?:predict|calculate|combine|asking about))\b[^.!?;]*",
+        r"not (?:predict|calculate|combine|asking about))\b[^,.!?;]*",
         " ",
         prompt.translate(_STOICHIOMETRY_SUBSCRIPTS),
         flags=re.IGNORECASE,
@@ -117,14 +145,30 @@ def requested_calculation_cases(
             "No verified precipitation case uses the specified precipitate."
         )
 
+    direct_cell = skill_id == "12.e-1" or (
+        skill_id is None
+        and re.search(
+            r"\b(?:standard )?cell (?:potential|voltage|emf)\b|\be°\s*cell\b",
+            text,
+        )
+        and re.search(rf"\b(?:{_FIND}|subtract)\b", text)
+        and not re.search(
+            r"\b(?:gibbs|free[- ]energy|weighted|successive|consecutive|sequential|"
+            r"hydrogen electrode)\b",
+            text,
+        )
+    )
+    # The direct-cell catalogue can check exact electrode data. Other task
+    # types keep their existing route when teacher-supplied values are present.
+    scope_text = _VOLTAGE.sub(" ", text) if direct_cell else text
     if re.search(
         r"\b(?:electrolysis|nernst|disproportionation|common[- ]ion|non[- ]?standard|"
         r"draw|titrate|titration|open[- ]ended|written explanation|"
         r"temperature dependence|equilibrium constant|no calculator)\b"
-        r"|\b\d+(?:\.\d+)?\s*(?:v|mol)\b"
+        r"|\b\d+(?:\.\d+)?\s*mol\b"
         r"|\b\d(?:\.\d+)?\s*(?:[×x]\s*10|e[−-]\d)",
-        text,
-    ):
+        scope_text,
+    ) or _VOLTAGE.search(scope_text):
         return _match_solubility_inputs((), specified_ksp, species)
 
     potentials = (
@@ -164,32 +208,10 @@ def requested_calculation_cases(
             return (cases[0] if step else cases[1],)
         return cases
 
-    if skill_id == "12.e-1" or (
-        skill_id is None
-        and re.search(
-            r"\b(?:standard )?cell (?:potential|voltage|emf)\b|\be°\s*cell\b",
-            text,
-        )
-        and re.search(rf"\b(?:{_FIND}|subtract)\b", text)
-        and not re.search(r"\b(?:gibbs|free energy|hydrogen electrode)\b", text)
-    ):
+    if direct_cell:
         if difficulty != "easy":
             return ()
-        zinc = bool(re.search(r"\b(?:zinc|zn)\b", text))
-        silver = bool(re.search(r"\b(?:silver|ag)\b", text))
-        if re.search(
-            r"\b(?:magnesium|mg|iron|fe|lead|pb|aluminium|aluminum|al|"
-            r"nickel|ni|tin|sn|cobalt|co|manganese|mn|platinum|pt|gold|au)\b",
-            text,
-        ):
-            return ()
-        if silver and zinc:
-            return ()
-        if zinc:
-            return CELL_CASES[:1]
-        if silver:
-            return CELL_CASES[1:]
-        return CELL_CASES
+        return _direct_cell_cases(prompt)
 
     solubility_cases: tuple[str, ...] = ()
     if conversion and not precipitation:
@@ -204,6 +226,57 @@ def requested_calculation_cases(
     ):
         solubility_cases = PRECIPITATION_CASES
     return _match_solubility_inputs(solubility_cases, specified_ksp, species)
+
+
+def _direct_cell_cases(prompt: str) -> tuple[str, ...]:
+    voltage_values = {
+        Decimal(value.replace("−", "-")) for value in _VOLTAGE.findall(prompt)
+    }
+    prompt = _VOLTAGE.sub(" ", prompt)
+    names = {
+        symbol
+        for spelling, symbol in _ELECTRODE_NAMES.items()
+        if re.search(rf"\b(?:{spelling}|{symbol})\b", prompt, re.IGNORECASE)
+    }
+    names.update(
+        symbol
+        for left, right in _ELECTRODE_SYMBOL.findall(prompt)
+        if (symbol := left or right) in ELEMENT_SYMBOLS
+    )
+    ions = {
+        (symbol, _normalized_charge(charge))
+        for symbol, charge in _ION.findall(prompt)
+        if symbol in ELEMENT_SYMBOLS
+    }
+
+    matching = []
+    for identifier, (cathode, cathode_e, anode, anode_e) in CELL_INPUTS.items():
+        available_symbols = {cathode.split("/")[1], anode.split("/")[1]}
+        available_ions = {
+            (symbol, _normalized_charge(charge))
+            for symbol, charge in _ION.findall(f"{cathode} {anode}")
+        }
+        if names <= available_symbols and ions <= available_ions:
+            matching.append(
+                (identifier, {Decimal(cathode_e) / 100, Decimal(anode_e) / 100})
+            )
+    if not matching:
+        raise UnsupportedAuthoringRequest(
+            "No verified cell case uses the specified electrode pair."
+        )
+    cases = tuple(
+        identifier for identifier, values in matching if voltage_values <= values
+    )
+    if not cases:
+        raise UnsupportedAuthoringRequest(
+            "No verified cell case uses the specified voltage values."
+        )
+    return cases
+
+
+def _normalized_charge(charge: str) -> str:
+    normalized = charge.translate(_NUMERICAL_SUPERSCRIPTS).removeprefix("^")
+    return normalized[1:] if normalized in {"1+", "1-"} else normalized
 
 
 def _specified_ksp(text: str) -> set[Decimal]:
