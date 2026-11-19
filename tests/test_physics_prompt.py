@@ -14,6 +14,7 @@ from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateRequest,
 )
 from edcraft_validator.domains.physics.physics_types import (
+    PHYSICS_FIDELITY_TOOL,
     PHYSICS_ITEM_TOOL,
     PHYSICS_OPTIONS_TOOL,
     PHYSICS_TEXT_TOOL,
@@ -34,7 +35,7 @@ def request() -> PhysicsTemplateRequest:
     )
 
 
-def test_prompt_carries_the_version_and_the_three_check_names() -> None:
+def test_prompt_carries_the_version_and_the_four_check_names() -> None:
     generation = build_physics_generation_request(request())
     system = generation.messages[0]["content"]
     user = generation.messages[1]["content"]
@@ -45,8 +46,14 @@ def test_prompt_carries_the_version_and_the_three_check_names() -> None:
     assert generation.messages[1]["role"] == "user"
     assert system == PHYSICS_TEMPLATE_SYSTEM_PROMPT
     assert request().prompt in user
-    for name in (PHYSICS_ITEM_TOOL, PHYSICS_OPTIONS_TOOL, PHYSICS_TEXT_TOOL):
+    for name in (
+        PHYSICS_ITEM_TOOL,
+        PHYSICS_OPTIONS_TOOL,
+        PHYSICS_TEXT_TOOL,
+        PHYSICS_FIDELITY_TOOL,
+    ):
         assert name in system
+    assert "blind parse-back" in system
 
 
 def test_the_worked_example_is_valid_and_passes_every_check() -> None:

@@ -13,6 +13,9 @@
       },
       "physics_verify_text": {
         "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
       }
     },
     "item_details": {

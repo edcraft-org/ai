@@ -43,6 +43,7 @@ from edcraft_validator.domains.physics.physics_schemas import (
 from edcraft_validator.domains.physics.physics_types import (
     MAX_DISTRACTORS,
     MIN_DISTRACTORS,
+    PHYSICS_FIDELITY_TOOL,
     PHYSICS_ITEM_TOOL,
     PHYSICS_OPTIONS_TOOL,
     PHYSICS_TEXT_TOOL,
@@ -69,7 +70,14 @@ from edcraft_validator.validation.check_names import (
 )
 from edcraft_validator.validation.property_summary import property_details
 
-_PHYSICS_TOOLS = frozenset({PHYSICS_ITEM_TOOL, PHYSICS_OPTIONS_TOOL, PHYSICS_TEXT_TOOL})
+_PHYSICS_TOOLS = frozenset(
+    {
+        PHYSICS_ITEM_TOOL,
+        PHYSICS_OPTIONS_TOOL,
+        PHYSICS_TEXT_TOOL,
+        PHYSICS_FIDELITY_TOOL,
+    }
+)
 
 
 class PhysicsDomain:
@@ -88,7 +96,11 @@ class PhysicsDomain:
     def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
         """Register the physics domain's authoritative and advisory tools."""
         register_difficulty_rubric(load_physics_difficulty_rubric())
-        register_physics_tools(server)
+        register_physics_tools(
+            server,
+            fidelity_provider_factory=dependencies.fidelity_provider_factory,
+            fidelity_timeout_seconds=dependencies.fidelity_timeout_seconds,
+        )
 
     def review_view(
         self, artifact: ValidatedTemplateArtifact
@@ -138,7 +150,7 @@ class PhysicsDomain:
         return len(template.body.distractors)
 
     def required_checks(self, candidate: BaseModel) -> frozenset[str]:
-        """Correctness, options and text always gate a physics template."""
+        """Correctness, options, text and the blind parse-back gate a template."""
         require_type(candidate, PhysicsTemplateCandidate)
         return _PHYSICS_TOOLS
 

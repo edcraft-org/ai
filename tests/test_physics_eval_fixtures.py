@@ -92,6 +92,7 @@ def test_failed_fixtures_name_the_specific_checker_codes():
         "PHYSICS_CONTRADICTORY_ASSUMPTIONS",
         "PHYSICS_ANSWER_NOT_EXACT",
         "LITERAL_NUMBER_IN_TEXT",
+        "FIDELITY_MISMATCH",
     }
     observed_codes = {
         code
@@ -101,6 +102,17 @@ def test_failed_fixtures_name_the_specific_checker_codes():
         for code in entry["codes"]
     }
     assert expected_codes <= observed_codes
+
+
+def test_text_that_fails_the_anchors_also_fails_the_identity_parse_back():
+    fixture = next(
+        item for item in FIXTURES if item.id == "unsupported-literal-number-in-stem"
+    )
+    result = evaluation.evaluate_fixture(fixture)
+    observed = result.actual["tools"][evaluation.PHYSICS_FIDELITY_TOOL]
+
+    assert observed == {"status": "failed", "codes": ["FIDELITY_MISMATCH"]}
+    assert fixture.expected["tools"][evaluation.PHYSICS_FIDELITY_TOOL] == observed
 
 
 def test_large_domain_is_sampled_rather_than_swept():

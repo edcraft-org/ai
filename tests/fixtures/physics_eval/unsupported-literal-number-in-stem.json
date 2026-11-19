@@ -16,6 +16,12 @@
         "codes": [
           "LITERAL_NUMBER_IN_TEXT"
         ]
+      },
+      "physics_verify_text_fidelity": {
+        "status": "failed",
+        "codes": [
+          "FIDELITY_MISMATCH"
+        ]
       }
     },
     "item_details": {

@@ -18,6 +18,7 @@ from edcraft_validator.domain_types import (
 PHYSICS_ITEM_TOOL = "physics_verify_item"
 PHYSICS_OPTIONS_TOOL = "physics_validate_options"
 PHYSICS_TEXT_TOOL = "physics_verify_text"
+PHYSICS_FIDELITY_TOOL = "physics_verify_text_fidelity"
 PHYSICS_TOOL_VERSION = "1.0.0"
 PHYSICS_SCHEMA_VERSION: Literal["physics-1d/0.1"] = "physics-1d/0.1"
 PHYSICS_VALIDATOR_VERSION: Literal["mcp-physics-template-v1"] = (

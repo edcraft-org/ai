@@ -2,12 +2,13 @@
 
 Every fixture is a complete physics template with a header that declares its
 category, a description and the expected outcome of schema validation and each
-of the three physics tools. The runner applies the same deterministic checks the
+of the four physics tools. The runner applies the same deterministic checks the
 application uses, writes one JSONL record per fixture, and refuses to pass when a
 fixture differs from its expectation.
 
 No model, MCP server or network call is made. The property checks use the
-production budget and seed 0.
+production budget and seed 0, and the fidelity check runs an identity parse-back
+in place of the blind model.
 """
 
 from __future__ import annotations
@@ -27,12 +28,22 @@ from edcraft_validator.domains.physics.checks import (
     verify_item,
     verify_text,
 )
+from edcraft_validator.domains.physics.fidelity import (
+    PhysicsFidelitySubject,
+    identity_reconstruction,
+    physics_fidelity_plugin,
+    representative_variants,
+)
 from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateSpec
 from edcraft_validator.domains.physics.physics_types import (
+    PHYSICS_FIDELITY_TOOL,
     PHYSICS_ITEM_TOOL,
     PHYSICS_OPTIONS_TOOL,
     PHYSICS_TEXT_TOOL,
+    PHYSICS_TOOL_VERSION,
 )
+from edcraft_validator.domains.physics.text import render_question
+from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
 
 FIXTURES_DIR = (
     Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "physics_eval"
@@ -41,7 +52,12 @@ DEFAULT_OUTPUT = Path(".artifacts/physics-fixtures.jsonl")
 
 HEADER_FIELDS = ("id", "category", "description", "expected")
 CATEGORIES = ("correct", "incorrect", "equivalent", "unsupported", "edge")
-TOOL_NAMES = (PHYSICS_ITEM_TOOL, PHYSICS_OPTIONS_TOOL, PHYSICS_TEXT_TOOL)
+TOOL_NAMES = (
+    PHYSICS_ITEM_TOOL,
+    PHYSICS_OPTIONS_TOOL,
+    PHYSICS_TEXT_TOOL,
+    PHYSICS_FIDELITY_TOOL,
+)
 TOOL_STATUSES = ("passed", "failed", "error")
 SCHEMA_OUTCOMES = ("accepted", "schema_rejected")
 
@@ -221,7 +237,7 @@ def _expected_outcome(path: Path, expected: object) -> dict[str, Any]:
 
 
 def evaluate_fixture(fixture: Fixture) -> FixtureResult:
-    """Run schema validation and the three production checks for one fixture."""
+    """Run schema validation and the four production checks for one fixture."""
     started = time.perf_counter()
     codes: dict[str, list[str]] = {}
     findings: list[str] = []
@@ -247,8 +263,11 @@ def evaluate_fixture(fixture: Fixture) -> FixtureResult:
             (PHYSICS_ITEM_TOOL, verify_item(fixture.template)),
             (PHYSICS_OPTIONS_TOOL, validate_options(fixture.template)),
             (PHYSICS_TEXT_TOOL, verify_text(fixture.template)),
+            (PHYSICS_FIDELITY_TOOL, _identity_fidelity(fixture.template)),
         ):
-            tool_codes = [finding.code for finding in evidence.findings]
+            tool_codes = list(
+                dict.fromkeys(finding.code for finding in evidence.findings)
+            )
             actual["tools"][name] = {"status": evidence.status, "codes": tool_codes}
             measures[name] = {
                 "status": evidence.status,
@@ -285,6 +304,58 @@ _ITEM_DETAIL_KEYS = (
     "answer_form",
     "first_failure",
 )
+
+
+def _identity_fidelity(template: PhysicsTemplateSpec) -> ToolEvidence:
+    """Run the anchors and an identity parse-back on each representative variant.
+
+    The identity reading is what a perfect blind parser would return, so this
+    checks the anchors and the comparison logic without a model call.
+    """
+    plugin = physics_fidelity_plugin()
+    reasons: list[str] = []
+    findings: list[ToolFinding] = []
+    variants: list[dict[str, Any]] = []
+    for parameters in representative_variants(template):
+        subject = PhysicsFidelitySubject(template=template, parameters=parameters)
+        text = render_question(template, parameters)
+        anchors = plugin.check_anchors(subject, text)
+        identity = (
+            anchors
+            if anchors.status != "passed"
+            else plugin.equivalent(subject, identity_reconstruction(subject))
+        )
+        variants.append(
+            {
+                "parameters": parameters,
+                "status": identity.status,
+                "reasons": list(identity.reasons),
+            }
+        )
+        if identity.status != "passed":
+            code = (
+                "FIDELITY_INCONCLUSIVE"
+                if identity.status == "inconclusive"
+                else "FIDELITY_MISMATCH"
+            )
+            reasons.extend(identity.reasons)
+            findings.extend(
+                ToolFinding(code=code, message=reason)
+                for reason in identity.reasons or ["fidelity check did not pass"]
+            )
+            break
+
+    return ToolEvidence(
+        tool=PHYSICS_FIDELITY_TOOL,
+        version=PHYSICS_TOOL_VERSION,
+        status="passed" if not findings else "failed",
+        findings=findings,
+        details={
+            "mode": "identity parse-back, no model call",
+            "variants": variants,
+            "routes_to_review": bool(findings),
+        },
+    )
 
 
 def _item_details(raw: dict[str, Any]) -> dict[str, Any]:

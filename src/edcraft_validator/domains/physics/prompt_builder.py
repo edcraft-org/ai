@@ -15,7 +15,7 @@ from edcraft_validator.llm.llm_contracts import (
     StructuredGenerationRequest,
 )
 
-PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v1"
+PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v2"
 
 PHYSICS_WORKED_EXAMPLE = """\
 {
@@ -213,8 +213,12 @@ CHECK PLAN
   descriptions. Use each tool name at most once and do not invent names. Supply
   each selected check's model-owned arguments using its planning schema; use {}
   for checks without model-owned arguments.
-- The application always runs physics_verify_item, physics_validate_options and
-  physics_verify_text, whether or not you select them.
+- The application always runs physics_verify_item, physics_validate_options,
+  physics_verify_text and physics_verify_text_fidelity, whether or not you select
+  them. The fourth check is a blind parse-back: a separate model reads the
+  rendered question without the template and restates the setup. The stem must
+  therefore describe exactly the structured setup and nothing else, because any
+  extra claim or different reading quarantines the template.
 - Select assess_template_difficulty and assess_template_relevance. They are
   advisory evidence for educator review and never block a technically checked
   template. The difficulty rubric is provisional and uncalibrated.

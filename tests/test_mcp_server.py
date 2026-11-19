@@ -112,6 +112,7 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         "physics_verify_item",
         "physics_validate_options",
         "physics_verify_text",
+        "physics_verify_text_fidelity",
         "assess_relevance",
         "assess_template_relevance",
         "assess_template_difficulty",

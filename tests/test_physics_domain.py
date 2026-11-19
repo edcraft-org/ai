@@ -28,9 +28,11 @@ from edcraft_validator.domains.physics.physics_schemas import (
     ValidatedPhysicsTemplate,
 )
 from edcraft_validator.domains.physics.physics_types import (
+    PHYSICS_FIDELITY_TOOL,
     PHYSICS_ITEM_TOOL,
     PHYSICS_OPTIONS_TOOL,
     PHYSICS_TEXT_TOOL,
+    PHYSICS_TOOL_VERSION,
 )
 from edcraft_validator.domains.physics.quantities import QUANTITY_UNITS
 from edcraft_validator.domains.physics.question_generator import (
@@ -48,7 +50,14 @@ from edcraft_validator.validation.check_names import (
 )
 from edcraft_validator.validation.validation_contracts import ValidationEvidence
 
-_REQUIRED = frozenset({PHYSICS_ITEM_TOOL, PHYSICS_OPTIONS_TOOL, PHYSICS_TEXT_TOOL})
+_REQUIRED = frozenset(
+    {
+        PHYSICS_ITEM_TOOL,
+        PHYSICS_OPTIONS_TOOL,
+        PHYSICS_TEXT_TOOL,
+        PHYSICS_FIDELITY_TOOL,
+    }
+)
 _TARGET_QUANTITIES = {
     "acceleration": "acceleration",
     "net_force": "force",
@@ -99,15 +108,30 @@ def checked_evidence(
     candidate: PhysicsTemplateCandidate | None = None,
 ) -> list[ToolEvidence]:
     spec = (candidate or make_candidate()).item
-    return [verify_item(spec), validate_options(spec), verify_text(spec)]
+    return [
+        verify_item(spec),
+        validate_options(spec),
+        verify_text(spec),
+        ToolEvidence(
+            tool=PHYSICS_FIDELITY_TOOL,
+            version=PHYSICS_TOOL_VERSION,
+            status="passed",
+        ),
+    ]
 
 
-def test_required_checks_are_the_three_physics_tools() -> None:
+def test_required_checks_are_the_four_physics_tools() -> None:
     assert PhysicsDomain().required_checks(make_candidate()) == _REQUIRED
 
 
 @pytest.mark.parametrize(
-    "tool", [PHYSICS_ITEM_TOOL, PHYSICS_OPTIONS_TOOL, PHYSICS_TEXT_TOOL]
+    "tool",
+    [
+        PHYSICS_ITEM_TOOL,
+        PHYSICS_OPTIONS_TOOL,
+        PHYSICS_TEXT_TOOL,
+        PHYSICS_FIDELITY_TOOL,
+    ],
 )
 def test_tool_bindings_wrap_only_the_template(tool: str) -> None:
     candidate = make_candidate()

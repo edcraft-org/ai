@@ -11,6 +11,13 @@ from __future__ import annotations
 from itertools import product
 from typing import Any
 
+from edcraft_validator.domains.physics.fidelity import (
+    PhysicsFidelitySubject,
+    identity_reconstruction,
+    representative_variants,
+)
+from edcraft_validator.domains.physics.text import render_question
+
 SpecDict = dict[str, Any]
 
 
@@ -258,3 +265,39 @@ def all_combinations(spec: SpecDict) -> list[dict[str, str]]:
     names = [parameter["name"] for parameter in spec["parameters"]]
     value_lists = [parameter["values"] for parameter in spec["parameters"]]
     return [dict(zip(names, values, strict=True)) for values in product(*value_lists)]
+
+
+class TextKeyedBlindParser:
+    """A scripted blind parser that reads each representative variant correctly.
+
+    Parse-back reads several rendered questions, so the scripted answer is looked
+    up by the rendered text the request carries. Unknown text raises, so the gate
+    refuses a variant it has no reading for instead of approving it.
+    """
+
+    provider, model = "scripted", "blind-parser"
+
+    def __init__(
+        self,
+        item: Any,
+        overrides: dict[str, object] | None = None,
+    ) -> None:
+        self.readings = {
+            render_question(item, values): identity_reconstruction(
+                PhysicsFidelitySubject(template=item, parameters=values)
+            ).model_copy(update=overrides or {})
+            for values in representative_variants(item)
+        }
+        self.calls = 0
+
+    def generation_settings(self) -> dict[str, object]:
+        return {"mode": "scripted"}
+
+    def generate(self, request: Any) -> Any:
+        from edcraft_validator.llm.usage import TokenUsage
+
+        self.calls += 1
+        self.last_usage = TokenUsage(input_tokens=11, output_tokens=3)
+        text = request.messages[-1]["content"]
+        reading = self.readings[text]
+        return request.response_model.model_validate(reading.model_dump())

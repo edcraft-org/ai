@@ -39,22 +39,63 @@ question sentence, so the question asked always matches the target checked.
 
 ## Checks
 
-All three checks are required and run in process over exact `Fraction`
-arithmetic. Item and options use the shared Hypothesis property checker with its
+All four checks are required. Item, options and text run in process over exact
+`Fraction` arithmetic. They use the shared Hypothesis property checker with its
 default budget (32 examples, 128 calls, 30 s), boundary examples first, and every
 combination when the declared domain has at most 32 combinations. Larger domains
 are sampled, and the evidence reports examples checked against the declared size.
+Text fidelity runs the deterministic anchors and a blind parse-back by a second
+model over a small set of rendered variants.
 
 | Tool | What fails |
 | --- | --- |
 | `physics_verify_item` | A contradictory combination, an undefined recipe, a key with the wrong dimension, a key that differs from the canonical value, or a canonical value that is not exact at the display precision. |
 | `physics_validate_options` | A distractor that is undefined, equals the key, duplicates another option by value or text, is not exact at the display precision, or is non-physical for a magnitude answer. A different dimension is recorded but allowed. |
 | `physics_verify_text` | A missing, repeated or unknown placeholder, a character outside letters, spaces and `, . ; : ' ( )` (a hyphen only between letters), a number word, a free direction word (left, right), a motion state (at rest, constant velocity, motionless), an answer instruction (report, magnitude, unsigned), a question mark, a known force whose label is not just before its value, or a missing-force stem that never names the unknown force or puts its label before a given value. |
+| `physics_verify_text_fidelity` | The anchors fail, or the blind parse reads a different target, answer form, positive direction, mass, acceleration, net force or known forces from a rendered variant. A reading that is ambiguous or leaves a value unread is `inconclusive`, not a pass. |
 
 A combination is contradictory when a mass target has zero acceleration or an
 acceleration opposite the net force, or when a missing force would be zero or
 point against its stated direction. Budget exhaustion and unexpected exceptions
 are `error`, never `passed`.
+
+## Text fidelity
+
+The anchors are deterministic and run on the authored template text. They are the
+same `text_findings` rules the text check reports, so a stem with a number, a
+free direction word, a motion state or an unsupported answer instruction fails
+here as well.
+
+The blind parse-back renders at most three variants and asks a second model,
+which never sees the template, the key or the distractors, to restate the text as
+structured physics: the target, answer form, positive direction, mass,
+acceleration, net force, every named force with its magnitude and side, the
+unknown force's label, any motion claims and any additional rules or objects.
+The plugin then compares each reading exactly with its variant:
+
+- Target, answer form and positive direction must agree.
+- Mass and acceleration must match by value in SI units, and the acceleration's
+  side must agree with the declared axis.
+- A stated net force must match the template's net force, and the known forces
+  are compared as an unordered multiset of value and side.
+- For `missing_force`, exactly one force must be named without a magnitude, and
+  its label must be the one the question asks about and its side must agree.
+- Any motion claim or additional rule that the template does not declare fails.
+
+A concrete disagreement is `failed`. A reading that is ambiguous, or that leaves
+a required value or side unstated, is `inconclusive`; it is never silently
+approved. A template with no net force role may still pass when the text names
+only its given forces, because the parser is told to report a net force only
+when the text states one.
+
+Variants are sampled rather than swept. Each parameter's values are sorted, and
+the three rounds read the lowest, middle and highest value, staggered by
+parameter position so a placeholder written into the wrong role is read off the
+diagonal. Short lists repeat a sample, and duplicate variants are dropped, so
+there are at most three readings. This keeps the pilot's judge cost bounded and
+still covers both extremes, where a rendered value or direction is easiest to
+misstate. The offline fixture runner replaces the model with an identity parser,
+so it exercises the anchors and the comparison logic without a model call.
 
 ## Generation
 
@@ -75,10 +116,11 @@ domains.
   deny-lists for the commonest claims (numbers, directions, motion states, answer
   instructions), so a claim worded outside those lists is not caught. Force
   labels cannot name a combination (net, resultant, total).
-- The checks cannot tell what a value describes beyond the label beside it. A
-  stem can still give the mass of a payload inside a box and call it the
-  object's mass. A blind parse-back by a second model, as the maths domain uses
-  for prose, would address this and is an open question.
+- The checks cannot tell what a value describes beyond the label beside it. The
+  blind parse-back catches a mass given for a payload inside a box, because the
+  parser lists the extra object under additional rules, but it can still share a
+  misreading with a learner when a label is genuinely ambiguous. A pass is
+  evidence from a sampled model reading, not proof.
 - Passing checks is evidence over the tested combinations. Generation rechecks
   each variant it emits.
 - Misconception tags are hypotheses without learner data.
