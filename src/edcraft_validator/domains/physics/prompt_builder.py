@@ -11,6 +11,7 @@ from edcraft_validator.domains.physics.h2_authoring import (
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES, Family
 from edcraft_validator.domains.physics.h2_statement_data import (
     H2StatementProposal,
+    catalogue,
     requested_skill,
     skill_hints,
 )
@@ -29,7 +30,7 @@ from edcraft_validator.llm.llm_contracts import (
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
 PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v4"
-H2_COMPACT_PROMPT_VERSION = "physics-h2-compact-v2"
+H2_COMPACT_PROMPT_VERSION = "physics-h2-compact-v3"
 
 
 def _family_description(name: str, family: Family) -> str:
@@ -44,6 +45,23 @@ def _family_description(name: str, family: Family) -> str:
 _H2_FAMILIES = "\n".join(
     _family_description(name, family) for name, family in FAMILIES.items()
 )
+_STIMULUS_NAMES = {
+    "graph": "plotted graph",
+    "diagram": "schematic diagram",
+    "table": "observation table",
+}
+
+
+def _statement_hint(key: str, skill: str) -> str:
+    family = catalogue()[key]
+    kinds = sorted({case.stimulus.kind for case in family.cases if case.stimulus})
+    stimulus_text = (
+        " Built-in displayed stimulus: "
+        + ", ".join(_STIMULUS_NAMES[kind] for kind in kinds)
+        if kinds
+        else ""
+    )
+    return f"{key}: {skill}{stimulus_text}"
 
 
 def build_compact_h2_generation_request(
@@ -74,11 +92,14 @@ def build_compact_h2_generation_request(
         "and distinct integer distractors from 1 through 15. Each integer uses "
         "four binary positions to indicate which of the four statements change "
         "membership from the correct option. The server supplies the scenario, "
-        "any displayed stimulus and the verified answer. Prefer a mix of "
+        "any built-in displayed stimulus listed below and the verified answer. "
+        "A matching built-in stimulus fulfils a request to show a graph, diagram "
+        "or table. Select the listed skill in that case. You do not generate a "
+        "separate image. Prefer a mix of "
         "single-statement flips and useful combinations. Select "
         "physics_verify_item with {} in checks. Use the unsupported proposal "
         "shape when the listed skill cannot fulfil the requested task.\n"
-        + "\n".join(f"{key}: {skill}" for key, skill in hints)
+        + "\n".join(_statement_hint(key, skill) for key, skill in hints)
     )
     if explicit:
         system = (

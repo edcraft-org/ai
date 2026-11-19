@@ -23,6 +23,7 @@ from edcraft_validator.domains.physics.prompt_builder import (
     PHYSICS_TEMPLATE_PROMPT_VERSION,
     PHYSICS_TEMPLATE_SYSTEM_PROMPT,
     PHYSICS_WORKED_EXAMPLE,
+    build_compact_h2_generation_request,
     build_physics_generation_request,
 )
 
@@ -67,3 +68,25 @@ def test_the_worked_example_is_valid_and_passes_every_check() -> None:
     assert verify_item(content.item).status == "passed"
     assert validate_options(content.item).status == "passed"
     assert verify_text(content.item).status == "passed"
+
+
+def test_exact_h2_graph_outcome_advertises_a_graph_the_application_provides() -> None:
+    graph_request = PhysicsTemplateRequest(
+        prompt="H2 Physics 9478 outcome 3(c): infer acceleration from the graph.",
+        difficulty="medium",
+        num_distractors=3,
+    )
+    system = build_compact_h2_generation_request(graph_request).messages[0]["content"]
+    assert "3c:" in system
+    assert "Built-in displayed stimulus: plotted graph" in system
+    assert "Select the listed skill in that case" in system
+    assert "Use the unsupported proposal" in system
+
+    text_request = graph_request.model_copy(
+        update={"prompt": "H2 Physics 9478 outcome 1(b): convert units."}
+    )
+    text_system = build_compact_h2_generation_request(text_request).messages[0][
+        "content"
+    ]
+    assert "1b:" in text_system
+    assert "Built-in displayed stimulus:" not in text_system
