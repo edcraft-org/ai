@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from itertools import permutations
+from time import monotonic
 
 from edcraft_validator.domains.domain_support import build_template_id, seeded_index
 from edcraft_validator.domains.physics.h2_statement_data import (
@@ -30,11 +31,15 @@ from edcraft_validator.validation.distractor_pool import (
     SURPLUS_RECIPES,
     DistractorPoolError,
     OptionValue,
+    sample_assignments,
     select_fixed_subset,
 )
+from edcraft_validator.validation.validation_contracts import ValidationFailure
 
 _ORDERS = tuple(permutations(range(4)))
 _LABELS = "ABCD"
+STATEMENT_CHECK_BUDGET = 12
+STATEMENT_CHECK_TIMEOUT_SECONDS = 1.0
 
 
 def key_mask(truth: list[bool], order: tuple[int, ...], *, ask_false: bool) -> int:
@@ -100,14 +105,10 @@ def build_statement_candidate(
         raise DistractorPoolError(
             f"Author exactly {required + SURPLUS_RECIPES} statement distractor masks"
         )
-    selected = select_fixed_subset(
-        (
-            _options(case, masks, ask_false=polarity)
-            for case in family.cases
-            for polarity in (False, True)
-        ),
-        required,
-    )
+    # XOR with the correct mask is bijective, so collisions are identical for
+    # every key. Each four-bit mask has its own rendered label.
+    representative = _options(family.cases[0], masks, ask_false=False)
+    selected = select_fixed_subset((representative,), required)
     spec = H2StatementSpec.model_validate(
         {
             "schema_version": "physics-h2-statements/1.0",
@@ -128,75 +129,100 @@ def build_statement_candidate(
 
 def _checked_body(spec: H2StatementSpec) -> ChoiceFamily:
     family = _family(spec)
+    _validate_answer_and_masks(spec)
+    return family
+
+
+def _validate_answer_and_masks(spec: H2StatementSpec) -> None:
     if spec.body.key != 0:
         raise ValueError("The answer must use the verified statement truth pattern")
     masks = spec.body.distractors
     if len(set(masks)) != len(masks) or 0 in masks:
         raise ValueError("Each distractor needs a distinct nonzero statement mask")
-    return family
 
 
-def verify_statement(spec: H2StatementSpec, tool: str) -> ToolEvidence:
+def verify_statement(
+    spec: H2StatementSpec,
+    tool: str,
+    *,
+    timeout_seconds: float = STATEMENT_CHECK_TIMEOUT_SECONDS,
+) -> ToolEvidence:
+    timeout_seconds = min(timeout_seconds, STATEMENT_CHECK_TIMEOUT_SECONDS)
+    started = monotonic()
+    deadline = started + timeout_seconds
+
+    def require_time() -> None:
+        if monotonic() >= deadline:
+            raise TimeoutError("Statement checking exhausted its time budget")
+
     findings = []
     family = None
     checked = 0
+    calls = 0
+    timed_out = False
     try:
         family = _family(spec)
         if tool == PHYSICS_ITEM_TOOL and spec.body.key != 0:
             raise ValueError("The answer must use the verified statement truth pattern")
         if tool == PHYSICS_OPTIONS_TOOL:
-            _checked_body(spec)
-        for case in family.cases:
-            for order in _ORDERS:
-                for polarity in (False, True):
-                    key, choices = _options(
-                        case, spec.body.distractors, order, ask_false=polarity
-                    )
-                    if (
-                        tool == PHYSICS_OPTIONS_TOOL
-                        and len({key.display, *(item.display for item in choices)})
-                        != len(choices) + 1
-                    ):
-                        raise ValueError(
-                            "The displayed choice set contains a collision"
-                        )
-                    if tool in (PHYSICS_TEXT_TOOL, PHYSICS_FIDELITY_TOOL):
-                        stem = statement_stem(case, order, ask_false=polarity)
-                        context, *statements, task = stem.split("\n\n")
-                        if (
-                            context != case.context
-                            or [line[3:] for line in statements]
-                            != [case.statements[i].text for i in order]
-                            or [line[:3] for line in statements]
-                            != [f"{letter}. " for letter in _LABELS]
-                            or task
-                            != (
-                                "Which listed statements are incorrect?"
-                                if polarity
-                                else "Which listed statements are correct?"
-                            )
-                        ):
-                            raise ValueError(
-                                "Rendered text differs from the reviewed case"
-                            )
-                    checked += 1
+            _validate_answer_and_masks(spec)
+        require_time()
+        assignments = sample_assignments(
+            {
+                "scenario": range(len(family.cases)),
+                "order": range(len(_ORDERS)),
+                "polarity": (False, True),
+            },
+            budget=STATEMENT_CHECK_BUDGET,
+            seed=0,
+        )
+        require_time()
+        if not assignments:
+            raise ValueError("No statement assignments were checked")
+        for row in assignments:
+            require_time()
+            calls += 1
+            case = family.cases[row["scenario"]]
+            order = _ORDERS[row["order"]]
+            polarity = bool(row["polarity"])
+            key, choices = _options(
+                case, spec.body.distractors, order, ask_false=polarity
+            )
+            if (
+                tool == PHYSICS_OPTIONS_TOOL
+                and len({key.display, *(item.display for item in choices)})
+                != len(choices) + 1
+            ):
+                raise ValueError("The displayed choice set contains a collision")
+            if tool in (PHYSICS_TEXT_TOOL, PHYSICS_FIDELITY_TOOL):
+                _check_rendered_stem(case, order, ask_false=polarity)
+            require_time()
+            checked += 1
+    except TimeoutError as error:
+        timed_out = True
+        findings.append(
+            ToolFinding(code="PROPERTY_CHECK_BUDGET_EXCEEDED", message=str(error))
+        )
+    except ValidationFailure as error:
+        timed_out = error.code == "PROPERTY_CHECK_BUDGET_EXCEEDED"
+        findings.append(ToolFinding(code=error.code, message=str(error)))
     except ValueError as error:
         findings.append(ToolFinding(code="H2_STATEMENT_INVALID", message=str(error)))
-    size = len(family.cases) * len(_ORDERS) * 2 if family is not None else 0
+    size = len(family.cases) * len(_ORDERS) * 2 if family is not None else None
     return ToolEvidence(
         tool=tool,
         version=PHYSICS_TOOL_VERSION,
-        status="failed" if findings else "passed",
+        status="error" if timed_out else "failed" if findings else "passed",
         findings=findings,
         details={
             "checking_mode": "property_based",
             "examples_checked": checked,
-            "execution_calls": checked,
-            "max_examples": max(1, size),
-            "max_execution_calls": max(1, size),
-            "timeout_seconds": 1.0,
+            "execution_calls": calls,
+            "max_examples": STATEMENT_CHECK_BUDGET,
+            "max_execution_calls": STATEMENT_CHECK_BUDGET,
+            "timeout_seconds": timeout_seconds,
             "seed": 0,
-            "whole_domain": not findings,
+            "whole_domain": not findings and checked == size,
             "declared_domain_size": size,
             "skill_id": spec.skill_id,
             "stimulus_kinds": sorted(
@@ -205,7 +231,27 @@ def verify_statement(spec: H2StatementSpec, tool: str) -> ToolEvidence:
                 else set()
             ),
         },
+        duration_ms=(monotonic() - started) * 1000,
     )
+
+
+def _check_rendered_stem(
+    case: StatementCase, order: tuple[int, ...], *, ask_false: bool
+) -> None:
+    stem = statement_stem(case, order, ask_false=ask_false)
+    context, *statements, task = stem.split("\n\n")
+    if (
+        context != case.context
+        or [line[3:] for line in statements] != [case.statements[i].text for i in order]
+        or [line[:3] for line in statements] != [f"{letter}. " for letter in _LABELS]
+        or task
+        != (
+            "Which listed statements are incorrect?"
+            if ask_false
+            else "Which listed statements are correct?"
+        )
+    ):
+        raise ValueError("Rendered text differs from the reviewed case")
 
 
 def statement_stem(

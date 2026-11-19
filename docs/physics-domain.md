@@ -35,7 +35,10 @@ specific scenario family and reference used at checking time.
 The four required Physics tools cover both H2 forms. Numeric item and option
 checks use rational arithmetic and repeat at generation. Statement checks
 validate the recorded family, displayed choice uniqueness and fidelity to the
-reviewed text across every ordering and polarity. Scientific truth of
+reviewed text across a deterministic sample of up to 12 scenario, order and
+polarity combinations per check, within a one-second time budget. XOR maps
+each distinct nonzero distractor mask to a distinct wrong option for any key.
+Scientific truth of
 curated premises is reviewed separately from the deterministic checks.
 The existing free-text path still uses blind parse-back.
 

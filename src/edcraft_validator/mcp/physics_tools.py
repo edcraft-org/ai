@@ -104,7 +104,9 @@ def register_physics_tools(
         ] = 30.0,
     ) -> ToolEvidence:
         if isinstance(template, H2StatementSpec):
-            return verify_statement(template, PHYSICS_ITEM_TOOL)
+            return verify_statement(
+                template, PHYSICS_ITEM_TOOL, timeout_seconds=timeout_seconds
+            )
         if isinstance(template, H2TemplateSpec):
             return h2.verify_numeric(
                 template, options=False, timeout_seconds=timeout_seconds
@@ -132,7 +134,9 @@ def register_physics_tools(
         ] = 30.0,
     ) -> ToolEvidence:
         if isinstance(template, H2StatementSpec):
-            return verify_statement(template, PHYSICS_OPTIONS_TOOL)
+            return verify_statement(
+                template, PHYSICS_OPTIONS_TOOL, timeout_seconds=timeout_seconds
+            )
         if isinstance(template, H2TemplateSpec):
             return h2.verify_numeric(
                 template, options=True, timeout_seconds=timeout_seconds
@@ -203,7 +207,9 @@ async def verify_text_fidelity_tool(
     if template is None:
         return _missing_subject(PHYSICS_FIDELITY_TOOL, "template")
     if isinstance(template, H2StatementSpec):
-        return verify_statement(template, PHYSICS_FIDELITY_TOOL)
+        return verify_statement(
+            template, PHYSICS_FIDELITY_TOOL, timeout_seconds=timeout_seconds
+        )
     if isinstance(template, H2TemplateSpec):
         return h2.verify_realisation(template, fidelity=True)
 
