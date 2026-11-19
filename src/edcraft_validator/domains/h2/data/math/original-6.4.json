@@ -1,0 +1,116 @@
+[
+  {
+    "id": "6.4.simple-random-sample",
+    "scope": "Identify the population, sampling frame and a simple random sampling design with explicit selection units.",
+    "cases": [
+      {
+        "focus": "Choose a lottery from the full frame",
+        "stem": "A school has a complete list of 400 pupils. Which design gives a simple random sample of 20 distinct pupils?",
+        "key": "Shuffle all 400 IDs uniformly and use the first 20.",
+        "wrong": [
+          "Ask for 20 volunteers after assembly.",
+          "Choose one year uniformly and take its first 20 names.",
+          "Randomly choose 20 names from the pupils with perfect attendance."
+        ]
+      },
+      {
+        "focus": "Distinguish the population from the sampling frame",
+        "stem": "A survey aims to measure commuting time of all 900 employees. A team uniformly selects 100 names from a list of the 700 employees with a company pass. Which statement is correct?",
+        "key": "The target population has 900 employees and the frame excludes 200.",
+        "wrong": [
+          "The target population has 700 employees because they have passes.",
+          "The 100 selected names form the population.",
+          "The design gives every one of the 900 employees an equal selection chance."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.4.sample-mean",
+    "scope": "Find the mean, variance and distribution of the sample mean from a normal population.",
+    "cases": [
+      {
+        "focus": "Find the exact sampling distribution",
+        "stem": "Nine independent observations are drawn from N(50,36), with variance shown. What is the distribution of their mean, using mean and variance parameters?",
+        "key": "N(50,4)",
+        "wrong": [
+          "N(50,2)",
+          "N(50,36)",
+          "N(450,324)"
+        ]
+      },
+      {
+        "focus": "Recover a sampling standard deviation",
+        "stem": "A normal population has variance 100. A mean is computed from 16 independent observations. What is the SD of that mean?",
+        "key": "2.5",
+        "wrong": [
+          "6.25",
+          "10",
+          "0.625"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.4.central-limit",
+    "scope": "Determine when a normal approximation for a sample mean is appropriate using CLT and independence assumptions.",
+    "cases": [
+      {
+        "focus": "Apply a large-sample normal approximation",
+        "stem": "A strongly right-skewed population has finite variance. A teacher independently samples 120 observations and forms their mean. Which use of the CLT is appropriate?",
+        "key": "Approximate the sampling distribution of the mean by a normal model.",
+        "wrong": [
+          "Replace the distribution of each individual observation by an exact normal model.",
+          "Assume the mean has the same variance as one observation.",
+          "Conclude the distribution of the mean is exactly normal because the sample is large."
+        ]
+      },
+      {
+        "focus": "Identify missing justification for a small skewed sample",
+        "stem": "A population is strongly skewed and non-normal. Only three independent observations are averaged. Which claim follows from the given information?",
+        "key": "The CLT supplies no reliable normal approximation based on this sample size alone.",
+        "wrong": [
+          "The mean is exact normal since the observations are independent.",
+          "The mean is exact normal because every finite sample obeys the CLT.",
+          "The mean is normal because its variance is one-third of the population variance."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.4.unbiased-estimates",
+    "scope": "Compute unbiased estimates of population mean and variance from raw totals or shifted/summary totals.",
+    "cases": [
+      {
+        "focus": "Use uncentred totals",
+        "stem": "For a sample with n=5, Σx=20 and Σx²=90, give the unbiased estimates of the population mean and variance.",
+        "key": "4 and 2.5",
+        "wrong": [
+          "4 and 2",
+          "5 and 2.5",
+          "4 and 22.5"
+        ]
+      },
+      {
+        "focus": "Use shifted sample summaries",
+        "stem": "For six observations, Σ(x−10)=12 and Σ(x−10)²=44. Give unbiased estimates of population mean and variance.",
+        "key": "12 and 4",
+        "wrong": [
+          "2 and 4",
+          "12 and 10/3",
+          "10 and 44/5"
+        ]
+      },
+      {
+        "focus": "Compute estimates from raw observations",
+        "stem": "A sample consists of 1, 2, 3 and 6. What are its unbiased estimates of the population mean and variance?",
+        "key": "3 and 14/3",
+        "wrong": [
+          "3 and 7/2",
+          "3 and 14",
+          "4 and 14/3"
+        ]
+      }
+    ]
+  }
+]

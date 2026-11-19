@@ -1,0 +1,106 @@
+[
+  {
+    "id": "6.5.hypotheses",
+    "scope": "Formulate the null and one- or two-sided alternative hypotheses for the population mean in a context.",
+    "cases": [
+      {
+        "focus": "Specify a one-sided alternative",
+        "stem": "A fill machine is labelled 500 g on average. An investigator asks whether it underfills systematically. For population mean μ, which hypotheses match the test?",
+        "key": "H₀: μ=500, H₁: μ<500",
+        "wrong": [
+          "H₀: μ=500, H₁: μ>500",
+          "H₀: μ<500, H₁: μ=500",
+          "H₀: μ=500, H₁: μ≠500"
+        ]
+      },
+      {
+        "focus": "Specify a two-sided alternative",
+        "stem": "A site reports mean response time 200 ms. A researcher tests whether the population mean has changed in either direction. Which hypotheses apply?",
+        "key": "H₀: μ=200, H₁: μ≠200",
+        "wrong": [
+          "H₀: μ=200, H₁: μ>200",
+          "H₀: μ=200, H₁: μ<200",
+          "H₀: μ≠200, H₁: μ=200"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.5.critical-region",
+    "scope": "Use a test statistic, significance level, critical value and critical region for a known-variance normal test.",
+    "cases": [
+      {
+        "focus": "Select a lower-tail region",
+        "stem": "A z-test has H₁: μ<30 and significance level 5%. The standard normal 0.05 quantile is −1.645. Which is the rejection region?",
+        "key": "z<−1.645",
+        "wrong": [
+          "z>1.645",
+          "abs(z)>1.645",
+          "z>−1.645"
+        ]
+      },
+      {
+        "focus": "Translate a critical z-score to a sample mean",
+        "stem": "A right-tailed known-SD test has μ₀=20, population SD 6 and sample size 36. The critical z value is 1.645. Which sample means are strictly above the critical value?",
+        "key": "Mean >21.645",
+        "wrong": [
+          "Mean >20.2742",
+          "Mean >29.870",
+          "Mean <18.355"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.5.p-value",
+    "scope": "Choose a one- or two-tailed p-value and decide on the null at a stated significance level.",
+    "cases": [
+      {
+        "focus": "Double a tail for a two-sided result",
+        "stem": "A two-sided z-test yields z=−1.75. Use Φ(−1.75)=0.04006. Which p-value to four decimal places and decision apply at 5%?",
+        "key": "0.0801, do not reject H₀",
+        "wrong": [
+          "0.0401, reject H₀",
+          "0.0801, reject H₀",
+          "0.9599, do not reject H₀"
+        ]
+      },
+      {
+        "focus": "Use the correct upper tail",
+        "stem": "A right-tailed z-test yields z=2.1 and Φ(2.1)=0.9821. Which p-value and decision apply at 5%?",
+        "key": "0.0179, reject H₀",
+        "wrong": [
+          "0.0358, do not reject H₀",
+          "0.9821, do not reject H₀",
+          "0.0179, do not reject H₀"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.5.large-sample-test",
+    "scope": "Test a population mean from a large sample when variance is estimated; interpret rejection/non-rejection in context.",
+    "cases": [
+      {
+        "focus": "Infer a lower mean using estimated variance",
+        "stem": "A large independent sample of 100 wait times has mean 19 minutes and sample SD 4. To test H₀: μ=20 versus H₁: μ<20 at 5%, use lower critical z=−1.645. Which conclusion is justified?",
+        "key": "There is evidence that the population mean is below 20 minutes.",
+        "wrong": [
+          "There is insufficient evidence that the population mean is below 20 minutes.",
+          "The population mean is known to be exactly 19 minutes.",
+          "There is evidence that the population mean is above 20 minutes."
+        ]
+      },
+      {
+        "focus": "Interpret a non-rejection in context",
+        "stem": "For 64 independent scores, the sample mean is 72 and sample SD is 16. Test H₀: μ=70 versus H₁: μ>70 at 5% using critical z=1.645. Which is justified?",
+        "key": "There is insufficient evidence that the population mean exceeds 70.",
+        "wrong": [
+          "There is evidence that the population mean exceeds 70.",
+          "The population mean is proved to be exactly 70.",
+          "The population mean is proved to be below 70."
+        ]
+      }
+    ]
+  }
+]

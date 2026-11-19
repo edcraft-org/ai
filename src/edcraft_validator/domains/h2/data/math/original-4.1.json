@@ -1,0 +1,178 @@
+[
+  {
+    "id": "4.1.complex-operation",
+    "scope": "Use addition, subtraction, multiplication or division in Cartesian form, including simplification using i squared.",
+    "cases": [
+      {
+        "focus": "Multiply Cartesian complex numbers",
+        "stem": "Simplify (3−2i)(1+4i) in Cartesian form.",
+        "key": "11+10i",
+        "wrong": [
+          "−5+10i",
+          "11+14i",
+          "3−8i"
+        ]
+      },
+      {
+        "focus": "Divide using conjugation",
+        "stem": "Simplify (4+2i)/(1−i) in Cartesian form.",
+        "key": "1+3i",
+        "wrong": [
+          "3+i",
+          "1−3i",
+          "2+i"
+        ]
+      },
+      {
+        "focus": "Add and subtract in Cartesian components",
+        "stem": "Find (4−i)+(−2+3i)−(1−2i).",
+        "key": "1+4i",
+        "wrong": [
+          "3+0i",
+          "1+0i",
+          "3+4i"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.complex-roots",
+    "scope": "Find complex roots of a real quadratic and identify when real numbers must be extended.",
+    "cases": [
+      {
+        "focus": "Roots from a completed square",
+        "stem": "Find the roots of z²−4z+13=0.",
+        "key": "2±3i",
+        "wrong": [
+          "−2±3i",
+          "2±9i",
+          "2±3"
+        ]
+      },
+      {
+        "focus": "Distinguish the imaginary part",
+        "stem": "Find the roots of 2z²+4z+10=0.",
+        "key": "−1±2i",
+        "wrong": [
+          "1±2i",
+          "−1±4i",
+          "−2±4i"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.modulus-argument",
+    "scope": "Calculate modulus or principal argument from Cartesian coordinates, specifying branch for the argument; no polar-form algebra.",
+    "cases": [
+      {
+        "focus": "Quadrant II principal argument",
+        "stem": "For z=−1+√3 i, give modulus and principal argument in (−π,π].",
+        "key": "2 and 2π/3",
+        "wrong": [
+          "2 and −π/3",
+          "4 and 2π/3",
+          "2 and π/3"
+        ]
+      },
+      {
+        "focus": "Quadrant IV principal argument",
+        "stem": "For z=2−2i, give modulus and principal argument in (−π,π].",
+        "key": "2√2 and −π/4",
+        "wrong": [
+          "2√2 and 7π/4",
+          "4 and −π/4",
+          "2√2 and π/4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.conjugation",
+    "scope": "Find a conjugate and reason about conjugate roots of a real polynomial.",
+    "cases": [
+      {
+        "focus": "Arithmetic conjugation",
+        "stem": "What is the conjugate of −5−3i?",
+        "key": "−5+3i",
+        "wrong": [
+          "5−3i",
+          "5+3i",
+          "−5−3i"
+        ]
+      },
+      {
+        "focus": "Real polynomial roots",
+        "stem": "A polynomial with real coefficients has root 3−4i. Which other root must it have?",
+        "key": "3+4i",
+        "wrong": [
+          "−3+4i",
+          "−3−4i",
+          "4+3i"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.complex-equality",
+    "scope": "Equate real and imaginary parts to solve for real unknowns.",
+    "cases": [
+      {
+        "focus": "Two unknown real components",
+        "stem": "For real a and b, (2a−1)+(b+3)i=5−2i. Find (a,b).",
+        "key": "(3,-5)",
+        "wrong": [
+          "(2,5)",
+          "(3,-2)",
+          "(6,-5)"
+        ]
+      },
+      {
+        "focus": "Collect components before comparing",
+        "stem": "For real a and b, (a+bi)(1+i)=4+2i. Find (a,b).",
+        "key": "(3,-1)",
+        "wrong": [
+          "(1,3)",
+          "(3,1)",
+          "(2,4)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.argand",
+    "scope": "Read a labelled Argand representation; identify geometric effects of conjugation, negation, addition, subtraction and multiplication by i.",
+    "cases": [
+      {
+        "focus": "Multiplication by i",
+        "stem": "An Argand diagram places z at (3,−2). Where is iz?",
+        "key": "(2,3)",
+        "wrong": [
+          "(-2,-3)",
+          "(-3,2)",
+          "(3,2)"
+        ]
+      },
+      {
+        "focus": "Conjugation followed by a translation",
+        "stem": "On an Argand diagram, z is at (−2,5). Where is the point for its conjugate plus 3+i?",
+        "key": "(1,-4)",
+        "wrong": [
+          "(1,6)",
+          "(-5,-6)",
+          "(5,4)"
+        ]
+      },
+      {
+        "focus": "Negation and subtraction as vectors",
+        "stem": "On an Argand grid P represents z=2+i and Q represents w=−3+4i. Which point represents −(z−w)?",
+        "key": "(-5,3)",
+        "wrong": [
+          "(5,-3)",
+          "(-1,5)",
+          "(1,-5)"
+        ]
+      }
+    ]
+  }
+]

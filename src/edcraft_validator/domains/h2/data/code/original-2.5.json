@@ -1,0 +1,142 @@
+[
+  {
+    "id": "2.5.class-diagram",
+    "scope": "Read an original text UML-style class diagram with attributes, methods, and a labelled inheritance/association link.",
+    "cases": [
+      {
+        "focus": "class diagram",
+        "stem": "A text class diagram shows Member(id), StudentMember(course) ──inherits──▷ Member. Which feature belongs to StudentMember instances by inheritance?",
+        "key": "id",
+        "wrong": [
+          "course belongs to every Member",
+          "Member inherits course",
+          "StudentMember is a field of Member"
+        ]
+      },
+      {
+        "focus": "class diagram",
+        "stem": "A class diagram shows Library 1 ── contains ── 0..* BookCopy. The 1 is at Library and 0..* at BookCopy. Which interpretation matches the multiplicities?",
+        "key": "Each BookCopy belongs to exactly one Library",
+        "wrong": [
+          "Each Library must contain exactly one BookCopy",
+          "Every BookCopy can belong to any number of Libraries",
+          "Each Library must have at least one BookCopy"
+        ]
+      },
+      {
+        "focus": "class diagram",
+        "stem": "A class diagram lists Account with attribute balance: Integer and method credit(amount: Integer): None. Which operation acts through the behaviour shown in that diagram?",
+        "key": "Call account.credit(5)",
+        "wrong": [
+          "Call account.balance(5)",
+          "Read credit as an integer attribute",
+          "Use amount as a class name"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.5.classes-objects",
+    "scope": "Distinguish a class from its instances and track instance-specific state for two objects.",
+    "cases": [
+      {
+        "focus": "classes objects",
+        "stem": "Each Counter initially has its own value=0. Incrementing counter A twice leaves distinct counter B untouched. What values do A and B contain?",
+        "key": "(2,0)",
+        "wrong": [
+          "(2,2)",
+          "(0,2)",
+          "(1,1)"
+        ]
+      },
+      {
+        "focus": "classes objects",
+        "stem": "A class Book declares title and an instance method. Creating p=Book(\"Atlas\") and q=Book(\"Maps\") makes how many new Book instances?",
+        "key": "2",
+        "wrong": [
+          "0",
+          "1",
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.5.encapsulation",
+    "scope": "Choose an interface preserving an invariant or implementation independence behind private state.",
+    "cases": [
+      {
+        "focus": "encapsulation",
+        "stem": "An account balance may change only after checking the amount. Which design prevents callers from bypassing validation through the public interface?",
+        "key": "Private balance with validated deposit and withdrawal methods",
+        "wrong": [
+          "Public balance that callers assign directly",
+          "A public setter that accepts every number",
+          "A public mutable reference to the balance field"
+        ]
+      },
+      {
+        "focus": "encapsulation",
+        "stem": "A queue changes its private storage from an array to a linked list. Clients use only enqueue, dequeue and is_empty. What allows correctly written client code to keep working?",
+        "key": "The public operations preserve their contracts",
+        "wrong": [
+          "The new fields have identical memory addresses",
+          "Clients inspect the new private links themselves",
+          "All clients inherit the private representation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.5.inheritance",
+    "scope": "Identify which implementation is inherited and where to place a common method for reuse.",
+    "cases": [
+      {
+        "focus": "inheritance",
+        "stem": "Teacher and Student share the same contact_email behaviour and both inherit from Person. Where should their common implementation normally go to avoid duplication?",
+        "key": "Person",
+        "wrong": [
+          "Only Teacher",
+          "Only Student",
+          "A separate copy in each subclass"
+        ]
+      },
+      {
+        "focus": "inheritance",
+        "stem": "Class B inherits class A. Only A defines label() returning \"base\". On a newly created B object, which implementation is called for label()?",
+        "key": "A.label",
+        "wrong": [
+          "A constructor, without running label",
+          "An automatically generated B.label returning nothing",
+          "No implementation is found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.5.polymorphism",
+    "scope": "Trace a shared method call resolving to one of two subclass implementations.",
+    "cases": [
+      {
+        "focus": "polymorphism",
+        "stem": "Shape gives area()=0, Square overrides it to return 4, and Triangle overrides it to return 3. With one of each subclass in a list, what is sum(s.area() for s in shapes)?",
+        "key": "7",
+        "wrong": [
+          "0",
+          "4",
+          "3"
+        ]
+      },
+      {
+        "focus": "polymorphism",
+        "stem": "A list holds a Standard pass whose fee() returns 5 and a Gold pass whose fee() returns 2. Both are used through a common Pass interface. Calling fee() on the Gold object returns which value?",
+        "key": "2",
+        "wrong": [
+          "5",
+          "7",
+          "0"
+        ]
+      }
+    ]
+  }
+]

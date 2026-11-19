@@ -1,0 +1,132 @@
+[
+  {
+    "id": "5.4.riemann-sum",
+    "scope": "Identify the definite integral corresponding to an explicit Riemann sum or vice versa.",
+    "cases": [
+      {
+        "focus": "Right-endpoint sample",
+        "stem": "Which integral equals lim as n→∞ of Σ from k=1 to n of (3/n)(1+3k/n)²?",
+        "key": "∫ from 1 to 4 of x² dx",
+        "wrong": [
+          "∫ from 0 to 3 of x² dx",
+          "∫ from 1 to 3 of x² dx",
+          "∫ from 1 to 4 of x dx"
+        ]
+      },
+      {
+        "focus": "Left-endpoint sample on a shifted interval",
+        "stem": "Which sum uses n equal left-endpoint rectangles to approximate ∫₋₁¹ exp x dx? In each choice k runs from 0 to n−1.",
+        "key": "Σ (2/n)exp(−1+2k/n)",
+        "wrong": [
+          "Σ (2/n)exp(−1+2(k+1)/n)",
+          "Σ (1/n)exp(−1+k/n)",
+          "Σ (2/n)exp(2k/n)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.4.definite-evaluation",
+    "scope": "Evaluate a definite integral with proper limits, including a sign-changing integrand.",
+    "cases": [
+      {
+        "focus": "Sign-changing integral",
+        "stem": "Find ∫₀³ (x−1) dx.",
+        "key": "3/2",
+        "wrong": [
+          "5/2",
+          "9/2",
+          "−3/2"
+        ]
+      },
+      {
+        "focus": "Order matters for the limits",
+        "stem": "Find ∫₂⁰ (3x²+1) dx.",
+        "key": "−10",
+        "wrong": [
+          "10",
+          "−8",
+          "8"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.4.bounded-area",
+    "scope": "Find area between curve and coordinate-parallel lines, line and curve, or two curves; split below-axis regions appropriately.",
+    "cases": [
+      {
+        "focus": "Split at the axis",
+        "stem": "Find the total area between y=x−1, the x-axis and the vertical lines x=0 and x=3.",
+        "key": "5/2",
+        "wrong": [
+          "3/2",
+          "2",
+          "9/2"
+        ]
+      },
+      {
+        "focus": "Region between two curves",
+        "stem": "Find the area between y=x and y=x² for 0≤x≤1.",
+        "key": "1/6",
+        "wrong": [
+          "−1/6",
+          "5/6",
+          "1/3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.4.revolution",
+    "scope": "Evaluate a volume of revolution about x-axis or y-axis for a nonparametric curve; specify radii and limits.",
+    "cases": [
+      {
+        "focus": "Disc volume about x-axis",
+        "stem": "Rotate the region bounded by y=2x, y=0 and x=3 about the x-axis. What is the volume?",
+        "key": "36π",
+        "wrong": [
+          "9π",
+          "18π",
+          "108π"
+        ]
+      },
+      {
+        "focus": "Disc volume about y-axis",
+        "stem": "Rotate the region bounded by x=y², x=0 and y=2 about the y-axis. What is the volume?",
+        "key": "32π/5",
+        "wrong": [
+          "8π/3",
+          "16π/5",
+          "32π/3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.4.numerical-integral",
+    "scope": "Interpret numerical integral values with stated units, precision and interval, or use supplied sampled/calculator data.",
+    "cases": [
+      {
+        "focus": "Compute the trapezoidal approximation",
+        "stem": "The recorded values of f at x=0, 1, 2 are 5, 8, 13. Use two trapezia to estimate ∫₀² f(x) dx.",
+        "key": "17",
+        "wrong": [
+          "13",
+          "26",
+          "21"
+        ]
+      },
+      {
+        "focus": "Interpret signed accumulation and units",
+        "stem": "A graphing calculator reports ∫₀⁴ v(t) dt=−3.2487, where v is velocity in m/s and t is in seconds. What is the displacement to two decimal places?",
+        "key": "−3.25 m",
+        "wrong": [
+          "3.25 m",
+          "−3.24 m",
+          "−3.25 m/s"
+        ]
+      }
+    ]
+  }
+]

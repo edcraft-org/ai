@@ -1,0 +1,220 @@
+[
+  {
+    "id": "5.1.derivative-graphs",
+    "scope": "Interpret signs of first and second derivatives and relate a supplied derivative diagram to monotonicity/concavity.",
+    "cases": [
+      {
+        "focus": "Read monotonicity from an ordinate table",
+        "stem": "A derivative plot has no zeros except at x=1 and x=4. The plotted ordinates at x=0, 2, 5 are −2, 3, −1 respectively. On which interval is f increasing, assuming f′ is continuous?",
+        "key": "(1,4)",
+        "wrong": [
+          "(−∞,1)",
+          "(4,∞)",
+          "(−∞,1) ∪ (4,∞)"
+        ]
+      },
+      {
+        "focus": "Read concavity from the derivative graph",
+        "stem": "The graph of f′ is a straight line from (1,−5) to (4,−2) for 1<x<4. Which description holds there?",
+        "key": "f is decreasing and concave upwards.",
+        "wrong": [
+          "f is decreasing and concave downwards.",
+          "f is increasing and concave upwards.",
+          "f is increasing and concave downwards."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.implicit-derivative",
+    "scope": "Differentiate a simple implicit relation and evaluate a derivative at a specified point.",
+    "cases": [
+      {
+        "focus": "Implicit derivative of an ellipse",
+        "stem": "For x²+2y²=18, find dy/dx at (4,1).",
+        "key": "−2",
+        "wrong": [
+          "2",
+          "−4",
+          "−1/2"
+        ]
+      },
+      {
+        "focus": "Product rule in an implicit curve",
+        "stem": "For xy+y²=6, find dy/dx at (1,2).",
+        "key": "−2/5",
+        "wrong": [
+          "−2",
+          "2/5",
+          "−1/3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.parametric-derivative",
+    "scope": "Compute dy/dx from a regular parametrisation; no parametric second derivative.",
+    "cases": [
+      {
+        "focus": "Divide two parameter derivatives",
+        "stem": "For x=t²+1 and y=t³−t, find dy/dx when t=2.",
+        "key": "11/4",
+        "wrong": [
+          "4/11",
+          "11/2",
+          "3/4"
+        ]
+      },
+      {
+        "focus": "Read a horizontal tangent from the parameter",
+        "stem": "For x=2t+1 and y=(t−3)², at what t is the tangent horizontal?",
+        "key": "3",
+        "wrong": [
+          "0",
+          "1",
+          "−3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.stationary",
+    "scope": "Classify extrema or a stationary inflection using sign changes or appropriate derivative tests, including an inconclusive second derivative.",
+    "cases": [
+      {
+        "focus": "Resolve an inconclusive second derivative",
+        "stem": "What type of stationary point does f(x)=x⁴ have at x=0?",
+        "key": "Strict local minimum",
+        "wrong": [
+          "Strict local maximum",
+          "Stationary point of inflection",
+          "There is no stationary point."
+        ]
+      },
+      {
+        "focus": "Identify a stationary inflection",
+        "stem": "What type of stationary point does f(x)=(x−2)³ have at x=2?",
+        "key": "Stationary point of inflection",
+        "wrong": [
+          "Strict local minimum",
+          "Strict local maximum",
+          "There is no stationary point."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.approximate-derivative",
+    "scope": "Use supplied numerical graphing data to approximate a derivative or locate a local extremum; make rounding explicit.",
+    "cases": [
+      {
+        "focus": "Compute a centred estimate",
+        "stem": "Calculator values near x=2 are f(1.99)=7.9401 and f(2.01)=8.0601. Use their centred secant to estimate f′(2).",
+        "key": "6",
+        "wrong": [
+          "12",
+          "0.12",
+          "0.06"
+        ]
+      },
+      {
+        "focus": "Locate a peak from a sampled window",
+        "stem": "A graphing window samples x at 1.8, 1.9, 2.0 and 2.1 with outputs 4.96, 4.99, 5.00 and 4.99. If the graph has one peak in this window, which sampled x is the estimate of its location?",
+        "key": "2.0",
+        "wrong": [
+          "1.9",
+          "2.1",
+          "1.8"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.tangent-normal",
+    "scope": "Find the tangent or normal line to an explicitly, implicitly or parametrically defined curve.",
+    "cases": [
+      {
+        "focus": "Tangent to an explicit curve",
+        "stem": "Find the tangent to y=x³ at x=2.",
+        "key": "y=12x−16",
+        "wrong": [
+          "y=8x−8",
+          "y=12x+8",
+          "y=−x/12+49/6"
+        ]
+      },
+      {
+        "focus": "Normal to an implicit curve",
+        "stem": "Find the normal to x²+y²=25 at (3,4).",
+        "key": "y=(4/3)x",
+        "wrong": [
+          "y=−(3/4)x+25/4",
+          "y=−(4/3)x+8",
+          "y=(3/4)x+7/4"
+        ]
+      },
+      {
+        "focus": "Normal to a parametric curve",
+        "stem": "Find the normal to x=2t and y=t²+1 at t=1.",
+        "key": "y=−x+4",
+        "wrong": [
+          "y=x",
+          "y=−x+2",
+          "y=2x−2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.optimisation",
+    "scope": "Form and use a derivative to choose a maximum/minimum in a contextual problem, respecting boundaries.",
+    "cases": [
+      {
+        "focus": "Fixed perimeter",
+        "stem": "A rectangle has perimeter 24 m. What width and length give the greatest area?",
+        "key": "6 m and 6 m",
+        "wrong": [
+          "4 m and 8 m",
+          "12 m and 12 m",
+          "3 m and 9 m"
+        ]
+      },
+      {
+        "focus": "Optimise on a limited interval",
+        "stem": "A device's power at setting t is P=12t−t², and safety permits 0≤t≤4. At which setting is its power greatest?",
+        "key": "4",
+        "wrong": [
+          "6",
+          "0",
+          "2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.1.related-rates",
+    "scope": "Use chained rates of change with explicitly stated units and instantaneous values.",
+    "cases": [
+      {
+        "focus": "Area of an expanding circle",
+        "stem": "A circle's radius is increasing at 3 cm/s when its radius is 4 cm. Find the instantaneous area rate in cm²/s.",
+        "key": "24π",
+        "wrong": [
+          "48π",
+          "8π",
+          "12π"
+        ]
+      },
+      {
+        "focus": "Moving ladder with signed velocity",
+        "stem": "A 5 m ladder leans against a wall. Its foot is 3 m from the wall and moving away at 2 m/s. At what speed is the top descending?",
+        "key": "1.5 m/s",
+        "wrong": [
+          "2 m/s",
+          "8/3 m/s",
+          "3 m/s"
+        ]
+      }
+    ]
+  }
+]

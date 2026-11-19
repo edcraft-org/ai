@@ -1,8 +1,10 @@
 """Author, check and replay a constrained family under its existing subject."""
 
+import json
 import random
 import re
 
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     TemplateRequest,
     build_review_view,
@@ -12,17 +14,22 @@ from edcraft_validator.domains.domain_support import (
     save_checked_evidence,
     seeded_index,
 )
-from edcraft_validator.domains.h2.catalogue import CATALOGUES, family_digest, family_for
-from edcraft_validator.domains.h2.checks import CASE_COUNT, CHECK_NAME, identity
+from edcraft_validator.domains.h2.catalogue import (
+    CATALOGUES,
+    family_digest,
+    family_for,
+    variant_count,
+)
+from edcraft_validator.domains.h2.checks import CHECK_NAME, identity
 from edcraft_validator.domains.h2.schemas import (
     FORMAT,
     Candidate,
     CheckedTemplate,
     H2ValidationSummary,
-    Proposal,
     Question,
     Subject,
 )
+from edcraft_validator.domains.h2.selection import offered_families, proposal_type
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
@@ -75,8 +82,10 @@ class H2Domain:
         )
 
     def generation_request(self, request):
+        offered = offered_families(self.name, request.prompt)
         entries = []
-        for family in CATALOGUES[self.name].values():
+        for number in offered:
+            family = family_for(self.name, number)
             example = family.render(0)
             options = list(dict.fromkeys((example.answer, *example.distractors)))
             random.Random(f"{self.name}/{family.number}").shuffle(options)
@@ -88,7 +97,11 @@ class H2Domain:
         instructions = (
             f"Select one 2026 Singapore H2 {self.name} family. Each entry lists "
             "its scope and an example. Only select a family that addresses the "
-            "requested skill. If none fits, use 'unsupported' as the family and "
+            "requested skill AND the required student response. Every family assesses "
+            "a student choosing one answer from displayed options. When the teacher "
+            "requires producing, submitting or performing original work, a related "
+            "multiple-choice question does not fulfil the requested response. "
+            "If no family fulfils the request, use 'unsupported' as the family and "
             "explain the missing skill in example_answer. Otherwise solve the "
             "displayed example and copy its correct choice into example_answer. "
             f"Select {CHECK_NAME} and the offered advisory checks with empty "
@@ -105,22 +118,18 @@ class H2Domain:
                     ),
                 },
             ],
-            response_model=PlannedGenerationResponse[Proposal],
-            prompt_version="h2-syllabus-2026.2",
+            response_model=PlannedGenerationResponse[proposal_type(offered)],
+            prompt_version="h2-syllabus-2026.4",
         )
 
     def build_candidate(self, request, proposal):
-        if proposal.family not in CATALOGUES[self.name]:
+        offered = offered_families(self.name, request.prompt)
+        if proposal.family == "unsupported":
+            raise UnsupportedAuthoringRequest(proposal.example_answer)
+        if proposal.family not in offered:
             raise DistractorPoolError(
-                f"No supported {self.name} H2 family selected. "
+                f"No matching H2 family selected from {list(offered)}. "
                 f"{proposal.example_answer}"
-            )
-        requested = re.match(
-            r"(?i)^\s*(?:Singapore\s+)?H2\s+(?:topic\s+)?(\d+\.\d+)\b", request.prompt
-        )
-        if requested and requested[1] != proposal.family:
-            raise DistractorPoolError(
-                f"The request names syllabus topic {requested[1]}."
             )
         return Candidate(
             **proposal.model_dump(),
@@ -151,7 +160,15 @@ class H2Domain:
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
             return {
                 "rubric_id": self.name,
-                "question_payload": {"question": example.stem, "scope": family.scope},
+                "question_payload": json.dumps(
+                    {
+                        "question": example.stem,
+                        "scope": family.scope,
+                        "answer": example.answer,
+                        "alternatives": example.distractors[: candidate.required],
+                    },
+                    ensure_ascii=False,
+                ),
                 "distractor_count": candidate.required,
                 "requested_difficulty": candidate.difficulty,
                 "subject_sha256": sha,
@@ -195,7 +212,7 @@ class H2Domain:
             )
         for attempt in range(32):
             case = seeded_index(
-                candidate.template_id, seed, f"h2-case-{attempt}", CASE_COUNT
+                candidate.template_id, seed, f"h2-case-{attempt}", variant_count(family)
             )
             item = family.render(case)
             if max(validated.selected_slots) >= len(item.distractors):
@@ -232,7 +249,7 @@ class H2SyllabusModes:
     def syllabus_prompts(self) -> dict[str, str]:
         return {
             f"{family.number} · {family.topic}": (
-                f"H2 topic {family.number}. {family.scope}."
+                f"H2 skill {family.number}. {family.scope}."
             )
             for family in CATALOGUES[self.name].values()
         }

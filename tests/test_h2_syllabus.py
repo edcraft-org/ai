@@ -80,3 +80,60 @@ def test_author_check_reload_and_expand(subject, number, answer):
     changed = saved.model_copy(update={"family_sha256": "0" * 64})
     with pytest.raises(ValueError, match="checked catalogue revision"):
         app.generate_question(changed, domain=domain, seed=19)
+
+
+def test_named_skills_narrow_the_author_schema_and_preserve_teacher_choice():
+    from pydantic import ValidationError
+
+    from edcraft_validator.domains.h2.selection import offered_families, proposal_type
+
+    offered = offered_families("code", "H2 skill 1.3.linked-insert. Use a free node.")
+    assert offered == ("1.3.linked-insert",)
+    with pytest.raises(ValidationError):
+        proposal_type(offered)(family="1.3.preorder", example_answer="wrong skill")
+    assert family_for("code", "1.3.inorder").render(0).answer == "(2, 3, 4, 5, 6)"
+    assert family_for("code", "1.3.preorder").render(0).answer == "(4, 2, 3, 6, 5)"
+    assert family_for("code", "1.3.postorder").render(0).answer == "(3, 2, 5, 6, 4)"
+
+
+def test_declared_unsupported_objective_is_terminal():
+    from edcraft_validator.application.template_workflow import TemplateApplication
+    from edcraft_validator.domains.domain_registry import create_domain
+    from edcraft_validator.domains.h2.checks import CHECK_NAME
+    from edcraft_validator.mcp.client import FastMcpToolClient
+    from edcraft_validator.mcp.server import create_validation_server
+
+    class DeclinesOralAssessment:
+        provider = "stub"
+        model = "out-of-format"
+        calls = 0
+
+        def generate(self, request):
+            self.calls += 1
+            return request.response_model.model_validate(
+                {
+                    "proposal": {
+                        "family": "unsupported",
+                        "example_answer": "Oral response is outside the catalogue.",
+                    },
+                    "checks": [{"name": CHECK_NAME, "arguments": {}}],
+                }
+            )
+
+    domain = create_domain("code")
+    author = DeclinesOralAssessment()
+    result = TemplateApplication(
+        tool_client=FastMcpToolClient(create_validation_server())
+    ).author_template(
+        domain.request_model(
+            prompt="H2 Assess a student's oral presentation of a database design.",
+            difficulty="medium",
+        ),
+        domain=domain,
+        provider=author,
+    )
+    assert author.calls == 1
+    assert (
+        result.status == "needs_review" and result.failure.code == "UNSUPPORTED_REQUEST"
+    )
+    assert result.artifact is None

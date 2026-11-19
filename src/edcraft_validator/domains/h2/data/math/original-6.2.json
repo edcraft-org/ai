@@ -1,0 +1,100 @@
+[
+  {
+    "id": "6.2.discrete-distribution",
+    "scope": "Use a finite probability table to normalise probabilities and compute expectation or variance.",
+    "cases": [
+      {
+        "focus": "Normalise and take expectation",
+        "stem": "A variable X takes 0, 1, 3 with probabilities p, 2p, p respectively. Find E(X).",
+        "key": "5/4",
+        "wrong": [
+          "3/2",
+          "3/4",
+          "5"
+        ]
+      },
+      {
+        "focus": "Distinguish second moment and variance",
+        "stem": "X takes −1, 0, 2 with probabilities 1/4, 1/2, 1/4 respectively. Find Var(X).",
+        "key": "19/16",
+        "wrong": [
+          "5/4",
+          "1/4",
+          "9/16"
+        ]
+      },
+      {
+        "focus": "Read a probability table with an unknown",
+        "stem": "A variable X takes 1, 2 and 5 with probabilities 0.2, q and 0.5. Find q.",
+        "key": "0.3",
+        "wrong": [
+          "0.7",
+          "0.2",
+          "0.5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.2.binomial-model",
+    "scope": "Determine whether the binomial model applies under explicit assumptions about trials and success probabilities.",
+    "cases": [
+      {
+        "focus": "Recognise replacement and independent repetition",
+        "stem": "A bag has 2 marked and 8 unmarked counters. Ten draws are independent with replacement, with a well-mixed bag. Which model fits the number of marked draws?",
+        "key": "Binomial(10,0.2)",
+        "wrong": [
+          "Binomial(2,0.1)",
+          "Binomial(10,0.8)",
+          "A non-binomial model because a counter may recur."
+        ]
+      },
+      {
+        "focus": "Detect a changing trial probability",
+        "stem": "A bag has 3 red and 7 blue counters. Four are drawn uniformly without replacement. Why does a Binomial(4,0.3) model fail for the number of red counters?",
+        "key": "Success probabilities conditional on earlier draws change, so independence fails.",
+        "wrong": [
+          "There are four draws and the count has more than two possible values.",
+          "All individual draw positions have different marginal red probabilities.",
+          "A binomial count can have only an even number of successes."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.2.binomial-calculation",
+    "scope": "Compute binomial point/tail probabilities, mean and variance for a stated distribution.",
+    "cases": [
+      {
+        "focus": "Find an inclusive tail using a complement",
+        "stem": "For X∼Binomial(4,1/4), find P(X≥1) exactly.",
+        "key": "175/256",
+        "wrong": [
+          "81/256",
+          "27/64",
+          "3/4"
+        ]
+      },
+      {
+        "focus": "Compute a point probability",
+        "stem": "For X∼Binomial(5,0.2), find P(X=2).",
+        "key": "0.2048",
+        "wrong": [
+          "0.02048",
+          "0.0512",
+          "0.4096"
+        ]
+      },
+      {
+        "focus": "Compute mean and variance",
+        "stem": "For X∼Binomial(20,0.3), what are its mean and variance, respectively?",
+        "key": "6 and 4.2",
+        "wrong": [
+          "6 and 6",
+          "14 and 4.2",
+          "6 and 1.8"
+        ]
+      }
+    ]
+  }
+]

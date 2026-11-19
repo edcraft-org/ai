@@ -1,0 +1,126 @@
+[
+  {
+    "id": "6.3.normal-shape",
+    "scope": "Interpret continuous probability as area and the mean/variance/symmetry of a normal model.",
+    "cases": [
+      {
+        "focus": "Use equal density regions around the mean",
+        "stem": "Let X∼N(50,16), where the second parameter is the variance. Which event has the same probability as X<46?",
+        "key": "X>54",
+        "wrong": [
+          "X>46",
+          "X<54",
+          "46<X<54"
+        ]
+      },
+      {
+        "focus": "Compare spreads at fixed mean",
+        "stem": "Let X∼N(20,4) and Y∼N(20,25), with variances shown. Which is correct?",
+        "key": "P(18<X<22) is greater than P(18<Y<22).",
+        "wrong": [
+          "The probabilities are equal because the means agree.",
+          "P(18<X<22) is smaller than P(18<Y<22).",
+          "The probabilities are equal because both intervals are symmetric."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.3.standardise",
+    "scope": "Standardise and find normal lower, upper or interval probabilities using provided critical/cumulative values as needed.",
+    "cases": [
+      {
+        "focus": "Standardise one upper-tail limit",
+        "stem": "Let X∼N(30,25), with variance shown. If Φ(1.2)=0.8849, where Φ is the standard normal CDF, find P(X>36) to four decimal places.",
+        "key": "0.1151",
+        "wrong": [
+          "0.8849",
+          "0.2302",
+          "0.4425"
+        ]
+      },
+      {
+        "focus": "Use a difference of CDF values",
+        "stem": "Let X∼N(100,100), with variance shown. Given Φ(−1)=0.15866 and Φ(2)=0.97725, find P(90<X<120) to four decimal places using these values.",
+        "key": "0.8186",
+        "wrong": [
+          "0.1359",
+          "0.9772",
+          "0.8413"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.3.normal-inverse",
+    "scope": "Use a normal quantile and a given probability to find an unknown bound, mean or standard deviation.",
+    "cases": [
+      {
+        "focus": "Find a normal quantile",
+        "stem": "Suppose X is normal with mean 80 and SD 10. The 0.90 standard normal quantile is 1.282. What is the 90th percentile of X using this value?",
+        "key": "92.82",
+        "wrong": [
+          "67.18",
+          "81.282",
+          "128.2"
+        ]
+      },
+      {
+        "focus": "Recover an unknown standard deviation",
+        "stem": "A normal variable X has mean 50 and P(X<56)=0.8413. Use Φ(1)=0.8413 to find its SD.",
+        "key": "6",
+        "wrong": [
+          "36",
+          "1/6",
+          "56"
+        ]
+      },
+      {
+        "focus": "Recover the mean from a lower quantile",
+        "stem": "The distribution of X is normal with SD 4. Its 0.10 quantile is 36. Use the corresponding standard normal quantile −1.282 to estimate the mean.",
+        "key": "41.128",
+        "wrong": [
+          "30.872",
+          "37.282",
+          "36"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.3.random-transform",
+    "scope": "Calculate expectation and variance for a scaled/shifted variable and linear combinations of independent variables, distinguish scaling a single draw from summing independent draws.",
+    "cases": [
+      {
+        "focus": "Track a scale and a shift",
+        "stem": "For E(X)=8 and Var(X)=2, find E(3X−1) and Var(3X−1), respectively.",
+        "key": "23 and 18",
+        "wrong": [
+          "23 and 6",
+          "23 and 17",
+          "24 and 18"
+        ]
+      },
+      {
+        "focus": "Combine independent variables with subtraction",
+        "stem": "Independent X and Y have means 4 and 7 and variances 3 and 2, respectively. Find the mean and variance of 2X−Y.",
+        "key": "1 and 14",
+        "wrong": [
+          "1 and 10",
+          "1 and 8",
+          "15 and 14"
+        ]
+      },
+      {
+        "focus": "Compare repeated scaling and independent sums",
+        "stem": "Three independent observations have the same distribution as X with variance 5. Which pair gives the variances of 3X and of their sum, respectively?",
+        "key": "45 and 15",
+        "wrong": [
+          "15 and 45",
+          "15 and 15",
+          "45 and 45"
+        ]
+      }
+    ]
+  }
+]

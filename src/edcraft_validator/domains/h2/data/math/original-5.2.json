@@ -1,0 +1,172 @@
+[
+  {
+    "id": "5.2.standard-maclaurin",
+    "scope": "Use specified coefficients in standard binomial, exponential, sine, cosine and logarithm series across the cases.",
+    "cases": [
+      {
+        "focus": "Binomial coefficient",
+        "stem": "Find the x² coefficient of (1+x)^(1/2) about x=0.",
+        "key": "−1/8",
+        "wrong": [
+          "1/8",
+          "−1/4",
+          "1/2"
+        ]
+      },
+      {
+        "focus": "Exponential coefficient",
+        "stem": "Find the x³ coefficient of exp(2x) about x=0.",
+        "key": "4/3",
+        "wrong": [
+          "8",
+          "2/3",
+          "1/3"
+        ]
+      },
+      {
+        "focus": "Sine coefficient",
+        "stem": "Find the x³ coefficient of sin(3x) about x=0.",
+        "key": "−9/2",
+        "wrong": [
+          "−1/2",
+          "9/2",
+          "−9"
+        ]
+      },
+      {
+        "focus": "Cosine coefficient",
+        "stem": "Find the x⁴ coefficient of cos(2x) about x=0.",
+        "key": "2/3",
+        "wrong": [
+          "−2/3",
+          "1/6",
+          "4/3"
+        ]
+      },
+      {
+        "focus": "Logarithmic coefficient",
+        "stem": "Find the x³ coefficient of ln(1−2x) about x=0.",
+        "key": "−8/3",
+        "wrong": [
+          "8/3",
+          "−4",
+          "−2/3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.2.series-derivatives",
+    "scope": "Find low-order coefficients from repeated differentiation or a simple implicit relation.",
+    "cases": [
+      {
+        "focus": "Find coefficients from derivatives",
+        "stem": "A differentiable function near 0 satisfies f(0)=2 and f′(x)=−3f(x). Find the x² coefficient of its Maclaurin series.",
+        "key": "9",
+        "wrong": [
+          "18",
+          "−9",
+          "3"
+        ]
+      },
+      {
+        "focus": "Implicit Taylor coefficient",
+        "stem": "The branch of y²+x=4 with y(0)=2 is expressed as a Maclaurin series. What is its x² coefficient?",
+        "key": "−1/64",
+        "wrong": [
+          "−1/32",
+          "1/64",
+          "−1/4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.2.series-combination",
+    "scope": "Find a low-order term by multiplying, substituting or combining known power series.",
+    "cases": [
+      {
+        "focus": "Product of two standard series",
+        "stem": "Find the x² coefficient of exp(x)cos(2x) about x=0.",
+        "key": "−3/2",
+        "wrong": [
+          "−2",
+          "1/2",
+          "5/2"
+        ]
+      },
+      {
+        "focus": "Subtract series after substitution",
+        "stem": "Find the x³ coefficient of ln(1+x)−ln(1−x) about x=0.",
+        "key": "2/3",
+        "wrong": [
+          "0",
+          "−2/3",
+          "1/3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.2.series-convergence",
+    "scope": "Identify intervals of convergence for a stated standard series after substitution; address endpoints if specified.",
+    "cases": [
+      {
+        "focus": "Geometric series after substitution",
+        "stem": "For which x does the power series 1+2x+(2x)²+⋯ converge?",
+        "key": "(−1/2,1/2)",
+        "wrong": [
+          "[−1/2,1/2]",
+          "(−2,2)",
+          "(−1,1)"
+        ]
+      },
+      {
+        "focus": "Convergence with a single endpoint",
+        "stem": "The series for ln(1+u) converges for −1<u≤1. Using u=−2x, which x values give convergence? Include any endpoints that converge.",
+        "key": "[−1/2,1/2)",
+        "wrong": [
+          "(−1/2,1/2]",
+          "[−1/2,1/2]",
+          "(−2,2]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.2.series-approximation",
+    "scope": "Use a truncated Maclaurin expansion or a small-angle approximation in radians and explain its stated domain.",
+    "cases": [
+      {
+        "focus": "Truncate a small-angle approximation",
+        "stem": "Using cos θ≈1−θ²/2 for small θ in radians, estimate cos(0.2).",
+        "key": "0.98",
+        "wrong": [
+          "0.96",
+          "1.02",
+          "0.80"
+        ]
+      },
+      {
+        "focus": "Scale a first-order sine approximation",
+        "stem": "Using sin u≈u for small u in radians, which approximation holds as x approaches 0?",
+        "key": "sin(4x)/x≈4",
+        "wrong": [
+          "sin(4x)/x≈1/4",
+          "sin(4x)/x≈0",
+          "sin(4x)/x≈x"
+        ]
+      },
+      {
+        "focus": "Join two small-angle formulas",
+        "stem": "Using tan θ≈θ and cos θ≈1−θ²/2 for small θ in radians, what is the limit of tan² θ/(1−cos θ) as θ approaches zero?",
+        "key": "2",
+        "wrong": [
+          "1/2",
+          "0",
+          "1"
+        ]
+      }
+    ]
+  }
+]

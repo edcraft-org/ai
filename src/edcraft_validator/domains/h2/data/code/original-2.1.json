@@ -1,0 +1,90 @@
+[
+  {
+    "id": "2.1.comments",
+    "scope": "Choose a comment or header entry that accurately documents intent or version history.",
+    "cases": [
+      {
+        "focus": "comments",
+        "stem": "A function treats the right end of an interval as excluded so adjacent bookings can meet at 10:00. Which comment best explains why it uses start <= t < end?",
+        "key": "Exclude the ending instant so touching bookings do not overlap",
+        "wrong": [
+          "Include both endpoints so touching bookings overlap",
+          "Reject times equal to either endpoint",
+          "Compare strings instead of times to avoid rounding"
+        ]
+      },
+      {
+        "focus": "comments",
+        "stem": "Version 3.2 corrected the rounding of the final displayed mean without changing stored data. Which entry accurately documents the change?",
+        "key": "3.2: corrected rounding when displaying the final mean",
+        "wrong": [
+          "3.2: rounded every input before storing it",
+          "3.2: changed the mean to a median",
+          "3.2: displayed additional data but kept the old rounding"
+        ]
+      },
+      {
+        "focus": "comments",
+        "stem": "A team requires each source header to identify its author, date, purpose and revision. Which header supplies all four?",
+        "key": "Ng; 8 June 2026; validate room codes; revision 2",
+        "wrong": [
+          "Ng; validate room codes; revision 2",
+          "8 June 2026; revision 2; room_codes.py",
+          "Ng; 8 June 2026; 24 lines"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.indentation",
+    "scope": "Interpret or correct whitespace that changes conditional or loop scope.",
+    "cases": [
+      {
+        "focus": "indentation",
+        "stem": "A Python program runs the following code. What is printed?\ntotal = 0\nfor x in [2, 3, 5]:\n    if x > 2:\n        total += x\n    total += 1\nprint(total)",
+        "key": "11",
+        "wrong": [
+          "8",
+          "10",
+          "3"
+        ]
+      },
+      {
+        "focus": "indentation",
+        "stem": "The program should append every input once and print the completed list exactly once. Which statement must be placed after the for loop rather than indented inside it?",
+        "key": "print(completed)",
+        "wrong": [
+          "completed.append(value)",
+          "Reading the current element of the loop",
+          "The per-element conversion used by append"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.naming",
+    "scope": "Choose meaningful variable/function identifiers with suitable naming conventions.",
+    "cases": [
+      {
+        "focus": "naming",
+        "stem": "Which name best describes a Boolean recording whether a pupil has already submitted the form?",
+        "key": "has_submitted",
+        "wrong": [
+          "submission_count",
+          "student_name",
+          "form_length"
+        ]
+      },
+      {
+        "focus": "naming",
+        "stem": "A function returns the sum of all positive ledger entries. Which Python identifier communicates its purpose most precisely?",
+        "key": "sum_positive_entries",
+        "wrong": [
+          "process",
+          "entry_index",
+          "first_positive_entry"
+        ]
+      }
+    ]
+  }
+]

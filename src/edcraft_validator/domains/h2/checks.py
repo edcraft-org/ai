@@ -7,7 +7,7 @@ from time import monotonic
 from fastmcp import FastMCP
 
 from edcraft_validator.domains.domain_support import content_sha256
-from edcraft_validator.domains.h2.catalogue import family_for
+from edcraft_validator.domains.h2.catalogue import family_for, variant_count
 from edcraft_validator.domains.h2.families import Item
 from edcraft_validator.domains.h2.schemas import Candidate
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
@@ -18,7 +18,6 @@ from edcraft_validator.validation.distractor_pool import (
     select_fixed_subset,
 )
 
-CASE_COUNT = 1024
 BUDGET = 32
 TIME_LIMIT = 5.0
 CHECK_NAME = "h2_verify_syllabus_family"
@@ -51,7 +50,9 @@ def verify(candidate: Candidate) -> ToolEvidence:
                 f"The example answer does not match family {family.number}. "
                 f"Re-evaluate the displayed example: {example.stem}"
             )
-        rows = sample_assignments({"case": range(CASE_COUNT)}, budget=BUDGET, seed=9758)
+        size = variant_count(family)
+        budget = min(size, BUDGET)
+        rows = sample_assignments({"case": range(size)}, budget=budget, seed=9758)
         material = []
         for row in rows:
             if monotonic() - start > TIME_LIMIT:
@@ -65,12 +66,12 @@ def verify(candidate: Candidate) -> ToolEvidence:
             selected_slots=list(chosen),
             examples_checked=len(rows),
             execution_calls=len(rows),
-            max_examples=BUDGET,
-            max_execution_calls=BUDGET,
+            max_examples=budget,
+            max_execution_calls=budget,
             timeout_seconds=TIME_LIMIT,
             seed=9758,
-            whole_domain=False,
-            declared_domain_size=CASE_COUNT,
+            whole_domain=len(rows) == size,
+            declared_domain_size=size,
             checking_mode="property_based",
         )
         return ToolEvidence(

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "1.1.domain-range",
+    "scope": "Determine the domain and range of a specified real function with a square root, rational domain or finite interval.",
+    "cases": [
+      {
+        "focus": "Square root over a finite domain",
+        "stem": "For f(x) = √(9−x²) on its maximal real domain, what are the domain and range?",
+        "key": "[−3,3] and [0,3]",
+        "wrong": [
+          "[−3,3] and [−3,3]",
+          "[0,3] and [0,3]",
+          "[−9,9] and [0,9]"
+        ]
+      },
+      {
+        "focus": "Rational exclusion",
+        "stem": "For f(x) = (2x+1)/(x−1) on its maximal real domain, what are the excluded input and output, respectively?",
+        "key": "1 and 2",
+        "wrong": [
+          "2 and 1",
+          "1 and 0",
+          "−1 and 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.inverse",
+    "scope": "Find an inverse function on its stated one-to-one domain and identify its resulting domain/range.",
+    "cases": [
+      {
+        "focus": "Invert a decreasing affine function",
+        "stem": "Let f(x) = 7−2x for x≥1. Which formula and domain give f⁻¹?",
+        "key": "f⁻¹(x)=(7−x)/2, x≤5",
+        "wrong": [
+          "f⁻¹(x)=(7−x)/2, x≥1",
+          "f⁻¹(x)=(x−7)/2, x≤5",
+          "f⁻¹(x)=7−2x, x≥1"
+        ]
+      },
+      {
+        "focus": "Select the inverse branch",
+        "stem": "Let f(x) = (x−2)²+1 for x≤2. Which formula and domain give f⁻¹?",
+        "key": "f⁻¹(x)=2−√(x−1), x≥1",
+        "wrong": [
+          "f⁻¹(x)=2+√(x−1), x≥1",
+          "f⁻¹(x)=2−√(x+1), x≥−1",
+          "f⁻¹(x)=2−√(x−1), x≤2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.composition",
+    "scope": "Evaluate or form a composite and determine if it exists from domain and range inclusion.",
+    "cases": [
+      {
+        "focus": "Compose square and root",
+        "stem": "Let f(t)=√t on t≥0 and g(x)=x²+4 on ℝ. Find f(g(−3)).",
+        "key": "√13",
+        "wrong": [
+          "13",
+          "7",
+          "√7"
+        ]
+      },
+      {
+        "focus": "Check both orders of composition",
+        "stem": "Let f(x)=x² for x≥0, and g(x)=x−3 for x≥0. For this question a composite exists when it is defined on the whole stated domain of its inner function. Which composites exist?",
+        "key": "Only g∘f",
+        "wrong": [
+          "Only f∘g",
+          "Both composites",
+          "Neither composite"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.restrict-inverse",
+    "scope": "Choose a valid restriction to make a function invertible; avoid restricting a function solely to force a composite.",
+    "cases": [
+      {
+        "focus": "One-sided quadratic branch",
+        "stem": "Which restriction makes f(x)=(x−3)² one-to-one while preserving its range [0,∞)?",
+        "key": "x≤3",
+        "wrong": [
+          "2≤x≤4",
+          "x≥4",
+          "x≤2"
+        ]
+      },
+      {
+        "focus": "Choose a monotonic sine branch",
+        "stem": "Which restriction makes sin x one-to-one with range [−1,1]? Angles are in radians.",
+        "key": "[−π/2,π/2]",
+        "wrong": [
+          "[0,π]",
+          "[−π,0]",
+          "[0,2π]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.inverse-graph",
+    "scope": "Identify reflected points, domains or lines of symmetry linking the graphs of f and its inverse.",
+    "cases": [
+      {
+        "focus": "Reflect a graph point",
+        "stem": "A one-to-one function f has (−3,8) on its graph. Which point must lie on y=f⁻¹(x)?",
+        "key": "(8,−3)",
+        "wrong": [
+          "(−8,3)",
+          "(−3,8)",
+          "(3,−8)"
+        ]
+      },
+      {
+        "focus": "Relate inverse domain and range",
+        "stem": "A one-to-one function f has domain [0,4) and range (−2,5]. Which property does its inverse graph have?",
+        "key": "Its x-values are (−2,5].",
+        "wrong": [
+          "Its y-values are (−2,5].",
+          "Its x-values are [0,4).",
+          "It is obtained by reflection in y=−x."
+        ]
+      }
+    ]
+  }
+]

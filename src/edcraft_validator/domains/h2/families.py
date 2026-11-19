@@ -24,3 +24,4 @@ class Family:
     topic: str
     scope: str
     render: Callable[[int], Item]
+    dependencies: tuple[Callable, ...] = ()

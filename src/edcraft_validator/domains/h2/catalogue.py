@@ -3,18 +3,38 @@
 import ast
 import hashlib
 import inspect
+import json
+from dataclasses import asdict
 from functools import cache
+from textwrap import dedent
 
-from edcraft_validator.domains.h2 import code_families, math_families
+from edcraft_validator.domains.h2 import code_families, data_structures, math_families
 from edcraft_validator.domains.h2.families import Family, question
+from edcraft_validator.domains.h2.reviewed_cases import ReviewedVariants, load_reviewed
+
+
+def _catalogue(subject: str, base: tuple[Family, ...]) -> dict[str, Family]:
+    topics = {f.number: f.topic for f in base}
+    catalogue = {f.number: f for f in base}
+    for family in load_reviewed(subject, topics):
+        catalogue[family.number] = family
+    if subject == "code":
+        # Prefer parameterised list and tree problems to their finite study cases.
+        catalogue.update((f.number, f) for f in data_structures.FAMILIES)
+    return catalogue
+
 
 CATALOGUES = {
-    subject: {family.number: family for family in families}
-    for subject, families in (
-        ("code", code_families.FAMILIES),
-        ("math", math_families.FAMILIES),
-    )
+    "code": _catalogue("code", code_families.FAMILIES),
+    "math": _catalogue("math", math_families.FAMILIES),
 }
+
+
+def variant_count(family: Family) -> int:
+    """Number of selectable input indices in this family's released format."""
+    if isinstance(family.render, ReviewedVariants):
+        return len(family.render.items)
+    return 1024
 
 
 def family_for(subject: str, number: str) -> Family:
@@ -28,8 +48,15 @@ def family_for(subject: str, number: str) -> Family:
 def family_digest(subject: str, number: str) -> str:
     """Identify a trusted builder despite formatting, source paths or line numbers."""
     family = family_for(subject, number)
-    sources = [
-        ast.dump(ast.parse(inspect.getsource(fn))) for fn in (question, family.render)
-    ]
+    if isinstance(family.render, ReviewedVariants):
+        sources = [
+            json.dumps(asdict(family.render), sort_keys=True, ensure_ascii=False),
+            ast.dump(ast.parse(dedent(inspect.getsource(ReviewedVariants.__call__)))),
+        ]
+    else:
+        sources = [
+            ast.dump(ast.parse(inspect.getsource(fn)))
+            for fn in (question, family.render, *family.dependencies)
+        ]
     content = "\n".join((subject, number, family.topic, family.scope, *sources))
     return hashlib.sha256(content.encode()).hexdigest()

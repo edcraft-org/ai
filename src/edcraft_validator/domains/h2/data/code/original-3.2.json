@@ -1,0 +1,54 @@
+[
+  {
+    "id": "3.2.ascii",
+    "scope": "Trace a Python chr/ord computation given required ASCII values.",
+    "cases": [
+      {
+        "focus": "ascii",
+        "stem": "Given ord('A') = 65 and consecutive code points for uppercase Latin letters, what is chr(ord('A')+4)?",
+        "key": "E",
+        "wrong": [
+          "D",
+          "F",
+          "69"
+        ]
+      },
+      {
+        "focus": "ascii",
+        "stem": "Given ord('0')=48, ord('9')=57 and consecutive digit codes, what does ord('7')-ord('0') return?",
+        "key": "7",
+        "wrong": [
+          "55",
+          "48",
+          "55.7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.2.unicode",
+    "scope": "Choose when Unicode is needed for multilingual text and distinguish code points from bytes.",
+    "cases": [
+      {
+        "focus": "unicode",
+        "stem": "A school system must encode user names containing Latin, Chinese and Tamil characters. Which representation directly gives characters across these scripts distinct standard code points?",
+        "key": "Unicode",
+        "wrong": [
+          "Seven-bit ASCII alone",
+          "An alphabet containing only A to Z",
+          "A one-bit Boolean per character"
+        ]
+      },
+      {
+        "focus": "unicode",
+        "stem": "A Unicode character has one code point and is encoded as three bytes in a specified UTF-8 file. How many bytes do ten copies occupy without a header?",
+        "key": "30",
+        "wrong": [
+          "10",
+          "3",
+          "80"
+        ]
+      }
+    ]
+  }
+]

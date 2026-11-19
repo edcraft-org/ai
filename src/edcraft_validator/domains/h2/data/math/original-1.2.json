@@ -1,0 +1,246 @@
+[
+  {
+    "id": "1.2.graph-software",
+    "scope": "Interpret a supplied calculator-style graph or sample window to identify a missed intersection or feature; do not claim to operate a device.",
+    "cases": [
+      {
+        "focus": "A horizontally clipped intersection",
+        "stem": "A graphing display shows y=x² and y=4 in the window 0≤x≤5, −1≤y≤8. It shows one intersection at (2,4). Which other intersection did the window miss?",
+        "key": "(−2,4)",
+        "wrong": [
+          "(2,−4)",
+          "(−4,2)",
+          "(0,4)"
+        ]
+      },
+      {
+        "focus": "A vertically clipped vertex",
+        "stem": "A plot of y=(x−3)²−5 uses −1≤x≤6 and −3≤y≤6. Which key point lies outside this viewport?",
+        "key": "(3,−5)",
+        "wrong": [
+          "(1,−1)",
+          "(5,−1)",
+          "(6,4)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.parabola",
+    "scope": "Identify symmetry, intercepts, turning point and allowable coordinates of a horizontal or vertical parabola.",
+    "cases": [
+      {
+        "focus": "Horizontal symmetry and range",
+        "stem": "Consider the curve y²=8x on Cartesian axes. Which description is correct?",
+        "key": "It opens right and is symmetric about the x-axis.",
+        "wrong": [
+          "It opens up and is symmetric about the y-axis.",
+          "It opens left and is symmetric about the x-axis.",
+          "It opens right and is symmetric about the y-axis."
+        ]
+      },
+      {
+        "focus": "Read the vertex of a vertical parabola",
+        "stem": "For (x−2)²=−3(y+1), what are its vertex and the set of attainable y-values?",
+        "key": "(2,−1), y≤−1",
+        "wrong": [
+          "(−2,1), y≥1",
+          "(2,−1), y≥−1",
+          "(−2,−1), y≤−1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.ellipse",
+    "scope": "Read or infer an ellipse's axes, intercepts, symmetry and bounds from a displayed equation or labelled sketch.",
+    "cases": [
+      {
+        "focus": "Horizontal major axis",
+        "stem": "For x²/25+y²/9=1, which are the positive x-intercept and the full vertical span, respectively?",
+        "key": "5 and 6",
+        "wrong": [
+          "3 and 10",
+          "5 and 3",
+          "25 and 18"
+        ]
+      },
+      {
+        "focus": "Shifted vertical major axis",
+        "stem": "For (x+1)²/4+(y−2)²/16=1, which describes the horizontal coordinate range and vertical symmetry axis?",
+        "key": "−3≤x≤1 and x=−1",
+        "wrong": [
+          "−5≤x≤3 and x=−1",
+          "−3≤x≤1 and x=2",
+          "−1≤x≤3 and x=1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.hyperbola",
+    "scope": "Identify intercepts, symmetry, and asymptotes for horizontal and vertical hyperbolas.",
+    "cases": [
+      {
+        "focus": "Horizontal hyperbola",
+        "stem": "For x²/9−y²/16=1, find the asymptotes.",
+        "key": "y=±(4/3)x",
+        "wrong": [
+          "y=±(3/4)x",
+          "y=±(16/9)x",
+          "y=±(9/16)x"
+        ]
+      },
+      {
+        "focus": "Vertical hyperbola",
+        "stem": "For y²/25−x²/4=1, which pair gives its vertices?",
+        "key": "(0,5) and (0,−5)",
+        "wrong": [
+          "(5,0) and (−5,0)",
+          "(0,2) and (0,−2)",
+          "(2,0) and (−2,0)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.rational-graphs",
+    "scope": "Find vertical, horizontal or oblique asymptotes and missing x/y values for linear-over-linear and quadratic-over-linear graphs.",
+    "cases": [
+      {
+        "focus": "Vertical and horizontal asymptotes",
+        "stem": "What are the vertical and horizontal asymptotes, respectively, of y=(3x−1)/(x+2)?",
+        "key": "x=−2 and y=3",
+        "wrong": [
+          "x=2 and y=3",
+          "x=−2 and y=−1/2",
+          "x=−1/2 and y=−2"
+        ]
+      },
+      {
+        "focus": "Find an oblique asymptote",
+        "stem": "Which line is the oblique asymptote of y=(x²+2x+4)/(x+1)?",
+        "key": "y=x+1",
+        "wrong": [
+          "y=x+2",
+          "y=x−1",
+          "y=2x+4"
+        ]
+      },
+      {
+        "focus": "Determine a missing output",
+        "stem": "The function y=(2x+5)/(x−3) is defined on its maximal real domain. Which pair gives the missing x-value and missing y-value?",
+        "key": "x=3 and y=2",
+        "wrong": [
+          "x=−3 and y=2",
+          "x=3 and y=5/3",
+          "x=2 and y=3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.transformations",
+    "scope": "Interpret a combination of vertical/horizontal translations and vertical/horizontal scalings from a given point or graph.",
+    "cases": [
+      {
+        "focus": "Scale both coordinates and translate",
+        "stem": "The point (−2,3) lies on y=f(x). Which point corresponds to it on y=2f(3x+1)−4?",
+        "key": "(-1,2)",
+        "wrong": [
+          "(-7,2)",
+          "(-1,10)",
+          "(-5,2)"
+        ]
+      },
+      {
+        "focus": "Reflect and translate a point",
+        "stem": "The point (4,−2) lies on y=f(x). Which point corresponds to it on y=−f(2−x)+1?",
+        "key": "(-2,3)",
+        "wrong": [
+          "(6,3)",
+          "(-2,-1)",
+          "(2,3)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.modulus-graphs",
+    "scope": "Relate y=abs(f(x)) and y=f(abs(x)) to the known graph of f from a labelled table or compact sketch.",
+    "cases": [
+      {
+        "focus": "Modulus on the output",
+        "stem": "A labelled table for f gives f(−2)=3, f(0)=−1 and f(2)=−4. What are the corresponding three y-values for y=abs(f(x)) at −2, 0 and 2?",
+        "key": "(3,1,4)",
+        "wrong": [
+          "(4,1,4)",
+          "(3,-1,4)",
+          "(-3,1,4)"
+        ]
+      },
+      {
+        "focus": "Modulus on the input",
+        "stem": "A labelled table for f gives f(−3)=−5, f(0)=1 and f(3)=2. What are the three y-values for y=f(abs(x)) at −3, 0 and 3?",
+        "key": "(2,1,2)",
+        "wrong": [
+          "(5,1,2)",
+          "(-5,1,-5)",
+          "(2,1,5)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.reciprocal-graph",
+    "scope": "Infer zeros, asymptotes, fixed points or signs of y=1/f(x) from the given graph of f.",
+    "cases": [
+      {
+        "focus": "A reciprocal pole",
+        "stem": "A curve f is continuous near x=2, crosses the x-axis there, and has f(x)>0 just to the right of 2. What happens to 1/f(x) as x approaches 2 from the right?",
+        "key": "It tends to +∞.",
+        "wrong": [
+          "It tends to −∞.",
+          "It tends to 0.",
+          "It tends to 1."
+        ]
+      },
+      {
+        "focus": "Fixed points of inversion",
+        "stem": "A table gives f(−2)=−1, f(0)=2, f(1)=0 and f(3)=−2. At which listed x does 1/f(x) equal f(x)?",
+        "key": "−2",
+        "wrong": [
+          "0",
+          "1",
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.parametric-graph",
+    "scope": "Eliminate a parameter or interpret the orientation and trace of an explicitly constrained parametric curve.",
+    "cases": [
+      {
+        "focus": "Eliminate a parameter with a restriction",
+        "stem": "A curve is given by x=t² and y=t+1 for 0≤t≤2. Which Cartesian description represents its trace?",
+        "key": "x=(y−1)², 1≤y≤3",
+        "wrong": [
+          "x=(y+1)², −1≤y≤1",
+          "x=(y−1)², −1≤y≤3",
+          "y=(x−1)², 1≤x≤3"
+        ]
+      },
+      {
+        "focus": "Identify direction on a semicircle",
+        "stem": "For x=2cos t and y=2sin t with 0≤t≤π, how is the curve traced as t increases?",
+        "key": "The upper semicircle from (2,0) to (−2,0).",
+        "wrong": [
+          "The lower semicircle from (2,0) to (−2,0).",
+          "The upper semicircle from (−2,0) to (2,0).",
+          "The complete circle anticlockwise."
+        ]
+      }
+    ]
+  }
+]

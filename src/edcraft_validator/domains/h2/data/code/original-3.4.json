@@ -1,0 +1,80 @@
+[
+  {
+    "id": "3.4.ethical-tradeoff",
+    "scope": "Choose the action best satisfying a stated fairness, privacy or accessibility criterion.",
+    "cases": [
+      {
+        "focus": "ethical tradeoff",
+        "stem": "A public form must be usable by people who cannot distinguish red and green. Which design meets this criterion?",
+        "key": "Mark errors with explanatory text and a symbol in addition to colour",
+        "wrong": [
+          "Replace red with a slightly darker red only",
+          "Remove all field labels",
+          "Indicate errors only by switching green to red"
+        ]
+      },
+      {
+        "focus": "ethical tradeoff",
+        "stem": "A study needs counts per neighbourhood and explicitly prohibits storing home-level coordinates. Which collection design satisfies both constraints?",
+        "key": "Aggregate to neighbourhood counts and retain those counts",
+        "wrong": [
+          "Keep all home coordinates alongside neighbourhood counts",
+          "Publish the coordinates after analysis",
+          "Keep named household addresses for later unrelated studies"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.4.professional-ethics",
+    "scope": "Select a professionally responsible action in a clearly defined conflict-of-interest or disclosure scenario.",
+    "cases": [
+      {
+        "focus": "professional ethics",
+        "stem": "A reviewer is assigned to choose a vendor owned by their sibling. Which step best helps the organisation manage this conflict of interest?",
+        "key": "Disclose the relationship before participating in the decision",
+        "wrong": [
+          "Delete the relationship from the decision records",
+          "Approve the vendor before telling the committee",
+          "Describe the sibling as an unknown supplier"
+        ]
+      },
+      {
+        "focus": "professional ethics",
+        "stem": "A programmer finds that a released calculation overstates customers' bills. What response best fulfils the stated duty to report known material errors?",
+        "key": "Inform the responsible team with evidence so affected bills can be corrected",
+        "wrong": [
+          "Silently ignore prior bills",
+          "Hide the affected cases from testing",
+          "Wait for a public complaint before documenting the error"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.4.societal-impact",
+    "scope": "Identify a concrete economic or access trade-off when technology changes work or everyday life.",
+    "cases": [
+      {
+        "focus": "societal impact",
+        "stem": "A council makes a formerly in-person service online-only. Some residents have limited connectivity. Which consequence follows directly from this change?",
+        "key": "Those residents may face greater difficulty accessing the service",
+        "wrong": [
+          "Every resident now has faster internet",
+          "Staff training becomes unnecessary",
+          "Every applicant automatically receives the same outcome"
+        ]
+      },
+      {
+        "focus": "societal impact",
+        "stem": "A factory automates a repetitive inspection task and now needs staff who can maintain the inspection equipment. Which workforce effect is supported by this scenario?",
+        "key": "The skills required for some roles change",
+        "wrong": [
+          "All jobs become obsolete immediately",
+          "No training can improve access to the new roles",
+          "The number of employees must double"
+        ]
+      }
+    ]
+  }
+]

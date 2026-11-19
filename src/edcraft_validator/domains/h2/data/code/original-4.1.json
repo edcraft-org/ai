@@ -1,0 +1,178 @@
+[
+  {
+    "id": "4.1.client-server",
+    "scope": "Assign a local request, response and persistent service to the correct client or server role.",
+    "cases": [
+      {
+        "focus": "client server",
+        "stem": "In a library app a tablet sends a request and a service looks up the book record and replies. Which actor supplies the server role in this exchange?",
+        "key": "The service handling the lookup",
+        "wrong": [
+          "The tablet displaying the reply",
+          "The student typing the title",
+          "The keyboard generating a keypress"
+        ]
+      },
+      {
+        "focus": "client server",
+        "stem": "A central process waits for requests from many classroom devices. After a device submits a score, the process stores it and returns a receipt. Which message is the server response?",
+        "key": "The receipt sent by the central process",
+        "wrong": [
+          "The score submitted by the device",
+          "The student's tap on Submit",
+          "The value before the student enters it"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.ip-dns",
+    "scope": "Trace the conceptual roles of host IP address and DNS name resolution with no operational network commands.",
+    "cases": [
+      {
+        "focus": "ip dns",
+        "stem": "A user knows a school server's domain name. Which service normally looks up the corresponding IP address?",
+        "key": "DNS",
+        "wrong": [
+          "A graphics driver",
+          "A local text editor",
+          "An image encoder"
+        ]
+      },
+      {
+        "focus": "ip dns",
+        "stem": "A server retains its domain name while its IP address changes. Which record must reflect the new address for ordinary name resolution to find it?",
+        "key": "The corresponding DNS address record",
+        "wrong": [
+          "The student's screen resolution",
+          "The HTML colour definition",
+          "The server's document font size"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.network-scope",
+    "scope": "Distinguish LAN, WAN, intranet and the internet for described connecting or access requirements.",
+    "cases": [
+      {
+        "focus": "network scope",
+        "stem": "A school connects computers inside one building using its own switches. Which term classifies this network by its limited geographical area?",
+        "key": "LAN",
+        "wrong": [
+          "WAN",
+          "The global internet",
+          "A public search engine"
+        ]
+      },
+      {
+        "focus": "network scope",
+        "stem": "A company gives only employees access to its internal website across several sites. Which term describes the restricted audience and purpose of this private information network?",
+        "key": "Intranet",
+        "wrong": [
+          "Internet as a whole",
+          "A public web directory",
+          "A file extension"
+        ]
+      },
+      {
+        "focus": "network scope",
+        "stem": "A college links campuses in different countries using leased network connections. Which term describes the geographical scope of the combined network?",
+        "key": "Wide area network",
+        "wrong": [
+          "Single-room local area network",
+          "Personal area network",
+          "Peripheral device bus"
+        ]
+      },
+      {
+        "focus": "network scope",
+        "stem": "Which description captures the structure of the internet?",
+        "key": "Many independently administered networks interconnected by routing agreements",
+        "wrong": [
+          "One LAN controlled by every user of a single router",
+          "A single database storing every public web page",
+          "Only the private network within one school"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.packet-switching",
+    "scope": "Interpret packet headers, independent forwarding, reassembly or retransmission in a benign model.",
+    "cases": [
+      {
+        "focus": "packet switching",
+        "stem": "A message is split into three numbered packets. They arrive in order 2, 1, 3. Which information lets the receiver reconstruct the original order?",
+        "key": "The packets' sequence numbers",
+        "wrong": [
+          "The receiver's screen dimensions",
+          "The alphabetic order of packet contents",
+          "The file's background colour"
+        ]
+      },
+      {
+        "focus": "packet switching",
+        "stem": "Packets from the same message traverse different available routes. What property of packet switching permits this?",
+        "key": "Intermediate devices can forward each packet independently",
+        "wrong": [
+          "A permanent dedicated circuit must carry the whole message",
+          "Every packet is broadcast to all devices on the internet",
+          "A route is encoded in the student's username"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.protocols",
+    "scope": "Choose the purpose of a protocol or a communication convention required for interoperability.",
+    "cases": [
+      {
+        "focus": "protocols",
+        "stem": "Two programs independently implement a classroom messaging service. Which shared agreement is necessary for them to interpret one another's messages?",
+        "key": "Message format and the meaning of each message type",
+        "wrong": [
+          "Identical brands of monitor",
+          "The same variable names in their source code",
+          "The same screen background"
+        ]
+      },
+      {
+        "focus": "protocols",
+        "stem": "A message receiver expects a length followed by exactly that many bytes. The sender instead uses only a terminating symbol. Which issue directly prevents reliable communication?",
+        "key": "They disagree on how to identify a message boundary",
+        "wrong": [
+          "They chose different source-code indentation",
+          "The receiver's database uses more rows",
+          "The sending window contains too few pixels"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.1.socket-dialogue",
+    "scope": "Read a benign, fully abstract SEND/RECEIVE dialogue between a board game client and a single iterative server; identify the next message or waiting actor, no real hosts/network commands.",
+    "cases": [
+      {
+        "focus": "socket dialogue",
+        "stem": "A game client follows SEND move then RECEIVE reply. Its iterative server follows RECEIVE move then SEND reply. Both have completed the first operation. Which action provides the reply the client awaits?",
+        "key": "The server sends its reply",
+        "wrong": [
+          "The client sends the same move again",
+          "The server waits for another move before replying",
+          "The client receives a reply it sends to itself"
+        ]
+      },
+      {
+        "focus": "socket dialogue",
+        "stem": "A one-client-at-a-time classroom server accepts A, reads A's request, replies, closes A and returns to accept. B is already waiting. At which step can it start serving B under this design?",
+        "key": "When it returns to accept after closing A",
+        "wrong": [
+          "While still reading A without returning to accept",
+          "Only when B changes its identifier",
+          "Immediately after A's connection is accepted and before A is served"
+        ]
+      }
+    ]
+  }
+]

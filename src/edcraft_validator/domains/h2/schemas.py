@@ -17,7 +17,7 @@ class ClosedModel(BaseModel):
 
 
 class Proposal(ClosedModel):
-    family: str = Field(min_length=1, max_length=32)
+    family: str = Field(min_length=1, max_length=80)
     example_answer: str = Field(min_length=1, max_length=400)
 
 

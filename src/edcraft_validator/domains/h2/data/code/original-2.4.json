@@ -1,0 +1,220 @@
+[
+  {
+    "id": "2.4.check-digit",
+    "scope": "Compute or verify a check digit for an explicitly specified small weighted sum.",
+    "cases": [
+      {
+        "focus": "check digit",
+        "stem": "For digits a,b,c, append d so that (a + 3b + c + d) mod 10 = 0. For 247, what is d?",
+        "key": "9",
+        "wrong": [
+          "1",
+          "3",
+          "7"
+        ]
+      },
+      {
+        "focus": "check digit",
+        "stem": "A code consists of three digits followed by their sum mod 10. Which code passes?",
+        "key": "4813",
+        "wrong": [
+          "4814",
+          "4818",
+          "4810"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.format-check",
+    "scope": "Choose a test for a specified identifier format, include a plausible invalid lookalike.",
+    "cases": [
+      {
+        "focus": "format check",
+        "stem": "A code must consist of two uppercase letters followed by three decimal digits. Which entry passes the entire format check?",
+        "key": "AB007",
+        "wrong": [
+          "Ab647",
+          "A0007",
+          "AB7"
+        ]
+      },
+      {
+        "focus": "format check",
+        "stem": "A reference must contain four digits, then a hyphen, then one uppercase letter. Which entry has the correct length but fails the format check?",
+        "key": "12X4-A",
+        "wrong": [
+          "1234-A",
+          "0123-Z",
+          "9000-B"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.length-check",
+    "scope": "Distinguish required length from format/presence with concrete examples.",
+    "cases": [
+      {
+        "focus": "length check",
+        "stem": "A field accepts exactly four characters. It has no rule about their content. Which input fails solely because of its length?",
+        "key": "XYZ",
+        "wrong": [
+          "0A27",
+          "abcd",
+          "9999"
+        ]
+      },
+      {
+        "focus": "length check",
+        "stem": "A postcode field applies only len(text)==6. Which undesirable input would still pass because content is never checked?",
+        "key": "ABCDEF",
+        "wrong": [
+          "ABCDE",
+          "ABCDEFG",
+          "A"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.presence-check",
+    "scope": "Distinguish empty, missing and invalid-but-present values under the stated rules.",
+    "cases": [
+      {
+        "focus": "presence check",
+        "stem": "In a form, a trimmed field is present if at least one character remains. Which raw input fails this check? State the input by description.",
+        "key": "A string of three spaces",
+        "wrong": [
+          "The string 0",
+          "The string false",
+          "The string N/A"
+        ]
+      },
+      {
+        "focus": "presence check",
+        "stem": "An identification field stores \"BAD\" although only digits are valid. The presence rule requires a nonempty value. Which outcome follows?",
+        "key": "Presence passes and format fails",
+        "wrong": [
+          "Presence fails and format passes",
+          "Both pass",
+          "Both fail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.program-errors",
+    "scope": "Classify and choose a fix for an ordinary syntax, logic or runtime error using benign tiny snippets.",
+    "cases": [
+      {
+        "focus": "program errors",
+        "stem": "A Python program attempts print(10//n) with n=0. Which kind of error occurs when this statement executes?",
+        "key": "Runtime error",
+        "wrong": [
+          "Syntax error before execution",
+          "Logic error with a numeric output",
+          "No error because the operands are integers"
+        ]
+      },
+      {
+        "focus": "program errors",
+        "stem": "A program should double a price but uses price+2 and runs successfully. For price=7 it returns 9. Which diagnosis and repair are correct?",
+        "key": "Logic error; replace the expression with 2*price",
+        "wrong": [
+          "Syntax error; indent the expression",
+          "Runtime error; convert 7 to an integer",
+          "No error; 9 is the doubled price"
+        ]
+      },
+      {
+        "focus": "program errors",
+        "stem": "A Python if header is written as if n > 0 followed immediately by a newline and an indented print. Which single edit fixes its syntax?",
+        "key": "Append a colon to the if header",
+        "wrong": [
+          "Replace n with a negative number",
+          "Replace print with a division",
+          "Move the print one space farther right without changing the header"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.range-check",
+    "scope": "Choose a range check with exact open/closed endpoints.",
+    "cases": [
+      {
+        "focus": "range check",
+        "stem": "An integer mark is permitted exactly when 0 ≤ mark < 50. Which pair consists entirely of invalid marks?",
+        "key": "−1 and 50",
+        "wrong": [
+          "0 and 50",
+          "−1 and 49",
+          "0 and 49"
+        ]
+      },
+      {
+        "focus": "range check",
+        "stem": "Temperatures strictly above −5 and up to and including 20 are valid. Which predicate describes this range?",
+        "key": "t > −5 and t ≤ 20",
+        "wrong": [
+          "t ≥ −5 and t < 20",
+          "t > −5 or t ≤ 20",
+          "t ≥ −5 and t ≤ 20"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.test-design",
+    "scope": "Choose a set containing normal, abnormal and boundary/extreme test data with expected outputs.",
+    "cases": [
+      {
+        "focus": "test design",
+        "stem": "An integer discount is allowed from 10 through 20 inclusive. Which set covers an interior valid value, both endpoints and the nearest rejected value at each endpoint?",
+        "key": "9, 10, 15, 20, 21",
+        "wrong": [
+          "10, 11, 15, 19, 20",
+          "8, 9, 15, 21, 22",
+          "10, 15, 20, 21, 22"
+        ]
+      },
+      {
+        "focus": "test design",
+        "stem": "A ticket program returns child for integer ages below 12 and adult from 12 upwards. Which pair of cases tests both sides of the change at 12 with adjacent integers?",
+        "key": "11 → child and 12 → adult",
+        "wrong": [
+          "10 → child and 11 → child",
+          "12 → adult and 13 → adult",
+          "11 → adult and 12 → child"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.4.verification",
+    "scope": "Distinguish checking plausibility from checking agreement with the original source for a given record.",
+    "cases": [
+      {
+        "focus": "verification",
+        "stem": "A clerk types an identifier from a paper form twice and the system compares the two entries. What property is this check directly testing?",
+        "key": "The two transcriptions agree",
+        "wrong": [
+          "The code was legally issued",
+          "The number is within an approved range",
+          "The paper form itself is accurate"
+        ]
+      },
+      {
+        "focus": "verification",
+        "stem": "An age of 19 passes a permitted-range check of 16 through 25, but the signed source form says 18. Which action detects this specific discrepancy?",
+        "key": "Compare the stored entry to the source form",
+        "wrong": [
+          "Repeat the same range check",
+          "Check only that two digits were entered",
+          "Check only that the field is present"
+        ]
+      }
+    ]
+  }
+]
