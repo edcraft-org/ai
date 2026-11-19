@@ -267,3 +267,47 @@ def test_grouped_chi_square_prioritizes_one_distractor_per_decision() -> None:
     ]
     assert {item.case_id for item in previews} == set(cases)
     assert all(item.choices[item.correct_index] == item.answer for item in previews)
+
+
+@pytest.mark.parametrize(
+    ("case_id", "observed", "expected", "numeric", "decision"),
+    [
+        (
+            "genetics.chi_statistic_below",
+            (33, 74, 53),
+            (40, 80, 40),
+            "5.90",
+            "fail to reject",
+        ),
+        ("genetics.chi_statistic_above", (29, 38, 33), (25, 50, 25), "6.08", "reject"),
+    ],
+)
+def test_supplied_counts_ask_for_statistic_and_decision(
+    case_id, observed, expected, numeric, decision
+) -> None:
+    from fractions import Fraction
+
+    case = h2_catalogue()[case_id]
+    # Calculate independently via sum(O²/E) - N, since the totals are equal.
+    statistic = sum(Fraction(o**2, e) for o, e in zip(observed, expected, strict=True))
+    statistic -= sum(observed)
+    assert f"{float(statistic):.2f}" == numeric
+    assert abs(statistic - Fraction("5.99")) == Fraction("0.09")
+    assert (statistic > Fraction("5.99")) == (decision == "reject")
+    assert "report the chi-squared statistic to two decimal places" in case.question
+    assert "and decide whether to reject" in case.question
+    assert case.answer == f"χ² = {numeric}, so {decision} the model."
+
+    wrong_denominator = sum(
+        Fraction((o - e) ** 2, o) for o, e in zip(observed, expected, strict=True)
+    )
+    assert case.distractors[0] == (
+        f"χ² = {float(wrong_denominator):.2f}, so {decision} the model."
+    )
+    assert case.distractors[1] == f"χ² = {numeric}, so " + (
+        "fail to reject the model." if decision == "reject" else "reject the model."
+    )
+    item = BiologyTemplateContent.model_validate(
+        h2_proposal(cases=[case_id], slots=[4, 5, 6, 4, 5, 6])
+    ).item
+    assert select_h2_distractors(item, required=3).distractors == [1, 2, 3]

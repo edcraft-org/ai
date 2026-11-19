@@ -161,16 +161,63 @@ def _population_cases() -> tuple[H2Case, ...]:
     return tuple(cases)
 
 
+def _pearson_terms(
+    observed: tuple[int, ...], expected: tuple[int, ...]
+) -> tuple[Fraction, ...]:
+    return tuple(
+        Fraction((o - e) ** 2, e) for o, e in zip(observed, expected, strict=True)
+    )
+
+
 def _chi_square_case(
     case: H2Case, observed: tuple[int, ...], expected: tuple[int, ...]
 ) -> H2Case:
-    statistic = sum(
-        Fraction((o - e) ** 2, e) for o, e in zip(observed, expected, strict=True)
-    )
+    statistic = sum(_pearson_terms(observed, expected))
     reject = statistic > Fraction(599, 100)
     decision = "reject" if reject else "fail to reject"
     answer = f"χ² = {float(statistic):.2f}, so {decision} the model."
     return replace(case, answer=answer)
+
+
+def _chi_square_statistic_case(
+    suffix: str, observed: tuple[int, ...], expected: tuple[int, ...]
+) -> H2Case:
+    critical = Fraction("5.99")
+    terms = _pearson_terms(observed, expected)
+    statistic = sum(terms, Fraction(0))
+
+    def option(value: Fraction, *, reverse: bool = False) -> str:
+        reject = (value > critical) != reverse
+        decision = "reject" if reject else "fail to reject"
+        return f"χ² = {float(value):.2f}, so {decision} the model."
+
+    expected_text = ", ".join(map(str, expected))
+    observed_text = ", ".join(map(str, observed))
+    contributions = " + ".join(map(str, terms))
+    key = option(statistic)
+    deviations = tuple(o - e for o, e in zip(observed, expected, strict=True))
+    return H2Case(
+        f"genetics.chi_statistic_{suffix}",
+        "inheritance.chi_square",
+        "2(dd)",
+        "A breeder samples independent offspring of a fictional plant cross. "
+        "In red, pink and white order, the inheritance model predicts expected "
+        f"counts of {expected_text}. The observed counts are {observed_text}. "
+        "The 5% critical chi-squared value is 5.99. Calculate and report the "
+        "chi-squared statistic to two decimal places and decide whether to reject "
+        "the model at 5%. Use the unrounded statistic for the decision.",
+        key,
+        (
+            option(sum(_pearson_terms(expected, observed), Fraction(0))),
+            option(statistic, reverse=True),
+            option(statistic - terms[1]),
+            option(Fraction(sum(deviations) ** 2, sum(expected))),
+            option(max(terms)),
+            option(Fraction(sum(map(abs, deviations)))),
+        ),
+        f"The three (O − E)²/E contributions sum to {contributions} = {statistic}. "
+        f"This is {'above' if statistic > critical else 'below'} 5.99. {key}",
+    )
 
 
 @dataclass(frozen=True)
@@ -189,15 +236,15 @@ class GroupedChiSquareCase:
         )
         labels = tuple(dict.fromkeys(self.phenotype_by_class))
         total = sum(self.observed)
-        expected = tuple(
-            total
-            * independent_cross_probability(
+
+        def expected_count(label: str) -> Fraction:
+            return total * independent_cross_probability(
                 "AaBb",
                 "AaBb",
-                lambda g, label=label: phenotype_by_class["A" in g, "B" in g] == label,
+                lambda g: phenotype_by_class["A" in g, "B" in g] == label,
             )
-            for label in labels
-        )
+
+        expected = tuple(map(expected_count, labels))
         df = len(labels) - 1
         critical_values = (Fraction("3.84"), Fraction("5.99"), Fraction("7.81"))
         critical = critical_values[df - 1]
@@ -320,6 +367,8 @@ def _numeric_cases() -> tuple[H2Case, ...]:
         *_population_cases(),
         *petals.variants(),
         *leaves.variants(),
+        _chi_square_statistic_case("below", (33, 74, 53), (40, 80, 40)),
+        _chi_square_statistic_case("above", (29, 38, 33), (25, 50, 25)),
     )
 
 

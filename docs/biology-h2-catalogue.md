@@ -62,6 +62,14 @@ Both use two degrees of freedom and the 5% threshold of 5.99. The first rejects
 the model and the second fails to reject. A paired control supplies the
 statistic and threshold and asks what the comparison means for the model.
 
+The supplied-counts family asks learners to report the numerical χ² statistic
+and the conclusion. It supplies observed counts, expected counts and the 5%
+critical value of 5.99. The two variants yield χ² = 5.90 and χ² = 6.08, so the
+first fails to reject and the second rejects. One preferred distractor divides
+by observed counts while keeping the conclusion correct. Another keeps the
+correct statistic but reverses the conclusion. A third omits the largest
+category by expected count. The three slots are preferred in that order.
+
 Three preferred distractor slots each isolate one decision in the grouped
 family. They misgroup the phenotype classes, use incorrect degrees of freedom
 or reverse the test conclusion. Checks report which distinctions are covered.

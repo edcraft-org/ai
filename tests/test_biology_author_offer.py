@@ -253,7 +253,9 @@ def test_hard_chi_square_with_supplied_counts_does_not_replace_the_givens() -> N
         "supplied 5% critical value to choose the statistical decision."
     ).model_copy(update={"difficulty": "hard"})
     generation = BiologyDomain().generation_request(req)
-    generation.response_model.model_validate(proposal(h2_item("genetics.chi_square")))
+    generation.response_model.model_validate(
+        proposal(h2_item("genetics.chi_statistic_below"))
+    )
     assert "Difficulty note" in generation.messages[0]["content"]
     assert "derive expected counts" in generation.messages[0]["content"]
     with pytest.raises(ValidationError):
@@ -304,3 +306,25 @@ def test_scoped_offer_requests_clarification_when_constraints_cannot_be_matched(
         generation.response_model.model_validate(
             proposal(h2_item("skill.energy.chemiosmosis_compare"))
         )
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Give observed and expected offspring counts and a critical value. "
+        "Ask for the numerical chi-square statistic and the test conclusion.",
+        "Set an MCQ with observed and expected offspring frequencies. "
+        "Calculate χ² and decide whether to reject using a supplied threshold.",
+    ],
+)
+def test_chi_square_statistic_and_decision_requires_both_outputs(prompt) -> None:
+    generation = BiologyDomain().generation_request(request(prompt))
+    for case in ("genetics.chi_statistic_below", "genetics.chi_statistic_above"):
+        generation.response_model.model_validate(proposal(h2_item(case)))
+    for adjacent in (
+        "genetics.chi_square",
+        "genetics.chi_model_petal",
+        "genetics.chi_interpret_petal",
+    ):
+        with pytest.raises(ValidationError):
+            generation.response_model.model_validate(proposal(h2_item(adjacent)))

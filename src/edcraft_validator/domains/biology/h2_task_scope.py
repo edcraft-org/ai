@@ -78,10 +78,16 @@ RESPIRATORY_OXYGEN = TaskCapability(
     ("mitochondrial respiration",),
     "causal explanation",
 )
-CHI_SUPPLIED_COUNTS = TaskCapability(
+CHI_LEGACY_DECISION = TaskCapability(
     ("observed counts", "expected counts", "one supplied critical value"),
     ("calculate chi-square", "decide whether to reject"),
     ("inheritance goodness of fit", "5% significance"),
+    "decision from counts",
+)
+CHI_SUPPLIED_COUNTS = TaskCapability(
+    CHI_LEGACY_DECISION.givens,
+    (*CHI_LEGACY_DECISION.actions, "report the numerical chi-square statistic"),
+    CHI_LEGACY_DECISION.constraints,
     "statistic and decision",
 )
 CHI_MODEL = TaskCapability(
@@ -122,8 +128,10 @@ CAPABILITIES = {
     "climate.food": POLLINATION_MISMATCH,
     "skill.energy.chemiosmosis_compare": CHEMIOSMOSIS_COMPARE,
     "energy.chemiosmosis": RESPIRATORY_OXYGEN,
-    "genetics.chi_square": CHI_SUPPLIED_COUNTS,
-    "genetics.chi_square_reject": CHI_SUPPLIED_COUNTS,
+    "genetics.chi_square": CHI_LEGACY_DECISION,
+    "genetics.chi_square_reject": CHI_LEGACY_DECISION,
+    "genetics.chi_statistic_below": CHI_SUPPLIED_COUNTS,
+    "genetics.chi_statistic_above": CHI_SUPPLIED_COUNTS,
     "genetics.chi_model_petal": CHI_MODEL,
     "genetics.chi_model_leaf": CHI_MODEL,
     "genetics.chi_interpret_petal": CHI_DECISION,
@@ -132,10 +140,17 @@ CAPABILITIES = {
     "skill.genetic.chi_expected": CHI_EXPECTED,
 }
 
-CHI_MODEL_MISCONCEPTIONS = {
-    1: "misgroup two-locus phenotype classes",
-    2: "use the wrong number of observed classes",
-    3: "reverse the critical-value decision",
+CHI_MISCONCEPTIONS = {
+    CHI_MODEL: {
+        1: "misgroup two-locus phenotype classes",
+        2: "use the wrong number of observed classes",
+        3: "reverse the critical-value decision",
+    },
+    CHI_SUPPLIED_COUNTS: {
+        1: "divide by observed instead of expected counts",
+        2: "reverse the critical-value decision",
+        3: "skip the most abundant offspring class",
+    },
 }
 
 _HARD_ALTERNATIVES = {
@@ -146,6 +161,7 @@ _HARD_ALTERNATIVES = {
     POLLINATION_MISMATCH: "predict fruit set from flowering and pollinator activity",
     CHEMIOSMOSIS_COMPARE: "infer how loss of each gradient changes ATP production",
     RESPIRATORY_OXYGEN: "interpret ATP measurements after a change in oxygen supply",
+    CHI_LEGACY_DECISION: "derive expected counts from a cross before testing fit",
     CHI_SUPPLIED_COUNTS: (
         "derive expected counts and select a critical value "
         "from degrees of freedom before testing fit"
@@ -216,9 +232,20 @@ def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
         r"(?:chi[ -]?squar\w*|χ²|test statistic)(?!\w)",
         prompt,
     )
+    statistic_label = (
+        r"(?:chi[ -]?square(?:d)?\s+(?:statistic|value)|test statistic"
+        r"|χ²(?:\s+(?:statistic|value))?)"
+    )
     given_statistic = requested(
-        r"\b(?:supplied|given|provided)\s+(?:a\s+|the\s+)?"
-        r"(?:test statistic|chi[ -]?squared? statistic|χ² statistic)\b",
+        rf"\b(?:supplied|given|provided)\s+(?:a\s+|the\s+)?{statistic_label}"
+        rf"|(?<!\w){statistic_label}\s+(?:is\s+)?(?:supplied|given|provided)\b",
+        prompt,
+    )
+    report_statistic = requested(
+        r"\b(?:report|state|give|select)\s+(?:both\s+)?(?:the\s+)?"
+        rf"(?:numeric(?:al)?\s+)?{statistic_label}"
+        rf"|(?<!\w)(?:numeric(?:al)?\s+)?{statistic_label},?"
+        r"\s+and\s+(?:the\s+)?(?:test\s+)?(?:decision|conclusion|whether to reject)",
         prompt,
     )
 
@@ -233,6 +260,12 @@ def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
                 None,
                 "The cross-based cases use a critical-value table.",
             )
+        if report_statistic:
+            return ScopedTask(
+                None,
+                "The cross-based cases ask for expected counts, degrees of freedom "
+                "and a decision. A numerical statistic needs a different case.",
+            )
         return ScopedTask(CHI_MODEL)
     if df:
         return ScopedTask(CHI_DF)
@@ -241,14 +274,16 @@ def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
     ):
         return ScopedTask(CHI_EXPECTED)
     if given_statistic:
-        if computing:
+        if computing or report_statistic:
             return ScopedTask(
                 None,
                 "Should learners calculate the statistic or interpret it?",
             )
         return ScopedTask(CHI_DECISION)
-    if expected_supplied or critical_supplied or computing:
+    if report_statistic or computing:
         return ScopedTask(CHI_SUPPLIED_COUNTS)
+    if expected_supplied or critical_supplied:
+        return ScopedTask(CHI_LEGACY_DECISION)
     return ScopedTask(CHI_MODEL if difficulty == "hard" else CHI_DECISION)
 
 

@@ -24,7 +24,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v6"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v7"
 
 BIOLOGY_SCOPE_PROMPT = """\
 Return one proposal and select its validation checks. First decide whether the

@@ -20,8 +20,7 @@ from edcraft_validator.domains.biology.h2_cases import (
 )
 from edcraft_validator.domains.biology.h2_task_scope import (
     CAPABILITIES,
-    CHI_MODEL,
-    CHI_MODEL_MISCONCEPTIONS,
+    CHI_MISCONCEPTIONS,
 )
 from edcraft_validator.domains.domain_support import seeded_index
 from edcraft_validator.validation.check_contracts import ToolFinding
@@ -46,7 +45,7 @@ def select_h2_distractors(item: H2TemplateSpec, required: int) -> H2TemplateSpec
     except BiologyCheckError as exc:
         raise DistractorPoolError(f"{exc.code}: {exc.message}") from None
     slots = item.distractors
-    if any(CAPABILITIES.get(case.id) == CHI_MODEL for case in cases):
+    if any(CAPABILITIES.get(case.id) in CHI_MISCONCEPTIONS for case in cases):
         # For this closed family the author does not supply misconception evidence.
         # Prefer the independent checks before considering compound errors.
         slots = [index % 6 + 1 for index in range(len(slots))]
@@ -109,15 +108,20 @@ def check_h2_template(
                 record["explanation"] = case.explanation
             elif aspect == "options":
                 record["option_values"] = h2_choices(case, item)
-                if capability == CHI_MODEL:
+                misconceptions = (
+                    CHI_MISCONCEPTIONS.get(capability, {})
+                    if capability is not None
+                    else {}
+                )
+                if misconceptions:
                     record["misconceptions_tested"] = [
                         label
-                        for slot, label in CHI_MODEL_MISCONCEPTIONS.items()
+                        for slot, label in misconceptions.items()
                         if slot in item.distractors
                     ]
                     record["misconceptions_omitted"] = [
                         label
-                        for slot, label in CHI_MODEL_MISCONCEPTIONS.items()
+                        for slot, label in misconceptions.items()
                         if slot not in item.distractors
                     ]
             else:
@@ -135,7 +139,9 @@ def check_h2_template(
             cover_small_domain=True,
         )
     except (BiologyCheckError, ValidationFailure) as exc:
-        status = "error" if exc.code == "PROPERTY_CHECK_BUDGET_EXCEEDED" else "failed"
+        status: Literal["error", "failed"] = (
+            "error" if exc.code == "PROPERTY_CHECK_BUDGET_EXCEEDED" else "failed"
+        )
         return CheckReport(
             status=status,
             findings=[ToolFinding(code=exc.code, message=str(exc))],
