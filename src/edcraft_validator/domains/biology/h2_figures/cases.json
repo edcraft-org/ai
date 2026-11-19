@@ -58,5 +58,10 @@
     "file": "organelles.png",
     "alt": "Two organelles. A points to an inner fold on the left and B to its interior. C identifies a stack on the right and D its surrounding fluid.",
     "credit": "Original EdCraft classroom schematic"
+  },
+  "skill.cell.envelope_phage": {
+    "file": "particle-types.png",
+    "alt": "Two particles. X has a round outer boundary enclosing an angular inner structure. Y has an angular head on an extended narrow tail.",
+    "credit": "Original EdCraft classroom schematic"
   }
 }

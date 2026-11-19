@@ -181,6 +181,34 @@ def punnett() -> None:
     image.save(OUT / "punnett.png")
 
 
+def particle_types() -> None:
+    image, draw = canvas()
+    draw.ellipse((52, 78, 232, 258), fill="#e7effa", outline=ER, width=4)
+    draw.ellipse((66, 92, 218, 244), outline=ER, width=3)
+    draw.polygon(
+        [(104, 161), (121, 128), (161, 128), (181, 160), (161, 198), (121, 198)],
+        outline=INK,
+        width=3,
+        fill="#d9e1f5",
+    )
+    draw.line(
+        [(119, 161), (130, 153), (142, 170), (155, 150), (165, 163)], fill=INK, width=3
+    )
+    draw.polygon(
+        [(372, 104), (426, 68), (477, 104), (469, 161), (416, 181), (376, 153)],
+        outline=INK,
+        width=4,
+        fill="#e8e2f3",
+    )
+    draw.line((422, 174, 422, 246), fill=INK, width=9)
+    draw.line((401, 246, 443, 246), fill=INK, width=4)
+    for end in ((379, 274), (406, 284), (437, 283), (463, 274)):
+        draw.line(((422, 246), end), fill=INK, width=3)
+    draw.text((139, 294), "X", anchor="mm", font=FONT, fill=INK)
+    draw.text((423, 306), "Y", anchor="mm", font=FONT, fill=INK)
+    image.save(OUT / "particle-types.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     animal_cell()
@@ -188,3 +216,4 @@ if __name__ == "__main__":
     organelles()
     phylogeny()
     punnett()
+    particle_types()

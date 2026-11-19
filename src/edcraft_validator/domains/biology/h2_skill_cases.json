@@ -163,7 +163,7 @@
     "skill.cell.envelope_phage",
     "cell.microbes",
     "1(e)",
-    "A simplified illustration shows particle X with an outer membrane around its capsid and particle Y with a protein head attached to a tail. Which identification is consistent with the observed structures?",
+    "Use the drawing of particles X and Y. Which identification is consistent with the visible features?",
     "X represents an enveloped virus and Y can represent a tailed bacteriophage.",
     [
       "X represents a bacterial nucleus and Y a mitochondrion.",
@@ -1168,6 +1168,22 @@
     "Yeast fermentation forms ethanal and CO2, then reduces ethanal to ethanol using NADH, regenerating NAD+. ATP comes only from glycolysis."
   ],
   [
+    "skill.evolution.asexual_species",
+    "evolution.species",
+    "4(h)",
+    "Two lineages reproduce entirely asexually. Why is the biological species concept hard to apply directly?",
+    "It ordinarily identifies species through interbreeding and reproductive isolation, which cannot be tested here by mating.",
+    [
+      "It determines relatedness solely by reading ambient temperature.",
+      "It always groups any two asexual organisms as one species.",
+      "It requires every organism to be exactly the same size.",
+      "It defines species solely by chromosome counts even in sexual populations.",
+      "It says organisms cannot have descendants unless they form gametes.",
+      "It ignores breeding and relies on body shape alone."
+    ],
+    "The interbreeding criterion cannot classify asexual lineages directly. Other evidence or species concepts may be needed."
+  ],
+  [
     "skill.evolution.classification_definition",
     "evolution.classification",
     "4(i), 4(k)",
@@ -1376,10 +1392,26 @@
     "Reproductive isolation can arise within a single population without geographic separation when mating is assortative, for example by breeding time."
   ],
   [
+    "skill.evolution.sympatric_compatibility",
+    "evolution.species",
+    "4(j)",
+    "Two hypothetical plant lineages overlap geographically. Pollen transfer occurs between them, but physiological incompatibility prevents successful fertilisation. Which interpretation is appropriate?",
+    "This incompatibility can reduce gene flow at the same site and support sympatric divergence.",
+    [
+      "A geographic barrier must exist because pollen transfer is observed.",
+      "Genetic exchange must be equally frequent within and between both lineages.",
+      "It proves that the pollen donor cannot reproduce sexually with any other individual.",
+      "It is evidence for only a post-fertilisation barrier, because fertilisation succeeded.",
+      "It is an example of environmental sorting without any reproductive barrier.",
+      "Complete compatibility of all gametes is the only direct inference."
+    ],
+    "A barrier that acts before fertilisation can reduce gene flow without geographic separation."
+  ],
+  [
     "skill.evolution.wallace",
     "evolution.evidence",
     "4(g)",
-    "Two islands have similar climates. Island A's fictional birds most resemble those on a nearby mainland, while Island B's birds most resemble those on a distant archipelago. Which explanation is best?",
+    "Inspired by Wallace’s island comparisons, a fictional survey finds strikingly different bird faunas on two nearby islands with similar climates. One resembles nearby mainland birds, the other a more distant island group. Which inference is most defensible?",
     "Past geography and dispersal connections, rather than present climate alone, best predict which birds are most closely related.",
     [
       "Similar climate alone predicts that the birds on the two islands should be each other's closest relatives.",
@@ -1710,6 +1742,38 @@
       "Only the one-base insertion leaves all downstream codons unchanged."
     ],
     "A net length change that is not a multiple of three shifts the downstream codon grouping."
+  ],
+  [
+    "skill.genetic.meiosis_first_order",
+    "genetics.meiosis",
+    "2(s)",
+    "In a meiotic division, P shows paired homologues at the spindle equator, Q shows two daughter nuclei forming, R shows synapsis between homologues and S shows homologues moving to opposite poles. Which order fits meiosis I?",
+    "R → P → S → Q",
+    [
+      "P → R → S → Q",
+      "R → S → Q → P",
+      "S → Q → P → R",
+      "Q → R → P → S",
+      "P → Q → R → S",
+      "S → P → Q → R"
+    ],
+    "Synapsis occurs in prophase I, bivalents align at metaphase I, homologues separate in anaphase I and daughter nuclei can reform in telophase I."
+  ],
+  [
+    "skill.genetic.meiosis_second_order",
+    "genetics.meiosis",
+    "2(s)",
+    "A haploid meiotic cell begins a new spindle without replicating its DNA between divisions. Which later sequence gives the correct events of meiosis II?",
+    "Chromosomes align individually, sister chromatids separate and new nuclear envelopes can form.",
+    [
+      "Homologues synapse, whole bivalents separate and the chromosome number halves again.",
+      "All chromosomes duplicate forming homologous pairs, then a single diploid nucleus forms.",
+      "Sister chromatids fuse first, then paired homologues align and separate.",
+      "Nuclear envelopes fuse at alignment, followed by DNA replication during anaphase II.",
+      "Chromosome number doubles before chromatids move, then somatic mitosis begins.",
+      "Chromosomes remain permanently condensed in the two original nuclei."
+    ],
+    "The second division separates sister chromatids in an order comparable with mitosis. It follows meiosis I without an intervening S phase."
   ],
   [
     "skill.genetic.meiotic_stages",
@@ -2192,6 +2256,22 @@
     "Somatic hypermutation generates sequence variation in antibody variable regions. Selection of B cells can enrich higher-affinity variants."
   ],
   [
+    "skill.immune.igg_chains",
+    "infectious.recombination",
+    "A(c)",
+    "Which structure accounts for the two antigen-binding arms of a typical IgG molecule?",
+    "Two heavy and two light polypeptide chains are held together in part by disulfide bonds.",
+    [
+      "One single RNA strand folds into two arms without proteins.",
+      "Four identical DNA strands are joined by glycosidic bonds between bases.",
+      "Two carbohydrate chains form the binding sites by attaching to a cellulose molecule.",
+      "One fatty acid and three free peptides align without any stable interactions.",
+      "The molecule forms only when two antigens are covalently joined together.",
+      "An intact ribosome forms one binding site on each of its subunits."
+    ],
+    "The two heavy and two light chains form a stable assembly. One heavy- and one light-chain variable region contribute to each antigen-binding site."
+  ],
+  [
     "skill.immune.igg_constant",
     "infectious.recombination",
     "A(c)",
@@ -2206,6 +2286,22 @@
       "It cross-links glucose residues into cellulose."
     ],
     "IgG variable domains recognise antigen. The Fc portion can engage other immune components after binding."
+  ],
+  [
+    "skill.immune.igg_hinge",
+    "infectious.recombination",
+    "A(c)",
+    "Two antigen-binding sites on an IgG molecule can change their relative angle while remaining attached to the same molecule. Which feature best explains this?",
+    "The flexible hinge between the arms and the Fc portion",
+    [
+      "The covalent link between the antigen and its own coding DNA",
+      "The supply of amino acids by a free mRNA codon",
+      "The cellulose backbone common to all antibodies",
+      "The rigid centre of one single antigen-binding site",
+      "A phospholipid membrane that wraps each antibody",
+      "The conversion of IgG variable domains to ribosomes"
+    ],
+    "The IgG hinge permits movement of its arms, helping two antigen-binding sites reach appropriately positioned targets."
   ],
   [
     "skill.immune.innate",
