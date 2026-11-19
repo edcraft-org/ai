@@ -52,9 +52,10 @@ def test_dataset_shape_is_complete():
         assert set(question["proposed_dimensions"].values()) <= LEVELS
         assert question["proposed_reason"]
         assert ";" not in question["proposed_reason"]
-        assert question["owner_difficulty"] is None
-        assert question["owner_dimensions"] is None
-        assert question["owner_notes"] is None
+        # Owner fields exist from the start and are filled only by review.
+        for field in ("owner_difficulty", "owner_dimensions", "owner_notes"):
+            assert field in question
+        assert question["owner_difficulty"] in {None, "easy", "medium", "hard"}
         assert len(question["instance"]["choices"]) == 4
         assert question["instance"]["correct_index"] in {0, 1, 2, 3}
         assert (

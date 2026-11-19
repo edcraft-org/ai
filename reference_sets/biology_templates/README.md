@@ -114,7 +114,7 @@ the numbers, which stay small by design.
 ## Review status
 
 The rubric's validation plan asks for two or three independent biology teachers
-or tutors. This set has one reviewer, the project owner, and no independent
+or tutors. This set has one reviewer, the project owner, and no independent human
 second rater. The proposed ratings were drafted with AI assistance and have not
 been independently adjudicated. `review-sheet.md` presents each item, its
 options, the verified answer and the proposal so the owner can record a level,
