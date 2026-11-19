@@ -69,6 +69,9 @@ first fails to reject and the second rejects. One preferred distractor divides
 by observed counts while keeping the conclusion correct. Another keeps the
 correct statistic but reverses the conclusion. A third omits the largest
 category by expected count. The three slots are preferred in that order.
+The supplied-counts family uses prepared three-class datasets. A teacher
+request for a custom dataset, two classes or the statistic alone stops for
+review with the relevant coverage gap.
 
 Three preferred distractor slots each isolate one decision in the grouped
 family. They misgroup the phenotype classes, use incorrect degrees of freedom

@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 
 from edcraft_validator.domain_types import Difficulty
 
@@ -201,10 +202,38 @@ def hard_task_note(case_ids: tuple[str, ...], difficulty: Difficulty) -> str:
 def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
     alpha = re.findall(r"\b\d+(?:\.\d+)?\s*%", prompt)
     exact_counts = re.search(r"\b\d+\s*[,;:/]\s*\d+\s*[,;:/]\s*\d+\b", prompt)
-    if exact_counts or any(value.replace(" ", "") != "5%" for value in alpha):
+    named_counts = requested(
+        r"\b(?:observed|expected)\b(?:\s+(?:offspring|phenotype|class))?"
+        r"(?:\s+(?:counts?|frequencies|numbers))?"
+        r"\s*(?:(?:of|are|were|is)\b|[:=])?\s*"
+        r"[\[(]?\s*\d+(?:\s+[a-z]+){0,3}\s*(?:[,;:/]|\band\b)\s*\d+\b",
+        prompt,
+    )
+    threshold = re.search(
+        r"\bcritical (?:chi[- ]squared? |χ² )?value\s*(?:of|is|=|:)?\s*"
+        r"(\d+(?:\.\d+)?)\b",
+        prompt,
+        re.I,
+    )
+    if (
+        exact_counts
+        or named_counts
+        or (threshold and Decimal(threshold[1]) != Decimal("5.99"))
+    ):
         return ScopedTask(
             None,
-            "The verified cases use different counts or significance levels.",
+            "The verified chi-square cases cannot use those supplied data. "
+            "They use prepared counts and critical values.",
+        )
+    if any(float(value.rstrip("%")) != 5 for value in alpha):
+        return ScopedTask(None, "The verified chi-square cases use 5% significance.")
+    if requested(
+        r"\b(?:two|2)[- ](?:(?:offspring|phenotyp\w*|observed|expected)\s+){0,2}"
+        r"(?:class(?:es)?|categor(?:y|ies)|groups)\b",
+        prompt,
+    ):
+        return ScopedTask(
+            None, "The verified chi-square cases need more than two classes."
         )
 
     expected_supplied = requested(
@@ -228,7 +257,8 @@ def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
         prompt,
     )
     computing = requested(
-        r"\b(?:calculat\w*|comput\w*|work out)\s+(?:the\s+)?"
+        r"\b(?:calculat\w*|comput\w*|work out)\s+(?:only\s+|just\s+)?"
+        r"(?:the\s+)?(?:numeric(?:al)?\s+)?"
         r"(?:chi[ -]?squar\w*|χ²|test statistic)(?!\w)",
         prompt,
     )
@@ -248,6 +278,28 @@ def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
         r"\s+and\s+(?:the\s+)?(?:test\s+)?(?:decision|conclusion|whether to reject)",
         prompt,
     )
+
+    statistic_only = re.search(
+        r"\b(?:only|just)\s+(?:(?:ask (?:them )?to|ask for|calculat\w*|comput\w*|"
+        r"report|state|give|select|work out)\s+)*(?:the\s+)?(?:numeric(?:al)?\s+)?"
+        rf"{statistic_label}|(?<!\w){statistic_label}\s+(?:only|alone)\b",
+        prompt,
+        re.I,
+    )
+    excludes_decision = re.search(
+        r"\b(?:without|no|omit|exclude|skip|do not|don't)\s+"
+        r"(?:(?:need to|mak\w+|draw\w*|provide|report|ask for|include|"
+        r"requir\w*|stat\w*|a|the|any|test|statistical)\s+){0,6}"
+        r"(?:decid\w*|reject\w*|decisions?|conclu\w*|interpret\w*)\b",
+        prompt,
+        re.I,
+    )
+    if statistic_only or (excludes_decision and (computing or report_statistic)):
+        return ScopedTask(
+            None,
+            "The verified cases that ask for a statistic also ask for a test "
+            "decision. A question asking for a statistic alone needs a different case.",
+        )
 
     if (deriving and expected_supplied) or (df and decision and critical_supplied):
         return ScopedTask(

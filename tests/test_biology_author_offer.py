@@ -342,3 +342,54 @@ def test_explicit_statistic_from_observations_with_a_threshold():
         "hard",
     )
     assert scoped is not None and scoped.capability == CHI_SUPPLIED_COUNTS
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Give observed counts of 24 and 16 and expected counts of 20 and 20. "
+        "Ask for the chi-square statistic and the decision using a critical value.",
+        "Use two phenotype classes. Provide observed and expected counts "
+        "and ask students for the χ² statistic and conclusion.",
+        "Use observed counts of 24 red and 16 white, with a model predicting "
+        "equal counts. Ask for the chi-square statistic and the decision.",
+        "Give students the observed and expected counts and ask them to calculate "
+        "only the numeric chi-square statistic.",
+        "From supplied observed and expected counts, calculate the χ² statistic "
+        "without making a test decision.",
+    ],
+)
+def test_chi_square_needs_review_when_givens_or_output_have_no_case(prompt) -> None:
+    domain = BiologyDomain()
+    request_data = request(prompt)
+    generation = domain.generation_request(request_data)
+    example = generation.messages[0]["content"].split(
+        "Example complete JSON response:\n", 1
+    )[1]
+    domain_response = generation.response_model.model_validate_json(example)
+    assert domain_response.proposal.item.schema_version == "bio-unsupported/1"
+    with pytest.raises(ValueError, match="supplied data|two classes|statistic alone"):
+        domain.build_candidate(request_data, domain_response.proposal)
+    for case in ("genetics.chi_square", "genetics.chi_statistic_below"):
+        with pytest.raises(ValidationError):
+            generation.response_model.model_validate(proposal(h2_item(case)))
+
+
+def test_h2_system_examples_use_the_live_response_envelope() -> None:
+    req = request(
+        "Set a chi-square MCQ with supplied observed and expected counts. "
+        "Ask for a chi-square statistic and the test conclusion."
+    ).model_copy(update={"num_distractors": 4})
+    generation = BiologyDomain().generation_request(req)
+    system = generation.messages[0]["content"]
+    example = system.split("Example complete JSON response:\n", 1)[1].split("\n", 1)[0]
+    encoded = json.loads(example)
+    assert encoded.keys() == {"proposal", "checks"}
+    parsed = generation.response_model.model_validate(encoded)
+    assert parsed.proposal.item.cases == [
+        "genetics.chi_statistic_below",
+        "genetics.chi_statistic_above",
+    ]
+    assert parsed.proposal.item.distractors == [1, 2, 3, 4, 5, 6, 1]
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(encoded["proposal"]["item"])

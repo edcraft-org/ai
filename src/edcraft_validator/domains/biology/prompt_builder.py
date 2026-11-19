@@ -15,6 +15,7 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateRequest,
 )
 from edcraft_validator.domains.biology.biology_types import (
+    BIOLOGY_CROSS_TOOL,
     MAX_DISTRACTORS,
     MIN_DISTRACTORS,
 )
@@ -24,11 +25,14 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v7"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v8"
 
 BIOLOGY_SCOPE_PROMPT = """\
-Return one proposal and select its validation checks. First decide whether the
-requested learner action, format and content fit a verified Biology question.
+Return one JSON object with exactly two top-level fields, `proposal` and
+`checks`. Put the item object at `proposal.item`. Its `schema_version` and
+other fields belong inside `item`. Put the nonempty array of check objects at
+`checks`. First decide whether the learner action, format and content fit a
+verified Biology question.
 A multiple-choice question can assess interpretation of provided text, data
 and figures. It cannot assess an original essay, independently produced drawing
 or direct performance in a laboratory. Supporting material for a teacher does
@@ -168,7 +172,9 @@ CHECK PLAN
   advisory evidence for educator review and never block a technically checked
   template. The difficulty rubric is provisional and uncalibrated.
 
-WORKED EXAMPLE
+WORKED PROPOSAL EXAMPLE
+Use the object below as the value of the top-level `proposal` field and include
+`checks` alongside `proposal` in the complete response.
 This conditional-count example requests three usable distractors and supplies
 six candidates. It declares a Pp x Pp
 cross, conditions on the dominant phenotype, and asks for the expected number of
@@ -289,15 +295,34 @@ def build_biology_generation_request(
         instructions.append("Difficulty note: " + offer.difficulty_note)
     if offer.allows_monohybrid:
         instructions.append(BIOLOGY_TEMPLATE_SYSTEM_PROMPT)
+    candidate_count = request.num_distractors + SURPLUS_RECIPES
+    example_item: dict[str, object] | None = None
     if offer.cases:
         instructions.extend((H2_CATALOGUE_GUIDANCE, _h2_inventory(offer)))
+        if offer.task:
+            example_item = {
+                "schema_version": "bio-h2/1",
+                "cases": [case.id for case in offer.cases],
+                "distractors": [index % 6 + 1 for index in range(candidate_count)],
+            }
+    elif not offer.allows_monohybrid:
+        example_item = {
+            "schema_version": "bio-unsupported/1",
+            "reason": offer.scope_note,
+        }
+    if example_item is not None:
+        example = {
+            "proposal": {"item": example_item},
+            "checks": [{"name": BIOLOGY_CROSS_TOOL, "arguments": {}}],
+        }
+        instructions.append("Example complete JSON response:\n" + json.dumps(example))
     user_prompt = f"""\
 Author request (preserve its meaning):
 {request.prompt}
 
 Requested difficulty: {request.difficulty}
 Required usable distractors: {request.num_distractors}
-Candidate distractor recipes to supply: {request.num_distractors + SURPLUS_RECIPES}
+Candidate distractor recipes to supply: {candidate_count}
 Supported usable distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 """
 
