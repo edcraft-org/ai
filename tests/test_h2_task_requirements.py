@@ -13,7 +13,7 @@ from edcraft_validator.validation.distractor_pool import (
 
 def test_requested_output_excludes_a_nearby_merge_rule():
     required = [
-        TaskRequirement(value="ordered_run", wording="complete merged sequence")
+        TaskRequirement(value="complete_merged_run", wording="complete merged sequence")
     ]
     prompt = "Show both inputs and ask for the complete merged sequence."
     assert compatible_cases("1.2.merge-tie-rule", None, prompt, required) is False
@@ -94,3 +94,16 @@ def test_boundary_predicates_have_different_truth_sets():
         tests = [n / 2 for n in range(-50, 80)]
         options = [item.answer, *item.distractors]
         assert len({tuple(truth(expr, x) for x in tests) for expr in options}) == 7
+
+
+def test_student_submission_boundary_and_conjugate():
+    from edcraft_validator.domains.h2.domain import requires_student_submission
+    from edcraft_validator.domains.h2.math_families import cartesian_conjugate
+
+    assert requires_student_submission("Execute the pupil’s uploaded program.")
+    assert not requires_student_submission("Show a diagram and ask which program fits.")
+    for seed in (0, 1, 21, 987):
+        item = cartesian_conjugate(seed)
+        z = complex(item.stem.split(" = ")[1].split(".")[0].replace("i", "j"))
+        assert complex(item.answer.replace("i", "j")) == z.conjugate()
+        assert len({item.answer, *item.distractors}) == 7

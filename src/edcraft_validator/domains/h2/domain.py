@@ -78,6 +78,21 @@ def _display_choices(
     )
 
 
+def requires_student_submission(prompt: str) -> bool:
+    # Only decisive submission requests qualify. Describing a diagram or code
+    # inside a multiple-choice stem is supported.
+    return bool(
+        re.search(
+            r"\b(?:run|execute|listen to|observe|watch|grade|mark|score)\s+"
+            r"(?:an?\s+|the\s+)?(?:student|pupil|candidate)(?:['’]s)?\s+"
+            r"(?:own\s+)?(?:uploaded|handwritten|oral|freehand|live|operate|build)\b"
+            r"|\b(?:grade|mark|score)\s+(?:an?\s+)?(?:original\s+)?handwritten\b",
+            prompt,
+            re.IGNORECASE,
+        )
+    )
+
+
 class H2Domain:
     """Author from original subject families with checked stems and options."""
 
@@ -138,12 +153,27 @@ class H2Domain:
                         seed=seed,
                     )
                 )
+        demand_note = None
+        if artifact.template.difficulty == "hard" and family.number in {
+            "6.4.variance-totals",
+            "6.4.variance-shifted-totals",
+            "6.4.variance-raw-observations",
+            "1.2.merge-tie-rule",
+            "1.2.merge-output",
+            "4.1.cartesian-conjugate",
+            "2.4.boundary-predicate",
+        }:
+            demand_note = (
+                "This selection preserves the requested routine operation. "
+                "Review the displayed choices before using it as a hard question."
+            )
         return view.model_copy(
             update={
                 "case_previews": previews,
                 "candidate": {
                     **view.candidate,
                     "scope": family.scope,
+                    "difficulty_scope_note": demand_note,
                     "verified_task_capabilities": sorted(
                         FAMILY_TASKS.get(family.number, set())
                     ),
@@ -231,13 +261,18 @@ class H2Domain:
             ],
             # Pydantic specialises the response with a request-specific model.
             response_model=PlannedGenerationResponse[proposal_type(offered)],  # type: ignore[misc, arg-type]
-            prompt_version="h2-syllabus-2026.8",
+            prompt_version="h2-syllabus-2026.9",
         )
 
     def build_candidate(
         self, request: TemplateRequest, proposal: Proposal
     ) -> Candidate:
         offered = offered_families(self.name, request.prompt)
+        if requires_student_submission(request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "This task requires assessing the student’s own work. "
+                "The H2 question family accepts a selected answer."
+            )
         if proposal.family == "unsupported":
             raise UnsupportedAuthoringRequest(proposal.example_answer)
         if proposal.family not in offered:
@@ -439,7 +474,7 @@ class H2SyllabusModes:
         # Keep code identifiers and HTML heading tags on the ordinary path.
         classroom = re.search(r"(?<![<\w])H2(?![>\w])", request.prompt) and re.search(
             r"\b(class|classroom|students?|pupils?|teachers?|question|problem|"
-            r"examinations?|exam|mark|grade|score|learners?|statistics|syllabus)\b",
+            r"examinations?|exams?|MCQs?|warm-up|challenge|mark|grade|score|learners?|statistics|syllabus)\b",
             request.prompt,
             re.IGNORECASE,
         )

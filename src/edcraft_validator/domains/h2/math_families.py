@@ -8,6 +8,27 @@ from edcraft_validator.domains.h2 import variance_families
 from edcraft_validator.domains.h2.families import Family, Item, question
 
 
+def cartesian_conjugate(i: int) -> Item:
+    real = (2 + i % 19) * (-1 if i % 2 else 1)
+    imag = (23 + (i // 19) % 21) * (-1 if i % 3 else 1)
+
+    def number(a: int, b: int) -> str:
+        return f"{a}{b:+d}i"
+
+    return question(
+        f"Let z = {number(real, imag)}. Which value is its complex conjugate?",
+        number(real, -imag),
+        (
+            number(-real, imag),
+            number(-real, -imag),
+            number(real, imag),
+            number(imag, real),
+            number(-imag, real),
+            number(imag, -real),
+        ),
+    )
+
+
 def inverse_composite(i: int) -> Item:
     a, b, x = 2 + i % 7, 3 + i // 7 % 9, 7 + i // 63 % 12
     target = a * (x + b) + 1
@@ -312,6 +333,13 @@ def regression(i: int) -> Item:
 
 
 FAMILIES = (
+    Family(
+        "4.1.cartesian-conjugate",
+        "Complex numbers",
+        "Find the complex conjugate of a number given in Cartesian form.",
+        cartesian_conjugate,
+        answer_type="exact_text",
+    ),
     Family(
         "1.1",
         "Functions",

@@ -46,6 +46,8 @@ def resolve_requirements(
 # Each entry describes a complete family, or an individual legacy case below.
 # A capability absent from the entry cannot be asserted by the author.
 FAMILY_TASKS = {
+    "4.1.cartesian-conjugate": {"cartesian_conjugate"},
+    "1.3.preorder": {"preorder_traversal"},
     "6.4.variance-totals": {"summary_totals", "unbiased_variance"},
     "6.4.variance-raw-observations": {"raw_observations", "unbiased_variance"},
     "6.4.variance-shifted-totals": {
@@ -71,10 +73,10 @@ FAMILY_TASKS = {
         "unbiased_variance",
     },
     "2.4.boundary-predicate": {"boolean_predicate"},
-    "1.2.merge-output": {"concrete_runs", "ordered_run"},
+    "1.2.merge-output": {"concrete_runs", "complete_merged_run"},
     "1.2.stable-merge-output": {
         "concrete_runs",
-        "ordered_run",
+        "complete_merged_run",
         "stable_ties",
         "record_identities",
     },
@@ -90,6 +92,7 @@ FAMILY_TASKS = {
     "1.3.circular-queue-trace": {"wraparound", "queue_state", "later_operation"},
 }
 CASE_TASKS = {
+    "4.1.conjugation": ({"cartesian_conjugate"}, {"conjugate_root"}),
     "6.4.unbiased-estimates": (
         {"summary_totals", "mean_and_variance"},
         {"summary_totals", "shifted_origin", "mean_and_variance"},
