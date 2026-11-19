@@ -32,7 +32,7 @@ from edcraft_validator.domains.biology.cross import (
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 
-PROMPT_VERSION = "biology-fidelity/3"
+PROMPT_VERSION = "biology-fidelity/4"
 SCHEMA_NAME = "biology_reconstruction"
 
 _SYSTEM_PROMPT = """\
@@ -65,6 +65,8 @@ Rules:
   the question itself, for example offspring dying, failing to survive or being
   removed, biased transmission, mutation, selection, environment effects or
   extra genes. Use an empty list when there are none.
+- Report phenotypes as the descriptive word or words only, without the trait,
+  for example "violet" for "violet petal colour".
 - `sampled_population` says whose genotype or phenotype the question asks
   about: offspring of the cross, the parents, someone else (other), or
   unspecified when the text does not say.
@@ -317,12 +319,19 @@ class BiologyFidelityPlugin:
                 f"target kind is {parse.target_kind!r}, not {expected_target_kind!r}"
             )
         elif not _same_target_value(
-            expected_target_kind, expected_target_value, parse.target_value, item.trait
+            expected_target_kind,
+            expected_target_value,
+            parse.target_value,
+            _opposite_word(item, expected_target_value),
         ):
             reasons.append(
                 f"target value is {parse.target_value!r}, not {expected_target_value!r}"
             )
-        if not _same_phenotype(expected_given, parse.given_phenotype, item.trait):
+        if not _same_phenotype(
+            expected_given,
+            parse.given_phenotype,
+            _opposite_word(item, expected_given),
+        ):
             reasons.append(
                 f"given phenotype is {parse.given_phenotype!r}, not {expected_given!r}"
             )
@@ -354,14 +363,18 @@ class BiologyFidelityPlugin:
                 "the text adds unsupported rules: " + "; ".join(parse.additional_rules)
             )
         if not _same_phenotype(
-            item.gene.dominant_phenotype, parse.dominant_phenotype, item.trait
+            item.gene.dominant_phenotype,
+            parse.dominant_phenotype,
+            item.gene.recessive_phenotype,
         ):
             reasons.append(
                 f"dominant phenotype is {parse.dominant_phenotype!r}, not "
                 f"{item.gene.dominant_phenotype!r}"
             )
         if not _same_phenotype(
-            item.gene.recessive_phenotype, parse.recessive_phenotype, item.trait
+            item.gene.recessive_phenotype,
+            parse.recessive_phenotype,
+            item.gene.dominant_phenotype,
         ):
             reasons.append(
                 f"recessive phenotype is {parse.recessive_phenotype!r}, not "
@@ -538,25 +551,47 @@ def _quantity_fields(
 
 
 def _same_target_value(
-    kind: str | None, expected: str | None, parsed: str | None, trait: str
+    kind: str | None,
+    expected: str | None,
+    parsed: str | None,
+    other: str | None,
 ) -> bool:
     """Genotype tokens are case-sensitive. Phenotypes compare as words."""
     if kind == "genotype":
         return expected == (parsed.strip() if parsed is not None else None)
-    return _same_phenotype(expected, parsed, trait)
+    return _same_phenotype(expected, parsed, other)
 
 
-def _same_phenotype(expected: str | None, parsed: str | None, trait: str) -> bool:
-    """A parsed phenotype matches its word, alone or named with the trait.
+def _opposite_word(item: MonohybridTemplateSpec, word: str | None) -> str | None:
+    """The other phenotype word of the gene, used to reject mixed readings."""
+    dominant = item.gene.dominant_phenotype
+    recessive = item.gene.recessive_phenotype
+    if _normalise_word(word) == _normalise_word(dominant):
+        return recessive
+    if _normalise_word(word) == _normalise_word(recessive):
+        return dominant
+    return None
+
+
+def _same_phenotype(
+    expected: str | None, parsed: str | None, other: str | None = None
+) -> bool:
+    """A parsed phenotype matches its word, alone or followed by other words.
 
     The text renders ``{dominant_phenotype} {trait}``, so a faithful reading of
-    "violet petal colour" is the phenotype "violet" for the trait "petal colour".
+    "violet petal colour" or "violet petals" is the phenotype "violet". Extra
+    words must not name the other phenotype, so "violet or cream" fails.
     """
     word, reading = _normalise_word(expected), _normalise_word(parsed)
     if word is None or reading is None:
         return word == reading
-    trait_words = " ".join(trait.lower().split())
-    return reading in {word, f"{word} {trait_words}", f"{trait_words} {word}"}
+    if reading == word:
+        return True
+    if not reading.startswith(word + " "):
+        return False
+    rest = set(reading[len(word) + 1 :].split())
+    other_words = set((_normalise_word(other) or "").split())
+    return not rest & other_words
 
 
 def _normalise_word(value: str | None) -> str | None:

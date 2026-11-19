@@ -590,3 +590,20 @@ async def test_a_different_phenotype_with_the_trait_still_fails() -> None:
         ITEM, TextKeyedBlindParser(ITEM, {"dominant_phenotype": "white petal colour"})
     )
     assert evidence.status == "failed"
+
+
+# Found in live run 2: the parser named the phenotype with a different noun.
+
+
+async def test_phenotype_word_followed_by_other_words_still_matches() -> None:
+    evidence = await _tool(
+        ITEM, TextKeyedBlindParser(ITEM, {"dominant_phenotype": "purple petals"})
+    )
+    assert evidence.status == "passed", evidence.findings
+
+
+async def test_extra_words_naming_the_other_phenotype_fail() -> None:
+    evidence = await _tool(
+        ITEM, TextKeyedBlindParser(ITEM, {"dominant_phenotype": "purple or white"})
+    )
+    assert evidence.status == "failed"
