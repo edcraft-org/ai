@@ -1,9 +1,4 @@
-"""Build biology template candidates from model-authored proposals.
-
-The candidate keeps the monohybrid item, trims distractors beyond the requested
-number and derives a content identifier. Every saved distractor then appears in
-each generated question.
-"""
+"""Build a biology candidate with one fixed subset of proposed distractors."""
 
 from __future__ import annotations
 
@@ -11,34 +6,122 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateCandidate,
     BiologyTemplateContent,
     BiologyTemplateRequest,
+    DistractorSpec,
+    MonohybridTemplateSpec,
+)
+from edcraft_validator.domains.biology.cross import (
+    BiologyCheckError,
+    compute_key,
+    format_value,
+    parse_answer,
+)
+from edcraft_validator.domains.biology.options import (
+    check_applicability,
+    distractor_value,
+    validate_option_value,
 )
 from edcraft_validator.domains.domain_support import (
     build_template_id,
     content_sha256,
 )
+from edcraft_validator.validation.distractor_pool import (
+    SURPLUS_RECIPES,
+    DistractorPoolError,
+    OptionValue,
+    sample_assignments,
+    select_fixed_subset,
+)
+from edcraft_validator.validation.property_checks import PropertyCheckSettings
 
 
 def build_biology_candidate(
     request: BiologyTemplateRequest, proposal: BiologyTemplateContent
 ) -> BiologyTemplateCandidate:
-    """Build the canonical biology template from a model proposal.
-
-    Every saved distractor appears in every generated question, so extra
-    distractors beyond the requested number are dropped here. Too few is left
-    for the application to report.
-    """
+    """Freeze the selected recipes before the authoritative checks run."""
     item = proposal.item
-    if len(item.distractors) > request.num_distractors:
-        item = item.model_copy(
-            update={"distractors": item.distractors[: request.num_distractors]}
+    pool_size = request.num_distractors + SURPLUS_RECIPES
+    if len(item.distractors) != pool_size:
+        raise DistractorPoolError(
+            f"Provide exactly {pool_size} candidate distractor recipes, "
+            f"but the proposal contains {len(item.distractors)}."
         )
+    _check_pool_structure(item)
+    selected = _select_options(item, request.num_distractors)
+    item = item.model_copy(update={"distractors": selected})
+    selected_proposal = proposal.model_copy(update={"item": item})
 
     return BiologyTemplateCandidate(
-        template_id=build_template_id("biology", request, proposal),
+        template_id=build_template_id("biology", request, selected_proposal),
         difficulty=request.difficulty,
         item=item,
         question_type="mcq",
     )
+
+
+def _check_pool_structure(item: MonohybridTemplateSpec) -> None:
+    findings = check_applicability(item)
+    if findings:
+        first = findings[0]
+        raise DistractorPoolError(f"{first.code}: {first.message}")
+    for index, recipe in enumerate(item.distractors, start=1):
+        if recipe.value is not None:
+            try:
+                parse_answer(recipe.value, item)
+            except ValueError as exc:
+                raise DistractorPoolError(
+                    f"MALFORMED_ANSWER in candidate recipe {index}: {exc}"
+                ) from None
+
+
+def _select_options(
+    item: MonohybridTemplateSpec, required: int
+) -> list[DistractorSpec]:
+    axes = {parameter.name: parameter.values for parameter in item.parameters}
+    settings = PropertyCheckSettings()
+    claimed = [
+        example.parameters
+        for example in item.answer_recipe.claimed_examples
+        if example.parameters.keys() == axes.keys()
+        and all(value in axes[name] for name, value in example.parameters.items())
+    ]
+    draws = sample_assignments(axes, budget=settings.max_examples, seed=settings.seed)
+    unique = {
+        tuple(values[name] for name in axes): values for values in [*claimed, *draws]
+    }
+    assignments = list(unique.values())[: settings.max_examples]
+    rows = []
+    for values in assignments:
+        try:
+            key = compute_key(item, values)
+        except BiologyCheckError as exc:
+            raise DistractorPoolError(
+                f"{exc.code} at {values!r}: {exc.message}"
+            ) from None
+        options = [
+            _evaluate_option(item, values, recipe) for recipe in item.distractors
+        ]
+        rows.append((OptionValue(key, format_value(key, item)), options))
+    try:
+        indexes = select_fixed_subset(rows, required)
+    except DistractorPoolError as exc:
+        if rows:
+            first_key = rows[0][0].display
+            raise DistractorPoolError(
+                f"{exc} Sample 1 input {assignments[0]!r}, key={first_key!r}."
+            ) from None
+        raise
+    return [item.distractors[index] for index in indexes]
+
+
+def _evaluate_option(
+    item: MonohybridTemplateSpec, values: dict[str, str], recipe: DistractorSpec
+) -> OptionValue | None:
+    try:
+        value = distractor_value(item, values, recipe)
+        validate_option_value(value, item.question.quantity)
+    except BiologyCheckError:
+        return None
+    return OptionValue(value, format_value(value, item))
 
 
 def template_sha256(candidate: BiologyTemplateCandidate) -> str:

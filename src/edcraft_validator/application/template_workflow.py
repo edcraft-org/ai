@@ -56,6 +56,7 @@ from edcraft_validator.mcp.catalogue import (
     resolve_domain_tools,
 )
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 REVISION_POLICY = "full-candidate-v1"
 # Reported like a check so the author model can revise, but owned by the
@@ -297,33 +298,63 @@ class TemplateApplication:
 
         for number in range(1, job.max_attempts + 1):
             job.stage = "template_building"
-            candidate, response, names, planned_arguments = self._build_and_plan(
-                job, response, definitions
-            )
-
-            attempt = self._build_attempt(number, candidate, names)
-            job.result.attempts.append(attempt)
-            job.stage = "checking"
-            job.notify(
-                "checking",
-                checks_total=sum(
-                    1 for name in names if not definitions[name].after_validation
-                ),
-                checks_done=0,
-                current_check=DISTRACTOR_COUNT_CHECK,
-            )
-            self._check_distractor_count(attempt, job, candidate)
-            self._run_checks(
-                attempt,
-                names,
-                definitions,
-                planned_arguments,
-                client,
-                domain=job.domain,
-                request=job.request,
-                candidate=candidate,
-                job=job,
-            )
+            try:
+                candidate, response, names, planned_arguments = self._build_and_plan(
+                    job, response, definitions
+                )
+            except DistractorPoolError as exc:
+                # The proposal is valid structured output. Preserve its original
+                # recipes for a full replacement under the author's frozen plan.
+                candidate = response.proposal
+                names = tuple(check.name for check in response.checks)
+                job.result.fixed_plan = list(names)
+                job.result.check_plan = list(response.checks)
+                attempt = self._build_attempt(number, candidate, names)
+                job.result.attempts.append(attempt)
+                tool = "application_distractor_selection"
+                attempt.executions.append(
+                    CheckExecution(
+                        call_id=f"attempt-{number}:{tool}",
+                        tool=tool,
+                        requested_arguments={},
+                        evidence=ToolEvidence(
+                            tool=tool,
+                            version="1.0.0",
+                            status="failed",
+                            findings=[
+                                ToolFinding(
+                                    code="DISTRACTOR_POOL_REJECTED",
+                                    message=str(exc),
+                                    field="distractors",
+                                )
+                            ],
+                        ),
+                    )
+                )
+            else:
+                attempt = self._build_attempt(number, candidate, names)
+                job.result.attempts.append(attempt)
+                job.stage = "checking"
+                job.notify(
+                    "checking",
+                    checks_total=sum(
+                        1 for name in names if not definitions[name].after_validation
+                    ),
+                    checks_done=0,
+                    current_check=DISTRACTOR_COUNT_CHECK,
+                )
+                self._check_distractor_count(attempt, job, candidate)
+                self._run_checks(
+                    attempt,
+                    names,
+                    definitions,
+                    planned_arguments,
+                    client,
+                    domain=job.domain,
+                    request=job.request,
+                    candidate=candidate,
+                    job=job,
+                )
 
             if not self._should_revise(attempt, number, job.max_attempts):
                 job.stage = "finalization"
@@ -502,9 +533,9 @@ class TemplateApplication:
                         ),
                         "revision_policy": REVISION_POLICY,
                         "author_request": author_request,
-                        "latest_candidate": _returnable_fields(
-                            attempt.candidate, type(response.proposal)
-                        ),
+                        # A selected candidate contains only the n finalists. The
+                        # author needs its full original pool for a replacement.
+                        "latest_candidate": response.proposal.model_dump(mode="json"),
                         "failed_attempt": attempt.number,
                         "remaining_revisions": remaining_revisions,
                         "fixed_plan": list(plan),

@@ -72,7 +72,9 @@ distractors. Every record forbids extra fields and uses strict validation.
 - `answer_recipe`: `rule: "exact"` plus one to three claimed examples. Each
   claimed example names a declared combination and an authored answer.
 - `distractors`: rules from the closed vocabulary below, each with a
-  `misconception` tag and an optional `reason`.
+  `misconception` tag and an optional `reason`. An authoring proposal supplies
+  exactly three more recipes than requested. The checked artifact stores exactly
+  the requested number.
 
 Every reference must name a declared parameter of the right kind. Every declared
 parameter must be referenced at least once. A `genes` list or any other extra
@@ -120,6 +122,16 @@ inapplicable rule fails the option check instead of being skipped. A template
 with no distractors fails with `NO_OPTIONS`.
 
 ## What the checks establish
+
+Before the blocking checks, the application evaluates the proposed recipes
+against the same sample of up to 32 inputs, including declared claimed examples
+and boundary cases. It selects the first set of the requested size that has no
+sampled undefined, wrong-form or equivalent options. The comparison uses exact
+values and the rendered option text. If the pool has the wrong size, contains a
+structurally invalid rule or admits no fixed set, the authoring workflow can
+request a complete replacement using the failure evidence. The selected recipes
+then go through the existing checks. Previously checked artifacts continue to
+load and generate questions with their saved recipes.
 
 Three blocking tools decide approval:
 

@@ -14,8 +14,9 @@ from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v1"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v2"
 
 BIOLOGY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable biology multiple-choice template and recommend its fixed
@@ -65,10 +66,12 @@ ITEM FAMILY (`item`)
   `claimed_examples`, each with a complete declared parameter mapping and the
   exact answer the template should compute. The checker recomputes every
   example from the cross, so a wrong claim fails the template.
-- `item.distractors` lists the wrong choices. Provide exactly the requested
-  number; fewer is rejected and extra ones are dropped. Each sets a `rule` from
-  the closed vocabulary below, a short `misconception` tag and an optional
-  `reason`. Only `fixed_value` may set `value`.
+- `item.distractors` lists candidate wrong choices in order of pedagogical
+  plausibility. Supply exactly the candidate recipe count in the request. The
+  application selects one fixed set of the requested usable size. Give each
+  candidate a `rule` from the vocabulary, a short `misconception` tag and an
+  optional `reason`. Only `fixed_value` may set `value`. Use a fixed value when
+  it represents a specific, recognisable error.
 
 DISTRACTOR RULES (closed vocabulary)
 - `unconditioned`: P(target) ignoring the given phenotype. Applies when `given`
@@ -92,9 +95,10 @@ DISTRACTOR RULES (closed vocabulary)
 - `fixed_value`: parses `value` exactly like an answer. Applies to any question.
   For expected-count questions the value must be a whole-number count; for
   probability questions it must be in [0, 1].
-Count rules use the probability rule and then multiply by N. Every rule must
-produce a defined value that differs from the key and from every other option for
-every declared combination. An inapplicable rule fails the option check.
+Count rules use the probability rule and then multiply by N. Use only rules
+applicable to the question. The same selected recipes must yield distinct wrong
+values for every checked input. Anticipate collisions between errors on unusual
+inputs by offering genuinely different misconceptions.
 
 TEXT (`item.text.template`)
 - Write learner-facing prose of 1 to 1200 characters. It may use these reserved
@@ -145,11 +149,11 @@ CHECK PLAN
   template. The difficulty rubric is provisional and uncalibrated.
 
 WORKED EXAMPLE
-This is the specification's conditional-count family. It declares a Pp x Pp
+This conditional-count example requests three usable distractors and supplies
+six candidates. It declares a Pp x Pp
 cross, conditions on the dominant phenotype, and asks for the expected number of
 heterozygotes among N offspring. For N = 30, 60, 90, 120 the keys are 20, 40, 60,
-80; the three distractors give N/2, N/3 and N, which are wrong and distinct for
-every value.
+80. The first three candidates give N/2, N/3 and N across these inputs.
 
 {
   "item": {
@@ -192,7 +196,13 @@ offspring with {given_phenotype} petals, how many are expected to have genotype 
        "reason": "1/3 of N"},
       {"rule": "reverse_condition",
        "misconception": "confuses P(dominant | Pp) with P(Pp | dominant)",
-       "reason": "every Pp plant is purple"}
+       "reason": "every Pp plant is purple"},
+      {"rule": "forget_heterozygote",
+       "misconception": "assumes only the dominant homozygote shows purple"},
+      {"rule": "fixed_value", "value": "2",
+       "misconception": "reports the two matching Punnett square cells as the count"},
+      {"rule": "fixed_value", "value": "1",
+       "misconception": "counts the one target genotype class as one offspring"}
     ]
   }
 }
@@ -215,7 +225,8 @@ Author request (preserve its meaning):
 
 Requested difficulty: {request.difficulty}
 Required usable distractors: {request.num_distractors}
-Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
+Candidate distractor recipes to supply: {request.num_distractors + SURPLUS_RECIPES}
+Supported usable distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 """
 
     return StructuredGenerationRequest(

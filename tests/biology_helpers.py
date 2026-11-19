@@ -91,6 +91,19 @@ def conditional_count_template() -> dict[str, Any]:
     }
 
 
+def conditional_count_pool_template() -> dict[str, Any]:
+    """The worked example with surplus recipes and an early key collision."""
+    payload = conditional_count_template()
+    original = payload["distractors"]
+    payload["distractors"] = [
+        {"rule": "fixed_value", "value": "60", "misconception": "fixed count"},
+        {"rule": "uniform_genotype_classes", "misconception": "uniform classes"},
+        *original,
+        {"rule": "forget_heterozygote", "misconception": "wrong phenotype mapping"},
+    ]
+    return payload
+
+
 def simple_probability_template() -> dict[str, Any]:
     """An unconditioned genotype probability over one Pp x Pp cross."""
     return {

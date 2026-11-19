@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from authoring_helpers import RequestPendingTools
 from biology_helpers import (
     TextKeyedBlindParser,
-    conditional_count_template,
+    conditional_count_pool_template,
 )
 from math_helpers import MathTemplateJudge
 
@@ -34,12 +36,17 @@ def _isolate_fidelity_cache() -> None:
     default_cache().clear()
 
 
+@pytest.mark.parametrize(
+    "first_failure", [None, "short_pool", "collisions", "wrong_claim"]
+)
 def test_biology_authoring_and_question_generation_round_trip(
     monkeypatch,
+    first_failure,
 ) -> None:
-    item = MonohybridTemplateSpec.model_validate(conditional_count_template())
+    item = MonohybridTemplateSpec.model_validate(conditional_count_pool_template())
     proposal = BiologyTemplateContent(item=item)
     offered: list[str] = []
+    author_messages: list[str] = []
 
     class StubProvider(RequestPendingTools):
         provider = "stub"
@@ -47,9 +54,23 @@ def test_biology_authoring_and_question_generation_round_trip(
 
         def generate(self, request):
             offered.extend(request.offered_tool_names)
+            author_messages.append(request.messages[-1]["content"])
+            content = proposal.model_dump(mode="json")
+            if len(author_messages) == 1 and first_failure is not None:
+                pool = content["item"]["distractors"]
+                if first_failure == "short_pool":
+                    content["item"]["distractors"] = pool[:5]
+                elif first_failure == "collisions":
+                    content["item"]["distractors"] = [pool[0]] * 6
+                else:
+                    content["item"]["answer_recipe"]["claimed_examples"][0][
+                        "answer"
+                    ] = "61"
+            if request.response_model is BiologyTemplateContent:
+                return request.response_model.model_validate(content)
             return request.response_model.model_validate(
                 {
-                    "proposal": proposal.model_dump(mode="json"),
+                    "proposal": content,
                     "checks": [
                         {"name": BIOLOGY_CROSS_TOOL, "arguments": {}},
                         {"name": BIOLOGY_OPTIONS_TOOL, "arguments": {}},
@@ -87,11 +108,32 @@ def test_biology_authoring_and_question_generation_round_trip(
         num_distractors=3,
     )
 
-    validated = application.create_validated_template(
+    result = application.author_template(
         request,
         domain=BiologyDomain(),
         provider=StubProvider(),
     )
+    assert result.status == "checked", result
+    validated = result.artifact
+    assert validated is not None
+    if first_failure is None:
+        assert len(result.attempts) == 1
+    else:
+        assert len(result.attempts) == 2
+        rejection = result.attempts[0].executions[0].evidence
+        assert rejection is not None
+        expected_code = (
+            "CLAIMED_ANSWER_MISMATCH"
+            if first_failure == "wrong_claim"
+            else "DISTRACTOR_POOL_REJECTED"
+        )
+        assert rejection.findings[0].code == expected_code
+        assert expected_code in author_messages[1]
+        if first_failure == "wrong_claim":
+            assert len(result.attempts[0].candidate["item"]["distractors"]) == 3
+            revision = json.loads(author_messages[1])
+            original = revision["latest_candidate"]["item"]["distractors"]
+            assert original == proposal.model_dump(mode="json")["item"]["distractors"]
 
     instance = application.generate_question(validated, domain=BiologyDomain(), seed=7)
 
@@ -101,7 +143,12 @@ def test_biology_authoring_and_question_generation_round_trip(
     assert validated.template.template_id.startswith("biology.easy.")
     assert validated.authoring.domain == "biology"
     assert validated.authoring.provider == "stub"
-    assert len(validated.template.item.distractors) == 3
+    assert [recipe.rule for recipe in validated.template.item.distractors] == [
+        "uniform_genotype_classes",
+        "complement",
+        "reverse_condition",
+    ]
+    assert len(instance.choices) == 4
     assert {
         BIOLOGY_CROSS_TOOL,
         BIOLOGY_OPTIONS_TOOL,
