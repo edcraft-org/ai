@@ -14,9 +14,12 @@ from edcraft_validator.domains.biology.biology_types import (
     BIOLOGY_FIDELITY_TOOL,
     BIOLOGY_OPTIONS_TOOL,
 )
+from edcraft_validator.domains.biology.h2_authoring import select_h2_distractors
+from edcraft_validator.domains.biology.h2_cases import h2_catalogue, resolve_h2_cases
 from edcraft_validator.mcp.biology_tools import verify_cross
 from edcraft_validator.mcp.client import FastMcpToolClient
 from edcraft_validator.mcp.server import create_validation_server
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
 def h2_proposal(cases=None, slots=None):
@@ -105,6 +108,46 @@ def test_h2_cross_rejects_unsupported_cases(cases, code) -> None:
     report = verify_cross(item)
     assert report.status == "failed"
     assert report.findings[0].code == code
+
+
+@pytest.mark.parametrize(
+    "old_id,new_id,old_digest,clarification",
+    [
+        (
+            "skill.cell.osmosis",
+            "skill.cell.osmosis_gradient",
+            "1af9262881fe9af80fac320e12ce2dfdb19c0ed00edd38eece4d07dbbfd7070c",
+            "different concentrations",
+        ),
+        (
+            "skill.practical.axes",
+            "skill.practical.axes_convention",
+            "91482bce64fb24515924adac4458556fa568fc5b1b56f63a07b4ab3804bf3626",
+            "plot the measured response against the independent variable",
+        ),
+    ],
+)
+def test_retired_cases_keep_their_exact_digest_for_saved_artifacts(
+    old_id, new_id, old_digest, clarification
+) -> None:
+    old_item = BiologyTemplateContent.model_validate(
+        h2_proposal(cases=[old_id], slots=[1, 2, 3])
+    ).item.model_copy(update={"catalogue_sha256": old_digest})
+    old_case = resolve_h2_cases(old_item)[0]
+    assert verify_cross(old_item).status == "passed"
+    assert old_id not in h2_catalogue()
+    assert clarification not in old_case.question
+    with pytest.raises(DistractorPoolError, match="UNSUPPORTED_BIOLOGY_CASE"):
+        select_h2_distractors(old_item, required=3)
+    corrupt = old_item.model_copy(update={"catalogue_sha256": "0" * 64})
+    assert verify_cross(corrupt).findings[0].code == "BIOLOGY_CATALOGUE_MISMATCH"
+
+    new_item = BiologyTemplateContent.model_validate(h2_proposal(cases=[new_id])).item
+    new_item = select_h2_distractors(new_item, required=3)
+    new_case = resolve_h2_cases(new_item)[0]
+    assert clarification in new_case.question
+    assert new_case.answer == old_case.answer
+    assert verify_cross(new_item).status == "passed"
 
 
 def test_h2_figures_are_pinned_to_the_case_without_changing_legacy_digests() -> None:

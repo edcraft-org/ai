@@ -1,0 +1,34 @@
+[
+  [
+    "skill.cell.osmosis",
+    "cell.membranes",
+    "1(l)",
+    "Two compartments are separated by a membrane that passes water but retains a dissolved solute. Their pressure is initially the same. In which direction does water move on balance?",
+    "From the side of higher water potential to the side of lower water potential",
+    [
+      "From lower water potential towards higher water potential",
+      "Only in the direction of the less concentrated solute at all pressures",
+      "Only in the direction opposite any osmotic gradient",
+      "In neither direction until the solute crosses the membrane",
+      "From the membrane into both compartments without a source",
+      "Against the water-potential gradient by diffusion through lipid"
+    ],
+    "Osmosis is net water movement across a selectively permeable membrane down a water-potential gradient."
+  ],
+  [
+    "skill.practical.axes",
+    "practical.reasoning",
+    "PDO",
+    "A class measures the initial volume of gas formed per minute at different substrate concentrations in mmol dm⁻³. Which pair of axes displays the intended relationship?",
+    "Horizontal axis: substrate concentration in mmol dm⁻³. Vertical axis: initial gas production rate in cm³ min⁻¹.",
+    [
+      "x-axis: rate of reaction / cm³ min⁻¹. Y-axis: substrate concentration / mmol dm⁻³.",
+      "x-axis: substrate concentration / cm³ min⁻¹. Y-axis: rate of reaction / mmol dm⁻³.",
+      "x-axis: time / s. Y-axis: substrate concentration / mmol dm⁻³.",
+      "x-axis: substrate concentration / mmol dm⁻³. Y-axis: time / s.",
+      "x-axis: rate of reaction / mmol dm⁻³. Y-axis: substrate concentration / cm³ min⁻¹.",
+      "x-axis: substrate concentration / mmol dm⁻³. Y-axis: rate of reaction / mmol dm⁻³."
+    ],
+    "The independent variable, substrate concentration, goes on the x-axis in mmol dm⁻³. The dependent variable, rate, goes on the y-axis in cm³ min⁻¹."
+  ]
+]

@@ -195,14 +195,18 @@ def _packaged_figures() -> dict[str, tuple[H2BiologyFigure, FigureKind]]:
 
 
 @cache
-def h2_catalogue() -> dict[str, H2Case]:
-    """Load packaged classroom content and bind exact displayed case data."""
+def h2_catalogue(*, include_archived: bool = False) -> dict[str, H2Case]:
+    """Load current cases and, for checked artifact replay, archived copies."""
     resource = files("edcraft_validator.domains.biology")
     figures = _packaged_figures()
     rows = [*_numeric_cases()]
-    for filename in ("h2_cases.json", "h2_skill_cases.json"):
+    archived = set()
+    archive_filename = "h2_archived_cases.json"
+    for filename in ("h2_cases.json", "h2_skill_cases.json", archive_filename):
         for row in json.loads(resource.joinpath(filename).read_text(encoding="utf-8")):
             case_id, topic, outcome, question, answer, distractors, explanation = row
+            if filename == archive_filename:
+                archived.add(case_id)
             figure = figures.pop(case_id, (None, None))
             case = H2Case(
                 case_id,
@@ -233,7 +237,9 @@ def h2_catalogue() -> dict[str, H2Case]:
             or len({option.strip() for option in options}) != 7
         ):
             raise ValueError(f"H2 catalogue case {case.id!r} has invalid options")
-    return cases
+    if include_archived:
+        return cases
+    return {case_id: case for case_id, case in cases.items() if case_id not in archived}
 
 
 def cases_sha256(cases: tuple[H2Case, ...]) -> str:
@@ -254,7 +260,7 @@ def cases_sha256(cases: tuple[H2Case, ...]) -> str:
 def resolve_h2_cases(
     item: H2TemplateSpec, *, require_digest: bool = True
 ) -> tuple[H2Case, ...]:
-    catalogue = h2_catalogue()
+    catalogue = h2_catalogue(include_archived=require_digest)
     unknown = [case_id for case_id in item.cases if case_id not in catalogue]
     if unknown:
         raise BiologyCheckError(

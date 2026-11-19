@@ -37,6 +37,10 @@ A new seed chooses a case and correct-choice position without calling a model or
 MCP. Select multiple cases for variation in the stem. When a saved template's
 selected case content changes, generation fails and the template must be
 checked again. Changes to unrelated cases preserve its digest.
+The corrected osmosis and graph-axis items have new case IDs. The previous
+case records are archived so saved templates can still generate their exact
+approved wording. A template that selects the corrected wording requires its
+own approval.
 
 The H2 catalogue covers the four core ideas and two extension topics of
 [SEAB syllabus 9477 (2026)](https://isomer-user-content.by.gov.sg/334/3fed64fd-6bf8-4a8b-b81b-931f2f8ccf74/9477_y26_sy.pdf).

@@ -416,10 +416,10 @@
     "The nucleus houses most of the cell's DNA. The nucleolus produces ribosomal subunits and the nuclear envelope contains pores for regulated exchange."
   ],
   [
-    "skill.cell.osmosis",
+    "skill.cell.osmosis_gradient",
     "cell.membranes",
     "1(l)",
-    "Two compartments are separated by a membrane that passes water but retains a dissolved solute. Their pressure is initially the same. In which direction does water move on balance?",
+    "Two compartments at the same initial pressure have different concentrations of the same dissolved solute. A membrane between them passes water but retains the solute. In which direction does water move on balance?",
     "From the side of higher water potential to the side of lower water potential",
     [
       "From lower water potential towards higher water potential",
@@ -2496,10 +2496,10 @@
     "A single value far from the others is an anomaly. It should be investigated and the trial repeated, not simply averaged or discarded."
   ],
   [
-    "skill.practical.axes",
+    "skill.practical.axes_convention",
     "practical.reasoning",
     "PDO",
-    "A class measures the initial volume of gas formed per minute at different substrate concentrations in mmol dm⁻³. Which pair of axes displays the intended relationship?",
+    "A class measures the initial volume of gas formed per minute at different substrate concentrations in mmol dm⁻³. To plot the measured response against the independent variable, which axis assignment follows the usual convention?",
     "Horizontal axis: substrate concentration in mmol dm⁻³. Vertical axis: initial gas production rate in cm³ min⁻¹.",
     [
       "x-axis: rate of reaction / cm³ min⁻¹. Y-axis: substrate concentration / mmol dm⁻³.",
