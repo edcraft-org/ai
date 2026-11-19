@@ -317,12 +317,12 @@ class BiologyFidelityPlugin:
                 f"target kind is {parse.target_kind!r}, not {expected_target_kind!r}"
             )
         elif not _same_target_value(
-            expected_target_kind, expected_target_value, parse.target_value
+            expected_target_kind, expected_target_value, parse.target_value, item.trait
         ):
             reasons.append(
                 f"target value is {parse.target_value!r}, not {expected_target_value!r}"
             )
-        if expected_given != _normalise_word(parse.given_phenotype):
+        if not _same_phenotype(expected_given, parse.given_phenotype, item.trait):
             reasons.append(
                 f"given phenotype is {parse.given_phenotype!r}, not {expected_given!r}"
             )
@@ -353,15 +353,15 @@ class BiologyFidelityPlugin:
             reasons.append(
                 "the text adds unsupported rules: " + "; ".join(parse.additional_rules)
             )
-        if _normalise_word(parse.dominant_phenotype) != _normalise_word(
-            item.gene.dominant_phenotype
+        if not _same_phenotype(
+            item.gene.dominant_phenotype, parse.dominant_phenotype, item.trait
         ):
             reasons.append(
                 f"dominant phenotype is {parse.dominant_phenotype!r}, not "
                 f"{item.gene.dominant_phenotype!r}"
             )
-        if _normalise_word(parse.recessive_phenotype) != _normalise_word(
-            item.gene.recessive_phenotype
+        if not _same_phenotype(
+            item.gene.recessive_phenotype, parse.recessive_phenotype, item.trait
         ):
             reasons.append(
                 f"recessive phenotype is {parse.recessive_phenotype!r}, not "
@@ -538,13 +538,26 @@ def _quantity_fields(
 
 
 def _same_target_value(
-    kind: str | None, expected: str | None, parsed: str | None
+    kind: str | None, expected: str | None, parsed: str | None, trait: str
 ) -> bool:
-    """Genotype tokens are case-sensitive; phenotype words are not."""
+    """Genotype tokens are case-sensitive. Phenotypes compare as words."""
     if kind == "genotype":
         return expected == (parsed.strip() if parsed is not None else None)
-    return _normalise_word(expected) == _normalise_word(parsed)
+    return _same_phenotype(expected, parsed, trait)
+
+
+def _same_phenotype(expected: str | None, parsed: str | None, trait: str) -> bool:
+    """A parsed phenotype matches its word, alone or named with the trait.
+
+    The text renders ``{dominant_phenotype} {trait}``, so a faithful reading of
+    "violet petal colour" is the phenotype "violet" for the trait "petal colour".
+    """
+    word, reading = _normalise_word(expected), _normalise_word(parsed)
+    if word is None or reading is None:
+        return word == reading
+    trait_words = " ".join(trait.lower().split())
+    return reading in {word, f"{word} {trait_words}", f"{trait_words} {word}"}
 
 
 def _normalise_word(value: str | None) -> str | None:
-    return None if value is None else value.strip().lower()
+    return None if value is None else " ".join(value.lower().split())

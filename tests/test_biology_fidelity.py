@@ -564,3 +564,29 @@ async def test_questions_about_the_parents_fail() -> None:
     )
     assert evidence.status == "failed"
     assert "offspring" in evidence.findings[0].message
+
+
+# Found in the live evaluation: the text renders "{dominant_phenotype} {trait}",
+# so a faithful parser often names the phenotype together with the trait.
+
+
+@pytest.mark.parametrize(
+    "update",
+    [
+        {"dominant_phenotype": "purple petal colour"},
+        {"recessive_phenotype": "White Petal Colour"},
+        {"given_phenotype": "purple petal colour"},
+    ],
+)
+async def test_phenotype_named_with_its_trait_still_matches(
+    update: dict[str, Any],
+) -> None:
+    evidence = await _tool(ITEM, TextKeyedBlindParser(ITEM, update))
+    assert evidence.status == "passed", evidence.findings
+
+
+async def test_a_different_phenotype_with_the_trait_still_fails() -> None:
+    evidence = await _tool(
+        ITEM, TextKeyedBlindParser(ITEM, {"dominant_phenotype": "white petal colour"})
+    )
+    assert evidence.status == "failed"
