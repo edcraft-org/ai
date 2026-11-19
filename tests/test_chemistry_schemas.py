@@ -133,7 +133,7 @@ def test_proposal_with_a_lead_in_is_rejected_with_a_clear_message() -> None:
     payload = {**equation_item(), "lead_in": "Balance this reaction."}
 
     with pytest.raises(
-        ValidationError, match="lead_in is no longer authored; the application uses"
+        ValidationError, match="lead_in is no longer authored. The application uses"
     ):
         ChemistryTemplateContent.model_validate({"item": payload})
 

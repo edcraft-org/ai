@@ -112,8 +112,9 @@ the numbers alone.
 
 The rubric's validation plan asks for two or three independent chemistry
 teachers or tutors. This set has one reviewer, the project owner, and no
-independent second rater. The proposed ratings were drafted with AI assistance
-and have not been independently adjudicated. `review-sheet.md` presents each
+independent human second rater. A blind second AI rater is described under
+"Second AI rater". The proposed ratings were drafted with AI assistance and have
+not been independently adjudicated by a human. `review-sheet.md` presents each
 item, its options, the verified answer and the proposal so the owner can record a
 level, dimensions and notes.
 

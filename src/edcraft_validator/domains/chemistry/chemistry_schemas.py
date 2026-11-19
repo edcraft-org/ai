@@ -34,7 +34,6 @@ _SHARED_HEX_PATTERN = r"^[0-9a-f]{64}$"
 
 # Retired authoring fields. A proposal that still carries one is rejected with a
 # clear message instead of a generic extra-field error.
-_LEGACY_AUTHORING_FIELDS = ("lead_in",)
 
 
 class _Record(BaseModel):
@@ -157,11 +156,10 @@ class ChemistryItemSpec(_Record):
     def reject_removed_authoring_fields(cls, value: object) -> object:
         if not isinstance(value, dict):
             return value
-        legacy = [field for field in _LEGACY_AUTHORING_FIELDS if field in value]
-        if legacy:
+        if "lead_in" in value:
             raise ValueError(
-                "lead_in is no longer authored; the application uses the family "
-                "description"
+                "lead_in is no longer authored. The application uses the family "
+                "description as the context sentence"
             )
         return value
 
