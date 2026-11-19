@@ -26,6 +26,8 @@ H2Unit = Literal[
     "V",
     "eV",
     "Bq",
+    "°",
+    "K",
 ]
 
 
@@ -278,6 +280,21 @@ FAMILIES = MappingProxyType(
             (axis("f", "Hz", "2 3 5"), axis("w", "m", "0.2 0.4 0.8")),
             lambda f, w: f * w,
         ),
+        "wave_phase_degrees": Family(
+            10,
+            "(c)",
+            "Phase difference from path separation",
+            "Two observation points on the same direction of travel of a progressive "
+            "sound wave are separated by {d} m. The wavelength is {w} m. "
+            "What phase difference in degrees corresponds to this separation?",
+            "°",
+            "360 × d / w",
+            (
+                axis("d", "m", "0.1 0.2 0.3"),
+                axis("w", "m", "0.4 0.8 1.2"),
+            ),
+            lambda d, w: 360 * d / w,
+        ),
         "fringe_spacing": Family(
             11,
             "Double-slit interference",
@@ -312,6 +329,24 @@ FAMILIES = MappingProxyType(
                 axis("T2", "K", "320 360"),
             ),
             lambda p, V1, V2, T1, T2: p * V1 * T2 / (V2 * T1),
+        ),
+        "gas_final_temperature": Family(
+            12,
+            "Ideal gas equation",
+            "Thermodynamic temperature after changing gas state",
+            "A sealed fixed amount of ideal gas starts at pressure {p1} kPa, "
+            "volume {V1} L and temperature {T1} K. Its final pressure is {p2} kPa "
+            "and its final volume is {V2} L. What is its final temperature?",
+            "K",
+            "T1 × p2 × V2 / (p1 × V1)",
+            (
+                axis("p1", "kPa", "80 160"),
+                axis("V1", "L", "1 2"),
+                axis("T1", "K", "240 320"),
+                axis("p2", "kPa", "100 200"),
+                axis("V2", "L", "0.625 1.25"),
+            ),
+            lambda p1, V1, T1, p2, V2: T1 * p2 * V2 / (p1 * V1),
         ),
         "internal_energy_change": Family(
             13,

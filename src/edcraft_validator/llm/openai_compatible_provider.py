@@ -139,7 +139,12 @@ class OpenAICompatibleProvider:
             if effort is not None:
                 kwargs["reasoning_effort"] = effort
             if self._generation_max_tokens is not None:
-                kwargs["max_tokens"] = self._generation_max_tokens
+                limit_name = (
+                    "max_completion_tokens"
+                    if self.provider == "openai"
+                    else "max_tokens"
+                )
+                kwargs[limit_name] = self._generation_max_tokens
 
             response = self.client.chat.completions.create(**kwargs)
             self._record_usage(response)

@@ -13,6 +13,10 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from edcraft_validator.domain_types import MAX_DISTRACTORS
+from edcraft_validator.domains.physics.h2_statement_data import (
+    H2StatementProposal,
+    requested_skill,
+)
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateContent,
     RecipeOp,
@@ -57,11 +61,11 @@ class H2CompactUnsupported(BaseModel):
     ]
 
 
-CompactH2Response = H2CompactProposal | H2CompactUnsupported
+CompactH2Response = H2CompactProposal | H2CompactUnsupported | H2StatementProposal
 
 
 def is_explicit_h2_request(prompt: str) -> bool:
-    return bool(_H2_REQUEST.search(prompt))
+    return bool(_H2_REQUEST.search(prompt) or requested_skill(prompt))
 
 
 def _recipe(source: str) -> dict[str, object]:
@@ -91,7 +95,9 @@ def _recipe(source: str) -> dict[str, object]:
     return convert(parsed.body)
 
 
-def normalise_h2_proposal(response: CompactH2Response) -> PhysicsTemplateContent:
+def normalise_h2_proposal(
+    response: H2CompactProposal | H2CompactUnsupported,
+) -> PhysicsTemplateContent:
     if isinstance(response, H2CompactUnsupported):
         return PhysicsTemplateContent.model_validate(
             {

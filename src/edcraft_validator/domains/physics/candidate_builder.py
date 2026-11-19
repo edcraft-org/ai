@@ -11,7 +11,6 @@ from edcraft_validator.domains.domain_support import (
 from edcraft_validator.domains.physics import correctness, h2
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
-    PhysicsItem,
     PhysicsTemplateCandidate,
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
@@ -84,7 +83,7 @@ def build_physics_candidate(
 
 
 def _option_row(
-    spec: PhysicsItem, assignment: dict[str, str]
+    spec: PhysicsTemplateSpec | H2TemplateSpec, assignment: dict[str, str]
 ) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
     try:
         if isinstance(spec, H2TemplateSpec):

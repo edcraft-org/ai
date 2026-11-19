@@ -9,6 +9,11 @@ from __future__ import annotations
 
 from edcraft_validator.domains.physics import text as physics_text
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES
+from edcraft_validator.domains.physics.h2_statement_data import (
+    H2StatementSpec,
+    catalogue,
+)
+from edcraft_validator.domains.physics.h2_statements import statement_stem
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsTemplateCandidate,
@@ -19,6 +24,18 @@ from edcraft_validator.domains.physics.quantities import QUANTITY_UNITS
 def template_relevance_text(candidate: PhysicsTemplateCandidate) -> str:
     """Render the reusable task without answers, hints or distractor recipes."""
     template = candidate.item
+    if isinstance(template, H2StatementSpec):
+        statement_family = catalogue()[template.skill_id]
+        examples = [
+            statement_stem(case, (0, 1, 2, 3), ask_false=False)
+            + (
+                f"\nDisplayed stimulus: {case.stimulus.model_dump_json()}"
+                if case.stimulus
+                else ""
+            )
+            for case in statement_family.cases
+        ]
+        return statement_family.skill + "\n\n" + "\n\n".join(examples)
     if isinstance(template, H2TemplateSpec):
         family = FAMILIES[template.family_id]
         return f"{family.stem}\nParameter values: {template.parameters!r}\n"

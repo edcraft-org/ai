@@ -1,8 +1,8 @@
 # Physics domain (pilot)
 
 The Physics domain authors reusable multiple-choice templates for the original
-Newton's second law pilot and selected quantitative calculations across all
-twenty numbered topics of revised Singapore H2 Physics 9478. The domain is
+Newton's second law pilot and the revised Singapore H2 Physics 9478 syllabus.
+The domain is
 available when `physics` is listed in `AI_AUTHORING_ENABLED_DOMAINS`.
 
 ## H2 Physics 9478
@@ -21,14 +21,32 @@ validator parses each expression into the same closed recipe tree before
 checking or saving anything. Unknown operations, wrong keys and unusable pools
 still produce revision evidence.
 
-The four required Physics tools are the same. Item and option checks use exact
-rational arithmetic and rerun at generation. The H2 text and fidelity tools
-check deterministic realisation of the controlled wording and recipe roles.
-The existing free-text path continues to use blind parse-back. H2 support
-covers representative text-based calculations for every topic. Diagrams,
-practical observation, derivations, and unrestricted models need different
-representations. Difficulty and relevance remain advisory. The legacy difficulty
-anchors have yet to be calibrated for H2.
+The `physics-h2-statements/1.0` schema selects an original scenario from the
+reviewed outcome bank. Teachers can request an exact syllabus outcome, for
+example “H2 Physics 9478 outcome 16(a), recognise symbols in the diagram”.
+Each scenario fixes its context, four propositions, a truth reference, and
+any graph, schematic or recorded observation table. Seeds determine scenario,
+statement order, whether students select correct or incorrect statements,
+and the correct option's position. The author proposes `n + 3` ways to change
+the selected statement group. The usual selection keeps one fixed set of
+`n` distinct changes. The stored fingerprint binds the artefact to the
+specific scenario family and reference used at checking time.
+
+The four required Physics tools cover both H2 forms. Numeric item and option
+checks use rational arithmetic and repeat at generation. Statement checks
+validate the recorded family, displayed choice uniqueness and fidelity to the
+reviewed text across every ordering and polarity. Scientific truth of
+curated premises is reviewed separately from the deterministic checks.
+The existing free-text path still uses blind parse-back.
+
+The bank covers selected-response tasks across the twenty numbered topics.
+It assesses recognition of correct diagrams, interpretation of apparatus and
+experimental results, and identification of a valid derivation step.
+Freehand drawings, extended derivations and hands-on measurement require
+different assessment formats. Where a skill has one curated scenario, seeds
+change the presentation, with the context and observations held fixed. The
+numeric families also vary the values. Difficulty and relevance remain
+advisory. The legacy difficulty anchors have yet to be calibrated for H2.
 
 ## Legacy scope
 

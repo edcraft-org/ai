@@ -38,6 +38,15 @@ from edcraft_validator.domains.physics.h2_authoring import (
     normalise_h2_proposal,
 )
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES
+from edcraft_validator.domains.physics.h2_statement_data import (
+    H2StatementProposal,
+    H2StatementSpec,
+    catalogue,
+)
+from edcraft_validator.domains.physics.h2_statements import (
+    build_statement_candidate,
+    statement_stem,
+)
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsItem,
@@ -115,6 +124,23 @@ class PhysicsDomain:
         if view is None or not isinstance(artifact, ValidatedPhysicsTemplate):
             return view
         spec = artifact.template.item
+        if isinstance(spec, H2StatementSpec):
+            statement_family = catalogue()[spec.skill_id]
+            item = view.candidate["item"]
+            item.update(
+                topic=f"H2 Physics 9478 · Outcome {spec.skill_id}",
+                rule=statement_family.skill,
+                parameters=[],
+            )
+            item["body"].update(
+                target="Statement set",
+                text=statement_stem(
+                    statement_family.cases[0], (0, 1, 2, 3), ask_false=False
+                ),
+                answer_form="statement_set",
+                distractors=[],
+            )
+            return view
         if isinstance(spec, H2TemplateSpec):
             family = FAMILIES[spec.family_id]
             item = view.candidate["item"]
@@ -149,10 +175,13 @@ class PhysicsDomain:
     def build_candidate(
         self, request: BaseModel, proposal: BaseModel
     ) -> PhysicsTemplateCandidate:
+        typed_request = require_type(request, PhysicsTemplateRequest)
+        if isinstance(proposal, H2StatementProposal):
+            return build_statement_candidate(typed_request, proposal)
         if isinstance(proposal, (H2CompactProposal, H2CompactUnsupported)):
             proposal = normalise_h2_proposal(proposal)
         return build_physics_candidate(
-            require_type(request, PhysicsTemplateRequest),
+            typed_request,
             require_type(proposal, PhysicsTemplateContent),
         )
 

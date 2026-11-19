@@ -17,6 +17,8 @@ from edcraft_validator.application.difficulty_rubrics import (
     load_rubric_document,
 )
 from edcraft_validator.domains.physics.h2 import render_h2_stem
+from edcraft_validator.domains.physics.h2_statement_data import H2StatementSpec
+from edcraft_validator.domains.physics.h2_statements import roll_question
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsTemplateCandidate,
@@ -64,9 +66,11 @@ PHYSICS_REASONING_PROCEDURE = (
     "substantial variation in domain_variation and quality_concerns. "
     "One label does not guarantee uniform difficulty.\n\n"
     "Solve the representative expansion mentally. Explain the four dimensions in "
-    "relation to the force list, the relation and the answer form. Explain every "
+    "relation to the setup, the relevant physics and the answer form. Explain every "
     "distractor recipe D1, D2, ... in its supplied order, treating misconception "
-    "tags as hypotheses. Raw number size, parameter counts and force counts alone "
+    "tags as hypotheses. For a rendered statement question, assess the visible "
+    "choices and supplied graph, table or schematic directly. Raw number size, "
+    "parameter counts and force counts alone "
     "do not set difficulty. Do not sum dimension ratings. Compare the typical "
     "demand with the three original anchors and explain the closest boundary. "
     "Select exactly one closest easy, medium or hard level, including borderline "
@@ -123,6 +127,16 @@ def blinded_physics_template_payload(candidate: PhysicsTemplateCandidate) -> str
         exclude={"template_id": True, "difficulty": True, "item": {"topic"}},
     )
     spec = candidate.item
+    if isinstance(spec, H2StatementSpec):
+        example = roll_question(
+            spec, template_id=candidate.template_id, artifact_id=None, seed=31
+        )
+        template = {
+            "question_format": "statement-selection multiple choice",
+            **example.model_dump(
+                mode="json", include={"question", "choices", "stimulus"}
+            ),
+        }
     if isinstance(spec, H2TemplateSpec):
         typical = {
             name: values[len(values) // 2] for name, values in spec.parameters.items()

@@ -29,6 +29,8 @@ from edcraft_validator.domains.physics.fidelity import (
     physics_fidelity_plugin,
     representative_variants,
 )
+from edcraft_validator.domains.physics.h2_statement_data import H2StatementSpec
+from edcraft_validator.domains.physics.h2_statements import verify_statement
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsItem,
@@ -101,6 +103,8 @@ def register_physics_tools(
             float, Field(gt=0, le=MAX_TOOL_TIMEOUT_SECONDS)
         ] = 30.0,
     ) -> ToolEvidence:
+        if isinstance(template, H2StatementSpec):
+            return verify_statement(template, PHYSICS_ITEM_TOOL)
         if isinstance(template, H2TemplateSpec):
             return h2.verify_numeric(
                 template, options=False, timeout_seconds=timeout_seconds
@@ -127,6 +131,8 @@ def register_physics_tools(
             float, Field(gt=0, le=MAX_TOOL_TIMEOUT_SECONDS)
         ] = 30.0,
     ) -> ToolEvidence:
+        if isinstance(template, H2StatementSpec):
+            return verify_statement(template, PHYSICS_OPTIONS_TOOL)
         if isinstance(template, H2TemplateSpec):
             return h2.verify_numeric(
                 template, options=True, timeout_seconds=timeout_seconds
@@ -147,6 +153,8 @@ def register_physics_tools(
         ),
     )
     async def physics_verify_text(template: PhysicsItem) -> ToolEvidence:
+        if isinstance(template, H2StatementSpec):
+            return verify_statement(template, PHYSICS_TEXT_TOOL)
         if isinstance(template, H2TemplateSpec):
             return h2.verify_realisation(template, fidelity=False)
         return verify_text(template)
@@ -194,6 +202,8 @@ async def verify_text_fidelity_tool(
     template = request.template
     if template is None:
         return _missing_subject(PHYSICS_FIDELITY_TOOL, "template")
+    if isinstance(template, H2StatementSpec):
+        return verify_statement(template, PHYSICS_FIDELITY_TOOL)
     if isinstance(template, H2TemplateSpec):
         return h2.verify_realisation(template, fidelity=True)
 

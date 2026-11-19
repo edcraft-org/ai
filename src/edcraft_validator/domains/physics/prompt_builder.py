@@ -2,8 +2,18 @@
 
 from __future__ import annotations
 
-from edcraft_validator.domains.physics.h2_authoring import CompactH2Response
+from typing import Any
+
+from edcraft_validator.domains.physics.h2_authoring import (
+    CompactH2Response,
+    H2CompactUnsupported,
+)
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES, Family
+from edcraft_validator.domains.physics.h2_statement_data import (
+    H2StatementProposal,
+    requested_skill,
+    skill_hints,
+)
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
@@ -19,7 +29,7 @@ from edcraft_validator.llm.llm_contracts import (
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
 PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v4"
-H2_COMPACT_PROMPT_VERSION = "physics-h2-compact-v1"
+H2_COMPACT_PROMPT_VERSION = "physics-h2-compact-v2"
 
 
 def _family_description(name: str, family: Family) -> str:
@@ -38,9 +48,11 @@ _H2_FAMILIES = "\n".join(
 
 def build_compact_h2_generation_request(
     request: PhysicsTemplateRequest,
-) -> StructuredGenerationRequest[PlannedGenerationResponse[CompactH2Response]]:
+) -> StructuredGenerationRequest[Any]:
     pool_size = request.num_distractors + SURPLUS_RECIPES
-    system = (
+    explicit = requested_skill(request.prompt)
+    hints = skill_hints(request.prompt)
+    numeric_instructions = (
         "Author a reusable Singapore 9478 H2 Physics MCQ. Pick the catalogue "
         "family that fulfils the requested skill. The server renders its fixed "
         "question and samples its stated parameter values. The proposal supplies "
@@ -53,9 +65,34 @@ def build_compact_h2_generation_request(
         "other choice over sampled inputs, and nonnegative for a nonnegative "
         "family. Write reserves with genuinely different failure modes. Choose "
         "physics_verify_item and physics_validate_options with {} in checks; the "
-        "server adds the other required checks. If the exact skill needs visual "
-        "evidence, practical work or a missing family, use the unsupported "
-        "proposal shape.\n\n" + _H2_FAMILIES
+        "server adds the other required checks. Use the unsupported proposal "
+        "shape for missing families, unsupplied evidence or practical performance.\n\n"
+        + _H2_FAMILIES
+    )
+    statement_instructions = (
+        "For a listed reviewed statement-set skill, use proposal.skill_id, key 0 "
+        "and distinct integer distractors from 1 through 15. Each integer uses "
+        "four binary positions to indicate which of the four statements change "
+        "membership from the correct option. The server supplies the scenario, "
+        "any displayed stimulus and the verified answer. Prefer a mix of "
+        "single-statement flips and useful combinations. Select "
+        "physics_verify_item with {} in checks. Use the unsupported proposal "
+        "shape when the listed skill cannot fulfil the requested task.\n"
+        + "\n".join(f"{key}: {skill}" for key, skill in hints)
+    )
+    if explicit:
+        system = (
+            "Author a reusable Singapore 9478 H2 Physics MCQ.\n"
+            + statement_instructions
+        )
+    elif hints:
+        system = numeric_instructions + "\n\n" + statement_instructions
+    else:
+        system = numeric_instructions
+    response_model = (
+        PlannedGenerationResponse[H2StatementProposal | H2CompactUnsupported]
+        if explicit
+        else PlannedGenerationResponse[CompactH2Response]
     )
     return StructuredGenerationRequest(
         messages=[
@@ -69,7 +106,7 @@ def build_compact_h2_generation_request(
                 ),
             },
         ],
-        response_model=PlannedGenerationResponse[CompactH2Response],
+        response_model=response_model,
         prompt_version=H2_COMPACT_PROMPT_VERSION,
         schema_name="template_proposal_and_check_plan",
         check_argument_models=(),
