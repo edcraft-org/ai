@@ -34,7 +34,7 @@ KNOWN_COEFFICIENTS = {
 def test_catalogue_loads_with_versions_and_lookups() -> None:
     catalogue = load_catalogue()
 
-    assert catalogue.catalogue_version == "chem-catalogue-2026.11-pilot.1"
+    assert catalogue.catalogue_version == "chem-catalogue-2026.11-pilot.2"
     assert catalogue.family("alkane_combustion").reactant_count == 2
     assert catalogue.reaction("comb.methane").reactants == ["CH4", "O2"]
 

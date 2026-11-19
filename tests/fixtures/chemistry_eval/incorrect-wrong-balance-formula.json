@@ -30,8 +30,8 @@
     ]
   },
   "catalogue_override": {
-    "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-    "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+    "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+    "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
     "family": {
       "id": "alkane_combustion",
       "title": "Complete combustion of alkanes",

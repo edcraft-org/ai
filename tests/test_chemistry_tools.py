@@ -192,7 +192,7 @@ def test_real_isolated_worker_runs_balance_and_options_end_to_end() -> None:
     assert balance.details["examples_checked"] == 2
     assert balance.details["execution_calls"] == 2
     assert balance.details["whole_domain"] is True
-    assert balance.details["catalogue_version"] == "chem-catalogue-2026.11-pilot.1"
+    assert balance.details["catalogue_version"] == "chem-catalogue-2026.11-pilot.2"
 
     assert options.status == "passed"
     assert options.findings == []

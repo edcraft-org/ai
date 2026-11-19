@@ -1,5 +1,5 @@
 {
-  "catalogue_version": "chem-catalogue-2026.11-pilot.1",
+  "catalogue_version": "chem-catalogue-2026.11-pilot.2",
   "families": [
     {
       "id": "alkane_combustion",
@@ -407,7 +407,7 @@
       "products": [
         "Fe2O3"
       ],
-      "name": "iron oxide synthesis",
+      "name": "iron(III) oxide synthesis",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -421,7 +421,7 @@
       "products": [
         "FeCl3"
       ],
-      "name": "iron chloride synthesis",
+      "name": "iron(III) chloride synthesis",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -477,7 +477,7 @@
       "products": [
         "P4O10"
       ],
-      "name": "phosphorus oxide synthesis",
+      "name": "phosphorus(V) oxide synthesis",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -575,7 +575,7 @@
         "Hg",
         "O2"
       ],
-      "name": "mercury oxide decomposition",
+      "name": "mercury(II) oxide decomposition",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -631,7 +631,7 @@
         "CuO",
         "CO2"
       ],
-      "name": "copper carbonate decomposition",
+      "name": "copper(II) carbonate decomposition",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -673,7 +673,7 @@
         "CuSO4",
         "H2O"
       ],
-      "name": "copper sulfate dehydration",
+      "name": "copper(II) sulfate dehydration",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -701,7 +701,7 @@
         "CoCl2",
         "H2O"
       ],
-      "name": "cobalt chloride dehydration",
+      "name": "cobalt(II) chloride dehydration",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -757,7 +757,7 @@
         "FeSO4",
         "H2O"
       ],
-      "name": "iron sulfate dehydration",
+      "name": "iron(II) sulfate dehydration",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1062,7 +1062,7 @@
         "FeSO4",
         "Cu"
       ],
-      "name": "iron and copper sulfate",
+      "name": "iron and copper(II) sulfate",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1092,7 +1092,7 @@
         "Al2(SO4)3",
         "Cu"
       ],
-      "name": "aluminium and copper sulfate",
+      "name": "aluminium and copper(II) sulfate",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1167,7 +1167,7 @@
         "Al2O3",
         "Fe"
       ],
-      "name": "aluminium and iron oxide",
+      "name": "aluminium and iron(III) oxide",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1227,7 +1227,7 @@
         "PbI2",
         "KNO3"
       ],
-      "name": "lead iodide precipitation",
+      "name": "lead(II) iodide precipitation",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1257,7 +1257,7 @@
         "Fe(OH)3",
         "NaCl"
       ],
-      "name": "iron hydroxide precipitation",
+      "name": "iron(III) hydroxide precipitation",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1287,7 +1287,7 @@
         "Cu(OH)2",
         "Na2SO4"
       ],
-      "name": "copper hydroxide precipitation",
+      "name": "copper(II) hydroxide precipitation",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     },
@@ -1414,7 +1414,7 @@
         "H2O",
         "CO2"
       ],
-      "name": "sodium bicarbonate and hydrochloric acid",
+      "name": "sodium hydrogencarbonate and hydrochloric acid",
       "source": "Standard school-chemistry reaction; citation pending owner review",
       "variants": {}
     }

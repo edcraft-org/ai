@@ -87,7 +87,7 @@ def test_passing_equation_balances_the_whole_small_domain() -> None:
     assert report["declared_domain_size"] == 2
     assert report["examples_checked"] == 2
     assert report["execution_calls"] == report["examples_checked"] == 2
-    assert report["catalogue_version"] == "chem-catalogue-2026.11-pilot.1"
+    assert report["catalogue_version"] == "chem-catalogue-2026.11-pilot.2"
     assert len(report["catalogue_sha256"]) == 64
     assert [row["reaction_id"] for row in report["rows"]] == [
         "comb.methane",

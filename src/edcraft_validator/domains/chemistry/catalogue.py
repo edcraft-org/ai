@@ -19,7 +19,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
 from edcraft_validator.domains.chemistry.formula import parse_formula
 from edcraft_validator.domains.chemistry.slots import SLOT_PATTERN, slot_formula
 
-CATALOGUE_VERSION = "chem-catalogue-2026.11-pilot.1"
+CATALOGUE_VERSION = "chem-catalogue-2026.11-pilot.2"
 _CATALOGUE_PACKAGE = "edcraft_validator.domains.chemistry"
 _CATALOGUE_FILE = "reactions.json"
 _ID_PATTERN = r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$"

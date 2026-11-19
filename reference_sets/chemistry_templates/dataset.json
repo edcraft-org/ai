@@ -51,8 +51,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "alkane_combustion",
             "title": "Complete combustion of alkanes",
@@ -160,8 +160,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "alkane_combustion",
             "title": "Complete combustion of alkanes",
@@ -300,8 +300,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "alkane_combustion",
             "title": "Complete combustion of alkanes",
@@ -426,8 +426,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "alcohol_combustion",
             "title": "Complete combustion of alcohols",
@@ -535,8 +535,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "alcohol_combustion",
             "title": "Complete combustion of alcohols",
@@ -675,8 +675,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "alcohol_combustion",
             "title": "Complete combustion of alcohols",
@@ -807,8 +807,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "element_synthesis",
             "title": "Synthesis from elements",
@@ -929,8 +929,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "element_synthesis",
             "title": "Synthesis from elements",
@@ -1048,8 +1048,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "element_synthesis",
             "title": "Synthesis from elements",
@@ -1073,7 +1073,7 @@
             {
               "id": "synth.iron_oxide",
               "family": "element_synthesis",
-              "name": "iron oxide synthesis",
+              "name": "iron(III) oxide synthesis",
               "reactants": [
                 "Fe",
                 "O2"
@@ -1087,7 +1087,7 @@
             {
               "id": "synth.phosphorus_oxide",
               "family": "element_synthesis",
-              "name": "phosphorus oxide synthesis",
+              "name": "phosphorus(V) oxide synthesis",
               "reactants": [
                 "P4",
                 "O2"
@@ -1184,8 +1184,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "decomposition",
             "title": "Decomposition",
@@ -1306,8 +1306,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "decomposition",
             "title": "Decomposition",
@@ -1428,8 +1428,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "decomposition",
             "title": "Decomposition",
@@ -1550,8 +1550,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "hydrate_dehydration",
             "title": "Dehydration of hydrated salts",
@@ -1561,7 +1561,7 @@
             {
               "id": "hydrate.copper_sulfate",
               "family": "hydrate_dehydration",
-              "name": "copper sulfate dehydration",
+              "name": "copper(II) sulfate dehydration",
               "reactants": [
                 "CuSO4\u00b75H2O"
               ],
@@ -1672,8 +1672,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "hydrate_dehydration",
             "title": "Dehydration of hydrated salts",
@@ -1800,8 +1800,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "hydrate_dehydration",
             "title": "Dehydration of hydrated salts",
@@ -1825,7 +1825,7 @@
             {
               "id": "hydrate.iron_sulfate",
               "family": "hydrate_dehydration",
-              "name": "iron sulfate dehydration",
+              "name": "iron(II) sulfate dehydration",
               "reactants": [
                 "FeSO4\u00b77H2O"
               ],
@@ -1921,8 +1921,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "neutralisation",
             "title": "Acid-base neutralisation",
@@ -2030,8 +2030,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "neutralisation",
             "title": "Acid-base neutralisation",
@@ -2154,8 +2154,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "neutralisation",
             "title": "Acid-base neutralisation",
@@ -2277,8 +2277,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "metal_acid",
             "title": "Metal and acid",
@@ -2410,8 +2410,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "metal_acid",
             "title": "Metal and acid",
@@ -2544,8 +2544,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "metal_acid",
             "title": "Metal and acid",
@@ -2673,8 +2673,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "single_displacement",
             "title": "Single displacement",
@@ -2684,7 +2684,7 @@
             {
               "id": "displace.iron_copper_sulfate",
               "family": "single_displacement",
-              "name": "iron and copper sulfate",
+              "name": "iron and copper(II) sulfate",
               "reactants": [
                 "Fe",
                 "CuSO4"
@@ -2782,8 +2782,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "single_displacement",
             "title": "Single displacement",
@@ -2793,7 +2793,7 @@
             {
               "id": "displace.aluminium_copper_sulfate",
               "family": "single_displacement",
-              "name": "aluminium and copper sulfate",
+              "name": "aluminium and copper(II) sulfate",
               "reactants": [
                 "Al",
                 "CuSO4"
@@ -2912,8 +2912,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "single_displacement",
             "title": "Single displacement",
@@ -3035,8 +3035,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "precipitation",
             "title": "Precipitation",
@@ -3144,8 +3144,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "precipitation",
             "title": "Precipitation",
@@ -3155,7 +3155,7 @@
             {
               "id": "precip.lead_iodide",
               "family": "precipitation",
-              "name": "lead iodide precipitation",
+              "name": "lead(II) iodide precipitation",
               "reactants": [
                 "Pb(NO3)2",
                 "KI"
@@ -3170,7 +3170,7 @@
             {
               "id": "precip.iron_hydroxide",
               "family": "precipitation",
-              "name": "iron hydroxide precipitation",
+              "name": "iron(III) hydroxide precipitation",
               "reactants": [
                 "FeCl3",
                 "NaOH"
@@ -3268,8 +3268,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "precipitation",
             "title": "Precipitation",
@@ -3294,7 +3294,7 @@
             {
               "id": "precip.iron_hydroxide",
               "family": "precipitation",
-              "name": "iron hydroxide precipitation",
+              "name": "iron(III) hydroxide precipitation",
               "reactants": [
                 "FeCl3",
                 "NaOH"
@@ -3391,8 +3391,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "carbonate_acid",
             "title": "Carbonate and acid",
@@ -3402,7 +3402,7 @@
             {
               "id": "carbonate.sodium_bicarbonate_hcl",
               "family": "carbonate_acid",
-              "name": "sodium bicarbonate and hydrochloric acid",
+              "name": "sodium hydrogencarbonate and hydrochloric acid",
               "reactants": [
                 "NaHCO3",
                 "HCl"
@@ -3501,8 +3501,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "carbonate_acid",
             "title": "Carbonate and acid",
@@ -3627,8 +3627,8 @@
           ]
         },
         "catalogue": {
-          "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-          "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
           "family": {
             "id": "carbonate_acid",
             "title": "Carbonate and acid",

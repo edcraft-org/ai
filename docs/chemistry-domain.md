@@ -35,7 +35,7 @@ reject at the schema or formula boundary instead of being approximated.
 
 The catalogue is bundled as
 `src/edcraft_validator/domains/chemistry/reactions.json` and loaded once per
-process. Its current version is `chem-catalogue-2026.11-pilot.1`. It holds ten
+process. Its current version is `chem-catalogue-2026.11-pilot.2`. It holds ten
 reaction families and 85 curated reactions:
 
 | Family | Title | Reactants | Products |
