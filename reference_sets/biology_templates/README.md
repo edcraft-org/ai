@@ -25,7 +25,7 @@ owner fields. They are not calibrated against learner responses.
 
 Every family keeps all three of its items in one split. Both splits cover all
 three levels, so the held-out group is not restricted to one part of the scale.
-The split is by family, not by item, which keeps variants of the same template
+The split is by family, which keeps variants of the same template
 together.
 
 ## Family coverage
@@ -85,7 +85,7 @@ once, followed by `questions`. Each question contains:
 | `owner_difficulty`, `owner_dimensions`, `owner_notes` | Null until the project owner reviews the item. |
 
 Each distractor carries a misconception tag and a short reason. The tags are
-hypotheses about likely errors, not evidence from learner responses. Every
+hypotheses about likely errors without evidence from learner responses. Every
 organism is hypothetical and every trait is invented for this set.
 
 ## Construction and checks
@@ -108,7 +108,7 @@ anything:
 
 The script fails without writing the dataset if any check fails. It preserves
 filled owner fields by `question_id`, so a rebuild does not overwrite review
-work. Difficulty is judged from the structure of the task, not from the size of
+work. Difficulty is judged from the structure of the task rather than the size of
 the numbers, which stay small by design.
 
 ## Review status
@@ -179,4 +179,8 @@ Agreement is much higher than for the mathematics set (exact 0.43). The pilot
 domain is narrow and the rubric maps cross structure to a level almost
 directly, which makes two AI raters likely to agree. Thirty items give wide
 uncertainty, and the owner's labels decide the reference. The statistics are
-computed by `outputs/domain-biology-2026-11-17/agreement.py` in the workspace.
+computed by `scripts/reference_agreement.py`:
+
+```bash
+uv run python scripts/reference_agreement.py reference_sets/biology_templates/dataset.json reference_sets/biology_templates/astra-ratings.json
+```

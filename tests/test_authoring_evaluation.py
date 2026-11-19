@@ -387,3 +387,4 @@ def test_biology_failed_first_attempts_and_codes_are_classified():
     drill = summary["correction_drill"]
     assert drill["corrected_jobs"] == 1
     assert drill["failure_causes"] == {"wrong_answer": 1}
+    assert summary["failure_causes"] == {"wrong_answer": 1}

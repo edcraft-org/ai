@@ -379,6 +379,9 @@ def _structured_cause(message, details):
     return None
 
 
+# Domains whose attempts are classified into failure causes and corrections.
+CAUSE_DOMAINS = frozenset({"math", "biology"})
+
 # Biology findings carry stable codes, so they need no message parsing.
 BIOLOGY_FINDING_CAUSES = {
     "CLAIMED_ANSWER_MISMATCH": "wrong_answer",
@@ -389,6 +392,10 @@ BIOLOGY_FINDING_CAUSES = {
     "MALFORMED_ANSWER": "schema",
     "UNKNOWN_PLACEHOLDER": "schema",
     "UNSUPPORTED_PLACEHOLDER": "schema",
+    "MALFORMED_TEXT": "schema",
+    "MISSING_TARGET": "schema",
+    "MISSING_OFFSPRING_COUNT": "schema",
+    "NO_OPTIONS": "schema",
     "DISTRACTOR_EQUALS_KEY": "distractor_collision",
     "DISTRACTORS_NOT_DISTINCT": "distractor_collision",
     "INAPPLICABLE_DISTRACTOR_RULE": "distractor_rule",
@@ -556,7 +563,7 @@ def _first_attempt_failed(result, domain):
     if attempt.get("complete"):
         return not attempt.get("passed")
     return bool(
-        domain in {"math", "biology"}
+        domain in CAUSE_DOMAINS
         and not attempt.get("passed")
         and _failure_codes(attempt.get("executions", []))
     )
@@ -766,7 +773,7 @@ def summarize_records(
                 for cause in _math_execution_causes(execution):
                     failure_causes[cause] += 1
                     record_has_causes = True
-        if domain == "math" and not record_has_causes:
+        if domain in CAUSE_DOMAINS and not record_has_causes:
             failure = result.get("failure") or record.get("failure")
             cause = _terminal_failure_cause(failure)
             if cause is not None:
@@ -929,9 +936,9 @@ def summarize_records(
         ),
         "replay_failed_jobs": sum("replay_error" in record for record in records),
     }
-    if domain == "math":
+    if domain in CAUSE_DOMAINS:
         summary["failure_causes"] = dict(sorted(failure_causes.items()))
-    if drill and domain in {"math", "biology"}:
+    if drill and domain in CAUSE_DOMAINS:
         summary["correction_drill"] = _correction_drill_summary(records)
     return summary
 
@@ -1341,11 +1348,11 @@ def main():
             record["failed_check_codes_by_attempt"] = _attempt_failure_codes(
                 authoring_result
             )
-            if args.domain == "math":
+            if args.domain in CAUSE_DOMAINS:
                 record["failure_causes_by_attempt"] = _attempt_failure_causes(
                     authoring_result
                 )
-            if args.correction_drill and args.domain == "math":
+            if args.correction_drill and args.domain in CAUSE_DOMAINS:
                 detected, corrected = _correction_outcome(authoring_result)
                 record["error_detected"] = detected
                 record["error_corrected"] = corrected
