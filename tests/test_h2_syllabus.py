@@ -298,13 +298,32 @@ def test_archived_h2_previews_replay_with_their_released_choices():
 
     from edcraft_validator.domains.domain_modes import for_artifact, load_artifact
     from edcraft_validator.domains.domain_registry import create_domain
+    from edcraft_validator.domains.h2.catalogue import family_digest
 
     path = Path(__file__).parent / "fixtures/h2-saved-previews.json"
+    # These two families were also released through the Python 3.12 backend.
+    # Its default AST dump included empty lists, unlike the study's Python 3.14.
+    backend_digests = {
+        "1.2.transformations": (
+            "79caea80c00666ecba529237cebb6d3f83aab3a171662b3f889ed11b79bd086f"
+        ),
+        "1.3": "1afda554d4a03fc028ea8d46101a39bf427ffd25cb1385e4bea367382424434e",
+    }
     for record in json.loads(path.read_text()):
         domain = create_domain(record["subject"])
         artifact = load_artifact(domain, json.dumps(record["artifact"]))
         expected = record["expected"]
-        sample = for_artifact(domain, artifact).generate_question(
-            artifact, seed=expected["seed"]
-        )
-        assert sample.model_dump(mode="json") == expected
+        family = expected["family"]
+        assert family_digest(record["subject"], family) == artifact.family_sha256
+        mode = for_artifact(domain, artifact)
+        for digest in (artifact.family_sha256, backend_digests[family]):
+            saved = record["artifact"] | {"family_sha256": digest}
+            sample = mode.generate_question(
+                load_artifact(domain, json.dumps(saved)), seed=expected["seed"]
+            )
+            assert sample.model_dump(mode="json") == expected
+        tampered = record["artifact"] | {"family_sha256": "0" * 64}
+        with pytest.raises(ValueError, match="Restore the checked catalogue revision"):
+            mode.generate_question(
+                load_artifact(domain, json.dumps(tampered)), seed=expected["seed"]
+            )

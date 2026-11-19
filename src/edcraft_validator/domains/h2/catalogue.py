@@ -4,6 +4,7 @@ import ast
 import hashlib
 import inspect
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import asdict
 from functools import cache
@@ -64,14 +65,35 @@ def family_for(subject: str, number: str) -> Family:
         raise ValueError(f"Unknown H2 family {subject}/{number}") from exc
 
 
-@cache
+def _ast_dumps(source: str) -> tuple[str, str]:
+    tree = ast.parse(source)
+    if sys.version_info >= (3, 13):
+        return ast.dump(tree), ast.dump(tree, show_empty=True)
+
+    # Python 3.12 included empty list fields. Its dump skips absent fields,
+    # so dropping only empty lists reproduces the newer format on parsed trees.
+    expanded = ast.dump(tree)
+    for node in ast.walk(tree):
+        for field, value in ast.iter_fields(node):
+            if isinstance(value, list) and not value:
+                delattr(node, field)
+    return ast.dump(tree), expanded
+
+
 def family_digest(subject: str, number: str) -> str:
-    """Identify a trusted builder despite formatting, source paths or line numbers."""
+    """Identify a trusted builder in the same format on each supported Python."""
+    return family_digests(subject, number)[0]
+
+
+@cache
+def family_digests(subject: str, number: str) -> tuple[str, str]:
+    """Return compact and legacy expanded digests of the current family source."""
     family = family_for(subject, number)
     if isinstance(family.render, ReviewedVariants):
+        reviewed = json.dumps(asdict(family.render), sort_keys=True, ensure_ascii=False)
         sources = [
-            json.dumps(asdict(family.render), sort_keys=True, ensure_ascii=False),
-            ast.dump(ast.parse(dedent(inspect.getsource(ReviewedVariants.__call__)))),
+            (reviewed, reviewed),
+            _ast_dumps(dedent(inspect.getsource(ReviewedVariants.__call__))),
         ]
     else:
         builders: tuple[Callable[..., object], ...] = (
@@ -79,8 +101,12 @@ def family_digest(subject: str, number: str) -> str:
             family.render,
             *family.dependencies,
         )
-        sources = [ast.dump(ast.parse(inspect.getsource(fn))) for fn in builders]
+        sources = [_ast_dumps(inspect.getsource(fn)) for fn in builders]
     if family.answer_type != "value":
-        sources.append(family.answer_type)
-    content = "\n".join((subject, number, family.topic, family.scope, *sources))
-    return hashlib.sha256(content.encode()).hexdigest()
+        sources.append((family.answer_type, family.answer_type))
+    compact, expanded = zip(*sources, strict=True)
+    identity = (subject, number, family.topic, family.scope)
+    return (
+        hashlib.sha256("\n".join((*identity, *compact)).encode()).hexdigest(),
+        hashlib.sha256("\n".join((*identity, *expanded)).encode()).hexdigest(),
+    )

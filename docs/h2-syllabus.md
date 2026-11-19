@@ -16,3 +16,5 @@ For example, Mathematics 3.3 gives a line and plane and asks for their intersect
 [SEAB 2026 A-Level syllabuses](https://www.seab.gov.sg/gce-a-level/a-level-syllabuses-examined-for-school-candidates-2026/)
 
 A teacher request may narrow a curated family to at least two listed case numbers. The checker verifies the worked answer for the first selected case and samples the selected inputs. The stored family digest binds the case numbers to an immutable bank revision. Older artifacts omit this field and replay the entire original family. Parameterised families keep their existing sampled input strategy.
+
+Family fingerprints use the same compact syntax-tree representation across supported Python versions. Replay also recognizes the historical Python 3.12 representation when it hashes to the same current family source.

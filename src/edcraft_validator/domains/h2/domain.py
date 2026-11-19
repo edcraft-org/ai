@@ -23,6 +23,7 @@ from edcraft_validator.domains.h2.catalogue import (
     CATALOGUES,
     eligible_cases,
     family_digest,
+    family_digests,
     family_for,
 )
 from edcraft_validator.domains.h2.checks import CHECK_NAME, identity
@@ -417,7 +418,7 @@ class H2Domain:
         if candidate.subject != self.name:
             raise ValueError("The stored H2 question belongs to a different subject")
         family = family_for(self.name, candidate.family)
-        if validated.family_sha256 != family_digest(self.name, candidate.family):
+        if validated.family_sha256 not in family_digests(self.name, candidate.family):
             raise ValueError(
                 "Restore the checked catalogue revision to replay this family"
             )
