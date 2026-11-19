@@ -28,6 +28,7 @@ from edcraft_validator.validation.distractor_pool import (
     SURPLUS_RECIPES,
     DistractorPoolError,
     OptionValue,
+    UnusableOption,
     sample_assignments,
     select_fixed_subset,
 )
@@ -101,26 +102,18 @@ def _select_options(
             _evaluate_option(item, values, recipe) for recipe in item.distractors
         ]
         rows.append((OptionValue(key, format_value(key, item)), options))
-    try:
-        indexes = select_fixed_subset(rows, required)
-    except DistractorPoolError as exc:
-        if rows:
-            first_key = rows[0][0].display
-            raise DistractorPoolError(
-                f"{exc} Sample 1 input {assignments[0]!r}, key={first_key!r}."
-            ) from None
-        raise
+    indexes = select_fixed_subset(rows, required, assignments=assignments)
     return [item.distractors[index] for index in indexes]
 
 
 def _evaluate_option(
     item: MonohybridTemplateSpec, values: dict[str, str], recipe: DistractorSpec
-) -> OptionValue | None:
+) -> OptionValue | UnusableOption:
     try:
         value = distractor_value(item, values, recipe)
         validate_option_value(value, item.question.quantity)
-    except BiologyCheckError:
-        return None
+    except BiologyCheckError as exc:
+        return UnusableOption(f"{exc.code}: {exc.message}")
     return OptionValue(value, format_value(value, item))
 
 
