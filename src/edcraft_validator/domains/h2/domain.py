@@ -174,7 +174,7 @@ class H2Domain:
                     **view.candidate,
                     "scope": family.scope,
                     "difficulty_scope_note": demand_note,
-                    "verified_task_capabilities": sorted(
+                    "family_capabilities": sorted(
                         FAMILY_TASKS.get(family.number, set())
                     ),
                     "selected_cases": artifact.template.allowed_cases,
@@ -306,6 +306,7 @@ class H2Domain:
         )
         return Candidate(
             **saved.model_dump(),
+            quoted_requirements=requirements or None,
             subject=self.name,
             template_id=build_template_id(self.name, request, saved),
             difficulty=request.difficulty,

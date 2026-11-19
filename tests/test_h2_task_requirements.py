@@ -124,3 +124,24 @@ def test_traversal_example_requires_the_same_integers_in_the_same_order():
     assert not matches_example("4, 2, 3", item, "exact_text")
     for wrong in ("4, 3, 2", "4, 2, -3", "4, 2", "4, 2, 3, junk"):
         assert not matches_example(wrong, item, "exact_text", integer_traversal=True)
+
+
+@pytest.mark.parametrize(
+    ("family", "term", "task"),
+    [
+        (
+            "4.1.cartesian-conjugate",
+            "cartesian_conjugate",
+            "Use the conjugate-root theorem.",
+        ),
+        ("1.2.merge-output", "complete_merged_run", "Ask for the next pair of heads."),
+    ],
+)
+def test_clauses_about_format_cannot_ground_a_subject_requirement(family, term, task):
+    with pytest.raises(ValueError, match="cited wording"):
+        compatible_cases(
+            family,
+            None,
+            task + " Print in black.",
+            [TaskRequirement(value=term, wording="Print in black.")],
+        )

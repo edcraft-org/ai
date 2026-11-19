@@ -4,13 +4,14 @@ import re
 
 from pydantic import Field
 
-from edcraft_validator.domains.h2.schemas import ClosedModel, Proposal
+from edcraft_validator.domains.h2.schemas import (
+    ClosedModel,
+    Proposal,
+)
+from edcraft_validator.domains.h2.schemas import (
+    TaskRequirement as TaskRequirement,
+)
 from edcraft_validator.validation.distractor_pool import DistractorPoolError
-
-
-class TaskRequirement(ClosedModel):
-    value: str = Field(min_length=1, max_length=64)
-    wording: str = Field(min_length=1, max_length=300)
 
 
 class RequirementSelection(ClosedModel):
@@ -101,6 +102,36 @@ CASE_TASKS = {
     "1.2.merge-sort": ({"concrete_runs", "next_heads"}, {"stable_ties", "tie_rule"}),
     "2.4.range-check": ({"invalid_values"}, {"boolean_predicate"}),
 }
+# A citation must mention the concept it is being offered as evidence for.
+# These checks reject unrelated clauses; interpretation of full prose remains
+# part of authoring and teacher review. They do not validate answer keys.
+TERM_CUES = {
+    "cartesian_conjugate": r"conjugat|cartesian",
+    "conjugate_root": r"root|polynomial",
+    "preorder_traversal": r"pre[- ]?order|root[- ,]+left|depth.first",
+    "summary_totals": r"sum|total|aggregate|[Σ∑]",
+    "unbiased_variance": r"varianc|unbiased|bias",
+    "raw_observations": r"raw|observations|scores|individual (?:values|readings)",
+    "shifted_origin": r"origin|shift|deviation|assumed mean|cod(?:e|ing)",
+    "affine_scale": r"scale|scaling|affine|cod(?:e|ing)",
+    "recording_error": r"error|wrong|correct|misrecord|miscop",
+    "two_groups": r"group|batch|pool|combine|class(?:es)?",
+    "mean_and_variance": r"mean|variance",
+    "boolean_predicate": r"boolean|predicate|condition|range check",
+    "invalid_values": r"invalid|reject|out.of.range",
+    "concrete_runs": r"runs|lists|arrays|sequences",
+    "complete_merged_run": r"complete|output|result|sequence|ordered|produces",
+    "stable_ties": r"stab[il]|equal|ties|duplicate",
+    "record_identities": r"record|identit|tag|origin",
+    "tie_rule": r"tie|equal|advanc|stability",
+    "next_heads": r"head|next|comparison|compare",
+    "next_writes": r"writes?|emit|next",
+    "wraparound": r"wrap|circular",
+    "queue_state": r"queue|state|pointer|contents",
+    "later_operation": r"subsequent|later|next|then|after|dequeue|removed",
+}
+
+
 # Extra conditions change the teacher's task and need affirmative evidence.
 EXTRA_CONDITIONS = {"recording_error", "two_groups"}
 
@@ -132,7 +163,16 @@ def compatible_cases(
         return " ".join(s.casefold().split())
 
     if any(normalize(r.wording) not in normalize(prompt) for r in requirements):
-        raise ValueError("Requirement wording must quote the original teacher request.")
+        raise DistractorPoolError(
+            "Requirement wording must quote the original teacher request."
+        )
+    for req in requirements:
+        cue = TERM_CUES.get(req.value)
+        if cue is None or not re.search(cue, req.wording, re.IGNORECASE):
+            raise DistractorPoolError(
+                f"The cited wording does not describe {req.value!r}. "
+                "Cite its teacher clause or revise the interpretation."
+            )
     if family in CASE_TASKS:
         variants = CASE_TASKS[family]
         selected = range(len(variants)) if cases is None else cases

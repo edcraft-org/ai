@@ -16,6 +16,11 @@ class ClosedModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
 
+class TaskRequirement(ClosedModel):
+    value: str = Field(min_length=1, max_length=64)
+    wording: str = Field(min_length=1, max_length=16000)
+
+
 class Proposal(ClosedModel):
     family: str = Field(min_length=1, max_length=80)
     example_answer: str = Field(min_length=1, max_length=400)
@@ -27,6 +32,9 @@ class Proposal(ClosedModel):
 
 
 class Candidate(Proposal):
+    quoted_requirements: list[TaskRequirement] | None = Field(
+        default=None, exclude_if=lambda v: v is None, max_length=16
+    )
     subject: Subject
     template_id: str
     difficulty: Difficulty
