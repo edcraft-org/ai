@@ -4,14 +4,23 @@ from edcraft_validator.domains.h2.families import Family, Item, question
 
 
 def decision_table(i: int) -> Item:
-    checks = 3 + i % 5
+    # Each row is a reviewed Boolean rule and the count of true truth-table rows.
+    policies = (
+        ("A and (B or C)", 3, (1, 2, 4, 5, 6, 7)),
+        ("A or (B and C)", 5, (1, 2, 3, 4, 6, 7)),
+        ("A and B and not C", 1, (2, 3, 4, 5, 6, 7)),
+        ("exactly two of A, B and C are true", 3, (1, 2, 4, 5, 6, 7)),
+    )
+    policy, count, alternatives = policies[i % len(policies)]
+    action = ("grant a discount", "request an inspection", "reserve a slot")[
+        i // len(policies) % 3
+    ]
     return question(
-        f"A decision table covers {checks} independent Boolean conditions. The first "
-        "condition must be true for a discount; every combination of the other "
-        "conditions "
-        "qualifies in that case. How many uncompressed rules grant the discount?",
-        2 ** (checks - 1),
-        (2**checks, checks - 1, 2**checks - 1, 2 ** (checks - 2), 1, checks + 1),
+        "A decision table has three independent Boolean conditions A, B and C. "
+        f"The action is to {action} precisely when {policy}. How many "
+        "uncompressed rules perform the action?",
+        count,
+        alternatives,
     )
 
 
