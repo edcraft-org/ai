@@ -47,6 +47,16 @@ class TemplateRequest(BaseModel):
         return value
 
 
+class ReviewCasePreview(BaseModel):
+    """One checked case from a finite selection, independent of preview seed."""
+
+    case_id: str
+    question: str
+    answer: str
+    outcome: str | None = None
+    figure: dict[str, str] | None = None
+
+
 class ReviewTemplateView(BaseModel):
     """Domain-owned projection of a validated artifact for human review."""
 
@@ -54,6 +64,7 @@ class ReviewTemplateView(BaseModel):
     candidate: dict[str, Any]
     language: str | None = None
     limits: dict[str, Any] | None = None
+    case_previews: list[ReviewCasePreview] | None = None
 
 
 def build_review_view(

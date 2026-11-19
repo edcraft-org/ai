@@ -68,6 +68,16 @@ def test_h2_curated_cases_round_trip_through_mcp() -> None:
     assert artifact.template.item.distractors == [1, 2, 3]
     assert artifact.validation.examples_checked == 2
     assert artifact.validation.whole_domain
+    artifact_bytes = artifact.model_dump_json()
+    review = domain.review_view(artifact)
+    assert review.candidate == artifact.template.model_dump(mode="json")
+    assert [(row.case_id, row.outcome, row.answer) for row in review.case_previews] == [
+        ("dihybrid.self", "2(x)", "9/16"),
+        ("dihybrid.test", "2(x), 2(y)", "1/4"),
+    ]
+    assert "RrTt × RrTt" in review.case_previews[0].question
+    assert "RrTt × rrtt" in review.case_previews[1].question
+    assert artifact.model_dump_json() == artifact_bytes
     keys = set()
     for seed in range(20):
         item = domain.generate_question(artifact, seed=seed)

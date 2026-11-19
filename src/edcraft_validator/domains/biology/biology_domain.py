@@ -39,6 +39,7 @@ from edcraft_validator.domains.biology.candidate_builder import (
     build_biology_candidate,
     template_sha256,
 )
+from edcraft_validator.domains.biology.cross import BiologyCheckError
 from edcraft_validator.domains.biology.difficulty import (
     BIOLOGY_DIFFICULTY_RUBRIC_ID,
     H2_BIOLOGY_DIFFICULTY_RUBRIC_ID,
@@ -46,6 +47,7 @@ from edcraft_validator.domains.biology.difficulty import (
     h2_biology_difficulty_rubric,
     load_biology_difficulty_rubric,
 )
+from edcraft_validator.domains.biology.h2_cases import resolve_h2_cases
 from edcraft_validator.domains.biology.prompt_builder import (
     build_biology_generation_request,
 )
@@ -55,6 +57,7 @@ from edcraft_validator.domains.biology.question_generator import (
 from edcraft_validator.domains.biology.relevance import template_relevance_text
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
+    ReviewCasePreview,
     ReviewTemplateView,
     build_review_view,
     require_checked,
@@ -105,7 +108,28 @@ class BiologyDomain:
     def review_view(
         self, artifact: ValidatedTemplateArtifact
     ) -> ReviewTemplateView | None:
-        return build_review_view(artifact, language=self.template_language)
+        view = build_review_view(artifact, language=self.template_language)
+        if view is None or not isinstance(artifact, ValidatedBiologyTemplate):
+            return view
+        item = artifact.template.item
+        if not isinstance(item, H2TemplateSpec) or len(item.cases) < 2:
+            return view
+        try:
+            cases = resolve_h2_cases(item)
+        except BiologyCheckError:
+            # A stale catalogue cannot supply authoritative review copies.
+            return view
+        view.case_previews = [
+            ReviewCasePreview(
+                case_id=case.id,
+                outcome=case.outcome,
+                question=case.question,
+                answer=case.answer,
+                figure=case.figure.model_dump(mode="json") if case.figure else None,
+            )
+            for case in cases
+        ]
+        return view
 
     def generation_request(
         self, request: BaseModel
