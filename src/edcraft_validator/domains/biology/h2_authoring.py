@@ -12,6 +12,7 @@ from edcraft_validator.domains.biology.biology_schemas import (
 from edcraft_validator.domains.biology.checking import CheckReport
 from edcraft_validator.domains.biology.cross import BiologyCheckError
 from edcraft_validator.domains.biology.h2_cases import (
+    SYLLABUS_URL,
     H2Case,
     cases_sha256,
     resolve_h2_cases,
@@ -97,6 +98,8 @@ def check_h2_template(
             else:
                 record["question"] = case.question
                 record["rendering"] = "canonical_catalogue"
+                if case.figure is not None:
+                    record["figure_alt"] = case.figure.alt
             variants.append(record)
             return record
 
@@ -122,6 +125,7 @@ def check_h2_template(
             "variants": variants,
             "variants_truncated": False,
             "catalogue_sha256": item.catalogue_sha256,
+            "syllabus_url": SYLLABUS_URL,
         },
     )
 
@@ -147,4 +151,5 @@ def generate_h2_question(
         topic=case.topic,
         case_id=case.id,
         explanation=case.explanation,
+        figure=case.figure,
     )

@@ -3,9 +3,17 @@
 from __future__ import annotations
 
 import re
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domains.biology.biology_types import (
@@ -290,7 +298,7 @@ class H2TemplateSpec(BaseModel):
 
     schema_version: Literal["bio-h2/1"]
     cases: list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_.]{0,63}$")]] = Field(
-        min_length=1, max_length=12
+        min_length=1, max_length=32
     )
     distractors: list[Annotated[int, Field(ge=0, le=6)]] = Field(
         min_length=1, max_length=13
@@ -396,11 +404,32 @@ class BiologyQuestionInstance(BiologyQuestionBase):
     phenotype_distribution: dict[str, str]
 
 
+class H2BiologyFigure(BaseModel):
+    """One packaged diagram or micrograph. The answerer sees its caption and alt."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    data_url: str = Field(pattern=r"^data:image/png;base64,[A-Za-z0-9+/=]+$")
+    alt: str = Field(min_length=1)
+    credit: str = Field(min_length=1)
+
+
 class H2BiologyQuestionInstance(BiologyQuestionBase):
     """A canonical H2 case with reviewer-only explanation."""
 
     case_id: str
     explanation: str
+    figure: H2BiologyFigure | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_absent_figure(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        """Keep text-only question payloads identical to the original format."""
+        payload = handler(self)
+        if self.figure is None:
+            payload.pop("figure", None)
+        return payload
 
 
 class BiologyQuestionPayload(

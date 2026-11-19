@@ -95,3 +95,20 @@ def test_h2_cross_rejects_unsupported_cases(cases, code) -> None:
     report = verify_cross(item)
     assert report.status == "failed"
     assert report.findings[0].code == code
+
+
+def test_h2_figures_are_pinned_to_the_case_without_changing_legacy_digests() -> None:
+    from dataclasses import replace
+
+    from edcraft_validator.domains.biology.h2_cases import cases_sha256, h2_catalogue
+
+    legacy = h2_catalogue()["dihybrid.self"]
+    assert cases_sha256((legacy,)) == (
+        "8cf33affc8094986a6ae01c3f9be764b67f772a728e8e90513760ea1cf02a345"
+    )
+    case = h2_catalogue()["skill.visual.ongrid"]
+    assert case.figure is not None
+    assert case.figure.data_url.startswith("data:image/png;base64,")
+    assert case.figure.alt.strip()
+    altered = replace(case, figure=case.figure.model_copy(update={"alt": "Changed"}))
+    assert cases_sha256((case,)) != cases_sha256((altered,))

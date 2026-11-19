@@ -1,0 +1,2770 @@
+[
+  [
+    "skill.cell.activation_energy",
+    "cell.enzyme",
+    "1(p)",
+    "A catalyst speeds a reversible reaction at fixed temperature. Which explanation is consistent with enzyme action?",
+    "An enzyme–substrate complex provides a lower activation energy pathway without changing the equilibrium constant.",
+    [
+      "The complex increases activation energy and accelerates only the uncatalysed reaction.",
+      "The enzyme increases the equilibrium constant by remaining in all the products.",
+      "The enzyme makes the reaction thermodynamically favourable by eliminating the reverse reaction.",
+      "The enzyme changes the total number of atoms conserved at equilibrium.",
+      "The enzyme supplies ATP to every catalysed reaction regardless of its mechanism.",
+      "The enzyme maintains all substrates in one permanently inactive conformation."
+    ],
+    "A catalyst speeds approach to equilibrium by lowering kinetic barriers without changing the equilibrium constant."
+  ],
+  [
+    "skill.cell.amino_acid",
+    "cell.biomolecules",
+    "1(g-iii), 1(h-iii)",
+    "Which relationship correctly connects amino-acid structure with peptide bond formation?",
+    "Amino acids differ through side chains. Peptide links form between a carboxyl and an amino group, and hydrolysis can break them.",
+    [
+      "Amino acids differ only in whether they contain carbon. Peptide links join phosphate groups.",
+      "Amino acids have identical side chains. Peptide links form only between two thiol groups.",
+      "Amino acids lack amino groups. Peptide links join glucose rings.",
+      "Side chains are always replaced by phosphate during peptide formation.",
+      "Every peptide link joins two hydrocarbon tails.",
+      "Peptide links form by adding water between two carboxyl groups and cannot hydrolyse."
+    ],
+    "An amino acid has an amino group, a carboxyl group and a characteristic side chain. Condensation between amino and carboxyl groups forms the peptide bond."
+  ],
+  [
+    "skill.cell.basic_unit",
+    "cell.theory",
+    "1(a)",
+    "Which observation supports the idea that the cell is the smallest living unit?",
+    "One unicellular organism carries out life processes within one cell.",
+    [
+      "All biological molecules can reproduce independently.",
+      "Every organelle can live independently in distilled water.",
+      "Every organism requires multiple cells.",
+      "Only membrane-bound nuclei are living units.",
+      "A cell is always smaller than one of its own molecules.",
+      "Viruses demonstrate that every particle consists of cells."
+    ],
+    "A unicellular organism carries out its life processes within one cell, which supports the cell as a basic unit of life."
+  ],
+  [
+    "skill.cell.centrioles",
+    "cell.organelles",
+    "1(c)",
+    "Which feature links centrioles to the centrosome in a typical animal cell?",
+    "They are paired cylindrical structures associated with organisation of microtubules.",
+    [
+      "They are the channels through which mRNA leaves the nucleus.",
+      "They are membrane folds where cyclic photophosphorylation occurs.",
+      "They are the parts of the cell wall that resist turgor pressure.",
+      "They are acid-filled vesicles that digest cellular debris.",
+      "They are RNA molecules used as templates for translation.",
+      "They are protein pumps that move water into the vacuole."
+    ],
+    "Centrioles are paired cylinders associated with the centrosome, the main microtubule-organising centre in many animal cells."
+  ],
+  [
+    "skill.cell.cholesterol",
+    "cell.membranes",
+    "1(j)",
+    "How does cholesterol help buffer the fluidity of a typical animal cell membrane across a range of temperatures?",
+    "It restricts phospholipid movement at high temperatures and hinders close packing at low temperatures.",
+    [
+      "It speeds phospholipid movement at high temperatures and promotes tight packing at low temperatures.",
+      "It removes all double bonds from phospholipid tails at every temperature.",
+      "It increases the diffusion of all charged molecules through the bilayer.",
+      "It replaces every phospholipid with a soluble protein.",
+      "It causes the membrane to solidify at both temperatures.",
+      "It prevents temperature from changing any molecular motion whatsoever."
+    ],
+    "Cholesterol restrains excessive phospholipid movement and disrupts the tight packing that otherwise occurs in colder membranes."
+  ],
+  [
+    "skill.cell.collagen",
+    "cell.biomolecules",
+    "1(o-ii)",
+    "How does collagen's molecular structure support a mechanical role?",
+    "Its triple helices assemble into fibrils that resist pulling forces.",
+    [
+      "Its folded haem pockets reversibly transport oxygen in plasma.",
+      "Its phosphate groups form a selectively permeable lipid bilayer.",
+      "Its monomers branch to release glucose rapidly.",
+      "Its circular DNA templates direct transcription.",
+      "Its isolated helices form a liquid that has no tensile strength.",
+      "Its ribosomal units synthesise peptide bonds in tendons."
+    ],
+    "Collagen triple helices associate into long fibrils. This fibrous arrangement supports tensile strength."
+  ],
+  [
+    "skill.cell.compartments",
+    "cell.membranes",
+    "1(k)",
+    "What is one reason internal membranes are useful in a cell that also has a cell surface membrane?",
+    "They retain different chemical conditions in separate compartments.",
+    [
+      "They eliminate every gradient in the cell.",
+      "They replace the need for any selective barrier at the surface.",
+      "They cause all organelles to contain identical solutions.",
+      "They prevent cells from transferring molecules between compartments.",
+      "They make the whole cytoplasm inaccessible to enzymes.",
+      "They convert every compartment into a copy of the nucleus."
+    ],
+    "Selective internal membranes allow local conditions such as pH and solute composition to differ from the surrounding cytosol."
+  ],
+  [
+    "skill.cell.cytosol",
+    "cell.organelles",
+    "1(b), 1(c)",
+    "Which description distinguishes cytosol from cytoplasm in a eukaryotic cell?",
+    "Cytosol is the aqueous component of the cytoplasm outside the organelles.",
+    [
+      "Cytosol is the nuclear envelope surrounding chromatin.",
+      "Cytosol is the rigid material of the cell wall.",
+      "Cytosol is another name for the stroma within the chloroplast.",
+      "Cytosol refers only to organelles suspended in the cell.",
+      "Cytosol is the fluid inside the nucleus.",
+      "Cytosol is the material on the outside of the cell surface membrane."
+    ],
+    "Cytosol is the fluid portion of the cytoplasm, which also includes organelles and other suspended structures."
+  ],
+  [
+    "skill.cell.embryo",
+    "cell.stem",
+    "1(u)",
+    "Which statement best connects embryonic stem-cell lineages with normal development?",
+    "Their descendants can specialise into diverse embryonic tissues in response to developmental signals.",
+    [
+      "Their descendants must remain undifferentiated forever.",
+      "Every descendant becomes a mature red blood cell at fertilisation.",
+      "They form all tissues by fusing with mature cells from another organism.",
+      "They send all chromosomes outside the cell before division begins.",
+      "They acquire ribosomes only after organ formation is complete.",
+      "Their only role is to absorb light and fix carbon dioxide."
+    ],
+    "Embryonic cell populations proliferate and give rise to lineages that differentiate during development."
+  ],
+  [
+    "skill.cell.endocytosis",
+    "cell.membranes",
+    "1(l)",
+    "A cell takes up extracellular fluid when a patch of its surface membrane bends inward and pinches off. Which process is occurring?",
+    "Endocytosis",
+    [
+      "Exocytosis",
+      "Facilitated diffusion",
+      "Osmosis",
+      "Primary active transport through a pump",
+      "Chemiosmosis",
+      "Chromosome segregation"
+    ],
+    "In endocytosis, a membrane patch encloses extracellular material within a new vesicle."
+  ],
+  [
+    "skill.cell.envelope_phage",
+    "cell.microbes",
+    "1(e)",
+    "A simplified illustration shows particle X with an outer membrane around its capsid and particle Y with a protein head attached to a tail. Which identification is consistent with the observed structures?",
+    "X represents an enveloped virus and Y can represent a tailed bacteriophage.",
+    [
+      "X represents a bacterial nucleus and Y a mitochondrion.",
+      "X represents a lysosome and Y a ribosome.",
+      "X represents a non-enveloped virus and Y a plant cell wall.",
+      "X represents a chloroplast and Y an animal cell nucleus.",
+      "X represents a bacterial ribosome and Y an enveloped animal cell.",
+      "X represents a collagen fibre and Y a bacterial nucleoid."
+    ],
+    "An envelope is an outer membrane around a capsid. A capsid head with a tail is characteristic of many bacteriophages."
+  ],
+  [
+    "skill.cell.enzyme_concentration",
+    "cell.enzyme",
+    "1(q)",
+    "Under otherwise identical conditions with substrate in excess, two catalase reactions are observed for the same short interval. Doubling the enzyme concentration approximately doubles the oxygen formed. What does this show?",
+    "More enzyme molecules provide more active sites, increasing the initial rate under these conditions.",
+    [
+      "Catalase changes the amount of oxygen possible at equilibrium regardless of substrate.",
+      "Doubling enzyme lowers the number of active sites.",
+      "The enzyme itself is the oxygen source and is fully consumed in this reaction.",
+      "Enzyme concentration and initial rate cannot be related with excess substrate.",
+      "The oxygen formed proves substrate concentration was doubled.",
+      "All reactions must have exactly double the rate at every later time."
+    ],
+    "In the initial period with excess substrate, increasing the amount of enzyme provides more sites for substrate conversion."
+  ],
+  [
+    "skill.cell.enzyme_ph",
+    "cell.enzyme",
+    "1(q)",
+    "At fixed temperature, amylase leaves detectable starch for 150 s at pH 5, 55 s at pH 7 and 110 s at pH 9. Starting starch is equal. Which mixture removed starch fastest on average until the endpoint?",
+    "The pH 7 mixture",
+    [
+      "The pH 5 mixture",
+      "The pH 9 mixture",
+      "All at the same average rate",
+      "The pH 5 and pH 9 mixtures were equally fastest",
+      "The highest numerical pH must be fastest",
+      "The lowest pH must be fastest because more starch remains"
+    ],
+    "With equal starting starch and endpoint criterion, the mixture reaching the endpoint in the shortest time removed starch fastest on average."
+  ],
+  [
+    "skill.cell.enzyme_temperature",
+    "cell.enzyme",
+    "1(q)",
+    "Three identical enzyme mixtures give initial rates 2, 6 and 1 arbitrary units at 15, 35 and 65 °C. What interpretation is best supported?",
+    "Among the three conditions tested, 35 °C gives the highest rate. Denaturation can contribute to the low 65 °C rate.",
+    [
+      "The exact optimum must be 35 °C for every substrate concentration.",
+      "The enzyme always becomes inactive at all temperatures above 35 °C.",
+      "The 65 °C mixture is fastest because its particles move faster.",
+      "The rate cannot be affected by temperature because reagent amounts are equal.",
+      "All of the drop from 35 to 65 °C proves only that substrate was absent.",
+      "The results show that 15 °C creates more enzyme molecules than 35 °C."
+    ],
+    "The experiment identifies the fastest sampled condition. A sharp fall at high temperature is compatible with heat-related loss of active structure."
+  ],
+  [
+    "skill.cell.exocytosis",
+    "cell.membranes",
+    "1(l)",
+    "A secretory vesicle fuses with a plasma membrane. What happens to the soluble protein in the lumen and part of the vesicle membrane?",
+    "The protein is released outside and the vesicle membrane becomes part of the plasma membrane.",
+    [
+      "The protein enters the nucleus and the vesicle membrane is converted to ribosomal RNA.",
+      "The protein must diffuse through lipid and the membrane fuses with an identical external vesicle.",
+      "The protein carries all phospholipids into the mitochondrial matrix.",
+      "The vesicle proteins turn into cellulose.",
+      "Soluble protein is imported from outside as the membrane pinches inwards.",
+      "Both lumen and membrane remain completely separated from the plasma membrane."
+    ],
+    "Membrane fusion connects the vesicle lumen with the extracellular space and adds its membrane components to the surface."
+  ],
+  [
+    "skill.cell.facilitated_diffusion",
+    "cell.membranes",
+    "1(l)",
+    "A polar molecule enters a cell through a carrier down its concentration gradient. The carrier uses no energy source directly or indirectly. What describes this transport?",
+    "Facilitated diffusion",
+    [
+      "Primary active transport",
+      "Secondary active transport driven by a coupled gradient",
+      "Endocytosis",
+      "Exocytosis",
+      "Simple diffusion directly through lipid",
+      "Osmosis of water into the carrier"
+    ],
+    "A membrane transport protein assists passive downhill movement of the polar molecule."
+  ],
+  [
+    "skill.cell.glucoses",
+    "cell.biomolecules",
+    "1(g-i)",
+    "Compared in their usual Haworth representations, what differs between α- and β-D-glucopyranose?",
+    "The position of the hydroxyl group on carbon 1 relative to the carbon 6 side group",
+    [
+      "The number of carbons in the ring",
+      "The total number of oxygen atoms",
+      "Which identity of sugar is a hexose",
+      "The number of hydroxyl groups in the cyclic molecule",
+      "The position of the primary carboxyl group",
+      "The configuration of all ring stereocentres simultaneously"
+    ],
+    "These anomers differ at the anomeric carbon. In α-D-glucopyranose the C1 hydroxyl is opposite the C6 side group. In β they are on the same side."
+  ],
+  [
+    "skill.cell.glycogen",
+    "cell.biomolecules",
+    "1(i-iii)",
+    "Why can a compact glycogen granule supply glucose-containing intermediates rapidly when mobilised?",
+    "Its branching provides many ends that enzymes can act on in parallel.",
+    [
+      "Its straight chains form cellulose bundles that are immediately permeable to glucose.",
+      "Each branch is an amino-acid polypeptide carrying ATP.",
+      "Its monomers are linked only by peptide bonds.",
+      "It has no chain ends for enzymes to recognise.",
+      "Its branches prevent any access by carbohydrate-metabolising enzymes.",
+      "Its structure contains only fatty acids joined to glycerol."
+    ],
+    "Many branch ends can be processed in parallel, facilitating release of glucose-containing intermediates."
+  ],
+  [
+    "skill.cell.glycosidic",
+    "cell.biomolecules",
+    "1(h-i)",
+    "When two glucose residues are joined into a disaccharide by condensation, what change is expected?",
+    "A glycosidic bond forms and water is released.",
+    [
+      "A glycosidic bond forms and an amino acid is released.",
+      "A glycosidic bond is cleaved while water is released.",
+      "A peptide bond forms between the glucose units.",
+      "An ester bond forms between two fatty acids.",
+      "A phosphodiester bond forms without mass change.",
+      "A disulfide bond forms and removes a phosphate group."
+    ],
+    "Joining two sugar residues by condensation removes water. Adding water across the glycosidic bond can hydrolyse the link."
+  ],
+  [
+    "skill.cell.lipid_units",
+    "cell.biomolecules",
+    "1(g-ii), 1(h-ii)",
+    "Which pair of groups can form the ester link that attaches a fatty acid to glycerol, and what can reverse it?",
+    "A glycerol hydroxyl and a fatty-acid carboxyl group. Hydrolysis can cleave the ester.",
+    [
+      "A glycerol amino and a fatty-acid thiol. Hydrolysis breaks the disulfide.",
+      "A glycerol phosphate and a fatty-acid amino group. Hydrolysis breaks the peptide bond.",
+      "A glycerol methyl and a fatty-acid alkene. Oxidation creates a glycosidic bond.",
+      "Two glycerol hydroxyls. Addition of calcium restores the fatty acid.",
+      "Two fatty-acid methyl groups. Water cleaves a peptide bond.",
+      "Two glycerol carboxyl groups. A phospholipid head reverses condensation."
+    ],
+    "Glycerol is a three-hydroxyl alcohol. A fatty acid has a carboxyl group attached to a hydrocarbon chain. Ester formation joins the hydroxyl and carboxyl groups."
+  ],
+  [
+    "skill.cell.lock_key",
+    "cell.enzyme",
+    "1(p)",
+    "Which observation favours an induced-fit account of enzyme specificity over a strictly rigid lock-and-key interpretation?",
+    "The shape of the enzyme's binding region changes after a compatible substrate attaches.",
+    [
+      "The binding site retains exactly the same conformation before and after binding.",
+      "The substrate never contacts the enzyme.",
+      "Every substrate reacts equally with every enzyme.",
+      "The enzyme catalyses an unrelated reaction without ever encountering its reactants.",
+      "The enzyme is permanently consumed on first contact with water.",
+      "The binding of substrate instantly changes the equilibrium constant."
+    ],
+    "Induced fit allows substrate binding to reshape the active site, with consequences for positioning and catalysis."
+  ],
+  [
+    "skill.cell.lysosome",
+    "cell.organelles",
+    "1(c)",
+    "An animal cell directs worn-out organelles to a compartment containing acid-active hydrolases. What organelle supplies this degradative environment?",
+    "Lysosome",
+    [
+      "Golgi body",
+      "Centrosome",
+      "Nucleolus",
+      "Endoplasmic reticulum",
+      "Peroxisome",
+      "Cell surface membrane"
+    ],
+    "Lysosomal hydrolases break down delivered material in an acidic compartment."
+  ],
+  [
+    "skill.cell.membrane_carbs",
+    "cell.membranes",
+    "1(j)",
+    "Where are the carbohydrate portions of many glycolipids and glycoproteins on an animal cell membrane and what can they do?",
+    "They project from the extracellular face and contribute to cell recognition.",
+    [
+      "They are buried in the bilayer core and serve only as ATP stores.",
+      "They line the inside of the nucleus and form its DNA.",
+      "They occur only in the cytosol and conduct membrane voltage.",
+      "They replace every phospholipid tail and prevent lateral movement.",
+      "They occur only in the extracellular fluid without membrane attachment.",
+      "They move all proteins into the mitochondrial matrix."
+    ],
+    "Exposed carbohydrate groups contribute to the outer cell coat and can participate in recognition and adhesion."
+  ],
+  [
+    "skill.cell.mitochondria",
+    "cell.organelles",
+    "1(c)",
+    "What functional advantage is provided by the folded inner membrane of a mitochondrion?",
+    "It increases the area for electron transport and ATP synthesis.",
+    [
+      "It creates space for cellulose deposition in a cell wall.",
+      "It increases the rate of translation in the nucleolus.",
+      "It provides the light-capturing surfaces of chloroplast grana.",
+      "It traps extracellular DNA so mitosis can start.",
+      "It is the compartment in which secreted proteins are packaged.",
+      "It prevents all movement of protons during respiration."
+    ],
+    "Cristae enlarge the inner membrane area available for the respiratory electron transport chain and ATP synthase."
+  ],
+  [
+    "skill.cell.noncompetitive",
+    "cell.enzyme",
+    "1(r), 1(s)",
+    "In a simple pure noncompetitive model, inhibitor binds outside the active site and reduces catalytic rate. As substrate becomes saturating, what difference remains?",
+    "The maximum rate stays lower with inhibitor present.",
+    [
+      "The maximum rate returns to the uninhibited value because substrate displaces inhibitor from the active site.",
+      "The inhibitor changes all substrate to product before that limit is reached.",
+      "The maximum rate always increases with inhibitor concentration.",
+      "The initial rate becomes independent of the amount of enzyme in both mixtures.",
+      "All inhibition disappears as soon as any substrate binds.",
+      "The enzyme concentration must double to preserve the same inhibited rate automatically."
+    ],
+    "In pure noncompetitive inhibition, substrate cannot reverse the reduction in maximum rate by outcompeting inhibitor at the active site."
+  ],
+  [
+    "skill.cell.nuclear_parts",
+    "cell.organelles",
+    "1(c)",
+    "Which set matches the nucleus, nucleolus and nuclear envelope to their roles?",
+    "Contains most cellular DNA, produces ribosomal subunits, regulates exchange with cytoplasm",
+    [
+      "Produces ribosomal subunits, regulates exchange with cytoplasm, stores all cellular DNA",
+      "Regulates exchange with cytoplasm, stores all cellular DNA, translates all secreted proteins",
+      "Produces cytosolic ATP, stores all cellular DNA, digests damaged organelles",
+      "Produces ribosomal subunits, generates thylakoids, fixes carbon dioxide",
+      "Digests damaged organelles, regulates turgor, stores all cellular DNA",
+      "Fixes carbon dioxide, packages lipids for secretion, makes spindle microtubules"
+    ],
+    "The nucleus houses most of the cell's DNA. The nucleolus produces ribosomal subunits and the nuclear envelope contains pores for regulated exchange."
+  ],
+  [
+    "skill.cell.osmosis",
+    "cell.membranes",
+    "1(l)",
+    "Two compartments are separated by a membrane that passes water but retains a dissolved solute. Their pressure is initially the same. In which direction does water move on balance?",
+    "From the side of higher water potential to the side of lower water potential",
+    [
+      "From lower water potential towards higher water potential",
+      "Only in the direction of the less concentrated solute at all pressures",
+      "Only in the direction opposite any osmotic gradient",
+      "In neither direction until the solute crosses the membrane",
+      "From the membrane into both compartments without a source",
+      "Against the water-potential gradient by diffusion through lipid"
+    ],
+    "Osmosis is net water movement across a selectively permeable membrane down a water-potential gradient."
+  ],
+  [
+    "skill.cell.prokaryote",
+    "cell.microbes",
+    "1(d)",
+    "Which combination is typical of a bacterial cell?",
+    "A single cell with 70S ribosomes, a circular chromosome in a nucleoid and a peptidoglycan wall",
+    [
+      "A cell with a membrane-bound nucleus, 80S cytosolic ribosomes and chloroplasts",
+      "A cell enclosed in cellulose containing linear chromosomes inside a nucleus",
+      "A multicellular organism with 70S cytosolic ribosomes and animal organelles",
+      "A cell containing Golgi bodies, mitochondria and no main chromosome",
+      "A protein capsid containing RNA but no cellular machinery",
+      "A compartment consisting only of a membrane with no genetic material or ribosomes"
+    ],
+    "A typical bacterium has no membrane-bound nucleus and contains a nucleoid and 70S ribosomes. Peptidoglycan is characteristic of typical bacterial cell walls."
+  ],
+  [
+    "skill.cell.protein_bonds",
+    "cell.biomolecules",
+    "1(m)",
+    "Which option correctly matches an ionic interaction, a disulfide bond, hydrogen bonding and a hydrophobic effect, in order?",
+    "Opposite side-chain charges, linked cysteines, backbone C=O and N–H interaction, burial of nonpolar side chains",
+    [
+      "Linked cysteines, opposite charges, burial of nonpolar side chains, backbone hydrogen bonding",
+      "Burial of nonpolar side chains, linked cysteines, opposite charges, backbone hydrogen bonding",
+      "Backbone hydrogen bonding, burial of nonpolar side chains, linked cysteines, opposite charges",
+      "Opposite side-chain charges, backbone hydrogen bonding, linked cysteines, burial of nonpolar side chains",
+      "Linked cysteines, hydrogen bonding, burial of nonpolar side chains, opposite charges",
+      "Backbone hydrogen bonding, linked cysteines, burial of nonpolar side chains, opposite charges"
+    ],
+    "Charged side chains can attract electrostatically. Cysteines can form disulfide links. Backbone hydrogen bonds support local folds and nonpolar surfaces tend to be buried."
+  ],
+  [
+    "skill.cell.protein_levels",
+    "cell.biomolecules",
+    "1(m)",
+    "Which list puts the four levels of protein structure in order from primary to quaternary?",
+    "Amino-acid sequence, local backbone folding, overall folding of one chain, association of multiple chains",
+    [
+      "Local folding, sequence, multiple chains, overall folding of one chain",
+      "Multiple chains, sequence, local folding, overall folding of one chain",
+      "Sequence, multiple chains, local folding, overall folding of one chain",
+      "Overall folding of one chain, local folding, sequence, multiple chains",
+      "Local folding, multiple chains, overall folding of one chain, sequence",
+      "Sequence, overall folding of one chain, multiple chains, local folding"
+    ],
+    "The sequence defines primary structure. Secondary, tertiary and quaternary describe local folds, one whole chain and multiple chains respectively."
+  ],
+  [
+    "skill.cell.protein_ph",
+    "cell.biomolecules",
+    "1(n)",
+    "Why can an extreme change in pH disrupt the tertiary structure of a soluble protein?",
+    "Changes in side-chain protonation can alter ionic interactions that helped hold the protein folded.",
+    [
+      "The change swaps all peptide bonds for phosphodiester bonds.",
+      "Every protein gains a new amino acid appended to its sequence.",
+      "The pH directly turns all nonpolar side chains into glycogen.",
+      "Changing pH can alter the shape only when DNA synthesis begins.",
+      "Every C–C bond breaks as soon as pH is below neutral.",
+      "The pH can change the structure only by adding a new polypeptide chain."
+    ],
+    "Protonation affects side-chain charge, so disruption of ionic interactions can destabilise some protein folds."
+  ],
+  [
+    "skill.cell.ribosome",
+    "cell.organelles",
+    "1(c)",
+    "What distinguishes the destinations of a typical newly made cytosolic protein and a newly made secreted protein?",
+    "The cytosolic protein remains in the cytosol, while the secreted protein is targeted to the rough ER during translation.",
+    [
+      "Both immediately enter a chloroplast lumen.",
+      "Only the cytosolic protein requires a ribosome.",
+      "Both are translated solely inside the nucleus.",
+      "The secreted protein passes through a ribosome in the mitochondrial matrix.",
+      "The cytosolic protein must first be exported by Golgi vesicles.",
+      "The secreted protein is synthesised by smooth ER without mRNA."
+    ],
+    "Cytosolic and secreted proteins are both translated on ribosomes. Signals on typical secreted proteins direct the translation machinery to rough ER."
+  ],
+  [
+    "skill.cell.simple_diffusion",
+    "cell.membranes",
+    "1(l)",
+    "Oxygen concentration is higher outside a cell than inside. How can oxygen enter directly through the lipid bilayer?",
+    "By moving down its concentration gradient by simple diffusion",
+    [
+      "By primary active transport against its gradient",
+      "By endocytosis of each oxygen molecule",
+      "By osmosis of oxygen into the cytosol",
+      "By exocytosis through a secretory vesicle",
+      "By translation at an embedded ribosome",
+      "By vesicle fusion that requires a hydrolysed nucleotide per oxygen molecule"
+    ],
+    "Small nonpolar oxygen molecules cross the hydrophobic bilayer down their concentration gradient."
+  ],
+  [
+    "skill.cell.smooth_er",
+    "cell.organelles",
+    "1(c)",
+    "Which combination identifies smooth endoplasmic reticulum in a membrane-rich animal cell?",
+    "Tubular membranes with few or no attached ribosomes, involved in lipid synthesis",
+    [
+      "Flattened membranes bearing many ribosomes and serving only in cytokinesis",
+      "Membranes around the nucleus containing the nuclear genome",
+      "Flattened sacs in chloroplasts that absorb light",
+      "Double-membrane organelles with cristae that form ATP",
+      "Single dense bodies that assemble ribosome subunits",
+      "Stacks of cisternae in which all proteins are initially translated"
+    ],
+    "Smooth ER has no attached ribosomes and carries out lipid synthesis and other functions that vary with cell type."
+  ],
+  [
+    "skill.cell.starch_linkage",
+    "cell.biomolecules",
+    "1(i-i)",
+    "Which link types account for the contrast between unbranched amylose and branched amylopectin?",
+    "Amylose has α(1→4) links. Amylopectin also has α(1→6) branch links.",
+    [
+      "Amylose has β(1→4) links. Amylopectin has only peptide links.",
+      "Amylose has α(1→6) links. Amylopectin has only α(1→4) links.",
+      "Both have only β(1→4) links without branch points.",
+      "Amylose has ester links. Amylopectin has phosphodiester links.",
+      "Both have only glycosidic links at carbon 6 and no backbone links.",
+      "Amylose has peptide links. Amylopectin has both peptide and disulfide links."
+    ],
+    "Starch contains α(1→4)-linked chains. Amylopectin's α(1→6) bonds make its branches."
+  ],
+  [
+    "skill.cell.stem_lineages",
+    "cell.stem",
+    "1(t-iii), 1(u)",
+    "Which match distinguishes two broad haematopoietic lineages?",
+    "Lymphoid progenitors give rise to B and T lymphocytes. Myeloid progenitors can give rise to red blood cells and granulocytes.",
+    [
+      "Lymphoid progenitors produce every tissue of the embryo. Myeloid progenitors make only nerve cells.",
+      "Lymphoid progenitors give rise to chloroplasts. Myeloid progenitors give rise to lymph nodes as whole organs.",
+      "Lymphoid progenitors make red blood cells only. Myeloid progenitors make all B and T lymphocytes only.",
+      "Both are totipotent cell populations that form extraembryonic tissues.",
+      "Both can produce only one identical kind of mature cell.",
+      "The two lineages are formed by thyroid hormone molecules splitting in plasma."
+    ],
+    "The broad lymphoid lineage includes lymphocytes. The broad myeloid lineage includes erythrocytes and several other blood-cell types."
+  ],
+  [
+    "skill.cell.triglyceride",
+    "cell.biomolecules",
+    "1(i-iv)",
+    "Which feature makes triglycerides suitable for compact energy storage?",
+    "Three fatty-acid chains are ester-linked to glycerol. Their reduced, hydrophobic character allows energy-rich storage with little associated water.",
+    [
+      "A triglyceride contains three sugar rings that bind large amounts of water.",
+      "A triglyceride is a positively charged protein that acts only as oxygen storage.",
+      "A triglyceride contains a phosphate head that forms cellulose fibrils.",
+      "A triglyceride contains one amino acid and stores information through base pairing.",
+      "A triglyceride lacks oxidisable bonds.",
+      "A triglyceride stays highly hydrated because all its side chains are ionic."
+    ],
+    "Stored fat contains relatively reduced hydrocarbon chains. Triglycerides aggregate without requiring much associated water."
+  ],
+  [
+    "skill.cell.wall",
+    "cell.organelles",
+    "1(b), 1(c)",
+    "A plant cell develops turgor after gaining water. Which structure primarily resists the resulting outward pressure?",
+    "The cellulose-containing cell wall",
+    [
+      "The nucleolus",
+      "The rough endoplasmic reticulum",
+      "The Golgi apparatus",
+      "A free ribosome",
+      "The mitochondrial inner membrane",
+      "The nuclear pore complex"
+    ],
+    "The strength of the cellulose-containing wall limits expansion and permits turgor pressure to develop."
+  ],
+  [
+    "skill.cell.zygote",
+    "cell.stem",
+    "1(t-i)",
+    "A cell can give rise to both the embryo and its supporting extraembryonic tissues. What potency does this describe?",
+    "Totipotency",
+    [
+      "Pluripotency only",
+      "Multipotency restricted to blood cells",
+      "Unipotency",
+      "Terminal differentiation",
+      "Permanent quiescence",
+      "Somatic hypermutation"
+    ],
+    "Totipotent cells can contribute to all embryonic and supporting extraembryonic lineages."
+  ],
+  [
+    "skill.climate.aedes_thermal",
+    "climate.vectors",
+    "B(h)",
+    "A public-health report treats Aedes aegypti as an ectotherm with an upper thermal limit. Which general conclusion follows about its development as climates warm?",
+    "Moderate warming may speed development in a cool range, while high temperatures beyond tolerances can impair it.",
+    [
+      "Warming increases survival at the same rate at every temperature.",
+      "Body temperature remains independent of the surroundings under all conditions.",
+      "Insect development is impossible at any temperature above freezing.",
+      "Temperature changes matter only in mammals.",
+      "Climate always keeps insect geography constant.",
+      "A warmer location must become suitable even if it exceeds tolerances."
+    ],
+    "Development rates of ectotherms are temperature dependent and can decline at extremes."
+  ],
+  [
+    "skill.climate.biomedicine",
+    "climate.biodiversity",
+    "B(g)",
+    "Why does the loss of tropical species matter for medicine?",
+    "Species that disappear may have contained undiscovered natural compounds that could inspire or provide medicines.",
+    [
+      "All useful medicines are already synthetic, so species loss has no medical cost.",
+      "Every tropical species contains the same set of compounds.",
+      "Extinction increases the diversity of compounds available for medicine.",
+      "Medicines are discovered only in temperate plants, so tropical loss is irrelevant.",
+      "Species loss reduces competition, which always increases compound diversity.",
+      "Natural compounds have no role in medicine because they cannot be studied."
+    ],
+    "Biodiversity loss removes species that might have yielded useful natural compounds, reducing the pool of potential medicinal resources."
+  ],
+  [
+    "skill.climate.coastal_ecosystems",
+    "climate.effects",
+    "B(b)",
+    "Which set of links between climate change and coastal ecosystems is most plausible?",
+    "Warming can bleach corals, rising sea level can reduce light reaching seagrass, and mangroves may fail to move inland where coastal land is built over.",
+    [
+      "Warming increases the density of coral symbionts, sea-level rise increases light to seagrass, and mangroves always move inland freely.",
+      "Coral bleaching is caused only by sediment, sea-level rise has no effect on seagrass, and mangroves cannot tolerate salt.",
+      "Warming cools coral reefs, falling sea level drowns seagrass, and mangroves require bare rock to grow.",
+      "Coral bleaching benefits corals, sea-level rise exposes seagrass, and mangroves are unaffected by coastal development.",
+      "Warming has no effect on corals, sea-level rise increases seagrass light, and mangroves grow only in fresh water.",
+      "Coral bleaching is caused by cold water, sea-level rise removes seagrass habitat, and mangroves cannot store carbon."
+    ],
+    "Warming stresses corals, deeper water can reduce seagrass light, and coastal development can block the inland movement of mangroves."
+  ],
+  [
+    "skill.climate.deforestation_footprint",
+    "climate.emissions",
+    "B(d)",
+    "Two hypothetical farms produce the same harvest. Each has routine emissions of 20 tonnes CO₂e. Creating one farm requires clearing forest, which the model counts as 80 additional tonnes CO₂e in its first year. What comparison follows from these stated first-year boundaries?",
+    "The farm using newly cleared land has estimated emissions 80 tonnes CO₂e higher in the first year.",
+    [
+      "Both farms have estimated emissions of 20 tonnes CO₂e including the clearing.",
+      "The newly cleared farm has estimated first-year emissions 80 tonnes CO₂e lower.",
+      "The difference is 20 tonnes CO₂e because routine emissions are equal.",
+      "The comparison establishes emissions will stay different by exactly 80 tonnes CO₂e every year.",
+      "The forest-clearing amount is irrelevant to any lifecycle estimate.",
+      "The farm using existing land emits exactly 100 tonnes CO₂e under this model."
+    ],
+    "Total modelled first-year emissions are 100 tonnes CO₂e and 20 tonnes CO₂e for the same harvest."
+  ],
+  [
+    "skill.climate.dengue_malaria",
+    "climate.vectors",
+    "B(i)",
+    "A warming region is assessed for public-health risks from dengue and malaria. Which distinction is important when interpreting projections?",
+    "Dengue is viral and malaria is parasitic. Range changes in their respective mosquito vectors are one influence among several.",
+    [
+      "Both conditions have the same pathogen and the same vector species everywhere.",
+      "Climate models determine future case totals without any health or ecological data.",
+      "If one vector's range expands, both diseases must inevitably occur.",
+      "Transmission is always impossible outside the tropics.",
+      "Both diseases are transmitted by pollinating plants alone.",
+      "The cause of each disease is a genetic disorder in the host organism."
+    ],
+    "Warming may shift suitable areas for different vectors. Disease occurrence also depends on the agent, host exposure and public-health conditions."
+  ],
+  [
+    "skill.climate.energy_footprints",
+    "climate.emissions",
+    "B(d)",
+    "A hypothetical lifecycle table gives emissions in g CO2e per kWh: coal 900, gas 450, hydro 20, nuclear 12, solar 45, wind 15, bioethanol 70. Which source has the lowest value, and what assumption is needed?",
+    "Nuclear, at 12 g CO2e per kWh, assuming the hypothetical values are compared for the same delivered energy.",
+    [
+      "Wind, at 15 g CO2e per kWh, because it is renewable.",
+      "Hydro, at 20 g CO2e per kWh, because it uses water.",
+      "Solar, at 45 g CO2e per kWh, because it has no fuel.",
+      "Bioethanol, at 70 g CO2e per kWh, because it is a biofuel.",
+      "Coal, at 900 g CO2e per kWh, because it is the most familiar source.",
+      "No assumption is needed because the table already gives all relevant values."
+    ],
+    "The table is synthetic and site-specific. Comparison requires the same delivered energy, and nuclear has the lowest listed value at 12 g CO2e per kWh."
+  ],
+  [
+    "skill.climate.extremes",
+    "climate.effects",
+    "B(b)",
+    "How can a statement that warming increases the frequency of extreme heat be supported without claiming that each individual heatwave has the same cause?",
+    "Compare the rates of extreme events over comparable periods and account for other relevant influences.",
+    [
+      "Attribute every weather event of every type to one mechanism immediately.",
+      "Compare the single warmest day of one year with an average day in another without defining extreme.",
+      "Infer a long-term trend from one rainfall reading alone.",
+      "Treat day-to-day variability as proof long-term change is impossible.",
+      "Use the colour of the weather map as the sole measure of frequency.",
+      "Assume any rise in the mean eliminates all extreme cold events."
+    ],
+    "Event frequency is a statistical comparison. Attributing a single event requires additional information."
+  ],
+  [
+    "skill.climate.food_chains",
+    "climate.biodiversity",
+    "B(f)",
+    "In a fictional food chain, plants are eaten by insects, insects by small birds, and small birds by hawks. Warming makes plants flower earlier and insects peak earlier, but the birds arrive at their usual time. What is the most likely consequence?",
+    "The birds may miss the insect peak, so less food is available for breeding.",
+    [
+      "The plants will delay flowering to match the birds' arrival.",
+      "The insects will switch to eating small birds.",
+      "The hawks will eat the plants and skip the insects.",
+      "The birds will evolve a new arrival time within one season.",
+      "The food chain will be unaffected because it has four levels.",
+      "The insects will wait for the birds before emerging."
+    ],
+    "A mismatch in timing can reduce food availability for a consumer even when the species remain in the same area."
+  ],
+  [
+    "skill.climate.fossil_fuels",
+    "climate.emissions",
+    "B(a)",
+    "A hypothetical town uses 2.0 x 10^6 kWh of electricity each year. Its coal plant releases 0.90 kg CO2 per kWh. A low-carbon source releases 0.05 kg CO2 per kWh for the same delivered energy. What annual CO2 reduction is expected, and what does it represent?",
+    "1.7 x 10^6 kg, representing fossil carbon that would otherwise have moved from long-term storage into the atmosphere.",
+    [
+      "1.8 x 10^6 kg, representing all the carbon in the coal.",
+      "0.85 x 10^6 kg, representing the difference in emissions per kWh only.",
+      "2.0 x 10^6 kg, representing the town's total electricity use.",
+      "1.9 x 10^6 kg, representing the sum of the two emission rates.",
+      "0.05 x 10^6 kg, representing the low-carbon source's emissions.",
+      "0.90 x 10^6 kg, representing the coal plant's emissions."
+    ],
+    "The reduction is (0.90 minus 0.05) times 2.0 x 10^6, or 1.7 x 10^6 kg. This avoided carbon is fossil carbon that would have been transferred to the atmosphere, assuming equal delivered energy."
+  ],
+  [
+    "skill.climate.freshwater",
+    "climate.effects",
+    "B(b)",
+    "A low-lying coastal farming area experiences less rainfall and rising sea level. Which outcome is most likely for its freshwater supply?",
+    "Shallow coastal wells become more saline as seawater intrudes into the aquifer.",
+    [
+      "Freshwater storage in the aquifer increases because sea level is higher.",
+      "The aquifer becomes sealed off from the sea, so its freshwater remains unchanged.",
+      "Rainfall reliability increases, so freshwater loss is avoided.",
+      "Salt water floats on top of freshwater and is easily skimmed off.",
+      "Rising sea level lowers the water table and removes salt from the soil.",
+      "Drought has no effect because crops can use seawater."
+    ],
+    "Less rainfall reduces freshwater recharge, and rising sea level increases the risk of saltwater intrusion into coastal aquifers."
+  ],
+  [
+    "skill.climate.land_food_footprints",
+    "climate.emissions",
+    "B(d)",
+    "A hypothetical table gives carbon footprints per 1000 kcal: food A, a plant food, 2 kg CO2e. Food B, an animal food, 8 kg CO2e. Food C, a plant food, 3 kg CO2e. Food D, an animal food, 12 kg CO2e. Which conclusion is best supported by this table alone?",
+    "Under these hypothetical values, food A has the lowest carbon footprint per 1000 kcal among the four foods.",
+    [
+      "Plant foods always have lower carbon footprints than animal foods.",
+      "Food B has the lowest footprint because it is animal-based.",
+      "Food C has the lowest footprint because it is plant-based.",
+      "Food D has the lowest footprint because it provides more nutrition.",
+      "The table reports land clearing rather than carbon emissions.",
+      "The values are universal and apply to all farms."
+    ],
+    "Only the relative values in the supplied table are supported. They do not establish a universal ranking of plant and animal foods."
+  ],
+  [
+    "skill.climate.livestock",
+    "climate.biodiversity",
+    "B(e)",
+    "In classroom data, fictional dairy cattle eat less and produce less milk when the temperature-humidity index is high. Which explanation is best?",
+    "Heat stress can reduce feed intake and divert energy to cooling, lowering milk production.",
+    [
+      "Cattle eat less because humidity cools them, so milk production rises.",
+      "High humidity increases feed intake and therefore milk production.",
+      "The cattle are suffering from cold stress, which reduces milk production.",
+      "Milk production falls because the feed becomes more nutritious in hot weather.",
+      "The temperature-humidity index measures milk quality rather than heat stress.",
+      "Heat stress has no effect on livestock because they are warm-blooded."
+    ],
+    "High heat and humidity can cause heat stress, reducing feed intake and milk output in livestock."
+  ],
+  [
+    "skill.climate.mangrove_carbon",
+    "climate.effects",
+    "B(c)",
+    "A coastal community is considering protecting a fictional mangrove forest. Which statement best reflects its climate-related value?",
+    "Mangroves can take up carbon and bury it in sediment, and they can buffer the coast from storm waves, with both benefits depending on local conditions.",
+    [
+      "Mangroves protect the coast from storms but store no carbon.",
+      "Mangroves release all the carbon they store each year, so they have no net climate benefit.",
+      "Mangroves increase wave energy and remove sediment from the coast.",
+      "Mangroves cannot grow in saline water and therefore cannot protect coasts.",
+      "Mangrove carbon storage is identical everywhere, so local conditions do not matter.",
+      "Mangroves cool the climate only by reflecting sunlight, not by storing carbon."
+    ],
+    "Mangroves can capture carbon in sediment and reduce storm damage, but the size of these benefits varies with local conditions."
+  ],
+  [
+    "skill.climate.migration",
+    "climate.effects",
+    "B(b), B(f)",
+    "A fictional fish lives where water is 12-18 degrees Celsius. One bay warms from 14 degrees Celsius to 21 degrees Celsius, while a cooler bay 300 km north stays at 12-17 degrees Celsius. Assuming the fish can disperse, what is the most likely outcome?",
+    "The population may shift towards the cooler bay if suitable habitat and dispersal routes are available.",
+    [
+      "The fish will acclimate individually and pass cooler tolerance to their offspring.",
+      "The population will evolve the ability to survive 21 degrees Celsius within a single generation.",
+      "The fish will remain and thrive because temperature has no effect on fish ranges.",
+      "The population will move south, where water is warmer.",
+      "The population will inevitably become extinct because it cannot cross any distance.",
+      "The cooler bay will warm to 21 degrees Celsius at exactly the same rate."
+    ],
+    "A warming niche can shift a species' range, but the shift depends on dispersal ability and the availability of suitable habitat."
+  ],
+  [
+    "skill.climate.permafrost",
+    "climate.effects",
+    "B(b)",
+    "Why can thawing permafrost act as a positive feedback on warming?",
+    "Microbes decompose previously frozen organic matter, releasing CO2 or methane that adds to warming.",
+    [
+      "Thawing plants photosynthesise more and remove all the added CO2.",
+      "Frozen organic matter remains inert after thaw and cannot be decomposed.",
+      "Methane released from thawing permafrost cools the atmosphere.",
+      "Permafrost growth releases carbon that was previously stored in plants.",
+      "Thawing causes minerals to absorb all atmospheric CO2.",
+      "Warming stops microbial activity, so no greenhouse gases are released."
+    ],
+    "Thaw exposes long-frozen organic matter to microbial decomposition, releasing greenhouse gases that can amplify warming."
+  ],
+  [
+    "skill.climate.sea_thermal",
+    "climate.effects",
+    "B(b)",
+    "Which pair of processes both contribute directly to sea-level rise?",
+    "Thermal expansion of ocean water and melting of land-based ice.",
+    [
+      "Thermal expansion of ocean water and melting of floating sea ice.",
+      "Melting of floating sea ice and melting of land-based ice.",
+      "Thermal contraction of ocean water and melting of land-based ice.",
+      "Freezing of seawater and thermal expansion of ocean water.",
+      "Increased evaporation and melting of floating sea ice.",
+      "Melting of land-based ice and freezing of seawater."
+    ],
+    "Warming expands seawater and adds meltwater from land ice. Floating ice already displaces its own mass, so its melting does not raise sea level directly."
+  ],
+  [
+    "skill.energy.calvin_fix",
+    "energy.photosynthesis",
+    "3(d-i)",
+    "In a C3 leaf, carbon dioxide is fixed by rubisco. Which conversion occurs first?",
+    "RuBP combines with CO2 to form two molecules of glycerate 3-phosphate.",
+    [
+      "RuBP combines with CO2 to form one molecule of glycerate 3-phosphate and one molecule of RuBP.",
+      "CO2 combines with pyruvate to form acetyl CoA and glycerate 3-phosphate.",
+      "CO2 is reduced directly to triose phosphate by rubisco.",
+      "Rubisco joins two molecules of glycerate 3-phosphate to form RuBP.",
+      "Rubisco converts glycerate 3-phosphate to RuBP while releasing CO2.",
+      "CO2 combines with a three-carbon acceptor to form two five-carbon RuBP molecules."
+    ],
+    "Rubisco catalyses addition of CO2 to the five-carbon RuBP, giving two three-carbon PGA molecules. RuBP regeneration occurs later."
+  ],
+  [
+    "skill.energy.calvin_reduce",
+    "energy.photosynthesis",
+    "3(d-ii), 3(d-iii)",
+    "In the Calvin cycle, which use of ATP and reduced NADP is correct?",
+    "Reduced NADP supplies reducing power for converting glycerate 3-phosphate to triose phosphate, while ATP supplies energy for that reduction and for regenerating RuBP.",
+    [
+      "ATP supplies reducing power for PGA reduction, while reduced NADP is used only to regenerate RuBP.",
+      "Reduced NADP is used only to regenerate RuBP, and ATP is used only to fix CO2.",
+      "ATP and reduced NADP are both used only to convert RuBP to PGA.",
+      "ATP is used to reduce PGA, and reduced NADP is used to phosphorylate PGA.",
+      "Neither ATP nor reduced NADP is needed after CO2 fixation. Rubisco supplies both.",
+      "Reduced NADP is oxidised to release CO2, and ATP is used only to regenerate RuBP."
+    ],
+    "Reduced NADP provides reducing power for PGA reduction, and ATP provides energy for reduction and for RuBP regeneration."
+  ],
+  [
+    "skill.energy.cell_response",
+    "energy.signalling",
+    "3(m-iii)",
+    "A growth factor binds a membrane receptor. Relay proteins then activate a transcription factor, increasing expression of a target gene. Which distinction is correct?",
+    "Ligand binding occurs at the receptor. Signal transduction is the relay. The change in gene expression is the cellular response.",
+    [
+      "Ligand binding is the change in gene expression. Signal transduction is the relay. The response is receptor conformational change.",
+      "Ligand binding and signal transduction are both changes in gene expression. The response is transcription factor activation.",
+      "Signal transduction is the binding step. Gene expression is the transduction. The response is ligand production.",
+      "The change in gene expression is the signal binding step. Transduction occurs in the nucleus. The response is receptor activation.",
+      "Receptor binding is the response. Signal transduction changes gene expression. The ligand is the response.",
+      "Signal transduction and gene expression are the same event. Binding is a response. The receptor is the transducer."
+    ],
+    "Binding is the receptor-ligand event, transduction is the relay, and altered gene expression is a downstream cellular response."
+  ],
+  [
+    "skill.energy.chemiosmosis_compare",
+    "energy.respiration",
+    "3(l)",
+    "Which comparison of the thylakoid and inner mitochondrial membranes is correct?",
+    "Thylakoid: protons accumulate in the lumen, and ATP synthase in the thylakoid membrane makes ATP in the stroma. Mitochondrion: protons accumulate in the intermembrane space, and ATP synthase in the inner membrane makes ATP in the matrix.",
+    [
+      "Thylakoid: protons accumulate in the stroma, and ATP is made in the lumen. Mitochondrion: protons accumulate in the matrix, and ATP is made in the intermembrane space.",
+      "Thylakoid: protons accumulate in the lumen, and ATP is made in the stroma. Mitochondrion: protons accumulate in the matrix, and ATP is made in the intermembrane space.",
+      "Thylakoid: protons accumulate in the intermembrane space, and ATP is made in the stroma. Mitochondrion: protons accumulate in the lumen, and ATP is made in the matrix.",
+      "Thylakoid: protons accumulate in the lumen, and ATP is made in the cytosol. Mitochondrion: protons accumulate in the intermembrane space, and ATP is made in the cytosol.",
+      "Both gradients have protons accumulating in the intermembrane space, and both make ATP in the matrix.",
+      "Thylakoid ATP synthase in the stroma pumps protons into the lumen. Mitochondrial ATP synthase in the matrix pumps protons into the intermembrane space."
+    ],
+    "Chemiosmosis uses different compartments: thylakoid lumen to stroma, and mitochondrial intermembrane space to matrix. ATP synthase does not itself pump protons."
+  ],
+  [
+    "skill.energy.chlor_structure",
+    "energy.photosynthesis",
+    "3(a), 3(c)",
+    "A chloroplast thin section shows a double membrane S, a fluid region P around stacks of thylakoids, a stack Q, and the space R inside one thylakoid. Which matching is correct?",
+    "P: stroma, site of the Calvin cycle. Q: granum, whose membranes carry the light-dependent reactions. R: thylakoid lumen, where protons accumulate. S: envelope, controlling exchange with the cytosol.",
+    [
+      "P: stroma, site of the Calvin cycle. Q: granum, whose membranes carry the light-dependent reactions. R: intermembrane space, where protons accumulate. S: thylakoid lumen, controlling exchange with the cytosol.",
+      "P: stroma, site of the light-dependent reactions. Q: granum, site of the Calvin cycle. R: thylakoid lumen, where protons accumulate. S: envelope, controlling exchange with the cytosol.",
+      "P: matrix, site of the Calvin cycle. Q: granum, whose membranes carry the light-dependent reactions. R: thylakoid lumen, where protons accumulate. S: envelope, controlling exchange with the cytosol.",
+      "P: stroma, site of the Calvin cycle. Q: granum, whose membranes carry the light-dependent reactions. R: envelope, where protons accumulate. S: thylakoid lumen, controlling exchange with the cytosol.",
+      "P: stroma, site of the Calvin cycle. Q: thylakoid lumen, whose membranes carry the light-dependent reactions. R: granum, where protons accumulate. S: envelope, controlling exchange with the cytosol.",
+      "P: stroma, site of photolysis. Q: granum, whose membranes carry the light-dependent reactions. R: thylakoid lumen, where protons accumulate. S: envelope, controlling exchange with the cytosol."
+    ],
+    "The stroma houses the Calvin cycle, grana are thylakoid stacks carrying the light-dependent reactions, the thylakoid lumen accumulates protons, and the envelope regulates exchange."
+  ],
+  [
+    "skill.energy.glycolysis_place",
+    "energy.respiration",
+    "3(f)",
+    "A soluble cell fraction converts glucose to pyruvate, producing a net gain of ATP and reducing NAD+. Which account is correct?",
+    "The reactions occur in the cytosol. Two ATP are invested per glucose, four are produced, and NAD+ is reduced to NADH.",
+    [
+      "The reactions occur in the mitochondrial matrix. Two ATP are invested and four are produced.",
+      "The reactions occur in the cytosol. No ATP is invested, and four ATP are produced with reduction of NADP+.",
+      "The reactions occur on the inner mitochondrial membrane. Glucose is converted to pyruvate with a net gain of four ATP.",
+      "The reactions occur in the cytosol. One ATP is invested, two are produced, and FAD is reduced.",
+      "The reactions occur in the matrix. Pyruvate is converted to acetyl CoA with net ATP production.",
+      "The reactions occur in the cytosol. Glucose is oxidised completely to CO2 and water with NADH production."
+    ],
+    "Glycolysis occurs in the cytosol, invests two ATP, produces four ATP, and reduces NAD+ to NADH, giving a net gain of two ATP per glucose."
+  ],
+  [
+    "skill.energy.kinase_phosphatase",
+    "energy.signalling",
+    "3(m-ii), 3(o)",
+    "A signalling pathway is switched off when a phosphatase acts on a phosphorylated target protein. Which statement is correct?",
+    "The phosphatase removes phosphate groups, reversing phosphorylation added by kinases and helping reset the pathway. Phosphorylation does not always activate a protein.",
+    [
+      "The phosphatase adds phosphate groups, while kinases remove them, so the pathway is reset.",
+      "The kinase removes phosphate groups and the phosphatase adds them, using ATP in both cases.",
+      "The phosphatase removes phosphate groups, but phosphorylation always activates the target, so the pathway cannot be reset.",
+      "The kinase adds phosphate groups and always activates the target. Phosphatases have no role in switching off signalling.",
+      "The phosphatase phosphorylates the receptor using ATP, while the kinase dephosphorylates it.",
+      "Both enzymes add phosphate groups. Only the kinase can remove them."
+    ],
+    "Kinases add phosphate and phosphatases remove it. Removal can reverse kinase effects and reset signalling, and phosphorylation is not universally activating."
+  ],
+  [
+    "skill.energy.krebs_redox",
+    "energy.respiration",
+    "3(g)",
+    "During one turn of the Krebs cycle, which statement correctly describes the removal and transfer of hydrogen and carbon?",
+    "Hydrogen is removed by dehydrogenation and reduces NAD+ and FAD. Carbon is removed as CO2 by decarboxylation.",
+    [
+      "Hydrogen is added by hydrogenation, reducing NAD+. Carbon is added as CO2.",
+      "Hydrogen is removed and reduces NADP+. Carbon is removed as CO2 only during the link reaction.",
+      "Carbon is removed as CO2 by dehydrogenation. Hydrogen is removed by decarboxylation, reducing FAD.",
+      "Hydrogen is removed but not transferred to carriers. Carbon leaves as CO2 without any oxidation.",
+      "Carbon is retained in the cycle, while hydrogen is removed only to form water.",
+      "Hydrogen is removed and oxidises NADH to NAD+, while carbon is removed as CO2 by carboxylation."
+    ],
+    "Krebs-cycle dehydrogenations reduce NAD+ and FAD, while decarboxylations release carbon as CO2."
+  ],
+  [
+    "skill.energy.light_image",
+    "energy.photosynthesis",
+    "3(a), 3(c)",
+    "In the right-hand organelle of the diagram, which process is directly associated with the structures stacked at C?",
+    "Light capture and photosynthetic electron transport in the thylakoid membranes",
+    [
+      "DNA replication in the nuclear envelope",
+      "Krebs cycle decarboxylation in the matrix",
+      "Secretion of polypeptides from a Golgi stack",
+      "Cellulose synthesis in the middle of the stroma",
+      "Cycling of chromosomes at a centrosome",
+      "Protein hydrolysis in lysosomes"
+    ],
+    "Each granum is a stack of thylakoids, with photosystems and electron transport components in their membranes."
+  ],
+  [
+    "skill.energy.light_products",
+    "energy.photosynthesis",
+    "3(c)",
+    "A chloroplast is illuminated, but electron flow is restricted to cyclic photophosphorylation. Which outcome is expected?",
+    "ATP is synthesised through the proton gradient, but NADP is not reduced, so the Calvin cycle lacks reduced NADP for PGA reduction.",
+    [
+      "Both ATP and reduced NADP are formed, so the Calvin cycle continues normally.",
+      "Reduced NADP is formed but ATP is not, so PGA reduction stops.",
+      "Oxygen is evolved and NADP is reduced, but ATP synthesis stops.",
+      "Neither ATP nor reduced NADP is formed, so the light-dependent reactions stop completely.",
+      "ATP is synthesised, and it directly reduces PGA without reduced NADP.",
+      "Water is split to supply electrons for cyclic flow, producing oxygen and reduced NADP."
+    ],
+    "Cyclic photophosphorylation generates ATP via the proton gradient but does not reduce NADP or evolve oxygen. Non-cyclic flow supplies both ATP and reduced NADP."
+  ],
+  [
+    "skill.energy.link",
+    "energy.respiration",
+    "3(g)",
+    "Which row correctly distinguishes the link reaction from the Krebs cycle?",
+    "Link reaction: in the matrix, pyruvate is converted to acetyl CoA with release of CO2 and reduction of NAD+. Krebs cycle: acetyl groups are oxidised, with CO2 release, carrier reduction and some ATP formation.",
+    [
+      "Link reaction: in the cytosol, pyruvate is converted to acetyl CoA. Krebs cycle: in the matrix, acetyl groups are oxidised with carrier reduction.",
+      "Link reaction: in the matrix, pyruvate is converted to lactate and CO2. Krebs cycle: acetyl groups are converted to ethanol.",
+      "Link reaction: in the matrix, acetyl CoA is converted to pyruvate and CO2. Krebs cycle: CO2 is fixed into acetyl groups.",
+      "Link reaction: on the inner membrane, pyruvate is converted to acetyl CoA and ATP. Krebs cycle: CO2 is released but carriers are not reduced.",
+      "Link reaction: in the matrix, pyruvate is converted to acetyl CoA, CO2 and FADH2 but not NADH. Krebs cycle: acetyl CoA is used without decarboxylation.",
+      "Link reaction: in the matrix, pyruvate is oxidised to CO2 and ATP only. Krebs cycle: acetyl CoA is converted to glucose."
+    ],
+    "The link reaction forms acetyl CoA, CO2 and reduced NAD in the matrix. The Krebs cycle then oxidises the acetyl group, releasing CO2, reducing carriers and forming some ATP."
+  ],
+  [
+    "skill.energy.mito_structure",
+    "energy.respiration",
+    "3(a), 3(h)",
+    "A thin section of a mitochondrion shows a dense region P enclosed by the inner membrane, a narrow region Q between the two membranes, and an inward fold R of the inner membrane. Which matching of P, Q and R with a process is correct?",
+    "P: matrix, where the link reaction and Krebs cycle occur. Q: intermembrane space, where protons accumulate. R: crista, whose membrane carries electron transport and ATP synthase.",
+    [
+      "P: matrix, where glycolysis occurs. Q: crista, where protons accumulate. R: intermembrane space, whose membrane carries ATP synthase.",
+      "P: intermembrane space, where the Krebs cycle occurs. Q: matrix, where protons accumulate. R: crista, whose membrane carries ATP synthase.",
+      "P: matrix, where the Krebs cycle occurs. Q: crista, where protons accumulate. R: intermembrane space, whose membrane carries ATP synthase.",
+      "P: matrix, where the Krebs cycle occurs. Q: intermembrane space, where protons accumulate. R: crista, whose lumen contains the Krebs enzymes.",
+      "P: crista, where the Krebs cycle occurs. Q: intermembrane space, where protons accumulate. R: matrix, whose membrane carries ATP synthase.",
+      "P: matrix, where the Krebs cycle occurs. Q: intermembrane space, where ATP synthase phosphorylates ADP. R: crista, whose membrane carries electron transport."
+    ],
+    "The matrix contains the link reaction and Krebs enzymes, cristae are inner-membrane folds carrying electron transport and ATP synthase, and protons accumulate in the intermembrane space."
+  ],
+  [
+    "skill.energy.photo_temperature",
+    "energy.photosynthesis",
+    "3(e)",
+    "Photosynthetic rates were measured at 15 degrees C and 25 degrees C at three light intensities, with CO2 non-limiting. Rate (arbitrary units): at 2 units light, 6 at both temperatures. At 8 units light, 18 at 15 degrees C and 24 at 25 degrees C. At 20 units light, 28 at 15 degrees C and 44 at 25 degrees C. Which conclusion is supported?",
+    "Rates at the lowest light intensity were equal. Raising temperature increased the rate at the two higher light intensities.",
+    [
+      "Temperature limits the rate at the lowest light intensity, because the rates are equal at both temperatures.",
+      "Light limits the rate at all intensities, because the rate rises as light intensity rises.",
+      "At 25 degrees C, temperature is the only limiting factor at every light intensity.",
+      "The higher rate at 25 degrees C shows that enzymes are denaturing at 15 degrees C.",
+      "At high light intensity, light remains the only limiting factor.",
+      "The data show that respiration exceeds photosynthesis at 15 degrees C."
+    ],
+    "At the lowest light intensity, the rates are 6 at both temperatures. At 8 and 20 units of light, the measurements rise with temperature, so the temperature effect depends on the light condition in this setup."
+  ],
+  [
+    "skill.energy.receptor",
+    "energy.signalling",
+    "3(m-i), 3(p)",
+    "A liver cell responds to insulin and glucagon through different membrane receptors. Which pairing is correct?",
+    "Insulin binds a receptor tyrosine kinase and glucagon a G-protein-linked receptor. Each ligand fits its receptor's binding site and changes its conformation.",
+    [
+      "Insulin binds a G-protein-linked receptor and glucagon a receptor tyrosine kinase. Specificity depends on the lipid bilayer.",
+      "Both hormones bind the same receptor tyrosine kinase, but produce different responses.",
+      "Insulin binds an intracellular receptor and glucagon a channel protein. Both are specific.",
+      "Insulin binds a G-protein-linked receptor and glucagon an intracellular receptor. Each has a complementary binding site.",
+      "Insulin binds a receptor tyrosine kinase and glucagon a ligand-gated ion channel. Both activate G proteins.",
+      "Both bind G-protein-linked receptors. Insulin changes the receptor conformation while glucagon does not."
+    ],
+    "Insulin acts through a receptor tyrosine kinase and glucagon through a G-protein-linked receptor, with complementary binding producing specific conformational changes."
+  ],
+  [
+    "skill.energy.respiration_oxygen",
+    "energy.respiration",
+    "3(k)",
+    "A synthetic tissue preparation receives glucose at 25 °C. Oxygen use is 0 units at 0 kPa O₂, 18 at 5 kPa, 30 at 10 kPa and 31 at 20 kPa. Measurement uncertainty is ±2 units. Which interpretation is best supported?",
+    "Increasing oxygen supports higher aerobic respiration up to about 10 kPa. The measurements at 10 and 20 kPa are similar within uncertainty.",
+    [
+      "Oxygen inhibits respiration, because consumption is highest at 20 kPa.",
+      "Respiration is independent of oxygen concentration.",
+      "At 0 kPa the tissue is dead, because no oxygen is consumed.",
+      "Temperature, not oxygen, limits the rate at 5 kPa.",
+      "The rate reaches a maximum at 5 kPa, so oxygen has no effect above 5 kPa.",
+      "Above 10 kPa, oxygen becomes the limiting factor."
+    ],
+    "The larger changes up to 10 kPa exceed the measurement uncertainty. The one-unit difference from 10 to 20 kPa is too small to resolve."
+  ],
+  [
+    "skill.energy.respiration_substrate",
+    "energy.anaerobic",
+    "3(k)",
+    "Equal masses of yeast are compared at the same temperature with initial glucose concentrations of 1, 2 and 4 units. The initial rates of CO₂ formation are 2, 4 and 5 units respectively. Which statement is supported?",
+    "A greater glucose concentration increased the measured initial rate across the tested range, with a smaller increase between 2 and 4 units.",
+    [
+      "The rate was constant at every glucose concentration.",
+      "The 1-unit concentration gave the highest initial rate.",
+      "Doubling glucose doubled the initial rate at both steps.",
+      "Glucose concentration changed the mass of yeast between treatments.",
+      "CO₂ formation directly measures the rate of protein synthesis.",
+      "The data prove the rate will continue increasing without limit."
+    ],
+    "The rate changed from 2 to 4, then 4 to 5. The experiment supports a positive effect over the tested range with diminishing increase."
+  ],
+  [
+    "skill.energy.spectra_compare",
+    "energy.photosynthesis",
+    "3(b)",
+    "In a leaf, the action spectrum has peaks near 450 nm and 660 nm and a clear shoulder near 530 nm. Chlorophyll a absorbs strongly near 450 nm and 660 nm but essentially not at 530 nm. Which conclusion is best supported?",
+    "Wavelengths absorbed by accessory pigments can contribute to photosynthesis, because the action spectrum is broader than chlorophyll a absorption alone.",
+    [
+      "Chlorophyll a alone accounts for all photosynthesis, because its absorption peaks match the action peaks.",
+      "The shoulder at 530 nm shows that green light is not absorbed by any photosynthetic pigment.",
+      "The action spectrum is identical to the absorption spectrum of chlorophyll a.",
+      "Accessory pigments are the only pigments used at 660 nm.",
+      "Accessory pigments can be identified exactly from these data.",
+      "Photosynthesis uses only wavelengths below 500 nm."
+    ],
+    "Action at 530 nm, where chlorophyll a absorbs essentially nothing, supports a contribution from additional pigments, but their identities cannot be deduced from these data alone."
+  ],
+  [
+    "skill.energy.yeast",
+    "energy.anaerobic",
+    "3(i), 3(j)",
+    "Yeast is kept in a sealed glucose solution with no oxygen. Ethanol and CO2 accumulate. Which account is correct?",
+    "Pyruvate is decarboxylated to ethanal, which is reduced to ethanol using NADH. This regenerates NAD+ so glycolysis can continue, and the net ATP gain comes from glycolysis.",
+    [
+      "Pyruvate is reduced directly to lactate, regenerating NAD+, and CO2 is released from the Krebs cycle.",
+      "Pyruvate is converted to ethanol and CO2, and the ethanol is oxidised in the Krebs cycle to make ATP.",
+      "Oxygen is required for ethanol formation, and most ATP comes from the electron transport chain.",
+      "NADH is not used, so it accumulates and glycolysis stops. ATP comes from ethanol breakdown.",
+      "Glucose is converted to ethanol and CO2 with a net gain of four ATP per glucose, all from fermentation.",
+      "Pyruvate enters the Krebs cycle, producing ethanol and CO2 while reducing NAD+."
+    ],
+    "Yeast fermentation forms ethanal and CO2, then reduces ethanal to ethanol using NADH, regenerating NAD+. ATP comes only from glycolysis."
+  ],
+  [
+    "skill.evolution.classification_definition",
+    "evolution.classification",
+    "4(i), 4(k)",
+    "Three fictional species are being grouped. Species P and Q both have wings but differ in many internal features. Species R lacks wings but shares several derived internal features with Q. Which grouping is best supported?",
+    "Group Q and R using shared derived features that reflect common ancestry, while treating wings in P and Q as possibly convergent.",
+    [
+      "Group P and Q together because both have wings, regardless of internal features.",
+      "Group all three species because they all have some features in common.",
+      "Group species by body size, since size is easier to observe than ancestry.",
+      "Group P and R because neither shares every feature with the other.",
+      "Group P alone because wings are the most visible feature.",
+      "Group Q with P and R separately because shared features never indicate ancestry."
+    ],
+    "Classification should use shared derived features that reflect evolutionary history, not superficial similarity such as wings alone."
+  ],
+  [
+    "skill.evolution.dna_alignment",
+    "evolution.classification",
+    "4(l)",
+    "The table gives the number of mismatches at homologous synthetic positions between four fictional species: W-X 2, W-Y 6, W-Z 7, X-Y 7, X-Z 8, Y-Z 3. Under an equal-rate assumption, which pair is most closely related?",
+    "W and X, with 2 mismatches.",
+    [
+      "Y and Z, with 3 mismatches.",
+      "W and Y, with 6 mismatches.",
+      "W and Z, with 7 mismatches.",
+      "X and Y, with 7 mismatches.",
+      "X and Z, with 8 mismatches.",
+      "All pairs are equally related because the table gives only mismatches."
+    ],
+    "Under an equal-rate assumption, the pair with the fewest mismatches at homologous positions is inferred to be the most closely related."
+  ],
+  [
+    "skill.evolution.fossil",
+    "evolution.evidence",
+    "4(g)",
+    "A rock sequence contains fictional tetrapod fossils whose forelimb bones become progressively more different from the lowest to the highest layer. Which interpretation is best?",
+    "The pattern is consistent with change in homologous forelimb structures over time, but the sequence does not prove that every intermediate has been found.",
+    [
+      "The fossils prove that the fossil record is complete for this group.",
+      "The forelimbs are analogous because they differ between layers.",
+      "The pattern shows that no evolutionary change occurred.",
+      "The fossils cannot be compared because they come from different layers.",
+      "The sequence proves that the highest-layer fossils are the ancestors of the lowest-layer fossils.",
+      "The differences show that each fossil belongs to a separate, unrelated lineage."
+    ],
+    "Homologous structures can be compared across a sequence, but an incomplete fossil record supports rather than proves a complete history."
+  ],
+  [
+    "skill.evolution.hwe_alleles",
+    "evolution.hardy_weinberg",
+    "4(n)",
+    "In a large, randomly mating fictional population at Hardy-Weinberg equilibrium, 4% of individuals show a benign recessive phenotype. What is the frequency of the recessive allele?",
+    "0.20, or 20%.",
+    [
+      "0.04, or 4%.",
+      "0.02, or 2%.",
+      "0.16, or 16%.",
+      "0.80, or 80%.",
+      "0.96, or 96%.",
+      "0.40, or 40%."
+    ],
+    "The recessive phenotype frequency is q squared, so q is the square root of 0.04, which is 0.20 or 20%."
+  ],
+  [
+    "skill.evolution.hwe_assumptions",
+    "evolution.hardy_weinberg",
+    "4(m)",
+    "In a fictional moth population, individuals choose mates mainly by antenna length, which is heritable. Which Hardy-Weinberg condition is most clearly violated?",
+    "Mating is not random with respect to antenna length.",
+    [
+      "The population is very large.",
+      "No migration occurs.",
+      "No mutation occurs.",
+      "No natural selection occurs.",
+      "The gene has only two alleles.",
+      "Allele frequencies are the same in both sexes."
+    ],
+    "Hardy-Weinberg equilibrium assumes random mating. Mate choice based on a heritable trait violates that condition."
+  ],
+  [
+    "skill.evolution.hwe_complete",
+    "evolution.hardy_weinberg",
+    "4(m)",
+    "Which set of assumptions describes the classical Hardy–Weinberg model for fixed allele frequencies?",
+    "Random mating, a very large population and no selection, migration or mutation",
+    [
+      "Assortative mating, frequent immigration and strong selection",
+      "A small population with marked drift and no random mating",
+      "Every genotype having a different survival probability under strong selection",
+      "Large population with recurrent gene flow and a new preferred genotype each generation",
+      "Extensive mutation with no constraints on mating or migration",
+      "Restricted mating and turnover of every allele by mutation"
+    ],
+    "The classical model assumes random mating and excludes prominent forces changing allele frequencies, including drift in a finite population."
+  ],
+  [
+    "skill.evolution.hwe_genotypes",
+    "evolution.hardy_weinberg",
+    "4(n)",
+    "A hypothetical diploid population is at Hardy–Weinberg equilibrium with starting allele frequencies A = 0.60 and a = 0.40. Which ordered set gives AA, Aa and aa frequencies?",
+    "0.36, 0.48, 0.16",
+    [
+      "0.60, 0.24, 0.16",
+      "0.16, 0.48, 0.36",
+      "0.36, 0.24, 0.40",
+      "0.60, 0.00, 0.40",
+      "0.48, 0.36, 0.16",
+      "0.33, 0.34, 0.33"
+    ],
+    "The three frequencies are p², 2pq and q². Substitution gives 0.36, 0.48 and 0.16 respectively."
+  ],
+  [
+    "skill.evolution.hwe_phenotype",
+    "evolution.hardy_weinberg",
+    "4(n)",
+    "In a fictional population at Hardy-Weinberg equilibrium, the recessive allele frequency is 0.30. Assuming complete dominance, what proportion of individuals show the dominant phenotype?",
+    "0.91, or 91%.",
+    [
+      "0.09, or 9%.",
+      "0.30, or 30%.",
+      "0.70, or 70%.",
+      "0.49, or 49%.",
+      "0.42, or 42%.",
+      "0.51, or 51%."
+    ],
+    "The recessive phenotype frequency is 0.30 squared, or 0.09. The dominant phenotype frequency is therefore 1 minus 0.09, which is 0.91 or 91%."
+  ],
+  [
+    "skill.evolution.molecular_homology",
+    "evolution.evidence",
+    "4(g)",
+    "Two fictional bat-like species share a similar non-functional pseudogene sequence, while a third species lacks it. The pseudogene has no present-day use. What is the best interpretation?",
+    "The shared sequence is most simply explained by inheritance from a common ancestor, because present-day function cannot explain the similarity.",
+    [
+      "The similarity must have arisen because both species use the pseudogene in the same way.",
+      "The pseudogene proves that the two species can interbreed.",
+      "The shared sequence is an analogous feature produced by similar environments.",
+      "The pseudogene must be under strong selection in both species.",
+      "The third species is the direct ancestor of the other two.",
+      "Similar pseudogenes cannot provide evidence about ancestry because they are non-functional."
+    ],
+    "A shared derived molecular feature that has lost its function is better explained by common descent than by present-day selection or use."
+  ],
+  [
+    "skill.evolution.mutation_sources",
+    "evolution.selection",
+    "4(a)",
+    "Which relationship correctly distinguishes how mutation, meiosis and sexual reproduction contribute to variation on which selection acts?",
+    "Mutation can produce new alleles. Meiosis and fertilisation can combine inherited alleles in new genotypes.",
+    [
+      "Meiosis supplies new alleles solely by selecting phenotypes after birth.",
+      "Fertilisation removes all variation before selection.",
+      "Mutations occur only in response to selection and create whatever trait is needed.",
+      "Mutation and meiosis always reproduce every parental genotype exactly.",
+      "Sexual reproduction changes allele sequences in all offspring at every locus.",
+      "Selection acts only on traits that have no differences among individuals."
+    ],
+    "Mutations can alter DNA sequence. Meiosis and fertilisation reshuffle inherited variation into different genetic combinations."
+  ],
+  [
+    "skill.evolution.population",
+    "evolution.selection",
+    "4(a), 4(d)",
+    "On a soot-darkened fictional island, dark beetles survive better than pale beetles. A student says each beetle \"got used to the soot\" and passed the darker colour on. Which explanation best accounts for the rising frequency of dark beetles over generations?",
+    "Dark variants left more surviving offspring, so the proportion of dark alleles in the population rose.",
+    [
+      "Each beetle gradually darkened during its life and passed the acquired colour to its offspring.",
+      "The soot caused the mutations that each beetle needed in order to become darker.",
+      "Individual beetles adjusted their colour to the bark, so the whole population became darker within one generation.",
+      "The number of dark beetles increased because the total population grew, without any change in allele frequency.",
+      "Pale beetles became dark after eating soot-covered leaves, and this change was inherited.",
+      "Dark and pale beetles interbred freely, so the dark allele spread by blending the two colours."
+    ],
+    "Selection changes the proportions of inherited variants in a population. Individual acclimatisation is not inherited, and mutation is not directed by need."
+  ],
+  [
+    "skill.evolution.species_limits",
+    "evolution.species",
+    "4(h)",
+    "Fossil shells from two rock layers differ slightly. Why is the biological species concept unable to decide directly whether they were separate species?",
+    "Interbreeding cannot be observed in extinct organisms, so the concept cannot be applied directly to them.",
+    [
+      "Fossils never contain any biological information.",
+      "The biological species concept requires organisms to be asexual.",
+      "Slight shell differences automatically prove that the fossils were separate species.",
+      "The concept can be applied only to populations living in the same pond.",
+      "Fossils cannot be classified unless their DNA has been sequenced.",
+      "The biological species concept is about body shape rather than interbreeding."
+    ],
+    "The biological species concept depends on reproductive compatibility, which cannot be tested directly in extinct organisms."
+  ],
+  [
+    "skill.evolution.sympatric",
+    "evolution.species",
+    "4(j)",
+    "A fictional marsh frog lives in one pond and does not migrate. Early-breeding frogs mate only with early breeders, and late-breeding frogs mate only with late breeders. Hybrids are rare and sterile. What is the best description?",
+    "Sympatric speciation is under way because reproductive isolation is arising within one population at the same site.",
+    [
+      "Allopatric speciation is under way because the frogs breed at different times.",
+      "No speciation can occur because the frogs share the same pond.",
+      "Gene flow between the two groups is complete, so they remain one species.",
+      "The two groups are already separate species because they live in different ponds.",
+      "The sterile hybrids show that the two groups interbreed freely.",
+      "Breeding time cannot cause reproductive isolation because it is not a geographic barrier."
+    ],
+    "Reproductive isolation can arise within a single population without geographic separation when mating is assortative, for example by breeding time."
+  ],
+  [
+    "skill.evolution.wallace",
+    "evolution.evidence",
+    "4(g)",
+    "Two islands have similar climates. Island A's fictional birds most resemble those on a nearby mainland, while Island B's birds most resemble those on a distant archipelago. Which explanation is best?",
+    "Past geography and dispersal connections, rather than present climate alone, best predict which birds are most closely related.",
+    [
+      "Similar climate alone predicts that the birds on the two islands should be each other's closest relatives.",
+      "The birds on Island B must have evolved from Island A birds because both islands are warm.",
+      "The pattern shows that birds cannot disperse across water.",
+      "The pattern proves that the islands were once joined to every landmass in the region.",
+      "The exact date of the Wallace boundary can be read directly from the birds' appearance.",
+      "The birds' relatedness is decided by the size of each island rather than by geography or dispersal."
+    ],
+    "Biogeographic patterns reflect geography and dispersal history. Relatedness is not decided by climate matching or by memorising a boundary date."
+  ],
+  [
+    "skill.genetic.angiogenesis",
+    "genetics.cancer",
+    "2(r)",
+    "A clonal tumour accumulates several alterations and begins inducing growth of blood vessels from neighbouring tissue. What process is illustrated by the new blood supply?",
+    "Angiogenesis",
+    [
+      "Metastasis itself",
+      "Emigration of homologous chromosomes",
+      "Differentiation into erythrocytes",
+      "Hepatic glycogen breakdown",
+      "Programmed cell death",
+      "Suppression of all cell division"
+    ],
+    "Angiogenesis forms new blood vessels and can support tumour growth. The spread and establishment of tumour cells at another site is metastasis."
+  ],
+  [
+    "skill.genetic.bee_diet",
+    "inheritance.environment",
+    "2(bb)",
+    "In a honeybee example, genetically comparable female larvae are reared on different diets and show different developmental outcomes. What does this comparison illustrate?",
+    "Nutrition can influence caste-related differentiation without requiring the larvae to inherit distinct caste alleles.",
+    [
+      "Caste fate always proves different chromosome numbers in every larva.",
+      "Diet changes phenotype only by eliminating all genes.",
+      "Royal and worker differentiation are independent of all environmental conditions.",
+      "The result proves mosquitoes and honeybees have identical life cycles.",
+      "Nutrition changes only genotype and never developmental phenotype.",
+      "Each larva chooses its nuclear genome after its diet is assigned."
+    ],
+    "Honeybee larval nutrition can influence developmental pathways associated with queen and worker phenotypes."
+  ],
+  [
+    "skill.genetic.cancer_risk",
+    "genetics.cancer",
+    "2(p)",
+    "Which interpretation makes sense of known risk factors for cancer without treating them as certain causes in individuals?",
+    "Inherited predisposition, some chemical exposures, ionising radiation and impaired immune surveillance can each raise risk.",
+    [
+      "An inherited risk allele guarantees every carrier develops cancer at the same age.",
+      "Ionising radiation can alter cancer risk only without genetic or cellular changes.",
+      "Chemical carcinogens lower risk whenever cells have chromosomes.",
+      "Impaired immune surveillance can affect viral illness but cannot affect the fate of any altered cell.",
+      "Only one cause can operate in a given tumour.",
+      "No environmental exposure can affect cancer risk in someone with a genetic predisposition."
+    ],
+    "Risk is probabilistic. Genetic susceptibility, damaging exposures and impaired surveillance can contribute by different mechanisms."
+  ],
+  [
+    "skill.genetic.capping_poly_a",
+    "genetics.gene_expression",
+    "2(i-iii)",
+    "Which matching set correctly gives a function of the 5' cap and the poly(A) tail of a typical eukaryotic mRNA?",
+    "The 5' cap protects the 5' end and assists ribosome binding. The poly(A) tail protects the 3' end and influences stability and export.",
+    [
+      "The 5' cap protects the 3' end and assists ribosome binding. The poly(A) tail protects the 5' end and influences stability and export.",
+      "The 5' cap protects the 5' end and influences stability, but the poly(A) tail has no protective role and only assists ribosome binding.",
+      "The 5' cap protects the 3' end and influences export. The poly(A) tail protects the 5' end and assists ribosome binding.",
+      "The 5' cap removes introns. The poly(A) tail joins exons.",
+      "The 5' cap and poly(A) tail both protect the 3' end and have no role in ribosome binding.",
+      "The 5' cap adds a poly(A) sequence, and the poly(A) tail adds a cap at the 3' end."
+    ],
+    "The cap is at the 5' end and helps protect the mRNA and support ribosome binding. The poly(A) tail is at the 3' end and contributes to stability and export."
+  ],
+  [
+    "skill.genetic.chi_df",
+    "inheritance.chi_square",
+    "2(dd)",
+    "A chi-squared goodness-of-fit test compares four observed offspring classes with a theory that predicts fixed class proportions. No model parameters are estimated from the data. What are the degrees of freedom?",
+    "3",
+    [
+      "0",
+      "1",
+      "2",
+      "4",
+      "5",
+      "8"
+    ],
+    "Once the total count is fixed, the last class count is determined by the other three. No parameters are fitted from the data."
+  ],
+  [
+    "skill.genetic.chi_expected",
+    "inheritance.chi_square",
+    "2(dd)",
+    "A model predicts a 9 : 3 : 3 : 1 offspring ratio. In a sample of 160 offspring, what are the expected counts used in a χ² test?",
+    "90, 30, 30, 10",
+    [
+      "40, 40, 40, 40",
+      "9, 3, 3, 1",
+      "100, 20, 20, 20",
+      "90, 20, 20, 30",
+      "60, 40, 40, 20",
+      "120, 15, 15, 10"
+    ],
+    "The proportions have 16 parts in total. Each part corresponds to 10 offspring."
+  ],
+  [
+    "skill.genetic.chromosome_structures",
+    "genetics.chromosome_number",
+    "2(k)",
+    "A chromosome's original segment order is ABCDE. The three separate rearrangements yield ABDE, ADCBE and ABCCDE. Which structural changes fit the three orders?",
+    "Deletion, inversion and duplication",
+    [
+      "Inversion, duplication and deletion",
+      "Duplication, deletion and inversion",
+      "Deletion, duplication and inversion",
+      "Duplication, inversion and deletion",
+      "Inversion, deletion and duplication",
+      "Translocation, monosomy and trisomy"
+    ],
+    "ABDE lacks C, ADCBE reverses BCD, and ABCCDE contains a second C."
+  ],
+  [
+    "skill.genetic.discontinuous",
+    "inheritance.environment",
+    "2(cc)",
+    "A hypothetical plant population shows only two seed-colour classes but a gradual range of heights. Colour is controlled by one locus. Which interpretation fits the information?",
+    "Seed colour shows discontinuous variation. Many loci and environmental effects may contribute to continuous variation in height.",
+    [
+      "Both traits must show continuous variation because plants can grow.",
+      "Both traits show discontinuous variation because only two colours exist.",
+      "Height is discontinuous because it varies across a range.",
+      "Colour is continuously distributed because all individuals have a colour.",
+      "Continuous variation requires a single gene with exactly two discrete outcomes.",
+      "Discontinuous variation proves the environment determines all phenotypes."
+    ],
+    "Discrete phenotype categories illustrate discontinuous variation. Many small genotype and environment effects can produce a continuous range."
+  ],
+  [
+    "skill.genetic.dna_rna",
+    "genetics.nucleic_acids",
+    "2(a)",
+    "A gene is compared with its mature mRNA. Which set of differences is correct?",
+    "DNA contains deoxyribose and thymine and is typically double-stranded. RNA contains ribose and uracil and is typically single-stranded.",
+    [
+      "DNA contains ribose and uracil and is typically single-stranded. RNA contains deoxyribose and thymine and is typically double-stranded.",
+      "DNA contains deoxyribose and uracil and is typically double-stranded. RNA contains ribose and thymine and is typically single-stranded.",
+      "DNA contains ribose and thymine and is typically double-stranded. RNA contains deoxyribose and uracil and is typically single-stranded.",
+      "Both contain deoxyribose, but DNA uses uracil and RNA uses thymine. Both are typically double-stranded.",
+      "DNA contains deoxyribose and thymine and is typically single-stranded. RNA contains ribose and uracil and is typically double-stranded.",
+      "DNA contains ribose and uracil and is typically double-stranded. RNA contains deoxyribose and thymine and is typically single-stranded."
+    ],
+    "The sugar, base and usual strand organisation must all be correct together: deoxyribose, thymine and a double helix for DNA. Ribose, uracil and a single strand for RNA."
+  ],
+  [
+    "skill.genetic.dominance_terms",
+    "inheritance.genotype_phenotype",
+    "2(u)",
+    "Homozygotes in a hypothetical plant have either red or white patches. Heterozygotes show red and white patches side by side. Which term describes this expression of both alleles?",
+    "Codominance",
+    [
+      "Complete dominance of red over white",
+      "Complete dominance of white over red",
+      "Incomplete dominance producing a uniformly intermediate colour",
+      "Autosomal linkage between the alleles at one locus",
+      "Loss of both parental alleles",
+      "Mitochondrial inheritance proven by the phenotype alone"
+    ],
+    "The heterozygote shows both distinguishable features. An intermediate blended phenotype would illustrate incomplete dominance."
+  ],
+  [
+    "skill.genetic.electrophoresis_charge",
+    "genetics.dna_analysis",
+    "2(j-ii)",
+    "DNA fragments from leaf tissue are separated by gel electrophoresis beside a size ladder. Which statement correctly explains their movement and the use of the ladder?",
+    "DNA is negatively charged by its phosphate groups, so it moves towards the positive electrode. Band positions are compared with the ladder to estimate fragment sizes.",
+    [
+      "DNA is negatively charged by its phosphate groups, so it moves towards the negative electrode. Band positions are compared with the ladder to estimate fragment sizes.",
+      "DNA is positively charged by its phosphate groups, so it moves towards the negative electrode. Band positions are compared with the ladder to estimate fragment sizes.",
+      "DNA is positively charged by its bases, so it moves towards the positive electrode. The ladder stains the DNA rather than indicating size.",
+      "DNA is neutral, so it moves only by diffusion. The ladder provides the charge needed for movement.",
+      "DNA is negatively charged by its phosphate groups, so it moves towards the positive electrode. The ladder is used to denature the DNA.",
+      "DNA moves towards the positive electrode because of its bases, and smaller fragments always move towards the negative electrode."
+    ],
+    "Phosphate groups give DNA a net negative charge, so it migrates towards the positive electrode. Comparing bands with a ladder allows size estimation."
+  ],
+  [
+    "skill.genetic.f_plasmid",
+    "genetics.bacterial_genomes",
+    "2(g)",
+    "Which broad category of naturally occurring bacterial gene transfer is associated with an F plasmid?",
+    "Conjugation",
+    [
+      "Crossing-over in meiosis",
+      "Replication in a bacteriophage particle",
+      "Mitosis",
+      "Osmosis",
+      "Fermentation",
+      "Translation"
+    ],
+    "The F plasmid is associated with natural cell-to-cell conjugation."
+  ],
+  [
+    "skill.genetic.fertilisation_variation",
+    "genetics.meiosis",
+    "2(t)",
+    "Which comparison explains distinct contributions of meiosis and random fertilisation to offspring genetic variation?",
+    "Independent assortment gives different chromosome combinations in gametes. Random fertilisation combines genetic contributions from independently formed gametes.",
+    [
+      "Fertilisation randomly removes half of the chromosomes before any gamete forms.",
+      "Independent assortment ensures all gametes from one parent are identical.",
+      "Random fertilisation always combines the two most frequent allele combinations.",
+      "Meiosis excludes every heterozygous genotype from offspring.",
+      "Both processes cause genetic variation only by creating new alleles at each locus.",
+      "Fertilisation and meiosis preserve every parental allele combination without change."
+    ],
+    "Meiosis generates diversity among gametes. Fertilisation adds variation by joining gametes from separate meiotic products."
+  ],
+  [
+    "skill.genetic.fission",
+    "genetics.bacterial_genomes",
+    "2(g)",
+    "In a typical bacterium, which sequence is associated with binary fission?",
+    "Chromosome copying, then separation of chromosome copies and partition into daughter cells",
+    [
+      "Fusion of two haploid nuclei, then meiosis",
+      "Assembly of homologous bivalents, then crossing-over",
+      "Joining gametes, then segregation of sister chromatids in meiosis",
+      "Secretion of antibodies, then a primary immune response",
+      "Reorganisation of thylakoids, then assembly of mitochondria",
+      "Splicing of every RNA transcript, then generation of a sperm cell"
+    ],
+    "Binary fission is asexual cell division following chromosome replication and separation."
+  ],
+  [
+    "skill.genetic.genome_comparison",
+    "genetics.genome_organisation",
+    "2(d)",
+    "A typical eukaryotic nuclear chromosome is compared with a typical bacterial chromosome. Which statement is correct?",
+    "The eukaryotic chromosome is typically linear and histone-bound with spliceosomal introns. The bacterial chromosome is typically circular with no spliceosomal introns.",
+    [
+      "The eukaryotic chromosome is circular with no introns. The bacterial chromosome is linear and histone-bound with spliceosomal introns.",
+      "Both are linear and histone-bound, but only the bacterial chromosome has spliceosomal introns.",
+      "The eukaryotic chromosome is linear without histones. The bacterial chromosome is circular and histone-bound.",
+      "Both are circular, but the eukaryotic chromosome has spliceosomal introns and the bacterial chromosome does not.",
+      "The eukaryotic chromosome is linear and histone-bound with spliceosomal introns. The bacterial chromosome is also linear and histone-bound.",
+      "The eukaryotic chromosome is circular and histone-bound. The bacterial chromosome is linear without spliceosomal introns."
+    ],
+    "Typical eukaryotic nuclear chromosomes are linear, wrapped in histones and interrupted by spliceosomal introns, whereas typical bacterial chromosomes are circular and lack spliceosomal introns."
+  ],
+  [
+    "skill.genetic.genome_size",
+    "genetics.genome_organisation",
+    "2(d)",
+    "Four synthetic genomes are described. P is 2.0 million base pairs double-stranded. Q is 1.5 million bases single-stranded. R is 1.8 million base pairs double-stranded. S is 2.5 million bases single-stranded. Which genome contains the smallest number of nucleotides?",
+    "Q, with about 1.5 million nucleotides.",
+    [
+      "P, with about 4.0 million nucleotides.",
+      "R, with about 3.6 million nucleotides.",
+      "S, with about 2.5 million nucleotides.",
+      "Q, with about 3.0 million nucleotides.",
+      "P, with about 2.0 million nucleotides.",
+      "It cannot be determined, because strandedness has no effect on nucleotide number."
+    ],
+    "A double-stranded genome has two nucleotides per base pair, so P has about 4.0 million and R about 3.6 million. Single-stranded Q has about 1.5 million and S about 2.5 million, so Q is smallest."
+  ],
+  [
+    "skill.genetic.histone_modification",
+    "genetics.chromatin",
+    "2(i-i)",
+    "In one cell type a gene shows acetylated histones at its promoter and is expressed strongly. In another cell type the same promoter DNA is methylated and the gene is expressed weakly. Which interpretation is correct?",
+    "The pattern is consistent with different chromatin accessibility, and promoter DNA methylation is often associated with reduced transcription.",
+    [
+      "Histone acetylation at the promoter tends to tighten chromatin and reduce expression, whereas methylation of the promoter DNA tends to raise expression.",
+      "Histone acetylation and promoter DNA methylation both tend to tighten chromatin and reduce expression.",
+      "Histone acetylation directly methylates the promoter DNA, which raises expression, whereas DNA methylation removes histones and reduces expression.",
+      "Histone acetylation at the promoter tends to loosen chromatin, but promoter DNA methylation has no effect on expression.",
+      "Promoter DNA methylation tends to loosen chromatin and raise expression, whereas histone acetylation tends to tighten chromatin and reduce expression.",
+      "Histone acetylation and promoter DNA methylation both tend to loosen chromatin and raise expression."
+    ],
+    "Acetylation of histones is generally associated with more open chromatin and higher transcription, while methylation of promoter DNA is generally associated with reduced transcription in this context."
+  ],
+  [
+    "skill.genetic.horizontal_terms",
+    "genetics.bacterial_genomes",
+    "2(g)",
+    "Match these three natural categories of bacterial genetic variation to the broad source of genetic material: transformation, transduction and conjugation.",
+    "Free environmental DNA, bacteriophage-associated transfer, then direct transfer between cells",
+    [
+      "Direct transfer between cells, free environmental DNA, then bacteriophage-associated transfer",
+      "Bacteriophage-associated transfer, direct transfer between cells, then free environmental DNA",
+      "Free environmental DNA, chromosome segregation in meiosis, then direct fertilisation",
+      "Direct transfer between cells, free environmental DNA, then eukaryotic mitosis",
+      "Bacteriophage-associated transfer, protein digestion, then direct transfer between cells",
+      "Phospholipid diffusion, membrane fusion, then binary fission"
+    ],
+    "The terms distinguish broad routes by which naturally occurring bacteria can acquire genetic material other than by descent from a parent cell."
+  ],
+  [
+    "skill.genetic.influenza_classes",
+    "genetics.viral_genomes",
+    "2(d), 2(e-ii)",
+    "A general classification diagram places influenza among enveloped viruses. What feature does the label describe?",
+    "A lipid membrane surrounds the viral capsid or associated protein covering.",
+    [
+      "The virus has a plant cellulose wall.",
+      "The virus contains a membrane-bound nucleus.",
+      "The virus overproduces its own cytosolic ribosomes.",
+      "The virus has a peptidoglycan capsule.",
+      "The virus contains long collagen fibrils surrounding every gene.",
+      "The genome must be entirely double-stranded DNA."
+    ],
+    "An envelope is a lipid boundary around the particle. Influenza viruses have envelopes and RNA genomes."
+  ],
+  [
+    "skill.genetic.insertion",
+    "genetics.mutations",
+    "2(k)",
+    "At the beginning of a coding region, one allele gains one nucleotide and a second gains three nucleotides. Which prediction follows directly about the downstream reading frame?",
+    "The one-base insertion shifts the downstream frame, while the three-base insertion can preserve it.",
+    [
+      "Both preserve the frame because neither removes a base.",
+      "Both shift the downstream frame by one base.",
+      "Only the three-base insertion shifts the frame because it is longer.",
+      "Both turn every original downstream codon into a stop codon.",
+      "Neither can change the coding sequence unless an entire chromosome is duplicated.",
+      "Only the one-base insertion leaves all downstream codons unchanged."
+    ],
+    "A net length change that is not a multiple of three shifts the downstream codon grouping."
+  ],
+  [
+    "skill.genetic.meiotic_stages",
+    "genetics.meiosis",
+    "2(s)",
+    "A cell shows homologous chromosome pairs at the spindle equator after nuclear-envelope breakdown. In a later division, sister chromatids separate. Which stages do these observations describe?",
+    "Metaphase I and anaphase II",
+    [
+      "Metaphase II and anaphase I",
+      "Prophase II and telophase I",
+      "Anaphase I and prophase II",
+      "Telophase II and metaphase I",
+      "Anaphase II and metaphase II",
+      "Mitotic metaphase and meiotic prophase I"
+    ],
+    "Homologous pairs align in meiosis I. Separated sister chromatids move to opposite poles in anaphase II."
+  ],
+  [
+    "skill.genetic.mitosis_roles",
+    "genetics.cell_cycle",
+    "2(o)",
+    "Why can mitosis contribute to tissue growth and repair and also to asexual reproduction?",
+    "It can increase cell number while passing a copy of each chromosome to both daughter cells.",
+    [
+      "It halves chromosome numbers in every daughter cell.",
+      "It always unites two gametes from different parents.",
+      "It replaces the genome with environmental DNA at each division.",
+      "It ensures all descendants carry unrelated chromosome sets.",
+      "It produces only gametes and no somatic cells.",
+      "It prevents cells from making any genetically similar descendants."
+    ],
+    "Mitosis normally preserves chromosome number and continuity of genetic information while producing new cells."
+  ],
+  [
+    "skill.genetic.mitotic_stages",
+    "genetics.cell_cycle",
+    "2(n)",
+    "Arrange the events in a typical animal mitotic division: P, sister chromatids separate towards opposite poles. Q, daughter nuclear envelopes re-form. R, chromosomes condense and centrosomes organise the spindle. S, chromosomes align at the equator.",
+    "R → S → P → Q, followed by completion of cytokinesis",
+    [
+      "R → P → S → Q, followed by completion of cytokinesis",
+      "S → P → Q → R, followed by crossing-over",
+      "P → R → Q → S, followed by completion of cytokinesis",
+      "Q → S → R → P, followed by crossing-over",
+      "S → R → P → Q, followed by reduction division",
+      "P → Q → R → S, followed by reduction division"
+    ],
+    "The order is prophase, metaphase, anaphase and telophase. In animal cytokinesis the cell surface membrane is drawn in at the cleavage furrow to separate the daughter cells."
+  ],
+  [
+    "skill.genetic.noncoding_elements",
+    "genetics.genome_organisation",
+    "2(h)",
+    "Which matching set correctly links each non-coding element to its role?",
+    "Introns are removed from pre-mRNA by splicing. Promoters help initiate transcription, enhancers can increase it and silencers can repress it.",
+    [
+      "Intron removal - initiation of transcription. Promoter - splicing. Enhancer - repression of transcription. Silencer - upregulation of transcription.",
+      "Intron removal - repression of transcription. Promoter - upregulation of transcription. Enhancer - splicing. Silencer - initiation of transcription.",
+      "Intron removal - upregulation of transcription. Promoter - repression of transcription. Enhancer - initiation of transcription. Silencer - splicing.",
+      "Intron removal - splicing. Promoter - repression of transcription. Enhancer - initiation of transcription. Silencer - upregulation of transcription.",
+      "Intron removal - initiation of transcription. Promoter - upregulation of transcription. Enhancer - splicing. Silencer - repression of transcription.",
+      "Intron removal - repression of transcription. Promoter - splicing. Enhancer - upregulation of transcription. Silencer - initiation of transcription."
+    ],
+    "Introns are removed by splicing, promoters allow transcription to begin, enhancers raise transcription and silencers lower it."
+  ],
+  [
+    "skill.genetic.p53_ras",
+    "genetics.cancer",
+    "2(q)",
+    "Which pair can favour uncontrolled cell division by removing a checkpoint or increasing a proliferative signal?",
+    "Loss of normal p53 tumour-suppressor function and gain of growth-promoting Ras function",
+    [
+      "Gain of normal p53 checkpoint function and loss of growth-promoting Ras function",
+      "Loss of growth-promoting Ras function and permanent enhancement of every tumour-suppressor checkpoint",
+      "Conversion of p53 and Ras proteins into cell-wall polysaccharides",
+      "Loss of chromosome segregation as an ordinary requirement for every healthy division",
+      "Permanent inhibition of proliferation signals and repair of all checkpoint defects",
+      "Loss of ATP binding across every protein and loss of all protein synthesis"
+    ],
+    "Loss of p53 can weaken cell-cycle control, while enhanced Ras signalling can promote proliferation."
+  ],
+  [
+    "skill.genetic.pcr_principle",
+    "genetics.dna_analysis",
+    "2(j-i)",
+    "A small sample of non-pathogenic leaf DNA is tested by PCR. Why do primers and repeated amplification make detection possible?",
+    "The primers define the boundaries of the amplified region, and repeated cycles increase the amount of that region so a small starting amount becomes detectable.",
+    [
+      "The primers join the two DNA strands covalently, and repeated cycles destroy interfering DNA.",
+      "The primers are the template for new DNA, and repeated cycles remove the target region.",
+      "The primers cut the DNA at random sites, and repeated cycles make all fragments the same size.",
+      "The primers bind the target region and prevent it from being copied, so repeated cycles concentrate the target.",
+      "The primers define the boundaries of the region, but repeated cycles do not increase the amount of DNA.",
+      "The primers are needed only to label the DNA, and amplification makes the DNA visible without increasing its amount."
+    ],
+    "Primers flank the region of interest, and each cycle doubles the copied region, so a very small amount of leaf DNA can be amplified to a detectable level."
+  ],
+  [
+    "skill.genetic.phage_states",
+    "genetics.viral_genomes",
+    "2(e-i)",
+    "A textbook compares a phage infection ending in lysis with an example in which lambda phage DNA is inherited as the host bacterium divides. Which term names the second state?",
+    "Lysogeny",
+    [
+      "Primary immune response",
+      "Binary fission of the phage particle",
+      "Translation",
+      "Mitosis",
+      "Enveloped budding",
+      "Codominance"
+    ],
+    "Lysogeny refers to inheritance of phage genetic material with the bacterium without immediate host-cell lysis."
+  ],
+  [
+    "skill.genetic.post_translation",
+    "genetics.gene_expression",
+    "2(i-v)",
+    "A protein's activity increases after phosphorylation, and later the same protein becomes less abundant after degradation. Which statement is correct?",
+    "Phosphorylation can alter the protein's activity and degradation can reduce its abundance, without changing the mRNA.",
+    [
+      "Phosphorylation changes the mRNA sequence, and degradation changes the rate of transcription.",
+      "Phosphorylation reduces the protein's abundance, and degradation increases its activity, without changing the mRNA.",
+      "Phosphorylation and degradation both change the mRNA sequence.",
+      "Phosphorylation can alter activity only by changing the gene's promoter, and degradation changes the mRNA.",
+      "Phosphorylation removes the protein's amino acids, and degradation adds phosphate groups to the mRNA.",
+      "Phosphorylation and degradation both act on mRNA to change which codons are translated."
+    ],
+    "Post-translational control acts on the protein itself, so activity and abundance can change while the mRNA remains the same."
+  ],
+  [
+    "skill.genetic.replication_enzymes",
+    "genetics.nucleic_acids",
+    "2(b)",
+    "In a simple model of DNA replication, which matching set gives the conceptual job of each enzyme?",
+    "Helicase separates the DNA strands. DNA polymerase adds nucleotides to a primer. Ligase joins the Okazaki fragments.",
+    [
+      "DNA polymerase separates the DNA strands. Helicase adds nucleotides to a primer. Ligase joins the Okazaki fragments.",
+      "Helicase joins the Okazaki fragments. DNA polymerase separates the DNA strands. Ligase adds nucleotides to a primer.",
+      "Ligase separates the DNA strands. Helicase adds nucleotides to a primer. DNA polymerase joins the Okazaki fragments.",
+      "Helicase adds nucleotides to a primer. DNA polymerase joins the Okazaki fragments. Ligase separates the DNA strands.",
+      "DNA polymerase joins the Okazaki fragments. Helicase separates the DNA strands. Ligase adds nucleotides to a primer.",
+      "Helicase synthesises the RNA primer only. DNA polymerase joins the Okazaki fragments. Ligase separates the DNA strands."
+    ],
+    "Helicase opens the duplex, polymerase extends a primer, and ligase seals the nicks between lagging-strand fragments."
+  ],
+  [
+    "skill.genetic.replication_strands",
+    "genetics.nucleic_acids",
+    "2(b)",
+    "A benign chromosome is replicated before cell division. Which statement about the daughter molecules is correct?",
+    "Each daughter molecule retains one parental strand. Both new strands grow from 5' to 3'. The lagging strand is made discontinuously.",
+    [
+      "Both parental strands stay together in one daughter molecule, and both new strands grow from 3' to 5'.",
+      "Each daughter molecule retains one parental strand. The leading strand grows from 5' to 3' but the lagging strand grows from 3' to 5' continuously.",
+      "Each daughter molecule contains two new strands. The parental strands are degraded.",
+      "Each daughter molecule retains one parental strand. Both new strands grow from 3' to 5', and the lagging strand is made discontinuously.",
+      "Replication is conservative, and both new strands are made continuously from 5' to 3'.",
+      "Each daughter molecule retains one parental strand. The lagging strand is synthesised continuously from 5' to 3', while the leading strand is made in pieces."
+    ],
+    "Semiconservative replication leaves one parental strand in each daughter molecule. Polymerase can only extend a new strand at its 3' end, so the lagging strand is built in short pieces."
+  ],
+  [
+    "skill.genetic.retrovirus",
+    "genetics.viral_genomes",
+    "2(e-iii)",
+    "A textbook classifies HIV as a retrovirus. Which broad genome distinction supports that classification?",
+    "Its RNA genome is represented by a DNA intermediate in infected cells.",
+    [
+      "Its genome is a eukaryotic nucleus enclosed in a cell wall.",
+      "Its hereditary information consists solely of glycogen chains.",
+      "Its own ribosomes encode a bacterial chromosome.",
+      "Its genome contains neither RNA nor DNA.",
+      "Its life history involves pollen and fertilisation.",
+      "Its particle is a consortium of cells with distinct nuclei."
+    ],
+    "Retrovirus genomes are RNA in the particle and have a DNA intermediate as part of their natural life history."
+  ],
+  [
+    "skill.genetic.rna_lifetime",
+    "genetics.gene_expression",
+    "2(i-iv)",
+    "A cell keeps transcription of a gene unchanged, but the half-life of its mRNA is halved. What is the most likely effect on the steady-state amount of that mRNA?",
+    "It falls, because each mRNA molecule persists for less time before being degraded.",
+    [
+      "It rises, because shorter half-life means the mRNA is used more efficiently.",
+      "It stays the same, because transcription is unchanged.",
+      "It rises, because degradation products stimulate more transcription.",
+      "It falls only if the protein also has a shorter half-life.",
+      "It stays the same, because mRNA half-life affects translation but not mRNA amount.",
+      "It becomes zero immediately, because a shorter half-life prevents any mRNA from accumulating."
+    ],
+    "With transcription unchanged, a shorter half-life reduces the steady-state amount of mRNA because molecules are removed sooner."
+  ],
+  [
+    "skill.genetic.rna_types",
+    "genetics.nucleic_acids",
+    "2(a)",
+    "A cell-free translation system is supplied with an mRNA, ribosomes and tRNAs. Which matching set correctly describes the roles of the three RNA types?",
+    "mRNA carries the coding sequence. RRNA forms the catalytic and structural core of the ribosome. TRNA is the adaptor that pairs codons with amino acids.",
+    [
+      "mRNA forms the structural core of the ribosome. RRNA carries the coding sequence. TRNA catalyses peptide bond formation.",
+      "mRNA is the adaptor that pairs codons with amino acids. RRNA carries the coding sequence. TRNA forms the structural core of the ribosome.",
+      "mRNA carries the coding sequence. RRNA is the adaptor that pairs codons with amino acids. TRNA forms the catalytic core of the ribosome.",
+      "mRNA forms the catalytic core of the ribosome. RRNA is the adaptor that pairs codons with amino acids. TRNA carries the coding sequence.",
+      "mRNA is the adaptor that pairs codons with amino acids. RRNA forms the catalytic core of the ribosome. TRNA carries the coding sequence.",
+      "mRNA carries the coding sequence. RRNA is the adaptor that pairs codons with amino acids. TRNA catalyses peptide bond formation."
+    ],
+    "Only mRNA carries a coding sequence, only rRNA is both structural and catalytic in the ribosome, and only tRNA adapts codons to amino acids."
+  ],
+  [
+    "skill.genetic.shift",
+    "genetics.viral_genomes",
+    "2(f)",
+    "A retrospective description compares incremental changes in seasonal influenza antigens with the sudden appearance of a markedly different antigenic profile. Which terms distinguish these patterns?",
+    "Incremental change is antigenic drift, while abrupt major change is antigenic shift.",
+    [
+      "Incremental change is antigenic shift, while abrupt major change is antigenic drift.",
+      "Both patterns are somatic immune class switching.",
+      "Both patterns describe passive immunity without inherited change.",
+      "Incremental change is transmission and abrupt change is vaccination.",
+      "Both patterns are chromosome nondisjunction in humans.",
+      "The patterns describe identical antigenic profiles across all years."
+    ],
+    "Drift describes gradual antigenic change. Shift refers to an abrupt, substantial shift in the antigenic profile."
+  ],
+  [
+    "skill.genetic.sickle",
+    "genetics.mutations",
+    "2(l)",
+    "How can a specific amino-acid substitution in sickle haemoglobin contribute to changes in red blood-cell shape?",
+    "An exposed hydrophobic patch favours association of deoxygenated haemoglobin molecules into fibres.",
+    [
+      "The substitution changes every codon into a stop codon.",
+      "The substitution converts haemoglobin into an enzyme that copies DNA.",
+      "The substitution changes haem into cellulose that thickens a cell wall.",
+      "The substitution fuses mature red blood cells into a multicellular tissue.",
+      "The substitution creates an additional chromosome in mature red blood cells.",
+      "Every soluble haemoglobin molecule is split into individual amino acids immediately."
+    ],
+    "The substitution can create a hydrophobic contact site in deoxygenated haemoglobin. Associated fibres can deform the cell."
+  ],
+  [
+    "skill.genetic.southern_readout",
+    "genetics.dna_analysis",
+    "2(j-iii)",
+    "A labelled probe is complementary to sequence X. Two DNA samples from leaves have equal loading, successful transfer and valid controls. Only sample 1 gives a band with this probe. What is the best interpretation?",
+    "Sample 1 contains sequence X. Sample 2 lacks sequence X or has a variant that does not bind the probe.",
+    [
+      "Sample 2 contains more of sequence X than sample 1, but the signal is too weak to see.",
+      "Sample 2 contains sequence X but the DNA did not enter the gel, so no band can appear.",
+      "The probe binds protein in sample 1, so the band shows protein rather than DNA.",
+      "Sample 1 lacks sequence X, and sample 2 contains sequence X.",
+      "Both samples contain sequence X, but sample 1 has twice as much total DNA.",
+      "The absence of a band in sample 2 proves that sample 2 has no DNA at all."
+    ],
+    "A band appears only where the probe can bind its complementary sequence, so a band indicates sequence X and its absence indicates that the sequence is missing or altered."
+  ],
+  [
+    "skill.genetic.substitution",
+    "genetics.mutations",
+    "2(k)",
+    "Three separate base substitutions affect the same sense codon. The first still specifies the original amino acid, the second specifies another amino acid and the third creates a stop codon. Which labels fit these changes in order?",
+    "Synonymous, missense and nonsense",
+    [
+      "Missense, nonsense and synonymous",
+      "Nonsense, synonymous and missense",
+      "Missense, synonymous and nonsense",
+      "Synonymous, nonsense and missense",
+      "Nonsense, missense and synonymous",
+      "Frameshift, deletion and translocation"
+    ],
+    "Synonymous changes retain the amino acid, missense changes alter it and nonsense changes create a premature stop."
+  ],
+  [
+    "skill.genetic.terms",
+    "inheritance.genotype_phenotype",
+    "2(u), 2(w)",
+    "A plant carries P and p at the same chromosomal position. It has purple petals. Which description correctly uses the terms locus, allele, heterozygote, genotype and phenotype?",
+    "The chromosomal position is the locus. P and p are alleles. Pp is a heterozygous genotype and purple is a phenotype.",
+    [
+      "The chromosomal position is an allele. P and p are loci. Purple is a heterozygous genotype.",
+      "Pp is a homozygous phenotype and purple is an allele.",
+      "P and p are two different loci because their letters differ.",
+      "Purple is the locus and Pp is neither a genotype nor phenotype.",
+      "The chromosomal position is a phenotype, and purple is a genotype.",
+      "Pp is a homozygous genotype because both alleles belong to the same locus."
+    ],
+    "A locus is a position and alleles are versions at that position. A heterozygote has different alleles. Genotype describes these alleles and phenotype describes the expressed trait."
+  ],
+  [
+    "skill.genetic.transcription",
+    "genetics.central_dogma",
+    "2(c)",
+    "A gene has a template strand and a coding strand. Which statement correctly describes transcription of this gene?",
+    "RNA polymerase reads the template strand. The unprocessed RNA is complementary to it and has the same sequence as the corresponding coding-strand region except that U replaces T.",
+    [
+      "RNA polymerase reads the coding strand, and the RNA is complementary to the coding strand.",
+      "RNA polymerase reads both strands and produces two identical RNAs.",
+      "RNA polymerase reads the template strand, and the RNA has the same sequence as the template strand with U replacing T.",
+      "RNA polymerase reads the coding strand, and the RNA has the same sequence as the coding strand with U replacing T.",
+      "RNA polymerase reads the template strand, and the RNA is complementary to the coding strand.",
+      "RNA polymerase copies the template strand into a DNA copy, which is then transcribed into RNA."
+    ],
+    "The transcript is antiparallel and complementary to the template strand, so it resembles the coding strand with uracil in place of thymine."
+  ],
+  [
+    "skill.genetic.transcription_factors",
+    "genetics.gene_expression",
+    "2(i-ii)",
+    "A gene has an enhancer and a silencer. Which statement correctly describes how transcription factors acting at these elements affect the gene?",
+    "An activator bound at the enhancer increases transcription. A repressor bound at the silencer decreases transcription.",
+    [
+      "An activator bound at the silencer increases transcription. A repressor bound at the enhancer decreases transcription.",
+      "An activator bound at the enhancer decreases transcription. A repressor bound at the silencer increases transcription.",
+      "Activators and repressors both bind the promoter and both increase transcription.",
+      "An activator bound at the enhancer decreases transcription. A repressor bound at the silencer also decreases transcription.",
+      "An activator bound at the silencer decreases transcription. A repressor bound at the enhancer increases transcription.",
+      "Activators bind DNA and repressors bind mRNA, so only activators affect transcription."
+    ],
+    "Activators act through enhancers to stimulate transcription, while repressors act through silencers to inhibit it."
+  ],
+  [
+    "skill.genetic.translation_stages",
+    "genetics.central_dogma",
+    "2(c)",
+    "Which matching set correctly describes the three stages of translation?",
+    "Initiation begins at the start codon. Elongation joins amino acids with peptide bonds. Termination occurs at a stop codon.",
+    [
+      "Initiation begins at a stop codon. Elongation joins amino acids. Termination occurs at the start codon.",
+      "Initiation begins at the start codon. Elongation joins nucleotides with hydrogen bonds. Termination occurs at a stop codon.",
+      "Initiation begins when the ribosome reaches the stop codon. Elongation adds amino acids. Termination releases the mRNA at the start codon.",
+      "Initiation begins at the promoter. Elongation joins amino acids. Termination occurs at the start codon.",
+      "Initiation begins at the start codon. Elongation joins amino acids with peptide bonds. Termination occurs when the ribosome reaches the promoter.",
+      "Initiation begins at any codon. Elongation joins amino acids. Termination occurs at a stop codon."
+    ],
+    "The start codon sets the reading frame, peptide bonds form between amino acids during elongation, and a stop codon ends translation."
+  ],
+  [
+    "skill.genetic.trisomy_21",
+    "genetics.chromosome_number",
+    "2(k)",
+    "Which finding in a classroom karyotype is consistent with trisomy 21?",
+    "Three copies of chromosome 21, with the other autosomes paired",
+    [
+      "Two complete extra chromosome sets",
+      "Only one copy of chromosome 21",
+      "Two copies of chromosome 21 with a small intragenic substitution",
+      "Every autosome present exactly twice",
+      "Three copies of chromosome 18 and two copies of chromosome 21",
+      "An inversion on both copies of chromosome 21 with unchanged chromosome number"
+    ],
+    "An extra copy of one particular chromosome is a type of aneuploidy. Trisomy 21 involves chromosome 21."
+  ],
+  [
+    "skill.genetic.trisomy_screen",
+    "genetics.screening_ethics",
+    "2(m)",
+    "A prenatal screen reports a higher chance of trisomy 21. Which explanation respects the distinction between screening, diagnosis and informed consent?",
+    "The result estimates probability. Further diagnostic testing is a separate decision that should be informed by expected benefits, limitations and risks.",
+    [
+      "The reported chance is a certain diagnosis in every pregnancy.",
+      "A screening result alone identifies the health needs of an individual at all ages.",
+      "A probability makes consent for further testing unnecessary.",
+      "All positive reports are laboratory errors.",
+      "A clinician should conceal uncertainty before discussing choices.",
+      "A screen and a diagnostic test always have identical accuracy and risks."
+    ],
+    "An increased screening probability supports discussion of options. It does not provide a definitive diagnosis on its own."
+  ],
+  [
+    "skill.genetic.virus_strands",
+    "genetics.viral_genomes",
+    "2(d)",
+    "A classification table lists a virus with single-stranded RNA and another with double-stranded DNA. Which inference follows?",
+    "Viral genomes can differ both by nucleic-acid type and by strandedness.",
+    [
+      "Every virus must have the same genome length because both are acellular.",
+      "Any virus with genetic material must have two strands of DNA.",
+      "Single-stranded RNA cannot contain inherited information.",
+      "Viruses with different genome types must be living cells with nuclei.",
+      "The classification determines every clinical effect without additional data.",
+      "All RNA genomes must contain introns identical to eukaryotic nuclear genes."
+    ],
+    "Virus particles can carry different nucleic-acid types and strand organisations. Neither property alone specifies disease severity."
+  ],
+  [
+    "skill.immune.acquisition",
+    "infectious.immunity",
+    "A(a)",
+    "A patient receives preformed antibodies in one scenario and receives a vaccine that stimulates their own antibody response in another. Both are medically administered. Which pairing is correct?",
+    "Artificial passive immunity and artificial active immunity",
+    [
+      "Natural active immunity and artificial passive immunity",
+      "Artificial active immunity and natural passive immunity",
+      "Natural passive immunity and natural active immunity",
+      "Innate immunity and natural passive immunity",
+      "Natural active immunity and innate immunity",
+      "Artificial active immunity in both scenarios"
+    ],
+    "Receiving antibodies is passive because the recipient need not generate them. A vaccine stimulates the recipient's own active response."
+  ],
+  [
+    "skill.immune.antibiotic_selectivity",
+    "infectious.interventions",
+    "A(i)",
+    "Why is a medicine directed at bacterial peptidoglycan synthesis unsuitable for treating a viral infection solely by that mechanism?",
+    "Viruses do not build peptidoglycan cell walls.",
+    [
+      "Viruses all have peptidoglycan but make it in the nucleus.",
+      "Viruses consist only of carbohydrates.",
+      "Viruses are eukaryotic bacteria with thick walls.",
+      "Viruses produce cell walls only in chloroplasts.",
+      "Viruses inherit peptidoglycan by Mendelian segregation.",
+      "Viruses directly substitute cellulose for every protein."
+    ],
+    "The antibiotic's target is a bacterial cell-wall process, which is absent from viruses."
+  ],
+  [
+    "skill.immune.antibiotic_targets",
+    "infectious.interventions",
+    "A(i)",
+    "Which match illustrates two distinct general targets of antibiotics that act on bacteria?",
+    "Penicillin interferes with cell-wall construction. Some other antibiotics interfere with bacterial protein synthesis.",
+    [
+      "Penicillin disrupts a cellulose wall. All other antibiotics produce plant starch.",
+      "Penicillin activates bacterial ribosomes. Other antibiotics make all bacterial membranes identical.",
+      "Antibiotics always affect the same target as vaccinations.",
+      "Antibiotics can affect bacteria only by changing their population's chromosome number.",
+      "Penicillin triggers innate human immune memory without any bacterial target.",
+      "All antibiotics act solely by preventing mammalian mitochondrial division."
+    ],
+    "Different antibiotic classes interfere with distinct bacterial functions. Penicillin affects peptidoglycan construction."
+  ],
+  [
+    "skill.immune.cell_roles",
+    "infectious.immunity",
+    "A(b)",
+    "Which match correctly assigns roles to antigen-presenting cells, helper T lymphocytes and plasma cells in a primary adaptive response?",
+    "Present antigen fragments, coordinate response, secrete antibodies",
+    [
+      "Secrete antibodies, absorb light, present antigen fragments",
+      "Coordinate the response, produce starch, replicate the pathogen",
+      "Become erythrocytes, secrete antibody, present antigen fragments",
+      "Destroy every type of antigen directly, secrete antibodies, form bacterial spores",
+      "Produce ATP only, secrete peptidoglycan, absorb antibodies",
+      "Present antigen fragments, transport oxygen, digest antibodies to produce RNA"
+    ],
+    "Antigen presentation and helper T-cell signalling coordinate adaptive responses. Plasma cells are antibody-secreting descendants of B lymphocytes."
+  ],
+  [
+    "skill.immune.cytotoxic",
+    "infectious.immunity",
+    "A(b)",
+    "Which action distinguishes a cytotoxic T lymphocyte from an antibody-secreting plasma cell?",
+    "A cytotoxic T cell can recognise and trigger death of certain altered host cells.",
+    [
+      "A cytotoxic T cell specialises in secreting soluble antibodies.",
+      "A cytotoxic T cell acts as skin's main physical barrier.",
+      "A cytotoxic T cell makes red blood cells carry more oxygen.",
+      "A cytotoxic T cell always responds without antigen recognition.",
+      "A cytotoxic T cell is a non-living bacterial protein.",
+      "A cytotoxic T cell transcribes all antigens into host DNA."
+    ],
+    "Cytotoxic T cells recognise appropriate antigen-bearing cells. Plasma cells release antibodies rather than directly executing those targets."
+  ],
+  [
+    "skill.immune.hypermutation",
+    "infectious.recombination",
+    "A(d)",
+    "During an adaptive immune response, which natural change can create variants of a B-cell receptor with differing affinity for the same antigen?",
+    "Somatic hypermutation in the antibody variable-region genes",
+    [
+      "Exchange of the heavy-chain constant region alone",
+      "Copying the organism's entire genome into each antibody",
+      "Replacement of all protein chains with carbohydrate",
+      "A rise in blood glucose without any change in a B cell",
+      "Release of both antigen-binding arms from every antibody",
+      "Conversion of all lymphocytes into erythrocytes"
+    ],
+    "Somatic hypermutation generates sequence variation in antibody variable regions. Selection of B cells can enrich higher-affinity variants."
+  ],
+  [
+    "skill.immune.igg_constant",
+    "infectious.recombination",
+    "A(c)",
+    "An IgG molecule binds antigen through its variable regions. What role can its Fc portion play?",
+    "It can interact with immune-cell receptors and recruit downstream defence mechanisms.",
+    [
+      "It encodes the antigen through complementary DNA sequence.",
+      "It supplies the antigen's own active site.",
+      "It determines antigen specificity by replacing both variable regions.",
+      "It transports antibodies as an RNA codon.",
+      "It acts as a plasma-membrane lipid bilayer.",
+      "It cross-links glucose residues into cellulose."
+    ],
+    "IgG variable domains recognise antigen. The Fc portion can engage other immune components after binding."
+  ],
+  [
+    "skill.immune.innate",
+    "infectious.immunity",
+    "A(a)",
+    "Which sequence best describes a broad innate defence that may begin before an antigen-specific response?",
+    "An epithelial barrier limits entry, and phagocytes can engulf material that enters.",
+    [
+      "Memory B cells must first produce antibodies specific to each new antigen.",
+      "A new antibody changes every epithelial cell into a cytotoxic lymphocyte.",
+      "Only vaccination can activate the skin's structural barrier.",
+      "Innate responses require an identical prior infection.",
+      "A memory cell must recognise every organism before any barrier functions.",
+      "A barrier only forms after host antibody concentrations rise."
+    ],
+    "Physical barriers and some rapid cellular defences act without prior antigen-specific memory."
+  ],
+  [
+    "skill.immune.named_host_effects",
+    "infectious.infection",
+    "A(g)",
+    "Which association correctly pairs the two familiar viral diseases with examples of human cells whose normal function can be affected?",
+    "HIV infection and helper T cells, influenza and respiratory epithelial cells",
+    [
+      "HIV infection and plant guard cells, influenza and xylem vessels",
+      "HIV infection and bacterial endospores, influenza and pollen grains",
+      "HIV infection and hair-shaft keratin alone, influenza and chloroplasts",
+      "HIV infection and cellulose cell walls, influenza and root nodules",
+      "HIV infection and stomatal guard cells, influenza and algae in water",
+      "HIV infection and platelet cellulose, influenza and skeletal lignin"
+    ],
+    "HIV can impair helper T-cell function, weakening adaptive immunity. Influenza may injure respiratory epithelial cells."
+  ],
+  [
+    "skill.immune.natural_active",
+    "infectious.immunity",
+    "A(a)",
+    "After recovering from a naturally acquired infection, a person retains antigen-specific memory lymphocytes from their own response. How is this protection classified?",
+    "Naturally acquired active immunity",
+    [
+      "Naturally acquired passive immunity",
+      "Artificially acquired active immunity",
+      "Artificially acquired passive immunity",
+      "A constitutive physical barrier",
+      "Passive transfer from another person",
+      "An enzyme-based innate defence alone"
+    ],
+    "The original exposure occurred naturally and the individual's adaptive system generated its own long-term response."
+  ],
+  [
+    "skill.immune.outbreak_categories",
+    "infectious.infection",
+    "A(k)",
+    "A surveillance report describes a sudden cluster above the expected level at one school, then a sustained above-expected rise across several regions of the country. Which pairing fits the descriptions?",
+    "Local outbreak, then a wider epidemic",
+    [
+      "Pandemic, then an isolated sporadic case",
+      "Endemic baseline, then elimination",
+      "Secondary immune response, then passive immunity",
+      "Imported case only, then no disease activity",
+      "Local outbreak, then eradication",
+      "Global pandemic, then fewer cases than expected"
+    ],
+    "An outbreak can be localised. An epidemic refers to above-expected occurrence over a broader population or region."
+  ],
+  [
+    "skill.immune.population_vaccine",
+    "infectious.interventions",
+    "A(e)",
+    "Which explanation links vaccination to smallpox eradication at the population level?",
+    "Where sufficiently many people were protected, chains of transmission became harder to sustain.",
+    [
+      "Vaccination made all infectious agents unable to change genetically.",
+      "Vaccination killed all bacteria in the environment.",
+      "Vaccination replaced the immune system with an external antibody source in every person.",
+      "Eradication required every vaccine recipient to experience smallpox disease first.",
+      "Protection required each vaccinated person to remain permanently isolated.",
+      "A vaccine's population effect is independent of how many people receive it."
+    ],
+    "Widespread immunity can interrupt transmission chains, in conjunction with surveillance and response, even though individual protection varies."
+  ],
+  [
+    "skill.immune.tb_public_health",
+    "infectious.infection",
+    "A(h)",
+    "Which description is consistent with the standard public-health example of pulmonary tuberculosis?",
+    "It is a bacterial infection of the lungs that can be acquired through exposure to infectious airborne particles.",
+    [
+      "It is a water-potential disorder that results from enzyme denaturation.",
+      "It is a Mendelian trait which always passes through an affected parent's gametes.",
+      "It is a fungal condition restricted to plant xylem.",
+      "It is an allergy triggered by every exposure to harmless proteins.",
+      "It is an infection involving human chloroplasts.",
+      "It is a condition caused by a vitamin deficiency alone."
+    ],
+    "Pulmonary tuberculosis illustrates a bacterial infection and the broad category of airborne transmission."
+  ],
+  [
+    "skill.immune.vaccine_tradeoff",
+    "infectious.interventions",
+    "A(f)",
+    "A public-health group considers whether to offer a vaccine. Which comparison is relevant to an informed benefit-risk decision?",
+    "Expected protection from disease outcomes compared with the frequency and severity of adverse events",
+    [
+      "Vaccine packaging colour compared with campaign poster size",
+      "Number of doses manufactured compared with the length of the vaccine's name",
+      "Number of new schools compared with the width of a clinic door",
+      "Average height of organisers compared with number of leaflets printed",
+      "Attendance at unrelated sporting events compared with number of clinics",
+      "The alphabetical order of vaccine ingredients compared with the weekday of the campaign"
+    ],
+    "The balance concerns meaningful health outcomes and uncertainties for the affected population."
+  ],
+  [
+    "skill.inheritance.epistasis_ratio",
+    "inheritance.epistasis",
+    "2(aa)",
+    "In a hypothetical plant, B_ gives black, bb gives brown and cc masks both by preventing pigment. The loci assort independently. What is the black : brown : unpigmented ratio from BbCc × BbCc?",
+    "9 : 3 : 4",
+    [
+      "9 : 4 : 3",
+      "12 : 3 : 1",
+      "9 : 7 : 0",
+      "1 : 2 : 1",
+      "3 : 1 : 12",
+      "4 : 9 : 3"
+    ],
+    "Black is B_C_ (9/16), brown is bbC_ (3/16), and all cc are unpigmented (4/16)."
+  ],
+  [
+    "skill.inheritance.multiallelic_dihybrid",
+    "inheritance.dihybrid_extensions",
+    "2(x)",
+    "In a hypothetical plant, flower-colour alleles A₁, A₂ and A₃ have dominance order A₁ > A₂ > A₃. At an independent locus, T is dominant for tall stems. For A₁A₃ Tt × A₂A₃ tt, what fraction of offspring show the A₂ colour and are tall?",
+    "1/8",
+    [
+      "1/4",
+      "1/2",
+      "1/16",
+      "3/16",
+      "3/8",
+      "3/4"
+    ],
+    "A₂A₃ is one of four equally likely colour genotypes. Half the offspring are Tt. Multiplying gives 1/8."
+  ],
+  [
+    "skill.inheritance.punnett",
+    "inheritance.dihybrid",
+    "2(x), 2(y)",
+    "A student lists four gamete classes from RrTt: RT, Rt, rT and rt. A tester contributes only rt gametes. Which combination gives the double recessive offspring in the student's diagram?",
+    "rt from the heterozygote and rt from the tester",
+    [
+      "RT from the heterozygote and rt from the tester",
+      "Rt from the heterozygote and rt from the tester",
+      "rT from the heterozygote and rt from the tester",
+      "rt from the heterozygote and RT from the tester",
+      "RR from the heterozygote and tt from the tester",
+      "rr from the heterozygote and TT from the tester"
+    ],
+    "The offspring must receive r and t at both loci. The tester already contributes rt, so the heterozygote must also contribute rt."
+  ],
+  [
+    "skill.inheritance.sex_linked_dihybrid",
+    "inheritance.dihybrid_extensions",
+    "2(x)",
+    "In a fictional XX/XY animal, stripe is recessive and X-linked. An unstriped carrier female and unstriped male are both Bb at a separate autosomal locus, where B gives a brown coat. What proportion of the sons is striped and brown?",
+    "3/8",
+    [
+      "1/8",
+      "3/16",
+      "1/4",
+      "1/2",
+      "3/4",
+      "9/16"
+    ],
+    "Of the sons, half inherit the maternal stripe allele. Independently, 3/4 inherit at least one B."
+  ],
+  [
+    "skill.practical.anomaly",
+    "practical.reasoning",
+    "MMO",
+    "A student records the time for a disc of catalase-treated paper to rise in hydrogen peroxide solution: 12 s, 13 s, 11 s, 45 s and 12 s. Which conclusion and next step are most appropriate?",
+    "45 s is an anomaly. Repeat that trial because an uneven disc or delayed timing could have produced the outlier.",
+    [
+      "45 s is the true value, so the other four readings should be discarded.",
+      "All five readings should be averaged without comment because repeats remove anomalies.",
+      "The 45 s reading shows that the enzyme was denatured at that concentration.",
+      "The 45 s reading is random error and should never be repeated.",
+      "The median of all five readings should be reported without checking the 45 s result.",
+      "Only the 12 s readings should be repeated to confirm the most common value."
+    ],
+    "A single value far from the others is an anomaly. It should be investigated and the trial repeated, not simply averaged or discarded."
+  ],
+  [
+    "skill.practical.axes",
+    "practical.reasoning",
+    "PDO",
+    "A class measures the initial volume of gas formed per minute at different substrate concentrations in mmol dm⁻³. Which pair of axes displays the intended relationship?",
+    "Horizontal axis: substrate concentration in mmol dm⁻³. Vertical axis: initial gas production rate in cm³ min⁻¹.",
+    [
+      "x-axis: rate of reaction / cm³ min⁻¹. Y-axis: substrate concentration / mmol dm⁻³.",
+      "x-axis: substrate concentration / cm³ min⁻¹. Y-axis: rate of reaction / mmol dm⁻³.",
+      "x-axis: time / s. Y-axis: substrate concentration / mmol dm⁻³.",
+      "x-axis: substrate concentration / mmol dm⁻³. Y-axis: time / s.",
+      "x-axis: rate of reaction / mmol dm⁻³. Y-axis: substrate concentration / cm³ min⁻¹.",
+      "x-axis: substrate concentration / mmol dm⁻³. Y-axis: rate of reaction / mmol dm⁻³."
+    ],
+    "The independent variable, substrate concentration, goes on the x-axis in mmol dm⁻³. The dependent variable, rate, goes on the y-axis in cm³ min⁻¹."
+  ],
+  [
+    "skill.practical.error_direction",
+    "practical.reasoning",
+    "ACE",
+    "The initial mass of each blotted potato cylinder is accurate. Before final weighing only, a student consistently leaves surface water on every cylinder. How does this affect the reported final-minus-initial mass change?",
+    "It biases the measured mass change upward because only the final masses include extra water.",
+    [
+      "Apparent mass gain is too small. This is a systematic error.",
+      "Apparent mass gain is too large. This is a random error.",
+      "There is no effect because the excess water evaporates before weighing.",
+      "Apparent mass loss is too large. This is a systematic error.",
+      "Apparent mass gain is too small. This is a random error.",
+      "The direction of the error changes randomly, so it is a systematic error."
+    ],
+    "Water remaining on the cylinders increases measured final mass. Subtracting an unaffected initial mass therefore shifts reported mass change upward."
+  ],
+  [
+    "skill.practical.hypothesis",
+    "practical.reasoning",
+    "P",
+    "A class plans to expose equal-sized potato cylinders for equal times to different sucrose concentrations. Which statement is a directional testable prediction naming an independent variable and a measurable outcome?",
+    "As the sucrose concentration increases, the percentage change in potato mass becomes smaller.",
+    [
+      "Does osmosis occur in potato cells placed in sucrose solution?",
+      "Why do potato cylinders change mass when placed in sugar solutions?",
+      "Potato cylinders lose mass because sucrose solution is harmful to plant cells.",
+      "As the temperature of the water bath increases, potato cylinders lose mass.",
+      "Do potato cylinders gain mass in distilled water?",
+      "The mass of potato cylinders is affected by the concentration of sucrose solution."
+    ],
+    "The independent variable is external sucrose concentration. The measured outcome is percentage change in mass after the fixed exposure."
+  ],
+  [
+    "skill.practical.improvement",
+    "practical.reasoning",
+    "ACE",
+    "In a gravimetric osmosis assay, a student blots plant cylinders for inconsistent times before weighing. What practical change would reduce variation from surface water?",
+    "Roll each cylinder once on dry filter paper for a fixed 5 s before weighing, so surface water is standardised.",
+    [
+      "Use a more sensitive balance without changing the blotting method.",
+      "Increase the number of cylinders but keep the same blotting method.",
+      "Weigh the cylinders before blotting them dry.",
+      "Use a larger volume of bathing solution for every cylinder.",
+      "Average the results without changing the procedure.",
+      "Blot only the cylinders that appear to have gained mass."
+    ],
+    "Standardising the blotting step reduces systematic variation in surface water, so mass changes reflect osmosis more reliably."
+  ],
+  [
+    "skill.practical.magnification_change",
+    "practical.reasoning",
+    "MMO",
+    "A scale factor is obtained for an eyepiece graticule with one objective. The objective is changed but the eyepiece graticule stays in place. What should be done before converting more readings to length?",
+    "Recalibrate the graticule with the stage micrometer at the new objective setting.",
+    [
+      "Reuse the original scale factor because the marks in the eyepiece have not moved.",
+      "Read stage-micrometer scale divisions as millimetres without checking their units.",
+      "Assume each graticule division always represents one micrometre.",
+      "Recalibrate only after estimating the lengths from memory.",
+      "Replace scale factors with the number of cells in the field.",
+      "Use the new objective number as a length without comparing the two scales."
+    ],
+    "The actual sample distance represented by each eyepiece division changes when the objective magnification changes."
+  ],
+  [
+    "skill.practical.observation",
+    "practical.reasoning",
+    "MMO",
+    "At a calibrated setting, one graticule division represents 2.5 µm. A prelabelled cellular feature spans six divisions. Which entry best records the observation separately from biological inference?",
+    "The marked feature spans six divisions, corresponding to 15 µm.",
+    [
+      "Chloroplast length = 6 µm, measured directly from the graticule.",
+      "Chloroplast length = 15 graticule units, because each unit is 2.5 µm.",
+      "Chloroplast length = 2.5 µm, since one unit is shown.",
+      "The chloroplast is 6 units long, so the cell is photosynthesising actively.",
+      "The chloroplast looks pale, so the cell is unhealthy.",
+      "The chloroplast length is about 15 µm because green cells usually have large chloroplasts."
+    ],
+    "An observation records what is seen and converts the graticule scale correctly. The other options confuse units or mix in inferences."
+  ],
+  [
+    "skill.practical.precision_report",
+    "practical.reasoning",
+    "PDO, MMO",
+    "A top-pan balance displays mass to two decimal places, in grams. Which recorded mass is consistent with the instrument's precision and normal convention?",
+    "2.50 g.",
+    [
+      "2.5 g.",
+      "2.500 g.",
+      "2.5000 g.",
+      "2 g.",
+      "2.50 ± 0.001 g.",
+      "2.50 mg."
+    ],
+    "The balance reads to 0.01 g, so the mass should be recorded to two decimal places. Extra or missing decimal places misrepresent the precision."
+  ],
+  [
+    "skill.practical.prediction",
+    "practical.reasoning",
+    "ACE",
+    "Rates of a safe enzyme reaction at 10, 20, 30 and 40 °C were 12, 24, 35 and 41 arbitrary units. Which prediction is best supported by the data?",
+    "At 25 °C the rate is about 30 units by interpolation, but predicting the rate at 60 °C is unsafe because the trend may change.",
+    [
+      "At 60 °C the rate will be exactly 60 units because the rate rises with temperature.",
+      "At 25 °C the rate will be exactly 29.5 units because the graph must be linear.",
+      "At 5 °C the rate will be 0 units because the trend starts at 10 °C.",
+      "The rate at 25 °C cannot be estimated at all without measuring it.",
+      "At 25 °C the rate will be 12 units because 25 °C is closest to 20 °C.",
+      "The rate will continue to rise indefinitely as temperature increases."
+    ],
+    "Interpolation between 20 °C and 30 °C is defensible, giving about 30 units. Extrapolation beyond the measured range is not."
+  ],
+  [
+    "skill.practical.procedure",
+    "practical.reasoning",
+    "P",
+    "A class compares whether changing light intensity affects gas production in equal aliquots of a plant suspension. Which sequence describes the most interpretable plan?",
+    "Set equal starting conditions, vary light intensity while keeping temperature constant, and record gas volume over equal intervals with replicates.",
+    [
+      "Vary light intensity and temperature together and attribute every difference to light.",
+      "Use a different volume of plant suspension at every light intensity.",
+      "Change the dependent variable from gas volume to mass between treatments.",
+      "Record only the highest volume in each treatment regardless of exposure time.",
+      "Measure gas only once and alter the light after writing the conclusion.",
+      "Collect paired samples at identical light levels but label them as different intensities."
+    ],
+    "Comparable starting material, one changed factor and equal interval measurements permit a controlled comparison."
+  ],
+  [
+    "skill.practical.risk",
+    "practical.reasoning",
+    "P",
+    "Which precaution is most appropriate when a student uses a warm water bath at about 40 °C in a school laboratory?",
+    "Handle heated tubes with tongs or a test-tube holder and keep the bath stable and away from the bench edge.",
+    [
+      "Use bare hands but move quickly to reduce contact time.",
+      "Heat the bath to boiling so that any spill evaporates immediately.",
+      "Fill the bath to the brim to ensure even heating.",
+      "Leave heated tubes on the bench to cool before removing them from the bath.",
+      "Use a thermometer as a stirring rod to save equipment.",
+      "Stand directly over the bath and remove the lid to watch the tubes closely."
+    ],
+    "The main risks are burns from hot water and breakage. Tongs and a stable, safely placed bath reduce these risks."
+  ],
+  [
+    "skill.practical.trend",
+    "practical.reasoning",
+    "PDO",
+    "In a safe classroom trial, gas collected in a syringe was 10 cm³ after 2 min, 18 cm³ after 4 min and 24 cm³ after 6 min. Which comparison of rates is correct?",
+    "The rate falls from 5.0 to 4.0 to 3.0 cm³ min⁻¹ over the three intervals.",
+    [
+      "The rate is constant at 4.0 cm³ min⁻¹ throughout.",
+      "The rate rises from 5.0 to 9.0 cm³ min⁻¹ over the three intervals.",
+      "The rate is 10 cm³ min⁻¹ throughout because 10 cm³ was collected first.",
+      "The rate falls by exactly 1 cm³ min⁻¹ per minute, reaching 0 at 6 min.",
+      "The rate at 6 min is 24 cm³ min⁻¹ because 24 cm³ has been collected.",
+      "The rate increases because the total volume collected increases with time."
+    ],
+    "Rates are calculated per interval: 5.0, 4.0 and 3.0 cm³ min⁻¹. A rising total volume does not mean the rate is rising."
+  ],
+  [
+    "skill.practical.use_data",
+    "practical.reasoning",
+    "P",
+    "A class measures the time to the same fixed starch disappearance endpoint in identical mixtures at several temperatures. Which method gives a useful proxy for average rate until the fixed endpoint?",
+    "Calculate 1 divided by time for each trial, then compare the mean reciprocal time between temperatures.",
+    [
+      "Compare endpoint times directly and call longer times faster.",
+      "Combine all times across temperatures before comparing the groups.",
+      "Divide each recorded time by the numerical temperature and use that as the rate.",
+      "Use only the last observation at the highest temperature.",
+      "Use total elapsed clock time for the entire experiment as the rate in each trial.",
+      "Compare the temperature labels without using any endpoint times."
+    ],
+    "With equal starting amounts and the same endpoint, average rate varies inversely with elapsed time."
+  ],
+  [
+    "skill.visual.animal_discrete",
+    "cell.organelles",
+    "1(b), 1(c)",
+    "In the animal cell drawing, D marks the round compartment known here to contain hydrolytic enzymes. F marks the paired short cylinders, G a free dark dot and H the oval compartment with a folded inner membrane. Which sequence correctly identifies D, F, G and H?",
+    "Lysosome, centrioles, ribosome, mitochondrion",
+    [
+      "Centrioles, lysosome, mitochondrion, ribosome",
+      "Nuclear envelope, nucleolus, ribosome, Golgi body",
+      "Lysosome, ribosome, centrioles, nuclear envelope",
+      "Chloroplast, centrioles, cell wall, ribosome",
+      "Mitochondrion, Golgi body, centriole, lysosome",
+      "Ribosome, smooth ER, lysosome, chloroplast"
+    ],
+    "The clue identifies D as a lysosome. F depicts centrioles, G a free ribosome and H a mitochondrion with folded inner membrane."
+  ],
+  [
+    "skill.visual.animal_nucleus",
+    "cell.organelles",
+    "1(b), 1(c)",
+    "Use the animal cell drawing. Which labelled parts represent the double boundary around the central nucleus, the dense body inside it and the cell surface boundary, respectively?",
+    "B, K, J",
+    [
+      "K, B, J",
+      "J, B, K",
+      "C, G, A",
+      "A, C, D",
+      "E, F, H",
+      "B, J, K"
+    ],
+    "B shows the nuclear envelope, K identifies the nucleolus inside the nucleus and J points to the cell surface membrane."
+  ],
+  [
+    "skill.visual.animal_secretory",
+    "cell.organelles",
+    "1(b), 1(c)",
+    "Use the animal cell drawing. Which matching set identifies the ribosome-studded membrane system, the un-studded curved membrane system and the flattened stacks involved in sorting secretions?",
+    "A is rough ER, E is smooth ER and C is Golgi body.",
+    [
+      "A is smooth ER, E is Golgi body and C is rough ER.",
+      "A is Golgi body, E is rough ER and C is smooth ER.",
+      "A is a lysosome, E is a centriole and C is a ribosome.",
+      "A is nuclear envelope, E is cell membrane and C is cytosol.",
+      "A is a centriole, E is a lysosome and C is a mitochondrion.",
+      "A is a chloroplast, E is a nucleolus and C is a nucleus."
+    ],
+    "A shows membranes bearing dark ribosome dots. E is shown as un-studded membranes and C as a separate curved stack of Golgi cisternae."
+  ],
+  [
+    "skill.visual.mito_tem",
+    "energy.respiration",
+    "3(a), 3(h)",
+    "In the transmission electron micrograph, what are the numerous folded inner-membrane structures of the central organelle called?",
+    "Cristae",
+    [
+      "Grana",
+      "Spindle fibres",
+      "Nuclear pores",
+      "Golgi vesicles",
+      "Centrioles",
+      "Cellulose microfibrils"
+    ],
+    "The central mitochondrion shows prominent folds of the inner membrane called cristae."
+  ],
+  [
+    "skill.visual.ongrid",
+    "cell.organelles",
+    "1(b)",
+    "In the light photomicrograph of onion epidermis, which structures account for the thick straight boundaries between adjacent elongated cells?",
+    "Cellulosic cell walls",
+    [
+      "Nuclear envelopes",
+      "Rough endoplasmic reticulum",
+      "Chromosome arms",
+      "Thylakoid membranes",
+      "Centrioles",
+      "Golgi cisternae"
+    ],
+    "Plant epidermal cells are bounded by rigid cellulose-containing cell walls visible in light micrographs."
+  ],
+  [
+    "skill.visual.onion_nucleus",
+    "cell.organelles",
+    "1(b)",
+    "In this light photomicrograph of onion epidermis, the cell near the centre-right has a rounded body inside its boundary. Which structure does the rounded body most likely represent?",
+    "Nucleus",
+    [
+      "Cell wall",
+      "Golgi body",
+      "Centrosome",
+      "Free ribosome",
+      "Smooth endoplasmic reticulum",
+      "Chloroplast"
+    ],
+    "A large rounded body within the onion epidermal cell can be the nucleus. Thin membrane systems and ribosomes lack that size and appearance."
+  ],
+  [
+    "skill.visual.organelle_compartments",
+    "energy.photosynthesis",
+    "3(a), 3(c), 3(d)",
+    "Use the comparative organelle drawing. Which match correctly identifies A, B, C and D?",
+    "Crista, matrix, granum and stroma",
+    [
+      "Matrix, crista, stroma and granum",
+      "Granum, stroma, crista and matrix",
+      "Granum, crista, matrix and stroma",
+      "Ribosome, nucleus, granum and nuclear envelope",
+      "Outer membrane, intermembrane space, stroma and thylakoid lumen",
+      "Cell wall, vacuole, nucleus and stroma"
+    ],
+    "A points to a fold within the left mitochondrion and B to its matrix. C is a stack of thylakoids in the right chloroplast and D points to the surrounding stroma."
+  ],
+  [
+    "skill.visual.plant_parts",
+    "cell.organelles",
+    "1(b), 1(c)",
+    "Use the plant cell drawing. Which match correctly identifies A, B, C and D?",
+    "Cell wall, cell surface membrane, chloroplast and cytosol",
+    [
+      "Cell surface membrane, chloroplast, cell wall and nucleus",
+      "Nucleus, cell wall, lysosome and vacuole",
+      "Chloroplast, Golgi body, cell surface membrane and cell wall",
+      "Cell wall, nuclear envelope, lysosome and chloroplast",
+      "Golgi body, ribosome, cell wall and cell surface membrane",
+      "Mitochondrion, cell surface membrane, nucleus and nucleolus"
+    ],
+    "A is the thick outer wall. B marks the thin boundary just inside it. C shows the organelle with internal stacks and D points to the surrounding fluid region."
+  ],
+  [
+    "skill.visual.punnett",
+    "inheritance.dihybrid",
+    "2(x), 2(y)",
+    "Use the genetic diagram for a dihybrid test cross. In which entry does the offspring inherit recessive alleles only at both loci?",
+    "S",
+    [
+      "P",
+      "Q",
+      "R",
+      "P or R",
+      "Q or S",
+      "All four entries"
+    ],
+    "The S column header and the row header are both rt. Their combination gives rrtt."
+  ],
+  [
+    "skill.visual.tree",
+    "evolution.classification",
+    "4(i), 4(k), 4(l)",
+    "Use the rooted tree diagram. Which statement about the three labelled species follows from the branching pattern?",
+    "P and Q share a more recent common ancestor with each other than either shares with R.",
+    [
+      "P evolved directly from the living species Q.",
+      "P and R share the most recent common ancestor.",
+      "Q and R share a more recent common ancestor than P and Q do.",
+      "Branch order proves every P gene differs from every Q gene.",
+      "R cannot share any ancestor with P or Q.",
+      "Every named species on the tree must be the same biological species."
+    ],
+    "The branch leading to R splits off before the node shared by P and Q."
+  ],
+  [
+    "skill.visual.viral_picture",
+    "cell.microbes",
+    "1(e)",
+    "In the transmission electron micrograph of a familiar enveloped virus, which feature is most consistent with the outer rim and surface projections of the central particle?",
+    "A viral envelope with surface proteins",
+    [
+      "A bacterial peptidoglycan wall with flagella",
+      "A membrane-bound eukaryotic nucleus",
+      "A cellulose sheath surrounding a chloroplast",
+      "Paired centrioles outside an animal cell",
+      "Starch grains surrounding a thylakoid",
+      "Rough ER with attached cytoplasmic ribosomes"
+    ],
+    "The photographed outer rim and surface projections are consistent with an enveloped virus particle and its surface proteins."
+  ]
+]

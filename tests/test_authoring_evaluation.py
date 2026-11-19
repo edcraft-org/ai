@@ -52,7 +52,7 @@ def test_biology_authoring_cases_load_and_select():
     assert {case["id"] for case in drill} == set(evaluation.BIOLOGY_DRILL_CASE_IDS)
 
     versions = evaluation._domain_versions("biology")
-    assert versions["prompt_versions"] == ["biology-template-v3+response-v1"]
+    assert versions["prompt_versions"] == ["biology-template-v4+response-v1"]
     assert versions["rubric_versions"][0]["rubric_id"] == "biology"
 
 

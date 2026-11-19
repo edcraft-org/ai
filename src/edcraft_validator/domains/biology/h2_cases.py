@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from collections import Counter
@@ -13,7 +14,10 @@ from importlib.resources import files
 from itertools import product
 from math import isqrt
 
-from edcraft_validator.domains.biology.biology_schemas import H2TemplateSpec
+from edcraft_validator.domains.biology.biology_schemas import (
+    H2BiologyFigure,
+    H2TemplateSpec,
+)
 from edcraft_validator.domains.biology.cross import BiologyCheckError
 
 SYLLABUS_URL = (
@@ -31,9 +35,15 @@ class H2Case:
     answer: str
     distractors: tuple[str, ...]
     explanation: str
+    figure: H2BiologyFigure | None = None
 
     def choice(self, slot: int) -> str:
         return (self.answer, *self.distractors)[slot]
+
+    def learner_context(self) -> str:
+        if self.figure is None:
+            return self.question
+        return f"{self.question}\nImage description: {self.figure.alt}"
 
 
 def independent_cross_probability(
@@ -153,21 +163,50 @@ def _numeric_cases() -> tuple[H2Case, ...]:
     return (*_dihybrid_cases(), *_population_cases())
 
 
+def _packaged_figures() -> dict[str, H2BiologyFigure]:
+    resource = files("edcraft_validator.domains.biology").joinpath("h2_figures")
+    figures = {}
+    for case_id, item in json.loads(
+        resource.joinpath("cases.json").read_text()
+    ).items():
+        data = resource.joinpath(item["file"]).read_bytes()
+        if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Invalid PNG for H2 case {case_id!r}")
+        encoded = base64.b64encode(data).decode("ascii")
+        figures[case_id] = H2BiologyFigure(
+            data_url=f"data:image/png;base64,{encoded}",
+            alt=item["alt"],
+            credit=item["credit"],
+        )
+    return figures
+
+
 @cache
 def h2_catalogue() -> dict[str, H2Case]:
     """Load packaged classroom content and bind exact displayed case data."""
-    resource = files("edcraft_validator.domains.biology").joinpath("h2_cases.json")
+    resource = files("edcraft_validator.domains.biology")
+    figures = _packaged_figures()
     rows = [*_numeric_cases()]
-    for row in json.loads(resource.read_text(encoding="utf-8")):
-        case_id, topic, outcome, question, answer, distractors, explanation = row
-        case = H2Case(
-            case_id, topic, outcome, question, answer, tuple(distractors), explanation
-        )
-        if case_id == "genetics.chi_square":
-            case = _chi_square_case(case, (20, 45, 35), (25, 50, 25))
-        if case_id == "genetics.chi_square_reject":
-            case = _chi_square_case(case, (15, 50, 35), (25, 50, 25))
-        rows.append(case)
+    for filename in ("h2_cases.json", "h2_skill_cases.json"):
+        for row in json.loads(resource.joinpath(filename).read_text(encoding="utf-8")):
+            case_id, topic, outcome, question, answer, distractors, explanation = row
+            case = H2Case(
+                case_id,
+                topic,
+                outcome,
+                question,
+                answer,
+                tuple(distractors),
+                explanation,
+                figures.pop(case_id, None),
+            )
+            if case_id == "genetics.chi_square":
+                case = _chi_square_case(case, (20, 45, 35), (25, 50, 25))
+            if case_id == "genetics.chi_square_reject":
+                case = _chi_square_case(case, (15, 50, 35), (25, 50, 25))
+            rows.append(case)
+    if figures:
+        raise ValueError("H2 catalogue contains figures without matching case IDs")
 
     cases = {row.id: row for row in rows}
     if len(cases) != len(rows):
@@ -177,14 +216,21 @@ def h2_catalogue() -> dict[str, H2Case]:
         if (
             len(options) != 7
             or any(not option.strip() for option in options)
-            or len({option.strip().casefold() for option in options}) != 7
+            or len({option.strip() for option in options}) != 7
         ):
             raise ValueError(f"H2 catalogue case {case.id!r} has invalid options")
     return cases
 
 
 def cases_sha256(cases: tuple[H2Case, ...]) -> str:
-    canonical = json.dumps([vars(case) for case in cases], sort_keys=True).encode()
+    records = []
+    for case in cases:
+        record = dict(vars(case))
+        figure = record.pop("figure")
+        if figure is not None:
+            record["figure"] = figure.model_dump(mode="json")
+        records.append(record)
+    canonical = json.dumps(records, sort_keys=True).encode()
     return hashlib.sha256(canonical).hexdigest()
 
 

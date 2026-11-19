@@ -128,7 +128,7 @@ def blinded_biology_template_payload(
             {
                 "variants": [
                     {
-                        "question": case.question,
+                        "question": case.learner_context(),
                         "choices": sorted(
                             [
                                 case.answer,

@@ -17,7 +17,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v3"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v4"
 
 BIOLOGY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable biology multiple-choice template and recommend its fixed
@@ -217,6 +217,7 @@ offspring with {given_phenotype} petals, how many are expected to have genotype 
 H2_CATALOGUE_GUIDANCE = """\
 H2 CATALOGUE ITEM FAMILY
 Use closed case selections only. All cases in the family must share one topic.
+Select at most 32 cases.
 Prefer multiple relevant cases for a reusable family. Provide the exact requested
 candidate count using integers 1 through 6 in preferred order. Slot 0 is the
 key and is never a wrong choice. When more than six candidate slots are requested,
@@ -229,15 +230,16 @@ stem, answer, topic or distractor text. For three usable distractors, for exampl
           "distractors": [1, 2, 3, 4, 5, 6]}}
 
 The same three required check names and the advisory checks apply. Choose by
-meaning using this inventory (topic, case ID and stem):
+meaning using this inventory (family, case ID and stem or image description):
 """
 
 
 def _h2_inventory() -> str:
-    return "\n".join(
-        f"{case.topic} | {case.id} | {case.question}"
-        for case in h2_catalogue().values()
-    )
+    groups: dict[str, list[str]] = {}
+    for case in h2_catalogue().values():
+        summary = case.question if case.figure is None else case.figure.alt
+        groups.setdefault(case.topic, []).append(f"- {case.id} | {summary}")
+    return "\n".join(f"{topic}\n" + "\n".join(cases) for topic, cases in groups.items())
 
 
 RESPONSE_GUIDANCE = """\

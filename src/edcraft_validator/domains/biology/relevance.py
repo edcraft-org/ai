@@ -18,7 +18,7 @@ def template_relevance_text(candidate: BiologyTemplateCandidate) -> str:
     """Render the reusable task without answers, hints or distractor recipes."""
     template = candidate.item
     if isinstance(template, H2TemplateSpec):
-        return "\n".join(case.question for case in resolve_h2_cases(template))
+        return "\n".join(case.learner_context() for case in resolve_h2_cases(template))
     parameters = "; ".join(
         f"{parameter.name} in [{', '.join(parameter.values)}]"
         for parameter in template.parameters
