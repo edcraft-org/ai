@@ -8,7 +8,7 @@ from fastmcp import FastMCP
 
 from edcraft_validator.domains.domain_support import content_sha256
 from edcraft_validator.domains.h2.catalogue import family_for, variant_count
-from edcraft_validator.domains.h2.families import Item
+from edcraft_validator.domains.h2.families import AnswerType, Item
 from edcraft_validator.domains.h2.schemas import Candidate
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
 from edcraft_validator.validation.distractor_pool import (
@@ -23,7 +23,9 @@ TIME_LIMIT = 5.0
 CHECK_NAME = "h2_verify_syllabus_family"
 
 
-def identity(label: str) -> Fraction | str:
+def identity(label: str, answer_type: AnswerType) -> Fraction | str:
+    if answer_type == "exact_text":
+        return label
     value = label.strip().replace("−", "-")
     # Only the short decimal and rational formats the catalogue emits are numeric.
     if re.fullmatch(r"[+-]?[0-9]{1,16}(?:\.[0-9]{1,12}|/[1-9][0-9]{0,15})?", value):
@@ -31,13 +33,16 @@ def identity(label: str) -> Fraction | str:
     return value
 
 
-def option_row(item: Item, count: int):
-    options = [OptionValue(identity(text), text) for text in item.distractors[:count]]
+def option_row(item: Item, count: int, answer_type: AnswerType):
+    options = [
+        OptionValue(identity(text, answer_type), text)
+        for text in item.distractors[:count]
+    ]
     # Short conceptual pools have fewer vetted alternatives than numeric ones.
     # Empty reserve positions can never enter the saved subset.
-    return OptionValue(identity(item.answer), item.answer), options + [None] * (
-        count - len(options)
-    )
+    return OptionValue(identity(item.answer, answer_type), item.answer), options + [
+        None
+    ] * (count - len(options))
 
 
 def verify(candidate: Candidate) -> ToolEvidence:
@@ -45,7 +50,9 @@ def verify(candidate: Candidate) -> ToolEvidence:
     try:
         family = family_for(candidate.subject, candidate.family)
         example = family.render(0)
-        if identity(candidate.example_answer) != identity(example.answer):
+        if identity(candidate.example_answer, family.answer_type) != identity(
+            example.answer, family.answer_type
+        ):
             raise ValueError(
                 f"The example answer does not match family {family.number}. "
                 f"Re-evaluate the displayed example: {example.stem}"
@@ -58,7 +65,11 @@ def verify(candidate: Candidate) -> ToolEvidence:
             if monotonic() - start > TIME_LIMIT:
                 raise ValueError("H2 sampling exceeded its checking time budget")
             material.append(
-                option_row(family.render(row["case"]), candidate.required + 3)
+                option_row(
+                    family.render(row["case"]),
+                    candidate.required + 3,
+                    family.answer_type,
+                )
             )
         chosen = select_fixed_subset(material, candidate.required, assignments=rows)
         details = dict(

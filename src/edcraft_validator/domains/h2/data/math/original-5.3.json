@@ -168,5 +168,41 @@
         ]
       }
     ]
+  },
+  {
+    "id": "5.3.substitution-antiderivative",
+    "scope": "Find a complete antiderivative, including the constant of integration, using a substitution stated in the question.",
+    "cases": [
+      {
+        "focus": "Apply a given trigonometric inner substitution",
+        "stem": "Use u=x² to find an antiderivative of x cos(x²) with respect to x.",
+        "key": "sin(x²)/2+C",
+        "wrong": [
+          "sin(x²)+C",
+          "−sin(x²)/2+C",
+          "cos(x²)/2+C"
+        ]
+      },
+      {
+        "focus": "Apply a given affine substitution",
+        "stem": "Use u=2x+3 to find an antiderivative of (2x+3)³ with respect to x.",
+        "key": "(2x+3)^4/8+C",
+        "wrong": [
+          "(2x+3)^4/4+C",
+          "(2x+3)^4/2+C",
+          "(2x+3)³/6+C"
+        ]
+      },
+      {
+        "focus": "Apply a given logarithmic substitution",
+        "stem": "Use u=1+x³ to find an antiderivative of 6x²/(1+x³) for x>−1.",
+        "key": "2ln(1+x³)+C",
+        "wrong": [
+          "ln(1+x³)+C",
+          "6ln(1+x³)+C",
+          "2/(1+x³)+C"
+        ]
+      }
+    ]
   }
 ]

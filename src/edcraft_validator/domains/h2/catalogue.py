@@ -58,5 +58,7 @@ def family_digest(subject: str, number: str) -> str:
             ast.dump(ast.parse(inspect.getsource(fn)))
             for fn in (question, family.render, *family.dependencies)
         ]
+    if family.answer_type != "value":
+        sources.append(family.answer_type)
     content = "\n".join((subject, number, family.topic, family.scope, *sources))
     return hashlib.sha256(content.encode()).hexdigest()

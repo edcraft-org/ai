@@ -137,3 +137,21 @@ def test_declared_unsupported_objective_is_terminal():
         result.status == "needs_review" and result.failure.code == "UNSUPPORTED_REQUEST"
     )
     assert result.artifact is None
+
+
+def test_program_output_preserves_leading_zeroes():
+    from edcraft_validator.domains.h2.checks import verify
+    from edcraft_validator.domains.h2.schemas import Candidate
+
+    candidate = Candidate(
+        subject="code",
+        family="2.2.library-io",
+        template_id="print",
+        difficulty="medium",
+        required=3,
+        example_answer="008",
+    )
+    assert verify(candidate).status == "passed"
+    assert (
+        verify(candidate.model_copy(update={"example_answer": "8"})).status == "failed"
+    )

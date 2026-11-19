@@ -6,7 +6,7 @@ from importlib import resources
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from edcraft_validator.domains.h2.families import Family, Item
+from edcraft_validator.domains.h2.families import AnswerType, Family, Item
 
 
 class ReviewedCase(BaseModel):
@@ -29,6 +29,7 @@ class ReviewedFamily(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     id: str = Field(pattern=r"^[0-9]+\.[0-9]+\.[a-z][a-z0-9-]*$")
     scope: str = Field(min_length=1, max_length=500)
+    answer_type: AnswerType = "value"
     cases: list[ReviewedCase] = Field(min_length=2)
 
     @model_validator(mode="after")
@@ -65,6 +66,10 @@ def load_reviewed(subject: str, topics: dict[str, str]) -> tuple[Family, ...]:
                 Item(case.stem, case.key, tuple(case.wrong)) for case in row.cases
             )
             result[row.id] = Family(
-                row.id, topics[unit], row.scope, ReviewedVariants(items)
+                row.id,
+                topics[unit],
+                row.scope,
+                ReviewedVariants(items),
+                answer_type=row.answer_type,
             )
     return tuple(result.values())

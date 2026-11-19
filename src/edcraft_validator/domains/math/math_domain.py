@@ -20,6 +20,7 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
+from edcraft_validator.domains.h2.difficulty import h2_difficulty_rubric
 from edcraft_validator.domains.h2.domain import H2SyllabusModes
 from edcraft_validator.domains.math.candidate_builder import (
     build_math_candidate,
@@ -86,6 +87,7 @@ class MathDomain(H2SyllabusModes):
     def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
         """Register the math domain's authoritative and advisory tools."""
         register_difficulty_rubric(load_math_difficulty_rubric())
+        register_difficulty_rubric(h2_difficulty_rubric("math"))
         register_math_tools(
             server,
             fidelity_provider_factory=dependencies.fidelity_provider_factory,

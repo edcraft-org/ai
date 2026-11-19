@@ -2,6 +2,9 @@
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import Literal
+
+AnswerType = Literal["value", "exact_text"]
 
 
 @dataclass(frozen=True)
@@ -25,3 +28,4 @@ class Family:
     scope: str
     render: Callable[[int], Item]
     dependencies: tuple[Callable, ...] = ()
+    answer_type: AnswerType = "value"

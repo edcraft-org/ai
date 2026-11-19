@@ -115,6 +115,7 @@
   },
   {
     "id": "2.2.library-io",
+    "answer_type": "exact_text",
     "scope": "Trace input conversion and output formatting with explicit sample input.",
     "cases": [
       {

@@ -21,6 +21,7 @@ from edcraft_validator.domains.h2.catalogue import (
     variant_count,
 )
 from edcraft_validator.domains.h2.checks import CHECK_NAME, identity
+from edcraft_validator.domains.h2.reviewed_cases import ReviewedVariants
 from edcraft_validator.domains.h2.schemas import (
     FORMAT,
     Candidate,
@@ -73,7 +74,11 @@ class H2Domain:
                 "candidate": {
                     **view.candidate,
                     "scope": family.scope,
-                    "authoring_mode": "Curated H2 family",
+                    "authoring_mode": (
+                        "Curated H2 cases"
+                        if isinstance(family.render, ReviewedVariants)
+                        else "Parameterised H2 family"
+                    ),
                     "sample_question": sample.question,
                     "sample_choices": sample.choices,
                     "sample_answer": sample.answer,
@@ -89,15 +94,24 @@ class H2Domain:
             example = family.render(0)
             options = list(dict.fromkeys((example.answer, *example.distractors)))
             random.Random(f"{self.name}/{family.number}").shuffle(options)
+            other_tasks = ""
+            if isinstance(family.render, ReviewedVariants):
+                other_tasks = "".join(
+                    f"\nOther variant asks: {variant.stem}"
+                    for variant in family.render.items[1:]
+                )
             entries.append(
                 f"{family.number} {family.topic} | {family.scope}\n"
-                f"Example: {example.stem}\nChoices: {' | '.join(options)}"
+                f"Example: {example.stem}\nChoices: {' | '.join(options)}{other_tasks}"
             )
         catalogue = "\n\n".join(entries)
         instructions = (
             f"Select one 2026 Singapore H2 {self.name} family. Each entry lists "
             "its scope and an example. Only select a family that addresses the "
-            "requested skill AND the required student response. Every family assesses "
+            "requested skill AND the required student response across its variants. "
+            "Compare the action in the actual questions with the action requested. "
+            "Choose the family that consistently asks for the requested result. "
+            "Solve only the first example. Every family assesses "
             "a student choosing one answer from displayed options. When the teacher "
             "requires producing, submitting or performing original work, a related "
             "multiple-choice question does not fulfil the requested response. "
@@ -119,7 +133,7 @@ class H2Domain:
                 },
             ],
             response_model=PlannedGenerationResponse[proposal_type(offered)],
-            prompt_version="h2-syllabus-2026.4",
+            prompt_version="h2-syllabus-2026.5",
         )
 
     def build_candidate(self, request, proposal):
@@ -159,7 +173,7 @@ class H2Domain:
             }
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
             return {
-                "rubric_id": self.name,
+                "rubric_id": f"{self.name}-h2",
                 "question_payload": json.dumps(
                     {
                         "question": example.stem,
@@ -221,7 +235,9 @@ class H2Domain:
                 item.answer,
                 *(item.distractors[i] for i in validated.selected_slots),
             ]
-            if len(set(map(identity, choices))) != len(choices):
+            if len({identity(text, family.answer_type) for text in choices}) != len(
+                choices
+            ):
                 continue
             random.Random(
                 seeded_index(candidate.template_id, seed, "h2-order", 2**32)

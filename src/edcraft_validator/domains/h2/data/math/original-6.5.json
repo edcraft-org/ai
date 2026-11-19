@@ -102,5 +102,41 @@
         ]
       }
     ]
+  },
+  {
+    "id": "6.5.known-variance-decision",
+    "scope": "Make a one-tailed z-test decision about a normal population mean with known variance at a stated numeric significance level.",
+    "cases": [
+      {
+        "focus": "Make a lower-tail decision about underfilling",
+        "stem": "A normal fill mass has known population variance 16 g². An independent sample of 25 packages has mean 498.4 g. Test H₀: μ=500 against H₁: μ<500 at 5% using lower critical z=−1.645. Which decision and interpretation are justified?",
+        "key": "Reject H₀. There is evidence the population mean is below 500 g.",
+        "wrong": [
+          "Do not reject H₀. There is insufficient evidence the population mean is below 500 g.",
+          "Reject H₀. There is evidence the population mean is above 500 g.",
+          "Do not reject H₀. The population mean is proved to be exactly 500 g."
+        ]
+      },
+      {
+        "focus": "Make an upper-tail decision about battery life",
+        "stem": "A normally distributed battery lifetime has known population variance 36 h². An independent sample of 36 batteries has mean 102 h. Test H₀: μ=100 against H₁: μ>100 at 1% using upper critical z=2.326. Which decision and interpretation are justified?",
+        "key": "Do not reject H₀. There is insufficient evidence the population mean exceeds 100 h.",
+        "wrong": [
+          "Reject H₀. There is evidence the population mean exceeds 100 h.",
+          "Reject H₀. There is evidence the population mean is below 100 h.",
+          "Do not reject H₀. The population mean is proved to be exactly 100 h."
+        ]
+      },
+      {
+        "focus": "Compare a right-tail p-value with the stated level",
+        "stem": "The compression strength of a component is normal with known variance 100 MPa². An independent sample of 100 components has mean 46.5 MPa. Test H₀: μ=45 against H₁: μ>45 at 10%. The standard normal CDF at 1.5 is 0.9332. Which decision and interpretation are justified?",
+        "key": "Reject H₀. There is evidence the population mean exceeds 45 MPa.",
+        "wrong": [
+          "Do not reject H₀. There is insufficient evidence the population mean exceeds 45 MPa.",
+          "Reject H₀. There is evidence the population mean is below 45 MPa.",
+          "Do not reject H₀. The population mean is proved to be exactly 45 MPa."
+        ]
+      }
+    ]
   }
 ]

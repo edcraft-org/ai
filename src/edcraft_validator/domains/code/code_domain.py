@@ -45,6 +45,7 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
+from edcraft_validator.domains.h2.difficulty import h2_difficulty_rubric
 from edcraft_validator.domains.h2.domain import H2SyllabusModes
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
@@ -81,6 +82,7 @@ class CodeDomain(H2SyllabusModes):
     def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
         """Register the code domain's authoritative and advisory tools."""
         register_difficulty_rubric(load_code_difficulty_rubric())
+        register_difficulty_rubric(h2_difficulty_rubric("code"))
         register_code_validation_tools(
             server,
             execution_tool=dependencies.execution_tool,

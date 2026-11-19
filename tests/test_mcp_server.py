@@ -102,6 +102,7 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         tools = await client.list_tools()
 
     assert [tool.name for tool in tools] == [
+        "h2_verify_syllabus_family",
         "code_verify_template_structure",
         "code_validate_answers_and_distractors",
         "code_require_features",
@@ -114,7 +115,10 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         "assess_template_difficulty",
     ]
 
-    for tool in tools[:3]:
+    assert tools[0].model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"] == [
+        "domain:h2-syllabus"
+    ]
+    for tool in (tool for tool in tools if tool.name.startswith("code_")):
         assert tool.description
         assert tool.model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"] == [
             "domain:code"

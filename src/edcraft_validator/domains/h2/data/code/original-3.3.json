@@ -192,6 +192,32 @@
     ]
   },
   {
+    "id": "3.3.loan-redesign",
+    "scope": "Choose a justified relational database redesign for library loans that reduces redundant facts and update anomalies.",
+    "cases": [
+      {
+        "focus": "loan redesign",
+        "stem": "A school library records Loan(loan_id, member_id, member_email, copy_id). Each loan has one member and book copy; each member has one current email. A member can borrow many times. Which redesign keeps all loan facts and makes an email change require one update?",
+        "key": "Store Member(member_id, member_email) and Loan(loan_id, member_id, copy_id), linking the member key so the email is stored once per member.",
+        "wrong": [
+          "Keep the original table and sort it by member_id so each email appears once.",
+          "Remove member_id and member_email from every loan so no email ever repeats.",
+          "Use member_email as the primary key of Loan so each member can keep only one loan."
+        ]
+      },
+      {
+        "focus": "loan redesign",
+        "stem": "A library keeps Loan(loan_id, copy_id, title_id, title_name). Each physical copy belongs to one title, each title_id has one current title name, and a copy may be loaned repeatedly. Which redesign preserves every loan and avoids editing many loans when a title name is corrected?",
+        "key": "Store Title(title_id, title_name), Copy(copy_id, title_id) and Loan(loan_id, copy_id), linked by their keys so a title name is updated once.",
+        "wrong": [
+          "Keep title_name in Loan and put an index on it, so repeated names update automatically.",
+          "Make title_id the sole key of Loan, since one title may have many separate loans.",
+          "Keep only Copy(copy_id, title_name) and remove loan_id, since a copy identifies every past loan."
+        ]
+      }
+    ]
+  },
+  {
     "id": "3.3.normalisation",
     "scope": "Select a lossless 3NF decomposition under an explicit key and stated functional dependencies.",
     "cases": [
