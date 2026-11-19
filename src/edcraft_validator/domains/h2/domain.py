@@ -229,6 +229,14 @@ class H2SyllabusModes:
 
     name: Subject
 
+    def syllabus_prompts(self) -> dict[str, str]:
+        return {
+            f"{family.number} · {family.topic}": (
+                f"H2 topic {family.number}. {family.scope}."
+            )
+            for family in CATALOGUES[self.name].values()
+        }
+
     def for_authoring(self, request):
         if re.match(r"^\s*(?:Singapore\s+)?H2\b", request.prompt, flags=re.IGNORECASE):
             return H2Domain(self.name)
