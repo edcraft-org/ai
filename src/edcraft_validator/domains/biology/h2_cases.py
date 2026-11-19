@@ -25,6 +25,10 @@ SYLLABUS_URL = (
     "https://isomer-user-content.by.gov.sg/334/"
     "3fed64fd-6bf8-4a8b-b81b-931f2f8ccf74/9477_y26_sy.pdf"
 )
+SUPERSEDED_H2_CASES = {
+    "skill.cell.osmosis": "skill.cell.osmosis_gradient",
+    "skill.practical.axes": "skill.practical.axes_convention",
+}
 
 
 FigureKind = Literal[

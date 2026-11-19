@@ -47,7 +47,11 @@ from edcraft_validator.domains.biology.difficulty import (
     h2_biology_difficulty_rubric,
     load_biology_difficulty_rubric,
 )
-from edcraft_validator.domains.biology.h2_cases import resolve_h2_cases
+from edcraft_validator.domains.biology.h2_authoring import h2_choices
+from edcraft_validator.domains.biology.h2_cases import (
+    SUPERSEDED_H2_CASES,
+    resolve_h2_cases,
+)
 from edcraft_validator.domains.biology.prompt_builder import (
     build_biology_generation_request,
 )
@@ -112,23 +116,26 @@ class BiologyDomain:
         if view is None or not isinstance(artifact, ValidatedBiologyTemplate):
             return view
         item = artifact.template.item
-        if not isinstance(item, H2TemplateSpec) or len(item.cases) < 2:
+        if not isinstance(item, H2TemplateSpec):
+            return view
+        if len(item.cases) == 1 and item.cases[0] not in SUPERSEDED_H2_CASES:
             return view
         try:
-            cases = resolve_h2_cases(item)
+            view.case_previews = [
+                ReviewCasePreview(
+                    case_id=case.id,
+                    outcome=case.outcome,
+                    question=case.question,
+                    answer=case.answer,
+                    figure=case.figure.model_dump(mode="json") if case.figure else None,
+                    choices=[case.answer, *h2_choices(case, item)],
+                    superseded_by=SUPERSEDED_H2_CASES.get(case.id),
+                )
+                for case in resolve_h2_cases(item)
+            ]
         except BiologyCheckError:
-            # A stale catalogue cannot supply authoritative review copies.
-            return view
-        view.case_previews = [
-            ReviewCasePreview(
-                case_id=case.id,
-                outcome=case.outcome,
-                question=case.question,
-                answer=case.answer,
-                figure=case.figure.model_dump(mode="json") if case.figure else None,
-            )
-            for case in cases
-        ]
+            # Invalid or stale artifacts cannot supply authoritative review copies.
+            pass
         return view
 
     def generation_request(

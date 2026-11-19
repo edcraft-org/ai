@@ -11,7 +11,8 @@ side of a contrast covered by separate catalogue cases, the offer can narrow
 to cases that assess the named term directly. Review a seeded preview and
 approve the exact artifact before generating a batch.
 When a selection contains multiple cases, the review page also shows the
-stem, correct answer, syllabus outcome and any figure for each case.
+stem, selected answer choices, marked key, syllabus outcome and any figure
+for each case.
 Approval covers the full selection.
 
 The `bio-h2/1` proposal names between one and 32 case IDs from one topic and
@@ -40,7 +41,8 @@ checked again. Changes to unrelated cases preserve its digest.
 The corrected osmosis and graph-axis items have new case IDs. The previous
 case records are archived so saved templates can still generate their exact
 approved wording. A template that selects the corrected wording requires its
-own approval.
+own approval. Review flags the superseded case and recommends authoring the
+corrected version before using it with learners.
 
 The H2 catalogue covers the four core ideas and two extension topics of
 [SEAB syllabus 9477 (2026)](https://isomer-user-content.by.gov.sg/334/3fed64fd-6bf8-4a8b-b81b-931f2f8ccf74/9477_y26_sy.pdf).

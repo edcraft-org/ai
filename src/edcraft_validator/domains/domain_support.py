@@ -55,6 +55,8 @@ class ReviewCasePreview(BaseModel):
     answer: str
     outcome: str | None = None
     figure: dict[str, str] | None = None
+    choices: list[str] | None = None
+    superseded_by: str | None = None
 
 
 class ReviewTemplateView(BaseModel):

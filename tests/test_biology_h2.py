@@ -80,6 +80,11 @@ def test_h2_curated_cases_round_trip_through_mcp() -> None:
     ]
     assert "RrTt × RrTt" in review.case_previews[0].question
     assert "RrTt × rrtt" in review.case_previews[1].question
+    assert [row.choices for row in review.case_previews] == [
+        ["9/16", "3/4", "1/4", "3/16"],
+        ["1/4", "1/2", "3/4", "3/16"],
+    ]
+    assert all(row.superseded_by is None for row in review.case_previews)
     assert artifact.model_dump_json() == artifact_bytes
     keys = set()
     for seed in range(20):
@@ -92,6 +97,10 @@ def test_h2_curated_cases_round_trip_through_mcp() -> None:
         )
         assert len(set(item.choices)) == 4
         assert item.answer == item.choices[item.correct_index]
+        options = next(
+            row.choices for row in review.case_previews if row.case_id == item.case_id
+        )
+        assert set(item.choices) == set(options)
         keys.add(item.answer)
     assert keys == {"9/16", "1/4"}
 
