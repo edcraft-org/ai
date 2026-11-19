@@ -33,6 +33,7 @@ from edcraft_validator.domains.physics.quantities import (
     parse_decimal,
     within_bounds,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 from edcraft_validator.validation.validation_contracts import ValidationEvidence
 
@@ -481,17 +482,32 @@ def _role_targets(body: PhysicsBody) -> list[tuple[str, str, str]]:
     return roles
 
 
+class PhysicsProposalBody(PhysicsBody):
+    """Authoring may supply reserve recipes beyond the saved distractor limit."""
+
+    distractors: list[PhysicsDistractor] = Field(
+        min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
+    )
+
+
+class PhysicsProposalSpec(PhysicsTemplateSpec):
+    body: PhysicsProposalBody
+
+
 class PhysicsTemplateContent(BaseModel):
-    """Model-authored physics template proposal."""
+    """Model-authored physics template proposal with a distractor pool."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    item: PhysicsProposalSpec
+
+
+class PhysicsTemplateCandidate(BaseModel):
+    """Provider-neutral reusable template contract for physics items."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
     item: PhysicsTemplateSpec
-
-
-class PhysicsTemplateCandidate(PhysicsTemplateContent):
-    """Provider-neutral reusable template contract for physics items."""
-
     template_id: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")
     difficulty: Difficulty
     question_type: Literal["mcq"] = "mcq"

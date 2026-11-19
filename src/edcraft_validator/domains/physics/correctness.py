@@ -184,6 +184,15 @@ def is_exact(value: Fraction, decimals: int) -> bool:
     return (value * 10**decimals).denominator == 1
 
 
+def is_physical_distractor(
+    value: Fraction, *, form: AnswerForm, target: Target
+) -> bool:
+    """Only signed answer forms can display a negative distractor."""
+    if form != "magnitude":
+        return True
+    return value > 0 if target == "mass" else value >= 0
+
+
 def check_key(spec: PhysicsTemplateSpec, combination: dict[str, str]) -> Fraction:
     """Return the canonical value, or raise the first defect in spec order."""
     prefix = _prefix(spec, combination)
@@ -380,7 +389,7 @@ def _distractor_failure(
             DISTRACTOR_NOT_EXACT,
             f"gives {_describe(value)}, which cannot be shown with {decimals} decimals",
         )
-    if form == "magnitude" and (value < 0 or (target == "mass" and value <= 0)):
+    if not is_physical_distractor(value, form=form, target=target):
         return (
             DISTRACTOR_NOT_PHYSICAL,
             f"gives {_describe(value)}, which is not a physical value for this "

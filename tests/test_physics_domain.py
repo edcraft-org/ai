@@ -6,7 +6,15 @@ import json
 from typing import Any
 
 import pytest
-from physics_helpers import SPEC_BUILDERS, mass_spec
+from physics_helpers import (
+    SPEC_BUILDERS,
+    const,
+    distractor,
+    mass_spec,
+    net_force_spec,
+    op,
+)
+from pydantic import ValidationError
 
 from edcraft_validator.domains.physics import correctness
 from edcraft_validator.domains.physics.candidate_builder import (
@@ -175,17 +183,89 @@ def test_relevance_binding_carries_the_learner_facing_text() -> None:
     }
 
 
-def test_build_candidate_trims_extra_distractors_and_prefixes_the_id() -> None:
-    request = make_request(num_distractors=2)
+def test_build_candidate_selects_one_fixed_trio_before_checks() -> None:
+    request = make_request(num_distractors=3)
+    data = SPEC_BUILDERS[0]()
+    body = data["body"]
+    first, second, third, _ = body["distractors"]
+    body["distractors"] = [
+        distractor(body["answer_recipe"], "other", "Quotes the correct answer."),
+        first,
+        first,
+        second,
+        distractor(op("div", const("1"), const("0")), "other", "Undefined."),
+        third,
+    ]
+    proposal = PhysicsTemplateContent.model_validate({"item": data})
 
-    built = build_physics_candidate(
-        request, PhysicsTemplateContent(item=make_candidate().item)
-    )
+    built = build_physics_candidate(request, proposal)
 
-    assert len(built.item.body.distractors) == 2
+    assert built.item.body.distractors == [
+        proposal.item.body.distractors[index] for index in (1, 3, 5)
+    ]
     assert built.template_id.startswith("physics.easy.")
     assert built.difficulty == "easy"
     assert built.question_type == "mcq"
+    artifact = PhysicsDomain().finalize_checked_template(
+        built, checked_evidence(built), advisory_checks=frozenset()
+    )
+    assert len(artifact.template.item.body.distractors) == 3
+    assert len(generate_physics_question(artifact, seed=5).choices) == 4
+
+
+@pytest.mark.parametrize("offered", [4, 6])
+def test_build_candidate_rejects_both_wrong_pool_sizes(offered: int) -> None:
+    data = SPEC_BUILDERS[0]()
+    data["body"]["distractors"] = (data["body"]["distractors"] * 2)[:offered]
+    proposal = PhysicsTemplateContent.model_validate({"item": data})
+
+    with pytest.raises(ValueError, match="exactly 5"):
+        build_physics_candidate(make_request(num_distractors=2), proposal)
+
+
+def test_build_candidate_does_not_choose_different_options_for_each_input() -> None:
+    data = net_force_spec()
+    data["parameters"][0]["values"] = ["2"]
+    data["parameters"][1]["values"] = ["1", "2"]
+    body = data["body"]
+    body["distractors"] = [
+        distractor(const("2"), "other", "Reports a fixed value."),
+        distractor(const("4"), "other", "Reports a different fixed value."),
+        distractor(const("1"), "other", "Uses one as a default."),
+        distractor(body["answer_recipe"], "other", "Quotes the correct answer."),
+        distractor(body["answer_recipe"], "other", "Repeats the correct answer."),
+    ]
+    proposal = PhysicsTemplateContent.model_validate({"item": data})
+
+    with pytest.raises(ValueError, match="No fixed set of 2"):
+        build_physics_candidate(make_request(num_distractors=2), proposal)
+
+
+def test_build_candidate_keeps_the_full_request_range() -> None:
+    data = net_force_spec()
+    data["body"]["distractors"] = [
+        distractor(const(str(value)), "other", "Reports a fixed value.")
+        for value in range(150, 163)
+    ]
+    proposal = PhysicsTemplateContent.model_validate({"item": data})
+
+    with pytest.raises(ValidationError, match="at most 10"):
+        PhysicsTemplateSpec.model_validate(data)
+
+    built = build_physics_candidate(make_request(num_distractors=10), proposal)
+
+    assert len(built.item.body.distractors) == 10
+
+
+def test_build_candidate_cannot_discard_an_incorrect_key() -> None:
+    data = net_force_spec()
+    body = data["body"]
+    body["distractors"] *= 2
+    body["answer_recipe"] = op("mul", const("2"), body["answer_recipe"])
+    proposal = PhysicsTemplateContent.model_validate({"item": data})
+
+    with pytest.raises(ValueError, match="PHYSICS_ANSWER_MISMATCH"):
+        build_physics_candidate(make_request(num_distractors=3), proposal)
 
 
 def test_finalize_packages_passing_evidence() -> None:

@@ -46,6 +46,8 @@ def test_prompt_carries_the_version_and_the_four_check_names() -> None:
     assert generation.messages[1]["role"] == "user"
     assert system == PHYSICS_TEMPLATE_SYSTEM_PROMPT
     assert request().prompt in user
+    assert "Required usable distractors: 4" in user
+    assert "Candidate distractors to author: exactly 7" in user
     for name in (
         PHYSICS_ITEM_TOOL,
         PHYSICS_OPTIONS_TOOL,
@@ -60,6 +62,7 @@ def test_the_worked_example_is_valid_and_passes_every_check() -> None:
     content = PhysicsTemplateContent.model_validate(json.loads(PHYSICS_WORKED_EXAMPLE))
 
     assert content.item.body.target == "acceleration"
+    assert len(content.item.body.distractors) == 6
     assert PHYSICS_WORKED_EXAMPLE in PHYSICS_TEMPLATE_SYSTEM_PROMPT
     assert verify_item(content.item).status == "passed"
     assert validate_options(content.item).status == "passed"

@@ -1,45 +1,106 @@
-"""Build physics template candidates from model-authored proposals.
-
-The candidate keeps the generic item, trims distractors beyond the requested
-number and derives a content identifier. Every saved distractor then appears in
-each generated question.
-"""
+"""Select fixed distractors for a model-authored Physics proposal."""
 
 from __future__ import annotations
+
+from fractions import Fraction
 
 from edcraft_validator.domains.domain_support import (
     build_template_id,
     content_sha256,
 )
+from edcraft_validator.domains.physics import correctness
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateCandidate,
     PhysicsTemplateContent,
     PhysicsTemplateRequest,
+    PhysicsTemplateSpec,
+)
+from edcraft_validator.domains.physics.quantities import (
+    QUANTITY_UNITS,
+    TARGET_QUANTITIES,
+    parse_decimal,
+)
+from edcraft_validator.validation.distractor_pool import (
+    SURPLUS_RECIPES,
+    DistractorPoolError,
+    OptionValue,
+    sample_assignments,
+    select_fixed_subset,
 )
 
 
 def build_physics_candidate(
     request: PhysicsTemplateRequest, proposal: PhysicsTemplateContent
 ) -> PhysicsTemplateCandidate:
-    """Build the canonical physics template from the model proposal.
-
-    Every saved distractor appears in every generated question, so extra
-    distractors beyond the requested number are dropped here. Too few is left
-    for the application to report.
-    """
-    item = proposal.item
-    if len(item.body.distractors) > request.num_distractors:
-        kept = item.body.distractors[: request.num_distractors]
-        item = item.model_copy(
-            update={"body": item.body.model_copy(update={"distractors": kept})}
+    """Give all required checks and the saved template the same fixed recipes."""
+    required = request.num_distractors
+    count = len(proposal.item.body.distractors)
+    if count != required + SURPLUS_RECIPES:
+        raise DistractorPoolError(
+            f"Author exactly {required + SURPLUS_RECIPES} candidate distractors "
+            f"for {required} usable distractors. Received {count}."
         )
+
+    axes = {
+        parameter.name: sorted(parameter.values, key=parse_decimal)
+        for parameter in proposal.item.parameters
+    }
+    assignments = sample_assignments(axes)
+    chosen = select_fixed_subset(
+        (_option_row(proposal.item, assignment) for assignment in assignments),
+        required,
+    )
+    item = proposal.item.model_dump()
+    authored = item["body"]["distractors"]
+    item["body"]["distractors"] = [authored[index] for index in chosen]
 
     return PhysicsTemplateCandidate(
         template_id=build_template_id("physics", request, proposal),
         difficulty=request.difficulty,
-        item=item,
+        item=PhysicsTemplateSpec.model_validate(item),
         question_type="mcq",
     )
+
+
+def _option_row(
+    spec: PhysicsTemplateSpec, assignment: dict[str, str]
+) -> tuple[OptionValue, list[OptionValue | None]]:
+    body = spec.body
+    unit = QUANTITY_UNITS[TARGET_QUANTITIES[body.target]]
+    decimals = body.display.decimals
+    values = correctness.parameter_values(spec, assignment)
+
+    def option(value: Fraction) -> OptionValue:
+        return OptionValue(
+            semantic=value,
+            display=correctness.render_answer(
+                value,
+                unit=unit,
+                decimals=decimals,
+                form=body.answer_form,
+                axis_positive=spec.axis.positive,
+            ),
+        )
+
+    try:
+        key = correctness.check_key(spec, assignment)
+    except correctness.PhysicsCheckError as error:
+        raise DistractorPoolError(f"{error.code}: {error.message}") from error
+
+    options: list[OptionValue | None] = []
+    for distractor in body.distractors:
+        try:
+            value, _ = correctness.evaluate_recipe(distractor.recipe, spec, values)
+        except correctness.PhysicsCheckError:
+            options.append(None)
+            continue
+        usable = correctness.is_exact(value, decimals) and (
+            correctness.is_physical_distractor(
+                value, form=body.answer_form, target=body.target
+            )
+        )
+        options.append(option(value) if usable else None)
+    return option(key), options
 
 
 def template_sha256(candidate: PhysicsTemplateCandidate) -> str:

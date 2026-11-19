@@ -14,8 +14,9 @@ from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v2"
+PHYSICS_TEMPLATE_PROMPT_VERSION = "physics-template-v3"
 
 PHYSICS_WORKED_EXAMPLE = """\
 {
@@ -82,6 +83,25 @@ PHYSICS_WORKED_EXAMPLE = """\
           },
           "misconception": "direction_sign_error",
           "explanation": "Points the acceleration the wrong way."
+        },
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {"op": "add", "args": [{"param": "F1"}, {"param": "F2"}]},
+              {"param": "m"}
+            ]
+          },
+          "misconception": "multiplied_instead_of_divided",
+          "explanation": "Adds the forces and multiplies by mass."
+        },
+        {
+          "recipe": {
+            "op": "neg",
+            "args": [{"op": "div", "args": [{"param": "F1"}, {"param": "m"}]}]
+          },
+          "misconception": "direction_sign_error",
+          "explanation": "Uses only the push and reverses its direction."
         }
       ]
     }
@@ -195,15 +215,17 @@ RECIPES
   a contradiction because the force would not exist.
 
 DISTRACTORS
-- Provide exactly the requested number of distractors; fewer is rejected and
-  extra ones are dropped. Each has a recipe, a misconception tag from this
+- Provide exactly the candidate count specified in the author request, three
+  more than the number of usable distractors it asks for. The application
+  chooses one fixed set of usable recipes that works across sampled inputs.
+  Each candidate has a recipe, a misconception tag from this
   closed list: multiplied_instead_of_divided, inverted_ratio,
   added_opposing_forces, ignored_opposing_force, direction_sign_error,
   reported_net_force, other; and a one-line explanation of the error.
-- Every distractor must differ from the key and from every other option, by
-  exact value and by rendered text, for every combination. It must also be exact
-  at `display.decimals`, and non-negative for a magnitude answer (strictly
-  positive for a mass).
+- Aim for each candidate to differ from the key and from every other option, by
+  exact value and rendered text, for every combination. A retained candidate
+  must also be exact at `display.decimals` and non-negative for a magnitude
+  answer (strictly positive for a mass).
 - A distractor recipe may carry a different unit or dimension, for example
   reporting an acceleration as a mass. That unit slip is a valid misconception:
   the dimension is reported but does not fail the option.
@@ -224,8 +246,8 @@ CHECK PLAN
   template. The difficulty rubric is provisional and uncalibrated.
 
 WORKED EXAMPLE
-The JSON below is one valid proposal. Adapt it; do not copy its topic or values
-blindly.
+The JSON below supplies six candidates for a request for three usable
+distractors. Adapt the item and the candidate count to the author request.
 """
     + PHYSICS_WORKED_EXAMPLE
 )
@@ -247,6 +269,7 @@ Author request (preserve its meaning):
 
 Requested difficulty: {request.difficulty}
 Required usable distractors: {request.num_distractors}
+Candidate distractors to author: exactly {request.num_distractors + SURPLUS_RECIPES}
 Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 """
 
