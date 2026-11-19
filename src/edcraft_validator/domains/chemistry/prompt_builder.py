@@ -18,7 +18,7 @@ from edcraft_validator.llm.llm_contracts import (
     StructuredGenerationRequest,
 )
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v2"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v3"
 
 CHEMISTRY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable chemistry balancing template and recommend its fixed
@@ -37,6 +37,9 @@ CATALOGUE AND REACTIONS
 - The application recomputes the balance of every listed reaction from the
   embedded catalogue snapshot, so your recipes never supply coefficients or
   species.
+- The application adds the chosen family's curated description as the context
+  sentence before the question. You do not write that sentence or any other
+  learner-facing prose.
 
 TARGETS
 - `item.target.kind` is `balanced_equation` or `coefficient`.
@@ -73,17 +76,10 @@ DISTRACTOR RECIPES
   `skeleton_coefficients` when a skeleton is already the reduced balance, and
   avoid perturbations that can reach zero or duplicate another option.
 
-LEAD-IN
-- `item.lead_in` is optional and at most 160 characters.
-- It is context only: no formulas, digits or element symbols, and it must be
-  true for every reaction in the domain. Do not mention coefficients, ratios,
-  numbers (including number words such as "three" or "twice") or the answer
-  and choices. The application rejects chemical
-  notation in it because the checker never sees that wording.
-
 RENDERING
-- The application renders the stem and appends this instruction verbatim:
-  "Use the smallest whole-number coefficients." Do not repeat it in the lead-in.
+- The application renders the stem: the family description, then the task and the
+  instruction "Use the smallest whole-number coefficients." Do not write any
+  part of it.
 
 CHECK PLAN
 - Select a nonempty fixed subset of the available MCP tools using their supplied

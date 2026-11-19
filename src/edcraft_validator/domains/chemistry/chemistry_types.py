@@ -31,6 +31,5 @@ MAX_SPECIES = 8
 MAX_ELEMENTS = 10
 MAX_COEFFICIENT = 99
 MAX_REACTIONS = 16
-MAX_LEAD_IN_LENGTH = 160
 
 STEM_INSTRUCTION = "Use the smallest whole-number coefficients."

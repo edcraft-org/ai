@@ -6,6 +6,7 @@ import pytest
 
 from edcraft_validator.domains.chemistry.balance import balance_equation
 from edcraft_validator.domains.chemistry.catalogue import (
+    FamilyEntry,
     catalogue_sha256,
     load_catalogue,
 )
@@ -114,3 +115,38 @@ def test_known_coefficients(reaction_id: str, expected: tuple[int, ...]) -> None
     result = balance_equation(reaction.reactants, reaction.products)
 
     assert result.coefficients == expected
+
+
+def test_every_family_description_is_a_single_sentence_without_digits() -> None:
+    for family in load_catalogue().families:
+        assert family.description.endswith(".")
+        assert not any(character.isdigit() for character in family.description)
+        assert not any(character in family.description[:-1] for character in ".!?")
+
+
+def test_precipitation_description_covers_base_reactions() -> None:
+    family = load_catalogue().family("precipitation")
+
+    assert family.description == (
+        "Two soluble compounds react in solution to give an insoluble product "
+        "and a soluble salt."
+    )
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "A reaction happens. Then it stops.",
+        "One compound gives 2 products.",
+        "No full stop here",
+    ],
+)
+def test_family_description_guard_rejects_typos(description: str) -> None:
+    with pytest.raises(ValueError, match="family description"):
+        FamilyEntry(
+            id="neutralisation",
+            title="Acid-base neutralisation",
+            reactant_count=2,
+            product_count=2,
+            description=description,
+        )

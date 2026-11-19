@@ -118,11 +118,17 @@ class Item:
         return f"chemistry.reference.{self.question_id}"
 
 
-def _live_snapshot(reaction_ids: list[str]) -> dict[str, Any]:
+def _live_snapshot(family: str, reaction_ids: list[str]) -> dict[str, Any]:
     catalogue = load_catalogue()
+    family_entry = catalogue.family(family)
     return {
         "catalogue_version": catalogue.catalogue_version,
         "catalogue_sha256": catalogue_sha256(),
+        "family": {
+            "id": family_entry.id,
+            "title": family_entry.title,
+            "description": family_entry.description,
+        },
         "reactions": [
             catalogue.reaction(reaction_id).model_dump() for reaction_id in reaction_ids
         ],
@@ -147,11 +153,10 @@ def _spec(
                 "family": family,
                 "parameters": parameters,
                 "target": {"kind": target},
-                "lead_in": None,
                 "answer_recipe": {"kind": "normalised_coefficients"},
                 "distractors": distractors,
             },
-            "catalogue": _live_snapshot(reactions),
+            "catalogue": _live_snapshot(family, reactions),
         }
     )
 

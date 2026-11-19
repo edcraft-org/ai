@@ -265,9 +265,15 @@ def _equation_fixture(
 def _live_snapshot(reaction_ids_: list[str]) -> dict[str, Any]:
     """Return the live catalogue snapshot payload for the declared reactions."""
     catalogue = load_catalogue()
+    family = catalogue.family(catalogue.reaction(reaction_ids_[0]).family)
     return {
         "catalogue_version": catalogue.catalogue_version,
         "catalogue_sha256": catalogue_sha256(),
+        "family": {
+            "id": family.id,
+            "title": family.title,
+            "description": family.description,
+        },
         "reactions": [
             catalogue.reaction(reaction_id).model_dump()
             for reaction_id in reaction_ids_

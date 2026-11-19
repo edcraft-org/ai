@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -19,12 +18,10 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_FORMAT_VERSION,
     CHEMISTRY_VALIDATOR_VERSION,
     MAX_FORMULA_LENGTH,
-    MAX_LEAD_IN_LENGTH,
     MAX_REACTIONS,
     MAX_SPECIES,
     Difficulty,
 )
-from edcraft_validator.domains.chemistry.formula import FormulaError, parse_formula
 from edcraft_validator.domains.chemistry.slots import ASKED, SLOT_PATTERN, slot_formula
 from edcraft_validator.domains.domain_support import TemplateRequest
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
@@ -34,17 +31,10 @@ ChemistryTemplateRequest = TemplateRequest
 Slot = Annotated[str, Field(pattern=SLOT_PATTERN)]
 Formula = Annotated[str, Field(min_length=1, max_length=MAX_FORMULA_LENGTH)]
 _SHARED_HEX_PATTERN = r"^[0-9a-f]{64}$"
-_FORBIDDEN_LEAD_IN_CHARACTERS = frozenset("()[]{}+=<>^_*·→⇌")
-_NUMBER_WORDS = (
-    "zero one two three four five six seven eight nine ten eleven twelve "
-    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty "
-    "hundred once twice thrice triple half halve"
-)
-_CLAIM_WORDS = (
-    "coefficient coefficients ratio ratios smallest largest greatest least "
-    "fewest answer answers option options choice choices correct incorrect wrong"
-)
-_FORBIDDEN_LEAD_IN_WORDS = frozenset((_NUMBER_WORDS + " " + _CLAIM_WORDS).split())
+
+# Retired authoring fields. A proposal that still carries one is rejected with a
+# clear message instead of a generic extra-field error.
+_LEGACY_AUTHORING_FIELDS = ("lead_in",)
 
 
 class _Record(BaseModel):
@@ -159,15 +149,20 @@ class ChemistryItemSpec(_Record):
     family: str = Field(min_length=1)
     parameters: list[Parameter] = Field(min_length=1)
     target: ChemistryTarget
-    lead_in: str | None = Field(default=None, max_length=MAX_LEAD_IN_LENGTH)
     answer_recipe: NormalisedCoefficientsRecipe
     distractors: list[DistractorRecipe] = Field(min_length=1, max_length=10)
 
-    @field_validator("lead_in", mode="before")
+    @model_validator(mode="before")
     @classmethod
-    def strip_lead_in(cls, value: object) -> object:
-        if isinstance(value, str):
-            return value.strip()
+    def reject_removed_authoring_fields(cls, value: object) -> object:
+        if not isinstance(value, dict):
+            return value
+        legacy = [field for field in _LEGACY_AUTHORING_FIELDS if field in value]
+        if legacy:
+            raise ValueError(
+                "lead_in is no longer authored; the application uses the family "
+                "description"
+            )
         return value
 
     @model_validator(mode="after")
@@ -203,9 +198,6 @@ class ChemistryItemSpec(_Record):
         slots = _named_slots(self)
         if not coefficient_target and ASKED in slots:
             raise ValueError("asked is only valid for the coefficient target")
-
-        if self.lead_in is not None:
-            _validate_lead_in(self.lead_in)
         return self
 
 
@@ -276,6 +268,19 @@ def require_reactions_fit_item(
                 )
 
 
+def require_family_fits_item(item: ChemistryItemSpec, family: FamilySnapshot) -> None:
+    """The snapshot's family must be the family the item declares.
+
+    Proposals carry no snapshot family, so they resolve the family from the live
+    catalogue instead. Candidates and saved artifacts use this check so a
+    snapshot can never describe one family while expanding another.
+    """
+    if family.id != item.family:
+        raise ValueError(
+            f"catalogue family {family.id!r} does not match item family {item.family!r}"
+        )
+
+
 def _catalogue_reactions(item: ChemistryItemSpec) -> list[ReactionEntry]:
     """Resolve the proposal's reaction ids in the live catalogue."""
     catalogue = load_catalogue()
@@ -290,52 +295,6 @@ def _catalogue_reactions(item: ChemistryItemSpec) -> list[ReactionEntry]:
         except KeyError as error:
             raise ValueError(f"unknown reaction {reaction_id!r}") from error
     return reactions
-
-
-def _validate_lead_in(value: str) -> None:
-    """Keep the lead-in to context the checker never needs to see.
-
-    The guard is lexical. It blocks digits, notation, formula words and words
-    that make claims about coefficients, numbers or answers, because a lead-in
-    applies to every reaction in the domain and is never proved.
-    """
-    if not value:
-        raise ValueError("lead_in must not be blank")
-    if any(character.isdigit() for character in value):
-        raise ValueError("lead_in must not contain digits")
-    forbidden = sorted(
-        {character for character in value if character in _FORBIDDEN_LEAD_IN_CHARACTERS}
-    )
-    if forbidden:
-        raise ValueError(
-            "lead_in must not contain the characters " + " ".join(forbidden)
-        )
-    for word in re.findall(r"[A-Za-z]+", value):
-        if word.lower() in _FORBIDDEN_LEAD_IN_WORDS:
-            raise ValueError(
-                "lead_in must not mention coefficients, numbers or answers "
-                f"(found {word!r})"
-            )
-        if _looks_like_formula(word):
-            raise ValueError(
-                f"lead_in must not contain chemical formulas (found {word!r})"
-            )
-
-
-def _looks_like_formula(word: str) -> bool:
-    """A formula-shaped word that also parses, so ``GCSE`` stays allowed."""
-    uppercase = sum(character.isupper() for character in word)
-    adjacent = any(
-        lower.islower() and upper.isupper()
-        for lower, upper in zip(word, word[1:], strict=False)
-    )
-    if uppercase < 2 and not adjacent:
-        return False
-    try:
-        parse_formula(word)
-    except FormulaError:
-        return False
-    return True
 
 
 class ReactionSnapshot(_Record):
@@ -359,11 +318,24 @@ class ReactionSnapshot(_Record):
         return self
 
 
+class FamilySnapshot(_Record):
+    """The curated family text a checked template embeds.
+
+    The application, not the model, owns this text: it is the stem's context
+    sentence and the relevance projection's family label.
+    """
+
+    id: str = Field(min_length=1, max_length=64)
+    title: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1, max_length=200)
+
+
 class CatalogueSnapshot(_Record):
     """The validated formula data a checked template embeds."""
 
     catalogue_version: str = Field(min_length=1, max_length=64)
     catalogue_sha256: str = Field(pattern=_SHARED_HEX_PATTERN)
+    family: FamilySnapshot
     reactions: list[ReactionSnapshot] = Field(min_length=1, max_length=MAX_REACTIONS)
 
 
@@ -375,6 +347,7 @@ class ChemistryTemplateSpec(_Record):
 
     @model_validator(mode="after")
     def require_snapshot_fits_item(self) -> ChemistryTemplateSpec:
+        require_family_fits_item(self.item, self.catalogue.family)
         require_reactions_fit_item(self.item, self.catalogue.reactions)
         return self
 
@@ -405,6 +378,7 @@ class ChemistryTemplateCandidate(_Record):
 
     @model_validator(mode="after")
     def require_snapshot_fits_item(self) -> ChemistryTemplateCandidate:
+        require_family_fits_item(self.item, self.catalogue.family)
         require_reactions_fit_item(self.item, self.catalogue.reactions)
         return self
 
@@ -487,6 +461,7 @@ __all__ = [
     "CoefficientTarget",
     "DistractorRecipe",
     "EquationTerm",
+    "FamilySnapshot",
     "NormalisedCoefficientsRecipe",
     "Parameter",
     "PerturbCoefficient",

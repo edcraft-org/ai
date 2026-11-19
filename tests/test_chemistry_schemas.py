@@ -24,7 +24,6 @@ def equation_item() -> dict[str, Any]:
         "family": "alkane_combustion",
         "parameters": [{"name": "reaction", "values": ["comb.methane", "comb.ethane"]}],
         "target": {"kind": "balanced_equation"},
-        "lead_in": "Balance this combustion reaction.",
         "answer_recipe": {"kind": "normalised_coefficients"},
         "distractors": [
             {
@@ -66,7 +65,6 @@ def coefficient_item() -> dict[str, Any]:
             {"name": "species", "values": ["reactant:2"]},
         ],
         "target": {"kind": "coefficient"},
-        "lead_in": None,
         "answer_recipe": {"kind": "normalised_coefficients"},
         "distractors": [
             {
@@ -87,9 +85,16 @@ def coefficient_item() -> dict[str, Any]:
 
 def catalogue_snapshot(*reaction_ids: str) -> dict[str, Any]:
     catalogue = load_catalogue()
+    family = catalogue.reaction(reaction_ids[0]).family
+    family_entry = catalogue.family(family)
     return {
         "catalogue_version": catalogue.catalogue_version,
         "catalogue_sha256": catalogue_sha256(),
+        "family": {
+            "id": family_entry.id,
+            "title": family_entry.title,
+            "description": family_entry.description,
+        },
         "reactions": [
             {
                 "id": reaction.id,
@@ -114,7 +119,6 @@ def test_valid_equation_target_item_round_trips() -> None:
     item = ChemistryItemSpec.model_validate(equation_item())
 
     assert item.target.kind == "balanced_equation"
-    assert item.lead_in == "Balance this combustion reaction."
     assert item.distractors[2].kind == "swap_species"
 
 
@@ -125,13 +129,30 @@ def test_valid_coefficient_target_item_round_trips() -> None:
     assert item.parameters[1].name == "species"
 
 
-def test_lead_in_is_stripped() -> None:
-    payload = equation_item()
-    payload["lead_in"] = "  Balance this reaction.  "
+def test_proposal_with_a_lead_in_is_rejected_with_a_clear_message() -> None:
+    payload = {**equation_item(), "lead_in": "Balance this reaction."}
 
-    item = ChemistryItemSpec.model_validate(payload)
+    with pytest.raises(
+        ValidationError, match="lead_in is no longer authored; the application uses"
+    ):
+        ChemistryTemplateContent.model_validate({"item": payload})
 
-    assert item.lead_in == "Balance this reaction."
+
+def test_snapshot_family_must_match_the_item_family() -> None:
+    snapshot = catalogue_snapshot("comb.methane", "comb.ethane")
+    snapshot["family"] = {
+        "id": "element_synthesis",
+        "title": "Synthesis from elements",
+        "description": "Two elements combine to form a single compound.",
+    }
+
+    with pytest.raises(ValidationError, match="does not match item family"):
+        ChemistryTemplateSpec.model_validate(
+            {
+                "item": ChemistryItemSpec.model_validate(equation_item()),
+                "catalogue": snapshot,
+            }
+        )
 
 
 def test_snapshot_must_match_the_reaction_parameter() -> None:
@@ -239,27 +260,7 @@ REJECTION_CASES = [
     ),
     (
         {**equation_item(), "lead_in": "Balance 2 reactions."},
-        "must not contain digits",
-    ),
-    (
-        {**equation_item(), "lead_in": "Balance the CO2 reaction."},
-        "must not contain digits",
-    ),
-    (
-        {**equation_item(), "lead_in": "Balance the NaCl reaction."},
-        "must not contain chemical formulas",
-    ),
-    (
-        {**equation_item(), "lead_in": "Balance the CO reaction."},
-        "must not contain chemical formulas",
-    ),
-    (
-        {**equation_item(), "lead_in": "Balance the equation \u2192 products."},
-        "must not contain the characters",
-    ),
-    (
-        {**equation_item(), "lead_in": "Balance " + "the reaction " * 20},
-        "160",
+        "lead_in is no longer authored",
     ),
     (
         {

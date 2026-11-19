@@ -53,18 +53,18 @@ reaction families and 85 curated reactions:
 
 Loading validates the catalogue before any template can use it. Family and
 reaction identifiers must be unique, every reaction must belong to a declared
-family, the species counts must match the family, every formula must parse, and
-every reaction must balance uniquely with coefficients at most 99. The catalogue
-SHA-256 is computed over canonical JSON with sorted keys.
+family, the species counts must match the family, every family description must
+be a single sentence without digits, every formula must parse, and every reaction
+must balance uniquely with coefficients at most 99. The catalogue SHA-256 is
+computed over canonical JSON with sorted keys.
 
-A checked template embeds a snapshot of its reactions. A proposal is checked
-against the live catalogue. A candidate, saved artifact and generated question
-are checked against the snapshot only, so a later catalogue edit cannot stop a
-saved template from loading. The stored `catalogue_version` and
-`catalogue_sha256` identify the data used at approval time. The balance check
-compares them with the current catalogue and fails with
-`CHEM_CATALOGUE_MISMATCH` when they differ, so forged provenance is never echoed
-into evidence.
+A checked template embeds a snapshot of its family text and its reactions. A
+proposal is checked against the live catalogue. A candidate, saved artifact and
+generated question are checked against the snapshot only, so a later catalogue
+edit cannot stop a saved template from loading. The stored `catalogue_version`
+and `catalogue_sha256` identify the data used at approval time. The balance check
+compares them with the current catalogue and fails with `CHEM_CATALOGUE_MISMATCH`
+when they differ, so forged provenance is never echoed into evidence.
 
 ## Parser errors
 
@@ -152,18 +152,19 @@ The application enforces the requested distractor count. Too few is reported to
 the author model as a failed check, and extra distractors are dropped when the
 candidate is built.
 
-## Lead-in
+## Context sentence
 
-The model may add one optional lead-in sentence of at most 160 characters. The
-application renders the rest of the stem. The lead-in applies to every reaction
-in the domain and is never proved, so a lexical guard rejects digits, chemical
-notation, words that parse as formulas (`CO`, `NaCl`), number words and words
-about coefficients, ratios or answers (`three`, `twice`, `coefficient`,
-`largest`, `correct`). Ordinary acronyms such as `GCSE` stay allowed because
-they do not parse as formulas, but an acronym that does parse, such as `IB`
-(iodine and boron), is still refused. The guard is lexical, so a misleading
-sentence without those words, such as "Select the unbalanced equation.", can
-still pass. Relevance review is the remaining check.
+The model does not write a lead-in. A free sentence cannot be proved true, so the
+stem's context sentence is the family's curated `description` from the catalogue.
+The application owns that text and closes it to authoring: a proposal that still
+sends `lead_in` is rejected with a schema error, because nothing the model writes
+reaches the learner except its choice of reactions and recipes.
+
+The catalogue guard requires every description to be one sentence with no digits,
+so a curated typo cannot reach every stem in the family. The balance check also
+compares the embedded family title and description with the live catalogue and
+fails with `CHEM_FAMILY_MISMATCH` when they differ, so a tampered snapshot cannot
+put rewritten prose in front of a learner.
 
 The coefficient stem reads "When the equation ... is balanced using the smallest
 whole-number coefficients, what is the coefficient of X?", so it never claims
@@ -284,10 +285,10 @@ learner must infer are not shown in the stem beyond the skeleton equation.
 
 The reviewer sees the candidate, the catalogue snapshot, the two required check
 reports and the advisory difficulty and relevance evidence. The blinded
-difficulty payload removes the template id, the requested difficulty and the
-family label. The relevance projection keeps the family title, target, optional
-lead-in and the reaction skeletons, and it removes coefficients, answers and
-distractors.
+difficulty payload removes the template id, the requested difficulty, the family
+id and the family title. The relevance projection keeps the snapshot family title
+and description, the target and the reaction skeletons, and it removes
+coefficients, answers and distractors.
 
 Model proposals are untrusted input. A proposal is validated against the live
 catalogue before checks run. A saved artifact is validated against its embedded

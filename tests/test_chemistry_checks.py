@@ -48,7 +48,6 @@ def equation_spec() -> Any:
         "alkane_combustion",
         ["comb.methane", "comb.ethane"],
         distractors=[PERTURB, SCALE, SWAP_COEFFICIENTS, SKELETON, SWAP_SPECIES],
-        lead_in="Balance this reaction.",
     )
 
 
@@ -125,6 +124,23 @@ def test_passing_coefficient_grid_is_exhaustive_for_a_small_domain() -> None:
         "reactant:1",
         "reactant:2",
     }
+
+
+def test_tampered_snapshot_family_text_is_a_family_mismatch() -> None:
+    snapshot = catalogue_snapshot("comb.methane")
+    snapshot["family"]["description"] = "An alkane burns to make water."
+    spec = build_chemistry_spec(
+        "alkane_combustion",
+        ["comb.methane"],
+        distractors=[PERTURB],
+        catalogue=snapshot,
+    )
+
+    report = check_balance(spec)
+
+    assert report["status"] == "failed"
+    assert codes(report) == ["CHEM_FAMILY_MISMATCH"]
+    assert "comb.methane" not in report["findings"][0]["message"]
 
 
 def test_tampered_snapshot_reaction_is_a_skeleton_mismatch() -> None:

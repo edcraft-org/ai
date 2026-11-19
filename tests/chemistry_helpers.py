@@ -32,12 +32,24 @@ def snapshot_entry(reaction_id: str) -> dict[str, Any]:
     }
 
 
+def family_snapshot(family_id: str) -> dict[str, Any]:
+    """Return one catalogue family shaped like a ``FamilySnapshot`` payload."""
+    family = load_catalogue().family(family_id)
+    return {
+        "id": family.id,
+        "title": family.title,
+        "description": family.description,
+    }
+
+
 def catalogue_snapshot(*reaction_ids: str) -> dict[str, Any]:
     """Return a ``CatalogueSnapshot`` payload for the given reaction ids."""
     catalogue = load_catalogue()
+    family = catalogue.reaction(reaction_ids[0]).family
     return {
         "catalogue_version": catalogue.catalogue_version,
         "catalogue_sha256": catalogue_sha256(),
+        "family": family_snapshot(family),
         "reactions": [snapshot_entry(reaction_id) for reaction_id in reaction_ids],
     }
 
@@ -54,7 +66,6 @@ def build_chemistry_spec(
     target: str = "balanced_equation",
     slots: list[str] | None = None,
     distractors: list[dict[str, Any]] | None = None,
-    lead_in: str | None = None,
     catalogue: dict[str, Any] | None = None,
 ) -> ChemistryTemplateSpec:
     """Build a validated spec, deriving the snapshot from the live catalogue."""
@@ -69,7 +80,6 @@ def build_chemistry_spec(
         "family": family,
         "parameters": parameters,
         "target": {"kind": target},
-        "lead_in": lead_in,
         "answer_recipe": {"kind": "normalised_coefficients"},
         "distractors": list(distractors or []),
     }
@@ -86,6 +96,7 @@ def build_chemistry_spec(
 __all__ = [
     "build_chemistry_spec",
     "catalogue_snapshot",
+    "family_snapshot",
     "reaction_snapshot",
     "snapshot_entry",
 ]

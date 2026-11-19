@@ -192,24 +192,29 @@ def render_stem(
     spec_item: ChemistryItemSpec,
     reaction: ReactionSnapshot,
     asked_slot: str | None,
+    description: str,
 ) -> str:
-    """Render the question stem for one reaction and target."""
+    """Render the question stem for one reaction and target.
+
+    ``description`` is the family's curated context sentence from the catalogue
+    snapshot. The model never authors learner-facing prose.
+    """
     skeleton = format_equation(
         reaction.reactants,
         reaction.products,
         [1] * (len(reaction.reactants) + len(reaction.products)),
     )
-    lead_in = f"{spec_item.lead_in} " if spec_item.lead_in else ""
 
     if spec_item.target.kind == "balanced_equation":
-        return f"{lead_in}Balance the equation {skeleton}. {STEM_INSTRUCTION}"
+        return f"{description} Balance the equation {skeleton}. {STEM_INSTRUCTION}"
 
     if asked_slot is None:
         raise ValueError("a coefficient target requires an asked slot")
     formula = canonical_formula(_formula_for_slot(reaction, asked_slot))
     return (
-        f"{lead_in}When the equation {skeleton} is balanced using the smallest "
-        f"whole-number coefficients, what is the coefficient of {formula}?"
+        f"{description} When the equation {skeleton} is balanced using the "
+        f"smallest whole-number coefficients, what is the coefficient of "
+        f"{formula}?"
     )
 
 

@@ -20,7 +20,6 @@
     "target": {
       "kind": "balanced_equation"
     },
-    "lead_in": null,
     "answer_recipe": {
       "kind": "normalised_coefficients"
     },

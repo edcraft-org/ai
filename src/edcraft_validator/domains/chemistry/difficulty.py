@@ -115,7 +115,7 @@ def template_rubric_reference(text: str) -> str:
 
 
 def blinded_chemistry_template_payload(candidate: ChemistryTemplateCandidate) -> str:
-    """Remove identity fields and the family label before judging difficulty."""
+    """Remove identity fields and family labels before judging difficulty."""
     return json.dumps(
         {
             "template": candidate.model_dump(
@@ -124,6 +124,7 @@ def blinded_chemistry_template_payload(candidate: ChemistryTemplateCandidate) ->
                     "template_id": True,
                     "difficulty": True,
                     "item": {"family"},
+                    "catalogue": {"family": {"id", "title"}},
                 },
             )
         },

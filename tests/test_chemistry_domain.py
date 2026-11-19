@@ -76,7 +76,6 @@ def spec():
         "alkane_combustion",
         ["comb.methane", "comb.ethane"],
         distractors=DISTRACTORS,
-        lead_in="Balance this reaction.",
     )
 
 
@@ -85,7 +84,6 @@ def candidate(distractors: list[dict[str, Any]] | None = None):
         "alkane_combustion",
         ["comb.methane", "comb.ethane"],
         distractors=DISTRACTORS if distractors is None else distractors,
-        lead_in="Balance this reaction.",
     )
     return ChemistryTemplateCandidate(
         item=template.item,
@@ -236,6 +234,9 @@ def test_relevance_text_has_no_coefficients_or_distractor_recipes():
 
     assert "Chemistry multiple-choice question template" in text
     assert "Complete combustion of alkanes" in text
+    assert (
+        "An alkane burns completely in oxygen to give carbon dioxide and water." in text
+    )
     assert "CH4 + O2 \u2192 CO2 + H2O" in text
     assert "C2H6 + O2 \u2192 CO2 + H2O" in text
     assert "Each generated question uses one reaction" in text
@@ -243,6 +244,24 @@ def test_relevance_text_has_no_coefficients_or_distractor_recipes():
     for recipe in ("perturb_coefficient", "scale_balanced", "swap_species"):
         assert recipe not in text
     assert "misconception" not in text
+
+
+def test_relevance_text_reads_the_snapshot_not_the_live_catalogue(monkeypatch):
+    from edcraft_validator.domains.chemistry import catalogue as catalogue_module
+
+    snapshot_candidate = candidate()
+
+    def unexpected_call():
+        raise AssertionError("relevance must not read the live catalogue")
+
+    monkeypatch.setattr(catalogue_module, "load_catalogue", unexpected_call)
+
+    text = template_relevance_text(snapshot_candidate)
+
+    assert "Complete combustion of alkanes" in text
+    assert (
+        "An alkane burns completely in oxygen to give carbon dioxide and water." in text
+    )
 
 
 def test_blinded_difficulty_payload_omits_identity_difficulty_and_family():
@@ -253,3 +272,6 @@ def test_blinded_difficulty_payload_omits_identity_difficulty_and_family():
     assert "difficulty" not in template
     assert "family" not in template["item"]
     assert "catalogue" in template
+    assert "id" not in template["catalogue"]["family"]
+    assert "title" not in template["catalogue"]["family"]
+    assert "description" in template["catalogue"]["family"]

@@ -23,6 +23,7 @@ from edcraft_validator.domains.chemistry.catalogue import (
     load_catalogue,
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    CatalogueSnapshot,
     ChemistryItemSpec,
     ChemistryTemplateSpec,
     ReactionSnapshot,
@@ -58,7 +59,11 @@ def check_balance(
     """Check that every snapshot reaction still matches the catalogue and balances."""
     run = PropertyCheckRun(settings)
     reactions = spec.catalogue.reactions
-    findings = [*_identity_findings(spec), *_snapshot_findings(reactions)]
+    findings = [
+        *_identity_findings(spec),
+        *_family_findings(spec.catalogue),
+        *_snapshot_findings(reactions),
+    ]
     if findings:
         run.declared_domain_size = len(reactions)
         return _report(spec, run, findings, [])
@@ -285,6 +290,36 @@ def _identity_findings(spec: ChemistryTemplateSpec) -> list[Finding]:
             f"{snapshot.catalogue_version} ({snapshot.catalogue_sha256[:12]}), "
             f"but the current catalogue is {catalogue.catalogue_version} "
             f"({catalogue_sha256()[:12]})",
+        )
+    ]
+
+
+def _family_findings(snapshot: CatalogueSnapshot) -> list[Finding]:
+    """Compare the embedded family text with the live catalogue entry.
+
+    The family description is the stem's context sentence, so a snapshot that
+    rewrites it would put model-edited prose in front of a learner.
+    """
+    catalogue = load_catalogue()
+    try:
+        family = catalogue.family(snapshot.family.id)
+    except KeyError:
+        return [
+            _finding(
+                "CHEM_FAMILY_MISMATCH",
+                f"family {snapshot.family.id} is not in the catalogue",
+            )
+        ]
+    if (
+        family.title == snapshot.family.title
+        and family.description == snapshot.family.description
+    ):
+        return []
+    return [
+        _finding(
+            "CHEM_FAMILY_MISMATCH",
+            f"family {snapshot.family.id} does not match the catalogue title "
+            "and description",
         )
     ]
 

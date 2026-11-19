@@ -40,7 +40,6 @@
     "target": {
       "kind": "coefficient"
     },
-    "lead_in": null,
     "answer_recipe": {
       "kind": "normalised_coefficients"
     },

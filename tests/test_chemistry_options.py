@@ -328,7 +328,7 @@ def test_structured_equation_matches_the_rendered_string() -> None:
     )
 
 
-def equation_item_spec(lead_in: str | None) -> ChemistryItemSpec:
+def equation_item_spec() -> ChemistryItemSpec:
     return ChemistryItemSpec.model_validate(
         {
             "schema_version": "chem-balance/0.1",
@@ -337,7 +337,6 @@ def equation_item_spec(lead_in: str | None) -> ChemistryItemSpec:
                 {"name": "reaction", "values": [METHANE]},
             ],
             "target": {"kind": "balanced_equation"},
-            "lead_in": lead_in,
             "answer_recipe": {"kind": "normalised_coefficients"},
             "distractors": [
                 {
@@ -359,7 +358,6 @@ def coefficient_item_spec() -> ChemistryItemSpec:
                 {"name": "species", "values": ["reactant:2"]},
             ],
             "target": {"kind": "coefficient"},
-            "lead_in": None,
             "answer_recipe": {"kind": "normalised_coefficients"},
             "distractors": [
                 {
@@ -373,35 +371,32 @@ def coefficient_item_spec() -> ChemistryItemSpec:
     )
 
 
-def test_equation_stem_includes_the_lead_in_and_instruction() -> None:
+def test_equation_stem_uses_the_family_description_and_instruction() -> None:
     reaction = reaction_snapshot(METHANE)
-
-    stem = render_stem(
-        equation_item_spec("Balance this combustion reaction."), reaction, None
+    description = (
+        "An alkane burns completely in oxygen to give carbon dioxide and water."
     )
 
+    stem = render_stem(equation_item_spec(), reaction, None, description)
+
     assert stem == (
-        "Balance this combustion reaction. Balance the equation "
+        f"{description} Balance the equation "
         "CH4 + O2 \u2192 CO2 + H2O. Use the smallest whole-number coefficients."
     )
 
 
-def test_equation_stem_omits_a_missing_lead_in() -> None:
+def test_coefficient_stem_uses_the_family_description() -> None:
     reaction = reaction_snapshot(METHANE)
+    description = (
+        "An alkane burns completely in oxygen to give carbon dioxide and water."
+    )
 
-    stem = render_stem(equation_item_spec(None), reaction, None)
-
-    assert stem.startswith("Balance the equation CH4 + O2")
-
-
-def test_coefficient_stem_names_the_asked_species() -> None:
-    reaction = reaction_snapshot(METHANE)
-
-    stem = render_stem(coefficient_item_spec(), reaction, "reactant:2")
+    stem = render_stem(coefficient_item_spec(), reaction, "reactant:2", description)
 
     assert stem == (
-        "When the equation CH4 + O2 \u2192 CO2 + H2O is balanced using the smallest "
-        "whole-number coefficients, what is the coefficient of O2?"
+        f"{description} When the equation CH4 + O2 \u2192 CO2 + H2O is balanced "
+        "using the smallest whole-number coefficients, what is the coefficient "
+        "of O2?"
     )
 
 

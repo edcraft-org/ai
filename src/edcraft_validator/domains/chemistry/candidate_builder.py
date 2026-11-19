@@ -18,6 +18,7 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateCandidate,
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
+    FamilySnapshot,
     ReactionSnapshot,
     reaction_ids,
 )
@@ -38,10 +39,16 @@ def build_chemistry_candidate(
         )
 
     catalogue = load_catalogue()
+    family = catalogue.family(item.family)
     reactions = [catalogue.reaction(reaction_id) for reaction_id in reaction_ids(item)]
     snapshot = CatalogueSnapshot(
         catalogue_version=catalogue.catalogue_version,
         catalogue_sha256=catalogue_sha256(),
+        family=FamilySnapshot(
+            id=family.id,
+            title=family.title,
+            description=family.description,
+        ),
         reactions=[_snapshot(reaction) for reaction in reactions],
     )
 

@@ -12,7 +12,7 @@ Family: `alkane_combustion`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation CH4 + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
+**Question.** An alkane burns completely in oxygen to give carbon dioxide and water. Balance the equation CH4 + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
 
 - A. CH4 + 2 O2 → CO2 + 2 H2O (correct)
 - B. 2 CH4 + 4 O2 → 2 CO2 + 4 H2O
@@ -39,7 +39,7 @@ Family: `alkane_combustion`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation C4H10 + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
+**Question.** An alkane burns completely in oxygen to give carbon dioxide and water. Balance the equation C4H10 + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
 
 - A. 4 C4H10 + 26 O2 → 16 CO2 + 20 H2O
 - B. 2 C4H10 + 13 O2 → 8 CO2 + 10 H2O (correct)
@@ -67,7 +67,7 @@ Family: `alkane_combustion`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** When the equation C8H18 + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
+**Question.** An alkane burns completely in oxygen to give carbon dioxide and water. When the equation C8H18 + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
 
 - A. 25 (correct)
 - B. 26
@@ -95,7 +95,7 @@ Family: `alcohol_combustion`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation C2H5OH + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
+**Question.** An alcohol burns completely in oxygen to give carbon dioxide and water. Balance the equation C2H5OH + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
 
 - A. C2H5OH + 3 O2 → 2 CO2 + 3 H2O (correct)
 - B. 2 C2H5OH + 6 O2 → 4 CO2 + 6 H2O
@@ -122,7 +122,7 @@ Family: `alcohol_combustion`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation C4H9OH + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
+**Question.** An alcohol burns completely in oxygen to give carbon dioxide and water. Balance the equation C4H9OH + O2 → CO2 + H2O. Use the smallest whole-number coefficients.
 
 - A. 2 C4H9OH + 12 O2 → 8 CO2 + 10 H2O
 - B. C4H9OH + 6 O2 → 4 CO2 + 5 H2O (correct)
@@ -150,7 +150,7 @@ Family: `alcohol_combustion`
 Target kind: `coefficient`  
 Split: `held_out`
 
-**Question.** When the equation C3H7OH + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
+**Question.** An alcohol burns completely in oxygen to give carbon dioxide and water. When the equation C3H7OH + O2 → CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
 
 - A. 9 (correct)
 - B. 10
@@ -178,7 +178,7 @@ Family: `element_synthesis`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation H2 + Cl2 → HCl. Use the smallest whole-number coefficients.
+**Question.** Two elements combine to form a single compound. Balance the equation H2 + Cl2 → HCl. Use the smallest whole-number coefficients.
 
 - A. H2 + Cl2 → 2 HCl (correct)
 - B. 2 H2 + 2 Cl2 → 4 HCl
@@ -206,7 +206,7 @@ Family: `element_synthesis`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** When the equation Mg + O2 → MgO is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
+**Question.** Two elements combine to form a single compound. When the equation Mg + O2 → MgO is balanced using the smallest whole-number coefficients, what is the coefficient of O2?
 
 - A. 1 (correct)
 - B. 2
@@ -233,7 +233,7 @@ Family: `element_synthesis`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation P4 + O2 → P4O10. Use the smallest whole-number coefficients.
+**Question.** Two elements combine to form a single compound. Balance the equation P4 + O2 → P4O10. Use the smallest whole-number coefficients.
 
 - A. P4 + 5 O2 → P4O10 (correct)
 - B. 2 P4 + 10 O2 → 2 P4O10
@@ -261,7 +261,7 @@ Family: `decomposition`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation MgCO3 → MgO + CO2. Use the smallest whole-number coefficients.
+**Question.** One compound breaks down into two simpler substances. Balance the equation MgCO3 → MgO + CO2. Use the smallest whole-number coefficients.
 
 - A. MgCO3 → MgO + CO2 (correct)
 - B. 2 MgCO3 → 2 MgO + 2 CO2
@@ -289,7 +289,7 @@ Family: `decomposition`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation KClO3 → KCl + O2. Use the smallest whole-number coefficients.
+**Question.** One compound breaks down into two simpler substances. Balance the equation KClO3 → KCl + O2. Use the smallest whole-number coefficients.
 
 - A. 2 KClO3 → 2 KCl + 3 O2 (correct)
 - B. 4 KClO3 → 4 KCl + 6 O2
@@ -317,7 +317,7 @@ Family: `decomposition`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation Ag2O → Ag + O2. Use the smallest whole-number coefficients.
+**Question.** One compound breaks down into two simpler substances. Balance the equation Ag2O → Ag + O2. Use the smallest whole-number coefficients.
 
 - A. 2 Ag2O → 4 Ag + O2 (correct)
 - B. 4 Ag2O → 8 Ag + 2 O2
@@ -345,7 +345,7 @@ Family: `hydrate_dehydration`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation CaSO4·2H2O → CaSO4 + H2O. Use the smallest whole-number coefficients.
+**Question.** A hydrated salt loses its water of crystallisation on heating. Balance the equation CaSO4·2H2O → CaSO4 + H2O. Use the smallest whole-number coefficients.
 
 - A. CaSO4·2H2O → CaSO4 + 2 H2O (correct)
 - B. 2 CaSO4·2H2O → 2 CaSO4 + 4 H2O
@@ -373,7 +373,7 @@ Family: `hydrate_dehydration`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation BaCl2·2H2O → BaCl2 + H2O. Use the smallest whole-number coefficients.
+**Question.** A hydrated salt loses its water of crystallisation on heating. Balance the equation BaCl2·2H2O → BaCl2 + H2O. Use the smallest whole-number coefficients.
 
 - A. 2 BaCl2·2H2O → 2 BaCl2 + 4 H2O
 - B. BaCl2·2H2O → BaCl2 + 3 H2O
@@ -401,7 +401,7 @@ Family: `hydrate_dehydration`
 Target kind: `coefficient`  
 Split: `held_out`
 
-**Question.** When the equation Na2CO3·10H2O → Na2CO3 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of H2O?
+**Question.** A hydrated salt loses its water of crystallisation on heating. When the equation Na2CO3·10H2O → Na2CO3 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of H2O?
 
 - A. 11
 - B. 10 (correct)
@@ -429,7 +429,7 @@ Family: `neutralisation`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation HCl + NaOH → NaCl + H2O. Use the smallest whole-number coefficients.
+**Question.** An acid and a base react to give a salt and water. Balance the equation HCl + NaOH → NaCl + H2O. Use the smallest whole-number coefficients.
 
 - A. 2 HCl + 2 NaOH → 2 NaCl + 2 H2O
 - B. HCl + NaOH → NaCl + H2O (correct)
@@ -457,7 +457,7 @@ Family: `neutralisation`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation H2SO4 + KOH → K2SO4 + H2O. Use the smallest whole-number coefficients.
+**Question.** An acid and a base react to give a salt and water. Balance the equation H2SO4 + KOH → K2SO4 + H2O. Use the smallest whole-number coefficients.
 
 - A. 2 H2SO4 + 4 KOH → 2 K2SO4 + 4 H2O
 - B. H2SO4 + 2 KOH → K2SO4 + 2 H2O (correct)
@@ -485,7 +485,7 @@ Family: `neutralisation`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation H3PO4 + Ca(OH)2 → Ca3(PO4)2 + H2O. Use the smallest whole-number coefficients.
+**Question.** An acid and a base react to give a salt and water. Balance the equation H3PO4 + Ca(OH)2 → Ca3(PO4)2 + H2O. Use the smallest whole-number coefficients.
 
 - A. 4 H3PO4 + 6 Ca(OH)2 → 2 Ca3(PO4)2 + 12 H2O
 - B. 2 H3PO4 + 3 Ca(OH)2 → Ca3(PO4)2 + 6 H2O (correct)
@@ -513,7 +513,7 @@ Family: `metal_acid`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation Fe + HCl → FeCl2 + H2. Use the smallest whole-number coefficients.
+**Question.** A metal displaces hydrogen from a dilute acid. Balance the equation Fe + HCl → FeCl2 + H2. Use the smallest whole-number coefficients.
 
 - A. 2 Fe + 4 HCl → 2 FeCl2 + 2 H2
 - B. 2 Fe + 2 HCl → FeCl2 + H2
@@ -541,7 +541,7 @@ Family: `metal_acid`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation Al + HCl → AlCl3 + H2. Use the smallest whole-number coefficients.
+**Question.** A metal displaces hydrogen from a dilute acid. Balance the equation Al + HCl → AlCl3 + H2. Use the smallest whole-number coefficients.
 
 - A. 2 Al + 6 HCl → 2 AlCl3 + 3 H2 (correct)
 - B. 4 Al + 12 HCl → 4 AlCl3 + 6 H2
@@ -569,7 +569,7 @@ Family: `metal_acid`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** When the equation Zn + HCl → ZnCl2 + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Zn?
+**Question.** A metal displaces hydrogen from a dilute acid. When the equation Zn + HCl → ZnCl2 + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Zn?
 
 - A. 2
 - B. 3
@@ -596,7 +596,7 @@ Family: `single_displacement`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation Fe + CuSO4 → FeSO4 + Cu. Use the smallest whole-number coefficients.
+**Question.** A more reactive element displaces a less reactive one from its compound. Balance the equation Fe + CuSO4 → FeSO4 + Cu. Use the smallest whole-number coefficients.
 
 - A. 2 Fe + 2 CuSO4 → 2 FeSO4 + 2 Cu
 - B. Fe + CuSO4 → 2 FeSO4 + Cu
@@ -624,7 +624,7 @@ Family: `single_displacement`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation Cl2 + KBr → KCl + Br2. Use the smallest whole-number coefficients.
+**Question.** A more reactive element displaces a less reactive one from its compound. Balance the equation Cl2 + KBr → KCl + Br2. Use the smallest whole-number coefficients.
 
 - A. 2 Cl2 + 4 KBr → 4 KCl + 2 Br2
 - B. Cl2 + 2 KBr → 3 KCl + Br2
@@ -652,7 +652,7 @@ Family: `single_displacement`
 Target kind: `coefficient`  
 Split: `development`
 
-**Question.** When the equation Na + H2O → NaOH + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Na?
+**Question.** A more reactive element displaces a less reactive one from its compound. When the equation Na + H2O → NaOH + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Na?
 
 - A. 3
 - B. 1
@@ -680,7 +680,7 @@ Family: `precipitation`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation AgNO3 + NaCl → AgCl + NaNO3. Use the smallest whole-number coefficients.
+**Question.** Two soluble compounds react in solution to give an insoluble product and a soluble salt. Balance the equation AgNO3 + NaCl → AgCl + NaNO3. Use the smallest whole-number coefficients.
 
 - A. AgNO3 + NaCl → AgCl + NaNO3 (correct)
 - B. 2 AgNO3 + 2 NaCl → 2 AgCl + 2 NaNO3
@@ -708,7 +708,7 @@ Family: `precipitation`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation Pb(NO3)2 + KI → PbI2 + KNO3. Use the smallest whole-number coefficients.
+**Question.** Two soluble compounds react in solution to give an insoluble product and a soluble salt. Balance the equation Pb(NO3)2 + KI → PbI2 + KNO3. Use the smallest whole-number coefficients.
 
 - A. 2 Pb(NO3)2 + 4 KI → 2 PbI2 + 4 KNO3
 - B. Pb(NO3)2 + 3 KI → PbI2 + 2 KNO3
@@ -736,7 +736,7 @@ Family: `precipitation`
 Target kind: `balanced_equation`  
 Split: `held_out`
 
-**Question.** Balance the equation Na3PO4 + CaCl2 → Ca3(PO4)2 + NaCl. Use the smallest whole-number coefficients.
+**Question.** Two soluble compounds react in solution to give an insoluble product and a soluble salt. Balance the equation Na3PO4 + CaCl2 → Ca3(PO4)2 + NaCl. Use the smallest whole-number coefficients.
 
 - A. 4 Na3PO4 + 6 CaCl2 → 2 Ca3(PO4)2 + 12 NaCl
 - B. 2 Na3PO4 + 3 CaCl2 → Ca3(PO4)2 + 6 NaCl (correct)
@@ -764,7 +764,7 @@ Family: `carbonate_acid`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation NaHCO3 + HCl → NaCl + H2O + CO2. Use the smallest whole-number coefficients.
+**Question.** A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide. Balance the equation NaHCO3 + HCl → NaCl + H2O + CO2. Use the smallest whole-number coefficients.
 
 - A. 2 NaHCO3 + 2 HCl → 2 NaCl + 2 H2O + 2 CO2
 - B. 2 NaHCO3 + HCl → NaCl + H2O + CO2
@@ -792,7 +792,7 @@ Family: `carbonate_acid`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation MgCO3 + HCl → MgCl2 + H2O + CO2. Use the smallest whole-number coefficients.
+**Question.** A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide. Balance the equation MgCO3 + HCl → MgCl2 + H2O + CO2. Use the smallest whole-number coefficients.
 
 - A. 2 MgCO3 + 4 HCl → 2 MgCl2 + 2 H2O + 2 CO2
 - B. MgCO3 + 2 HCl → MgCl2 + H2O + CO2 (correct)
@@ -820,7 +820,7 @@ Family: `carbonate_acid`
 Target kind: `balanced_equation`  
 Split: `development`
 
-**Question.** Balance the equation K2CO3 + HNO3 → KNO3 + H2O + CO2. Use the smallest whole-number coefficients.
+**Question.** A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide. Balance the equation K2CO3 + HNO3 → KNO3 + H2O + CO2. Use the smallest whole-number coefficients.
 
 - A. K2CO3 + 2 HNO3 → 2 KNO3 + H2O + CO2 (correct)
 - B. 2 K2CO3 + 4 HNO3 → 4 KNO3 + 2 H2O + 2 CO2

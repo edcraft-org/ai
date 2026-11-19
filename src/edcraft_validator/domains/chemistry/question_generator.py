@@ -153,7 +153,12 @@ def _build_instance(
         seed=seed,
         parameters=parameters,
         reaction_id=reaction.id,
-        question=render_stem(template.item, reaction, asked_slot),
+        question=render_stem(
+            template.item,
+            reaction,
+            asked_slot,
+            template.catalogue.family.description,
+        ),
         choices=choices,
         correct_index=correct_index,
         answer=key_rendered,

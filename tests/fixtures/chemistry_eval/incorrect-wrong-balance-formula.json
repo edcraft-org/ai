@@ -18,7 +18,6 @@
     "target": {
       "kind": "balanced_equation"
     },
-    "lead_in": null,
     "answer_recipe": {
       "kind": "normalised_coefficients"
     },
@@ -32,7 +31,12 @@
   },
   "catalogue_override": {
     "catalogue_version": "chem-catalogue-2026.11-pilot.1",
-    "catalogue_sha256": "5ca5d707dc09e71c92982c9d091a869e98c000fe47655024472cf7c7bee32ae5",
+    "catalogue_sha256": "4557fb42ab180b6146ffa1b6684c37f7f8058e3177857bc26b566f358bb2b877",
+    "family": {
+      "id": "alkane_combustion",
+      "title": "Complete combustion of alkanes",
+      "description": "An alkane burns completely in oxygen to give carbon dioxide and water."
+    },
     "reactions": [
       {
         "id": "comb.methane",

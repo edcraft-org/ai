@@ -46,6 +46,15 @@ def test_system_prompt_states_the_stem_sentence_and_required_checks():
     assert "advisory" in CHEMISTRY_TEMPLATE_SYSTEM_PROMPT
 
 
+def test_system_prompt_removes_the_lead_in_and_declares_the_family_context():
+    prompt = CHEMISTRY_TEMPLATE_SYSTEM_PROMPT
+
+    assert "LEAD-IN" not in prompt
+    assert "lead_in" not in prompt
+    assert "family's curated description" in prompt
+    assert "You do not write that sentence" in prompt
+
+
 def test_generation_request_uses_the_chemistry_response_contract():
     generation_request = build_chemistry_generation_request(request())
 

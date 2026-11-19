@@ -8,7 +8,7 @@ from functools import lru_cache
 from importlib import resources
 from typing import Any, cast
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from edcraft_validator.domains.chemistry.balance import balance_equation
 from edcraft_validator.domains.chemistry.chemistry_types import (
@@ -44,6 +44,23 @@ class FamilyEntry(BaseModel):
     reactant_count: int = Field(ge=1, le=MAX_SPECIES)
     product_count: int = Field(ge=1, le=MAX_SPECIES)
     description: str = Field(min_length=1)
+
+    @field_validator("description")
+    @classmethod
+    def require_curated_sentence(cls, description: str) -> str:
+        """The description becomes learner-facing prose, so keep it plain.
+
+        It must be one sentence ending in a full stop and must not contain a
+        digit. The text is curated by hand, but this catches a typo before it
+        reaches every stem in the family.
+        """
+        if any(character.isdigit() for character in description):
+            raise ValueError("family description must not contain digits")
+        if not description.endswith(".") or any(
+            character in description[:-1] for character in ".!?"
+        ):
+            raise ValueError("family description must be a single sentence")
+        return description
 
 
 class ReactionEntry(BaseModel):
