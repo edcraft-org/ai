@@ -47,6 +47,7 @@ def resolve_requirements(
 # Each entry describes a complete family, or an individual legacy case below.
 # A capability absent from the entry cannot be asserted by the author.
 FAMILY_TASKS = {
+    "5.3.parts-antiderivative": {"parts_antiderivative"},
     "4.1.cartesian-conjugate": {"cartesian_conjugate"},
     "1.3.preorder": {"preorder_traversal"},
     "6.4.variance-totals": {"summary_totals", "unbiased_variance"},
@@ -106,6 +107,7 @@ CASE_TASKS = {
 # These checks reject unrelated clauses; interpretation of full prose remains
 # part of authoring and teacher review. They do not validate answer keys.
 TERM_CUES = {
+    "parts_antiderivative": r"integration by parts|integrat(?:e|ing) by parts",
     "cartesian_conjugate": r"conjugat|cartesian",
     "conjugate_root": r"root|polynomial",
     "preorder_traversal": r"pre[- ]?order|root[- ,]+left|depth.first",

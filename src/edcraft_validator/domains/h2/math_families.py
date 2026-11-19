@@ -29,6 +29,32 @@ def cartesian_conjugate(i: int) -> Item:
     )
 
 
+def parts_antiderivative(i: int) -> Item:
+    slope = 2 + i % 16
+    intercept = 1 + (i // 16) % 64
+    # Taking u = ax+b and dv = e^x dx subtracts a times the same exponential.
+    constant = intercept - slope
+
+    def product(a: int, b: int) -> str:
+        sign = "+" if b >= 0 else "−"
+        return f"({a}x {sign} {abs(b)})e^x"
+
+    return question(
+        "Using integration by parts, which expression is an antiderivative of "
+        + product(slope, intercept)
+        + "?",
+        product(slope, constant),
+        (
+            product(slope, intercept),
+            product(slope, intercept + slope),
+            product(slope, intercept - 2 * slope),
+            product(-slope, constant),
+            product(-slope, intercept),
+            product(-slope, intercept + slope),
+        ),
+    )
+
+
 def inverse_composite(i: int) -> Item:
     a, b, x = 2 + i % 7, 3 + i // 7 % 9, 7 + i // 63 % 12
     target = a * (x + b) + 1
@@ -333,6 +359,13 @@ def regression(i: int) -> Item:
 
 
 FAMILIES = (
+    Family(
+        "5.3.parts-antiderivative",
+        "Integration",
+        "Use integration by parts to select an antiderivative of a product of an affine function and an exponential.",
+        parts_antiderivative,
+        answer_type="exact_text",
+    ),
     Family(
         "4.1.cartesian-conjugate",
         "Complex numbers",
