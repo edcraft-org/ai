@@ -97,6 +97,8 @@ class StructuredGenerationRequest[ProposalT: BaseModel]:
     check_argument_models: tuple[tuple[str, type[BaseModel]], ...] = ()
     # Per-call override, so judge reasoning does not change authoring settings.
     reasoning_effort: str | None = None
+    # Pool selection discards reserves from the checked representation.
+    revise_from_authored_pool: bool = False
 
 
 class ModelProvider(Protocol):

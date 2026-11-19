@@ -274,6 +274,7 @@ Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 """
 
     return StructuredGenerationRequest(
+        revise_from_authored_pool=True,
         messages=[
             {"role": "system", "content": PHYSICS_TEMPLATE_SYSTEM_PROMPT},
             {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
