@@ -26,11 +26,17 @@ class OptionValue:
     display: str
 
 
+@dataclass(frozen=True)
+class UnusableOption:
+    reason: str
+
+
 def select_fixed_subset(
-    rows: Iterable[tuple[OptionValue, Sequence[OptionValue | None]]],
+    rows: Iterable[tuple[OptionValue, Sequence[OptionValue | UnusableOption | None]]],
     required: int,
     *,
     equivalent: Callable[[Any, Any], bool] = operator.eq,
+    assignments: Sequence[Mapping[str, Any]] | None = None,
 ) -> tuple[int, ...]:
     """Return the first n mutually compatible recipes across *all* sampled rows."""
     if required < 1:
@@ -53,17 +59,28 @@ def select_fixed_subset(
                 f"Expected {size} candidate recipes for {required} distractors; "
                 f"received {len(options)}."
             )
+        label = f"sample {number}"
+        if assignments is not None:
+            label += f" {dict(assignments[number - 1])!r}, key={key.display!r}"
         usable = []
         for i, option in enumerate(options):
             if i in banned:
                 continue
-            if option is None or same(key, option):
+            if (
+                option is None
+                or isinstance(option, UnusableOption)
+                or same(key, option)
+            ):
                 banned.add(i)
                 if len(witnesses) < 6:
                     cause = (
-                        "unusable" if option is None else f"equals key {key.display!r}"
+                        option.reason
+                        if isinstance(option, UnusableOption)
+                        else "unusable"
+                        if option is None
+                        else f"equals key {key.display!r}"
                     )
-                    witnesses.append(f"sample {number}: recipe {i + 1} {cause}")
+                    witnesses.append(f"{label}: recipe {i + 1} {cause}")
             else:
                 usable.append((i, option))
         for (i, left), (j, right) in combinations(usable, 2):
@@ -71,7 +88,7 @@ def select_fixed_subset(
                 conflicts.add((i, j))
                 if len(witnesses) < 6:
                     witnesses.append(
-                        f"sample {number}: recipes {i + 1} and {j + 1} collide "
+                        f"{label}: recipes {i + 1} and {j + 1} collide "
                         f"({left.display!r}, {right.display!r})"
                     )
     if not seen:

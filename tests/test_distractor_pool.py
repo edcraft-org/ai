@@ -29,8 +29,10 @@ def test_no_trio_even_when_each_row_has_some_trio():
         (opt(0), [opt(1), opt(2), opt(3), None, None, None]),
         (opt(0), [None, None, None, opt(4), opt(5), opt(6)]),
     ]
-    with pytest.raises(DistractorPoolError, match="No fixed set"):
-        select_fixed_subset(rows, 3)
+    with pytest.raises(DistractorPoolError, match=r"sample 2 .*rare"):
+        select_fixed_subset(
+            rows, 3, assignments=[{"case": "ordinary"}, {"case": "rare"}]
+        )
 
 
 @pytest.mark.parametrize("n", [1, 3, 4, 10])

@@ -15,6 +15,7 @@ from edcraft_validator.domains.chemistry.options import (
 )
 from edcraft_validator.validation.distractor_pool import (
     OptionValue,
+    UnusableOption,
     sample_assignments,
     select_fixed_subset,
 )
@@ -26,12 +27,14 @@ def select_chemistry_distractors(
     assignments = sample_assignments(
         {p.name: p.values for p in template.item.parameters}
     )
-    return select_fixed_subset(_option_rows(template, assignments), required)
+    return select_fixed_subset(
+        _option_rows(template, assignments), required, assignments=assignments
+    )
 
 
 def _option_rows(
     template: ChemistryTemplateSpec, assignments: Iterable[Mapping[str, str]]
-) -> Iterator[tuple[OptionValue, list[OptionValue | None]]]:
+) -> Iterator[tuple[OptionValue, list[OptionValue | UnusableOption]]]:
     item = template.item
     snapshots = {reaction.id: reaction for reaction in template.catalogue.reactions}
     for assignment in assignments:
@@ -43,13 +46,17 @@ def _option_rows(
         key = _selection_value(
             evaluate_recipe(item.answer_recipe, reaction, coefficients, slot)
         )
-        options: list[OptionValue | None] = []
+        options: list[OptionValue | UnusableOption] = []
         for recipe in item.distractors:
             option = prove_option(recipe, reaction, coefficients, slot)
             if option.verdict == "wrong":
                 options.append(_selection_value(option))
             else:
-                options.append(key if option.verdict == "correct" else None)
+                options.append(
+                    key
+                    if option.verdict == "correct"
+                    else UnusableOption(str(option.reason))
+                )
         yield key, options
 
 
