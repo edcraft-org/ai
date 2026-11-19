@@ -291,7 +291,7 @@ def _foundational_cases(
     if (
         skill_id in {None, "8.a-3"}
         and re.search(
-            rf"\b(?:{_FIND}|finding|deriving|infer|read|estimate)\s+"
+            rf"\b(?:{_FIND}|finding|deriving|infer|read|estimate|obtain)\s+"
             rf"(?:(?:an?|the|numerical|value of|first-order|reaction['’]s)\s+){{0,6}}"
             rf"{_HALF_LIFE}\b",
             text,

@@ -43,6 +43,7 @@ from edcraft_validator.domains.chemistry.difficulty import (
 )
 from edcraft_validator.domains.chemistry.extensions import evaluate_extension
 from edcraft_validator.domains.chemistry.prompt_builder import (
+    ChemistryGenerationResponse,
     build_chemistry_generation_request,
 )
 from edcraft_validator.domains.chemistry.question_generator import (
@@ -58,10 +59,7 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
-from edcraft_validator.llm.llm_contracts import (
-    PlannedGenerationResponse,
-    StructuredGenerationRequest,
-)
+from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 from edcraft_validator.mcp.chemistry_tools import register_chemistry_tools
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
 from edcraft_validator.validation.check_contracts import ToolEvidence
@@ -126,9 +124,7 @@ class ChemistryDomain:
 
     def generation_request(
         self, request: BaseModel
-    ) -> StructuredGenerationRequest[
-        PlannedGenerationResponse[ChemistryTemplateContent]
-    ]:
+    ) -> StructuredGenerationRequest[ChemistryGenerationResponse]:
         typed_request = require_type(request, ChemistryTemplateRequest)
         return build_chemistry_generation_request(typed_request)
 

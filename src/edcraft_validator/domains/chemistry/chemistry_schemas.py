@@ -529,6 +529,15 @@ class ChemistryTemplateContent(_Record):
         return self
 
 
+class ResolvedChemistryTemplateContent(ChemistryTemplateContent):
+    """Proposal schema for a request already resolved to vetted contexts."""
+
+    item: Annotated[
+        ChemistryConceptItemSpec | ChemistryUnsupportedItem,
+        Field(discriminator="schema_version"),
+    ]
+
+
 class ChemistryTemplateCandidate(_Record):
     """Provider-neutral reusable chemistry template contract.
 

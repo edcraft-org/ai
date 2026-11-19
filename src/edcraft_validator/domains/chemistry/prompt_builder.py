@@ -14,6 +14,7 @@ from edcraft_validator.domains.chemistry.catalogue import Catalogue, load_catalo
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
+    ResolvedChemistryTemplateContent,
 )
 from edcraft_validator.domains.chemistry.chemistry_types import (
     MAX_DISTRACTORS,
@@ -172,36 +173,38 @@ Distractors are objects such as {"kind": "scale_balanced", "factor": 2,
 "misconception": "non_reduced_coefficients"}.
 """
 
+_RESOLVED_CALCULATION_SYSTEM_PROMPT = """\
+Return one reusable H2 Chemistry concept template and its fixed validation checks.
+Use proposal.item with schema_version "chem-concept/0.1". Copy the supplied family
+and context parameters. Set target to {"kind":"concept"} and answer_recipe to
+{"kind":"concept_key"}. Submit the listed indices, each in a
+{"kind":"concept_alternative","index":...} distractor object.
+The checked catalogue supplies each whole question, key and choices.
+Keep all required contexts in the proposal.
+
+Recommend chemistry_verify_content, chemistry_verify_options,
+assess_template_difficulty and assess_template_relevance once each in checks.
+Use {} for each check's planning arguments. Difficulty and relevance are advisory.
+The application independently checks the required contexts, key and options.
+"""
+
+type ChemistryGenerationResponse = (
+    PlannedGenerationResponse[ChemistryTemplateContent]
+    | PlannedGenerationResponse[ResolvedChemistryTemplateContent]
+)
+
 
 def build_chemistry_generation_request(
     request: ChemistryTemplateRequest,
-) -> StructuredGenerationRequest[PlannedGenerationResponse[ChemistryTemplateContent]]:
+) -> StructuredGenerationRequest[ChemistryGenerationResponse]:
     """Return the provider-independent chemistry proposal contract."""
     skill = requested_skill(request.prompt)
     calculation = requested_calculation_cases(
         request.prompt, request.difficulty, skill.id if skill else None
     )
     if calculation:
-        contexts, _ = load_concepts(ASSESSMENT_CATALOGUE_VERSION)
-        paired = any(paired_calculation_case(case) for case in calculation)
-        if request.num_distractors > 3 or (paired and request.num_distractors < 2):
-            raise UnsupportedAuthoringRequest(
-                "These calculation cases support "
-                + ("two or three" if paired else "one to three")
-                + " distractors with the required candidate surplus."
-            )
-        fields = {
-            "family": contexts[calculation[0]].family,
-            "parameters": [{"name": "context", "values": list(calculation)}],
-        }
-        indices = list(range(1, request.num_distractors + SURPLUS_RECIPES + 1))
-        offer = (
-            "Required vetted calculation cases. Use all listed contexts.\n"
-            f"Use these fields inside a chem-concept/0.1 item: {json.dumps(fields)}\n"
-            f"Use the distinct concept_alternative indices {indices}.\n"
-            + render_concepts(list(calculation))
-        )
-    elif skill is None:
+        return _resolved_calculation_request(request, calculation)
+    if skill is None:
         catalogue = load_catalogue()
         offer = (
             f"Catalogue version: {catalogue.catalogue_version}\n\n"
@@ -247,6 +250,43 @@ Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
         prompt_version=f"{CHEMISTRY_TEMPLATE_PROMPT_VERSION}+response-v1",
         schema_name="template_proposal_and_check_plan",
         check_argument_models=(),
+    )
+
+
+def _resolved_calculation_request(
+    request: ChemistryTemplateRequest, calculation: tuple[str, ...]
+) -> StructuredGenerationRequest[ChemistryGenerationResponse]:
+    paired = any(paired_calculation_case(case) for case in calculation)
+    if request.num_distractors > 3 or (paired and request.num_distractors < 2):
+        raise UnsupportedAuthoringRequest(
+            "These calculation cases support "
+            + ("two or three" if paired else "one to three")
+            + " distractors with the required candidate surplus."
+        )
+    contexts, _ = load_concepts(ASSESSMENT_CATALOGUE_VERSION)
+    fields = {
+        "family": contexts[calculation[0]].family,
+        "parameters": [{"name": "context", "values": list(calculation)}],
+    }
+    indices = list(range(1, request.num_distractors + SURPLUS_RECIPES + 1))
+    user = (
+        f"Author request:\n{request.prompt}\n\n"
+        f"Requested difficulty: {request.difficulty}\n"
+        f"Required usable distractors: {request.num_distractors}\n\n"
+        "Required vetted calculation cases. Use all listed contexts.\n"
+        f"Copy these proposal.item fields: {json.dumps(fields)}\n"
+        f"Use the distinct concept_alternative indices {indices}.\n"
+        + render_concepts(list(calculation))
+    )
+    return StructuredGenerationRequest(
+        revise_from_authored_pool=True,
+        messages=[
+            {"role": "system", "content": _RESOLVED_CALCULATION_SYSTEM_PROMPT},
+            {"role": "user", "content": user},
+        ],
+        response_model=PlannedGenerationResponse[ResolvedChemistryTemplateContent],
+        prompt_version=f"{CHEMISTRY_TEMPLATE_PROMPT_VERSION}-resolved-v1+response-v1",
+        schema_name="chemistry_concept_proposal_and_check_plan",
     )
 
 

@@ -40,6 +40,11 @@ half-life from concentration and time. It also adds tabulated versions of the
 successive reduction questions. The generated question carries both columns and
 the review interface renders them as a table.
 
+When Chemistry resolves the requested operation to specific verified cases,
+the author receives those stems and the concept proposal schema. The usual
+content and option checks still run. Requests that need the author to choose
+the operation use the full catalogue and proposal schema.
+
 The `chem-yield/0.1` schema calculates theoretical product amount in mmol from
 two independently variable initial reactant amounts. The application recomputes
 the balanced coefficients and derives the extent from the limiting reactant.
