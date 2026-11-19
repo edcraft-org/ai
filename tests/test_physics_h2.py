@@ -140,6 +140,24 @@ def test_compact_pool_count_still_equals_n_plus_three():
         PhysicsDomain().build_candidate(request, compact_wave(count=5))
 
 
+def test_compact_pool_keeps_the_full_request_range():
+    request = PhysicsTemplateRequest(
+        prompt="H2 9478 wave speed", difficulty="easy", num_distractors=10
+    )
+    proposal = H2CompactProposal.model_validate(
+        {
+            "family_id": "wave_speed",
+            "answer": "f*w",
+            "distractors": [
+                {"expression": f"f*w+{index}", "explanation": "Test offset."}
+                for index in range(1, 14)
+            ],
+        }
+    )
+    candidate = PhysicsDomain().build_candidate(request, proposal)
+    assert len(candidate.item.body.distractors) == 10
+
+
 def test_compact_authoring_runs_all_checks_and_completes_a_revision():
     domain = PhysicsDomain()
     request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")

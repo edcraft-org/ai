@@ -12,12 +12,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from edcraft_validator.domain_types import MAX_DISTRACTOR_CANDIDATES
+from edcraft_validator.domain_types import MAX_DISTRACTORS
 from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsTemplateContent,
     RecipeOp,
 )
-from edcraft_validator.validation.distractor_pool import DistractorPoolError
+from edcraft_validator.validation.distractor_pool import (
+    SURPLUS_RECIPES,
+    DistractorPoolError,
+)
 
 _H2_REQUEST = re.compile(r"\b(?:h2|9478)\b", re.IGNORECASE)
 _ARITHMETIC = re.compile(r"[A-Za-z0-9_.()+*/ \t-]+", re.ASCII)
@@ -42,7 +45,7 @@ class H2CompactProposal(BaseModel):
     family_id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
     answer: str = Field(min_length=1, max_length=180)
     distractors: list[CompactWrongChoice] = Field(
-        min_length=1, max_length=MAX_DISTRACTOR_CANDIDATES
+        min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
     )
 
 
