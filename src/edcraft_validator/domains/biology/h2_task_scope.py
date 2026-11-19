@@ -242,7 +242,7 @@ def _chi_square_task(prompt: str, difficulty: Difficulty) -> ScopedTask:
         prompt,
     )
     report_statistic = requested(
-        r"\b(?:report|state|give|select)\s+(?:both\s+)?(?:the\s+)?"
+        r"\b(?:report|state|give|select|asks? for)\s+(?:both\s+)?(?:(?:a|the)\s+)?"
         rf"(?:numeric(?:al)?\s+)?{statistic_label}"
         rf"|(?<!\w)(?:numeric(?:al)?\s+)?{statistic_label},?"
         r"\s+and\s+(?:the\s+)?(?:test\s+)?(?:decision|conclusion|whether to reject)",

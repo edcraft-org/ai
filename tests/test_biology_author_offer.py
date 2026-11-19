@@ -328,3 +328,17 @@ def test_chi_square_statistic_and_decision_requires_both_outputs(prompt) -> None
     ):
         with pytest.raises(ValidationError):
             generation.response_model.model_validate(proposal(h2_item(adjacent)))
+
+
+def test_explicit_statistic_from_observations_with_a_threshold():
+    from edcraft_validator.domains.biology.h2_task_scope import (
+        CHI_SUPPLIED_COUNTS,
+        task_scope,
+    )
+
+    scoped = task_scope(
+        "For chi-square, ask for both a chi-square statistic from observed counts "
+        "and the conclusion at a supplied threshold.",
+        "hard",
+    )
+    assert scoped is not None and scoped.capability == CHI_SUPPLIED_COUNTS
