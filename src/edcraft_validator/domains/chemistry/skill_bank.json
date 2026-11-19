@@ -5604,6 +5604,214 @@
       ]
     },
     {
+      "id": "10.2.practical-qualitative-5",
+      "reference": "10.2.practical-qualitative",
+      "label": "Identify aluminium and distinguish it from zinc",
+      "mode": "selection",
+      "scope": "Compare two solubility observations and select candidate aqueous cation.",
+      "limitation": "Only interpret a supplied observation record.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-5-a",
+        "skill-10-2-practical-qualitative-5-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-6",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise ammonium using a reported evolved-gas result",
+      "mode": "selection",
+      "scope": "Identify ammonium as one possible cation from a closed reference table.",
+      "limitation": "Observations only, no test directions.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-6-a",
+        "skill-10-2-practical-qualitative-6-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-7",
+      "reference": "10.2.practical-qualitative",
+      "label": "Distinguish barium and calcium from reported precipitates",
+      "mode": "selection",
+      "scope": "Use a benchmark with clean reagents and the stipulated dissolved ion concentration.",
+      "limitation": "No instructions for reagent handling.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-7-a",
+        "skill-10-2-practical-qualitative-7-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-8",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise chromium(III) from colour and dissolution indications",
+      "mode": "selection",
+      "scope": "Match a grey-green solid and a dark-green hydroxide-derived result to Cr³⁺.",
+      "limitation": "Passive data interpretation only.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-8-a",
+        "skill-10-2-practical-qualitative-8-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-9",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise copper(II) from excess-ammonia observations",
+      "mode": "selection",
+      "scope": "Use precipitation colour and a deep-blue solution to distinguish copper.",
+      "limitation": "Only interpret the reported reference observations.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-9-a",
+        "skill-10-2-practical-qualitative-9-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-10",
+      "reference": "10.2.practical-qualitative",
+      "label": "Distinguish iron(II) and iron(III) from colour and changes",
+      "mode": "selection",
+      "scope": "Use early observation and stated response to air.",
+      "limitation": "Cations are given as candidates.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-10-a",
+        "skill-10-2-practical-qualitative-10-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-11",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise magnesium or manganese(II) from comparison data",
+      "mode": "selection",
+      "scope": "Classify persistent white or initially off-white then brown hydroxide observations.",
+      "limitation": "Use a limited candidate set.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-11-a",
+        "skill-10-2-practical-qualitative-11-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-12",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise zinc from two excess-base comparisons",
+      "mode": "selection",
+      "scope": "Identify the candidate whose white solid dissolves under both recorded conditions.",
+      "limitation": "Provided observations only.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-12-a",
+        "skill-10-2-practical-qualitative-12-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-13",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise chloride, bromide and iodide with a three-way reference",
+      "mode": "selection",
+      "scope": "Compare supplied colour and an extra independent solubility observation.",
+      "limitation": "Observations only, using standard reference benchmarks.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-13-a",
+        "skill-10-2-practical-qualitative-13-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-14",
+      "reference": "10.2.practical-qualitative",
+      "label": "Recognise nitrate versus nitrite from stipulated analytical results",
+      "mode": "selection",
+      "scope": "Separate a shared reduction observation from the extra discrimination result.",
+      "limitation": "Closed reported data only, no procedures for obtaining gases.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-14-a",
+        "skill-10-2-practical-qualitative-14-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-15",
+      "reference": "10.2.practical-qualitative",
+      "label": "Distinguish sulfate and sulfite from closed reference observations",
+      "mode": "selection",
+      "scope": "Use the persistence of a barium solid and a reported sulfur gas observation.",
+      "limitation": "No gas production or test procedures.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-15-a",
+        "skill-10-2-practical-qualitative-15-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-16",
+      "reference": "10.2.practical-qualitative",
+      "label": "Ammonia versus chlorine from recorded indicator changes",
+      "mode": "selection",
+      "scope": "Select likely gas identity from supplied positive observations.",
+      "limitation": "No directions for producing or handling gases.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-16-a",
+        "skill-10-2-practical-qualitative-16-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-17",
+      "reference": "10.2.practical-qualitative",
+      "label": "Hydrogen and oxygen from stipulated gas-identification results",
+      "mode": "selection",
+      "scope": "Distinguish two results in a closed record containing no apparatus directions.",
+      "limitation": "Recognise findings from a supplied reference table.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-17-a",
+        "skill-10-2-practical-qualitative-17-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-18",
+      "reference": "10.2.practical-qualitative",
+      "label": "Carbon dioxide and sulfur dioxide from reported reference patterns",
+      "mode": "selection",
+      "scope": "Distinguish limewater precipitation and a colour-change reduction observation.",
+      "limitation": "Read passive record and stated possible identities only.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-18-a",
+        "skill-10-2-practical-qualitative-18-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-19",
+      "reference": "10.2.practical-qualitative",
+      "label": "Elemental halogen forms and reported solvent colours",
+      "mode": "selection",
+      "scope": "Distinguish common forms and compare the stated reference solvents.",
+      "limitation": "Use prior recorded observations, with no solvent handling.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-19-a",
+        "skill-10-2-practical-qualitative-19-b"
+      ]
+    },
+    {
+      "id": "10.2.practical-qualitative-20",
+      "reference": "10.2.practical-qualitative",
+      "label": "Compare chlorine, bromine and iodine in a reported reference matrix",
+      "mode": "selection",
+      "scope": "Use simultaneous aqueous and elemental observations to narrow identity.",
+      "limitation": "Passive data only.",
+      "family": "solubility_equilibria",
+      "contexts": [
+        "skill-10-2-practical-qualitative-20-a",
+        "skill-10-2-practical-qualitative-20-b"
+      ]
+    },
+    {
       "id": "11.1.practical-qualitative-1",
       "reference": "11.1.practical-qualitative",
       "label": "Recorded diagnostic observations for unsaturation",
@@ -5640,6 +5848,71 @@
       "contexts": [
         "skill-11-1-practical-qualitative-3-a",
         "skill-11-1-practical-qualitative-3-b"
+      ]
+    },
+    {
+      "id": "11.1.practical-qualitative-4",
+      "reference": "11.1.practical-qualitative",
+      "label": "Discriminate reported organic halogen tests",
+      "mode": "selection",
+      "scope": "Recognise chloride, bromide and iodide records in the underlying halogenoalkane comparison.",
+      "limitation": "Closed reaction outcomes without carrying out tests.",
+      "family": "organic_introduction",
+      "contexts": [
+        "skill-11-1-practical-qualitative-4-a",
+        "skill-11-1-practical-qualitative-4-b"
+      ]
+    },
+    {
+      "id": "11.1.practical-qualitative-5",
+      "reference": "11.1.practical-qualitative",
+      "label": "Alcohol hydroxyl count and non-specific screening",
+      "mode": "selection",
+      "scope": "Interpret multiple reported observations to distinguish a hydroxyl class.",
+      "limitation": "No hazardous reagent handling or procedure.",
+      "family": "organic_introduction",
+      "contexts": [
+        "skill-11-1-practical-qualitative-5-a",
+        "skill-11-1-practical-qualitative-5-b"
+      ]
+    },
+    {
+      "id": "11.1.practical-qualitative-6",
+      "reference": "11.1.practical-qualitative",
+      "label": "Distinguish an alkene, phenol and phenylamine with supplied observations",
+      "mode": "selection",
+      "scope": "Recognise overlapping colour loss and use an extra precipitate observation.",
+      "limitation": "Reported outcomes only.",
+      "family": "organic_introduction",
+      "contexts": [
+        "skill-11-1-practical-qualitative-6-a",
+        "skill-11-1-practical-qualitative-6-b"
+      ]
+    },
+    {
+      "id": "11.1.practical-qualitative-7",
+      "reference": "11.1.practical-qualitative",
+      "label": "Compare reported aldehyde screen observations",
+      "mode": "selection",
+      "scope": "Interpret reported red-brown solids and silver mirror outcomes with candidate limits.",
+      "limitation": "No procedures or reagent instructions.",
+      "family": "organic_introduction",
+      "contexts": [
+        "skill-11-1-practical-qualitative-7-a",
+        "skill-11-1-practical-qualitative-7-b"
+      ]
+    },
+    {
+      "id": "11.1.practical-qualitative-8",
+      "reference": "11.1.practical-qualitative",
+      "label": "Primary amides and a reported basic gas",
+      "mode": "selection",
+      "scope": "Recognise a primary amide structure or the reported nitrogen-containing fragment.",
+      "limitation": "Observation already supplied, with no handling directions.",
+      "family": "organic_introduction",
+      "contexts": [
+        "skill-11-1-practical-qualitative-8-a",
+        "skill-11-1-practical-qualitative-8-b"
       ]
     },
     {
@@ -15978,6 +16251,422 @@
       ]
     },
     {
+      "id": "skill-10-2-practical-qualitative-5-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A white solid from cation Q dissolves in excess hydroxide but remains when ammonia is present in excess. Which is consistent among Al³⁺, Zn²⁺, Fe³⁺ and Cu²⁺?",
+      "answer": "Al³⁺",
+      "alternatives": [
+        "Zn²⁺",
+        "Fe³⁺",
+        "Cu²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-5-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "What reported feature separates Al³⁺ from Zn²⁺ when both gave white solids in a hydroxide comparison?",
+      "answer": "Excess ammonia dissolves the zinc precipitate but not the aluminium precipitate.",
+      "alternatives": [
+        "The zinc precipitate is red-brown before ammonia is present.",
+        "The aluminium precipitate is always blue.",
+        "Neither precipitate can dissolve in excess hydroxide."
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-6-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A data table lists gases associated with candidate cations. The observed basic gas has formula NH3 and the only candidates are NH4⁺, Ca²⁺, Ba²⁺ and Mg²⁺. Which fits?",
+      "answer": "NH4⁺",
+      "alternatives": [
+        "Ca²⁺",
+        "Ba²⁺",
+        "Mg²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-6-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A labelled gas-detector result reports a basic gas for sample Q and identifies the evolved molecule as NH3. Which bonding description relates this gas to ammonium?",
+      "answer": "NH4⁺ can lose H⁺ to form NH3.",
+      "alternatives": [
+        "NH4⁺ must gain H⁺ to form NH3.",
+        "NH3 is NH4⁺ with one oxygen atom removed.",
+        "NH4⁺ and NH3 contain different numbers of nitrogen atoms."
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-7-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A comparison with pure reagents shows no hydroxide or ammonia precipitate for Q, while the calcium benchmark produces a white solid in the stipulated concentrated sample. Q is either Ba²⁺ or Ca²⁺. Which fits best?",
+      "answer": "Ba²⁺",
+      "alternatives": [
+        "Ca²⁺",
+        "Both must produce the same white solid at the benchmark concentrations.",
+        "The result proves Q is Fe³⁺."
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-7-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "In a stated qualitative comparison, an unknown gives a white solid in the hydroxide record for a sufficiently concentrated sample and no solid in the ammonia record. Which fits best among Ca²⁺, Ba²⁺, Al³⁺ and Fe³⁺?",
+      "answer": "Ca²⁺",
+      "alternatives": [
+        "Ba²⁺",
+        "Al³⁺",
+        "Fe³⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-8-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A report describes a grey-green precipitate that changes to a dark-green solution in excess hydroxide under the stated comparison. Which cation matches among Cr³⁺, Cu²⁺, Fe³⁺ and Zn²⁺?",
+      "answer": "Cr³⁺",
+      "alternatives": [
+        "Cu²⁺",
+        "Fe³⁺",
+        "Zn²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-8-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "The same unknown in a different comparison forms a grey-green precipitate that persists in excess ammonia. Which candidate from the provided reference is consistent?",
+      "answer": "Cr³⁺",
+      "alternatives": [
+        "Cu²⁺",
+        "Zn²⁺",
+        "Al³⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-9-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Which cation matches a reported pale-blue solid followed by a deep-blue solution in excess ammonia?",
+      "answer": "Cu²⁺",
+      "alternatives": [
+        "Fe²⁺",
+        "Cr³⁺",
+        "Zn²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-9-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A blue hydroxide solid from cation Q did not dissolve in excess hydroxide in the supplied data. Which cation is most consistent?",
+      "answer": "Cu²⁺",
+      "alternatives": [
+        "Al³⁺",
+        "Ba²⁺",
+        "Mg²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-10-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A reported green iron hydroxide becomes brown on exposure to air. Which was the original ion?",
+      "answer": "Fe²⁺",
+      "alternatives": [
+        "Fe³⁺",
+        "Cu²⁺",
+        "Zn²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-10-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Why is the first colour more useful than a final brown colour when possible unknowns are Fe²⁺ and Fe³⁺?",
+      "answer": "A green Fe²⁺ precipitate can turn brown in air, while Fe³⁺ may already give a brown solid.",
+      "alternatives": [
+        "Fe³⁺ never forms a solid of any colour.",
+        "Fe²⁺ always becomes white before observing it.",
+        "All written colour observations identify both oxidation states exactly."
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-11-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A supplied record shows a white solid that stays white and insoluble in excess hydroxide or ammonia. Which cation fits among Mg²⁺, Al³⁺, Cr³⁺ and Cu²⁺?",
+      "answer": "Mg²⁺",
+      "alternatives": [
+        "Al³⁺",
+        "Cr³⁺",
+        "Cu²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-11-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A record shows an initially off-white solid that quickly darkens in air and stays solid in both excess-base comparisons. Which cation fits among Mn²⁺, Al³⁺, Ba²⁺ and Zn²⁺?",
+      "answer": "Mn²⁺",
+      "alternatives": [
+        "Al³⁺",
+        "Ba²⁺",
+        "Zn²⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-12-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A white precipitate from sample Q dissolves in excess hydroxide and also in excess ammonia. What cation is consistent among Zn²⁺, Al³⁺, Mg²⁺ and Fe³⁺?",
+      "answer": "Zn²⁺",
+      "alternatives": [
+        "Al³⁺",
+        "Mg²⁺",
+        "Fe³⁺"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-12-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A colleague distinguishes Zn²⁺ from Mg²⁺ using two already-recorded white precipitates. Which observation supports zinc in the supplied table?",
+      "answer": "The zinc solid dissolves in excess ammonia while the magnesium solid persists.",
+      "alternatives": [
+        "Zinc gives a blue rather than a white hydroxide solid.",
+        "Only magnesium gives a precipitate at all.",
+        "Both always become red-brown."
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-13-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A recorded silver solid is yellow and undissolved in the stated ammonia comparison. Which identity fits?",
+      "answer": "Silver iodide",
+      "alternatives": [
+        "Silver bromide",
+        "Silver chloride",
+        "Silver fluoride"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-13-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A blind report obtains one pale cream and one white silver-halide solid. Which anion pairing is consistent, in that order?",
+      "answer": "Bromide then chloride",
+      "alternatives": [
+        "Iodide then chloride",
+        "Chloride then bromide",
+        "Bromide then iodide"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-14-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A supplied comparison records an ammonia signature for both nitrate and nitrite in a given screening method. What follows from an unknown giving that one signature alone?",
+      "answer": "Both anions remain possible.",
+      "alternatives": [
+        "Nitrate is certain and nitrite is excluded.",
+        "Nitrite is certain and nitrate is excluded.",
+        "Both must be present in equal amounts."
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-14-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Among nitrate, nitrite, sulfate and carbonate candidates, a supplied data record identifies a nitrogen oxide from an acid-dependent diagnostic comparison. Which anion matches the supplied nitrite/nitrate table?",
+      "answer": "Nitrite",
+      "alternatives": [
+        "Nitrate",
+        "Sulfate",
+        "Carbonate"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-15-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Two white barium precipitates were reported. Q's persisted in a stated acid comparison, while the sulfite benchmark dissolved. Which candidate fits Q among sulfate, sulfite, chloride and iodide?",
+      "answer": "Sulfate",
+      "alternatives": [
+        "Sulfite",
+        "Chloride",
+        "Iodide"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-15-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A supplied result gives a white barium solid that disappears in a recorded acid comparison and reports a sulfur dioxide signature. Which anion fits among the listed candidates?",
+      "answer": "Sulfite",
+      "alternatives": [
+        "Sulfate",
+        "Carbonate",
+        "Bromide"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-16-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A record for gas Q shows damp red indicator paper becomes blue without bleaching. Which candidate best fits among NH3, Cl2, CO2 and O2?",
+      "answer": "NH3",
+      "alternatives": [
+        "Cl2",
+        "CO2",
+        "O2"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-16-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Which candidate most directly matches a supplied observation that a damp indicator strip became colourless by bleaching?",
+      "answer": "Chlorine",
+      "alternatives": [
+        "Carbon dioxide",
+        "Hydrogen",
+        "Oxygen"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-17-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A table describes positive results for a hydrogen and oxygen comparison. Gas Q is the one marked with a brief popping result rather than re-ignition of an initially glowing splint. Which candidate fits?",
+      "answer": "Hydrogen",
+      "alternatives": [
+        "Oxygen",
+        "Carbon dioxide",
+        "Nitrogen"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-17-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A supplied record shows re-ignition of a previously glowing splint. Which candidate best matches the distinct oxygen reference?",
+      "answer": "Oxygen",
+      "alternatives": [
+        "Hydrogen",
+        "Ammonia",
+        "Nitrogen"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-18-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A reported limewater comparison shows a white precipitate from gas Q which later clears when additional Q is present. Which candidate matches the carbonate benchmark?",
+      "answer": "Carbon dioxide",
+      "alternatives": [
+        "Oxygen",
+        "Hydrogen",
+        "Ammonia"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-18-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "A gas sample is either SO2, CO2, O2 or N2. A stated reference screening result changes a purple manganate(VII) record to colourless through reduction, unlike the other candidates. Which gas is supported?",
+      "answer": "Sulfur dioxide",
+      "alternatives": [
+        "Carbon dioxide",
+        "Oxygen",
+        "Nitrogen"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-19-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Which elemental halogen matches a dark solid with purple vapour in the provided reference comparison?",
+      "answer": "Iodine",
+      "alternatives": [
+        "Bromine",
+        "Chlorine",
+        "All three equally"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-19-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Bromine and iodine both give colours in the reported nonpolar-solvent reference. Which pair matches bromine then iodine?",
+      "answer": "Orange-red then purple",
+      "alternatives": [
+        "Purple then pale yellow",
+        "Green-blue then clear",
+        "Brown then colourless"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-20-a",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "Which halogen fits a pale-yellow aqueous reference and a greenish-yellow elemental gas under the stated conditions?",
+      "answer": "Chlorine",
+      "alternatives": [
+        "Bromine",
+        "Iodine",
+        "All three equally"
+      ]
+    },
+    {
+      "id": "skill-10-2-practical-qualitative-20-b",
+      "family": "solubility_equilibria",
+      "topic": "10.2",
+      "topic_title": "Solubility equilibria",
+      "question": "In the provided aqueous halogen observations, which result matches iodine rather than the reference for elemental iodine vapour?",
+      "answer": "Brown solution",
+      "alternatives": [
+        "Greenish-yellow gas",
+        "Violet vapour",
+        "Pale yellow solution"
+      ]
+    },
+    {
       "id": "skill-11-1-practical-qualitative-1-a",
       "family": "organic_introduction",
       "topic": "11.1",
@@ -16053,6 +16742,136 @@
         "A saturated alkane",
         "A primary amine without a carbonyl",
         "A Group 2 carbonate"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-4-a",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "Three matched organic samples give recorded silver-halide solids with colours white, cream and yellow. Which parent-halogen order fits?",
+      "answer": "Chloroalkane, bromoalkane, iodoalkane",
+      "alternatives": [
+        "Iodoalkane, bromoalkane, chloroalkane",
+        "Bromoalkane, iodoalkane, chloroalkane",
+        "Chloroalkane, iodoalkane, bromoalkane"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-4-b",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A given unknown haloalkane yields a cream silver solid in the reported analytical record. Which parent class does that result support among the listed possibilities?",
+      "answer": "Bromoalkane",
+      "alternatives": [
+        "Chloroalkane",
+        "Iodoalkane",
+        "Alcohol with no halogen"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-5-a",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A supplied comparison notes that both an alcohol and a carboxylic acid gave the same white-fume signature. Which additional positive recorded observation best supports the carboxylic acid candidate?",
+      "answer": "Carbon dioxide in the reported carbonate comparison.",
+      "alternatives": [
+        "Molecular nitrogen in a gas reference.",
+        "A dark-blue solution characteristic of a copper complex.",
+        "A brown solid in a halogen reference."
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-5-b",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A primary or secondary alcohol and a tertiary alcohol are compared using a recorded simple oxidation result. Which product pattern supports the oxidisable candidate in this model?",
+      "answer": "A carbonyl product with the same carbon skeleton.",
+      "alternatives": [
+        "A metal crystal with no oxygen.",
+        "An aromatic nitrile formed with no nitrogen source.",
+        "No new product under all tested comparisons."
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-6-a",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A named reference gives loss of orange colour for alkene, phenol and phenylamine candidates. Only the phenol and phenylamine entries also show a white solid. Q yields colour loss with no solid. Which fits best?",
+      "answer": "Alkene",
+      "alternatives": [
+        "Phenol",
+        "Phenylamine",
+        "Primary amide"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-6-b",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A report gives colour loss and a white solid, compatible with both phenol and phenylamine reference entries. How should that result be interpreted?",
+      "answer": "Either class remains possible unless there is additional evidence.",
+      "alternatives": [
+        "The result alone proves phenol is present.",
+        "The result alone proves a primary amide is present.",
+        "Both classes lack an aromatic ring."
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-7-a",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A school reference associates a red-brown solid in a reported Fehling comparison with a simple aliphatic aldehyde. Which candidate fits among propanal, propanone, ethanol and propanoic acid?",
+      "answer": "Propanal",
+      "alternatives": [
+        "Propanone",
+        "Ethanol",
+        "Propanoic acid"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-7-b",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A worksheet records a positive carbonyl screen and a silver mirror for one of two candidates, butanal and butanone. Which assignment fits the matched observations?",
+      "answer": "Butanal",
+      "alternatives": [
+        "Butanone",
+        "Butan-2-ol",
+        "Butanoic acid"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-8-a",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A supplied analytical report for a molecule of formula CH3CONH2 identifies a basic gas containing one N after a formal hydrolytic change. Which gas fits that record?",
+      "answer": "Ammonia",
+      "alternatives": [
+        "Carbon dioxide",
+        "Oxygen",
+        "Hydrogen"
+      ]
+    },
+    {
+      "id": "skill-11-1-practical-qualitative-8-b",
+      "family": "organic_introduction",
+      "topic": "11.1",
+      "topic_title": "Introduction to organic chemistry",
+      "question": "A reference table distinguishes a primary amide from propanone by a reported ammonia result. Which structure contains the precursor nitrogen group needed for that result?",
+      "answer": "CH3CONH2",
+      "alternatives": [
+        "CH3COCH3",
+        "CH3CH2COOH",
+        "CH3CH2OH"
       ]
     },
     {
