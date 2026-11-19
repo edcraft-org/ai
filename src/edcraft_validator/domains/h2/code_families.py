@@ -1,6 +1,7 @@
 """Original H2 Computing 9569 classroom scenarios and programs."""
 
 from edcraft_validator.domains.h2.families import Family, Item, question
+from edcraft_validator.domains.h2.operation_traces import FAMILIES as TRACE_FAMILIES
 
 
 def decision_table(i: int) -> Item:
@@ -442,4 +443,4 @@ FAMILIES = (
         "Defensive control selection under stated requirements",
         security,
     ),
-)
+) + TRACE_FAMILIES
