@@ -6,6 +6,7 @@ from edcraft_validator.domains.physics.h2_statement_data import (
     ChoiceFamily,
     H2StatementProposal,
     catalogue,
+    requested_skill,
 )
 from edcraft_validator.domains.physics.h2_statements import (
     build_statement_candidate,
@@ -27,6 +28,12 @@ def test_installed_catalogue_has_every_numbered_outcome():
         for unit, outcomes in enumerate(counts, start=1)
         for index in range(outcomes)
     }
+
+
+def test_numeric_token_in_legacy_prompt_is_not_a_syllabus_outcome():
+    assert requested_skill("Explain why F = 2a for a cart of mass 2 kg.") is None
+    assert requested_skill("Write a 9478 16(A) recognition question.") == "16a"
+    assert requested_skill("Write an H2 Physics question on outcome 3(c).") == "3c"
 
 
 def test_exact_outcome_keeps_ten_of_thirteen_and_rejects_another_outcome():

@@ -21,7 +21,11 @@ from pydantic import (
 from edcraft_validator.domain_types import MAX_DISTRACTORS
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-_OUTCOME = re.compile(r"\b(20|1[0-9]|[1-9])(?:\(\s*([a-t])\s*\)|([a-t])\b)")
+_OUTCOME = re.compile(
+    r"\b(?:outcome|skill|9478|h2 physics)\s*[:#]?\s*"
+    r"(20|1[0-9]|[1-9])(?:\(\s*([a-t])\s*\)|([a-t])\b)",
+    re.IGNORECASE,
+)
 _WORD = re.compile(r"[a-z]{3,}")
 _COMMON = {
     "physics",
@@ -193,7 +197,7 @@ def catalogue() -> dict[str, ChoiceFamily]:
 
 def requested_skill(prompt: str) -> str | None:
     match = _OUTCOME.search(prompt)
-    return f"{match[1]}{match[2] or match[3]}" if match else None
+    return f"{match[1]}{(match[2] or match[3]).lower()}" if match else None
 
 
 def skill_hints(prompt: str) -> list[tuple[str, str]]:
