@@ -311,3 +311,41 @@ def test_supplied_counts_ask_for_statistic_and_decision(
         h2_proposal(cases=[case_id], slots=[4, 5, 6, 4, 5, 6])
     ).item
     assert select_h2_distractors(item, required=3).distractors == [1, 2, 3]
+
+
+@pytest.mark.parametrize("required", [2, 3, 4])
+def test_chemiosmosis_options_isolate_the_compartment_assignments(required) -> None:
+    case_ids = [
+        "skill.energy.chemiosmosis_compartments",
+        "skill.energy.chemiosmosis_acidity",
+    ]
+    item = BiologyTemplateContent.model_validate(
+        h2_proposal(cases=case_ids, slots=[6] * (required + 3))
+    ).item
+    selected = select_h2_distractors(item, required=required)
+    expected = (
+        "Thylakoid H⁺ accumulation = lumen",
+        "Thylakoid ATP destination = stroma",
+        "Mitochondrial H⁺ accumulation = intermembrane space",
+        "Mitochondrial ATP destination = matrix",
+    )
+    across_variants = set()
+    for case in resolve_h2_cases(selected):
+        assert tuple(case.answer.removesuffix(".").split(". ")) == expected
+        contrasts = set()
+        for slot in selected.distractors:
+            cells = case.choice(slot).removesuffix(".").split(". ")
+            differences = [
+                index
+                for index, (key_cell, cell) in enumerate(
+                    zip(expected, cells, strict=True)
+                )
+                if key_cell != cell
+            ]
+            assert len(differences) == 1
+            contrasts.add(differences[0])
+        assert len(contrasts) == required
+        assert contrasts & {0, 1} and contrasts & {2, 3}  # both organelles
+        assert contrasts & {0, 2} and contrasts & {1, 3}  # both processes
+        across_variants.update(contrasts)
+    assert across_variants == {0, 1, 2, 3}

@@ -928,22 +928,6 @@
     "Binding is the receptor-ligand event, transduction is the relay, and altered gene expression is a downstream cellular response."
   ],
   [
-    "skill.energy.chemiosmosis_compare",
-    "energy.respiration",
-    "3(l)",
-    "Which comparison of the thylakoid and inner mitochondrial membranes is correct?",
-    "Thylakoid: protons accumulate in the lumen, and ATP synthase in the thylakoid membrane makes ATP in the stroma. Mitochondrion: protons accumulate in the intermembrane space, and ATP synthase in the inner membrane makes ATP in the matrix.",
-    [
-      "Thylakoid: protons accumulate in the stroma, and ATP is made in the lumen. Mitochondrion: protons accumulate in the matrix, and ATP is made in the intermembrane space.",
-      "Thylakoid: protons accumulate in the lumen, and ATP is made in the stroma. Mitochondrion: protons accumulate in the matrix, and ATP is made in the intermembrane space.",
-      "Thylakoid: protons accumulate in the intermembrane space, and ATP is made in the stroma. Mitochondrion: protons accumulate in the lumen, and ATP is made in the matrix.",
-      "Thylakoid: protons accumulate in the lumen, and ATP is made in the cytosol. Mitochondrion: protons accumulate in the intermembrane space, and ATP is made in the cytosol.",
-      "Both gradients have protons accumulating in the intermembrane space, and both make ATP in the matrix.",
-      "Thylakoid ATP synthase in the stroma pumps protons into the lumen. Mitochondrial ATP synthase in the matrix pumps protons into the intermembrane space."
-    ],
-    "Chemiosmosis uses different compartments: thylakoid lumen to stroma, and mitochondrial intermembrane space to matrix. ATP synthase does not itself pump protons."
-  ],
-  [
     "skill.energy.chlor_structure",
     "energy.photosynthesis",
     "3(a), 3(c)",

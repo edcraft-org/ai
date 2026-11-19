@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from edcraft_validator.domain_types import Difficulty
+from edcraft_validator.domains.biology.h2_cases import CHEMIOSMOSIS_CONTRASTS
 
 _EXCLUDED = re.compile(
     r"\b(?:no|not|without|avoid|exclude|instead of|rather than)\s+"
@@ -128,6 +129,7 @@ CAPABILITIES = {
     "skill.climate.food_chains": BIRD_FOOD_MISMATCH,
     "climate.food": POLLINATION_MISMATCH,
     "skill.energy.chemiosmosis_compare": CHEMIOSMOSIS_COMPARE,
+    **dict.fromkeys(CHEMIOSMOSIS_CONTRASTS, CHEMIOSMOSIS_COMPARE),
     "energy.chemiosmosis": RESPIRATORY_OXYGEN,
     "genetics.chi_square": CHI_LEGACY_DECISION,
     "genetics.chi_square_reject": CHI_LEGACY_DECISION,

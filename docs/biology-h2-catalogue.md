@@ -53,6 +53,14 @@ these tasks, the author receives a shortlist of potentially relevant cases.
 When a teacher requests hard but the exact task has a routine question, review
 shows a possible more demanding task. The preview retains the original task.
 
+Two chemiosmosis comparison variants cover proton accumulation and the side
+where ATP synthase releases ATP in both organelles. Four distractors are
+needed to isolate all four assignments within one question. The default
+three isolate three assignments in each variant and cover all four across
+the pair. Each variant with two or three distractors checks both processes
+and both organelles. Review reports how many assignments the choices isolate.
+The previous comparison and its choices remain available to saved approvals.
+
 The grouped chi-square family asks learners to derive expected counts from an
 independently assorting two-locus cross, pool genotypes by visible phenotype,
 choose degrees of freedom and use the result to test fit. The two examples give

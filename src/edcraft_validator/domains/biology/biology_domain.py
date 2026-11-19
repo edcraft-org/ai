@@ -49,6 +49,7 @@ from edcraft_validator.domains.biology.difficulty import (
 )
 from edcraft_validator.domains.biology.h2_authoring import h2_choices
 from edcraft_validator.domains.biology.h2_cases import (
+    CHEMIOSMOSIS_CONTRASTS,
     SUPERSEDED_H2_CASES,
     resolve_h2_cases,
 )
@@ -135,6 +136,12 @@ class BiologyDomain:
             ]
             if note := hard_task_note(tuple(item.cases), artifact.template.difficulty):
                 view.warnings.append(note)
+            count = len(item.distractors)
+            if count < 4 and any(case.id in CHEMIOSMOSIS_CONTRASTS for case in cases):
+                view.warnings.append(
+                    f"The choices isolate {count} of four compartment assignments "
+                    "per question. Four distractors can isolate each assignment."
+                )
         except BiologyCheckError:
             # Invalid or stale artifacts cannot supply authoritative review copies.
             pass

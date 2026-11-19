@@ -28,6 +28,7 @@ SYLLABUS_URL = (
 SUPERSEDED_H2_CASES = {
     "skill.cell.osmosis": "skill.cell.osmosis_gradient",
     "skill.practical.axes": "skill.practical.axes_convention",
+    "skill.energy.chemiosmosis_compare": "skill.energy.chemiosmosis_compartments",
 }
 
 
@@ -372,6 +373,71 @@ def _numeric_cases() -> tuple[H2Case, ...]:
     )
 
 
+_CHEMIOSMOSIS_LABELS = (
+    "Thylakoid H⁺ accumulation",
+    "Thylakoid ATP destination",
+    "Mitochondrial H⁺ accumulation",
+    "Mitochondrial ATP destination",
+)
+_CHEMIOSMOSIS_ORDERS = {
+    # Each initial pair covers both organelles and both processes. Rotate
+    # the omitted contrast between variants when three slots are requested.
+    "skill.energy.chemiosmosis_compartments": (0, 3, 2, 1),
+    "skill.energy.chemiosmosis_acidity": (2, 1, 0, 3),
+}
+CHEMIOSMOSIS_CONTRASTS = {
+    case_id: tuple(_CHEMIOSMOSIS_LABELS[index] for index in order)
+    for case_id, order in _CHEMIOSMOSIS_ORDERS.items()
+}
+
+
+def _chemiosmosis_cases() -> tuple[H2Case, ...]:
+    questions = {
+        "skill.energy.chemiosmosis_compartments": (
+            "Compare the thylakoid membrane of an illuminated chloroplast and "
+            "the inner membrane of a respiring mitochondrion. "
+            "For each organelle, identify the compartment where protons accumulate "
+            "and the compartment that first receives ATP made by ATP synthase."
+        ),
+        "skill.energy.chemiosmosis_acidity": (
+            "An illuminated chloroplast and a respiring mitochondrion both "
+            "maintain proton gradients across the thylakoid and inner "
+            "mitochondrial membranes, respectively. "
+            "For each membrane, identify the more acidic compartment, where "
+            "protons accumulate, and the compartment that receives newly made ATP."
+        ),
+    }
+    correct = ("lumen", "stroma", "intermembrane space", "matrix")
+    reversed_sides = ("stroma", "lumen", "matrix", "intermembrane space")
+
+    def option(swapped: tuple[int, ...]) -> str:
+        assignments = [
+            f"{label} = {reversed_sides[index] if index in swapped else correct[index]}"
+            for index, label in enumerate(_CHEMIOSMOSIS_LABELS)
+        ]
+        return ". ".join(assignments) + "."
+
+    return tuple(
+        H2Case(
+            case_id,
+            "energy.respiration",
+            "3(l)",
+            questions[case_id],
+            option(()),
+            (
+                *(option((index,)) for index in order),
+                option(order[:2]),
+                option(order[2:]),
+            ),
+            "Protons accumulate in the thylakoid lumen and the mitochondrial "
+            "intermembrane space. They flow down their electrochemical gradients "
+            "through ATP synthase towards the stroma and matrix, respectively. "
+            "ATP synthase releases ATP on those receiving sides.",
+        )
+        for case_id, order in _CHEMIOSMOSIS_ORDERS.items()
+    )
+
+
 def _packaged_figures() -> dict[str, tuple[H2BiologyFigure, FigureKind]]:
     resource = files("edcraft_validator.domains.biology").joinpath("h2_figures")
     figures = {}
@@ -398,7 +464,7 @@ def h2_catalogue(*, include_archived: bool = False) -> dict[str, H2Case]:
     """Load current cases and, for checked artifact replay, archived copies."""
     resource = files("edcraft_validator.domains.biology")
     figures = _packaged_figures()
-    rows = [*_numeric_cases()]
+    rows = [*_numeric_cases(), *_chemiosmosis_cases()]
     archived = set()
     archive_filename = "h2_archived_cases.json"
     for filename in ("h2_cases.json", "h2_skill_cases.json", archive_filename):

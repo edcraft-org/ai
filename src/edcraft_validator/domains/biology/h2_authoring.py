@@ -13,6 +13,7 @@ from edcraft_validator.domains.biology.biology_schemas import (
 from edcraft_validator.domains.biology.checking import CheckReport
 from edcraft_validator.domains.biology.cross import BiologyCheckError
 from edcraft_validator.domains.biology.h2_cases import (
+    CHEMIOSMOSIS_CONTRASTS,
     SYLLABUS_URL,
     H2Case,
     cases_sha256,
@@ -36,6 +37,13 @@ from edcraft_validator.validation.property_checks import (
 from edcraft_validator.validation.validation_contracts import ValidationFailure
 
 
+def _misconceptions_by_slot(case_id: str) -> dict[int, str]:
+    if contrasts := CHEMIOSMOSIS_CONTRASTS.get(case_id):
+        return dict(enumerate(contrasts, start=1))
+    capability = CAPABILITIES.get(case_id)
+    return CHI_MISCONCEPTIONS.get(capability, {}) if capability is not None else {}
+
+
 def select_h2_distractors(item: H2TemplateSpec, required: int) -> H2TemplateSpec:
     """Select one fixed slot set across the entire declared case family."""
     if required > 6:
@@ -45,8 +53,8 @@ def select_h2_distractors(item: H2TemplateSpec, required: int) -> H2TemplateSpec
     except BiologyCheckError as exc:
         raise DistractorPoolError(f"{exc.code}: {exc.message}") from None
     slots = item.distractors
-    if any(CAPABILITIES.get(case.id) in CHI_MISCONCEPTIONS for case in cases):
-        # For this closed family the author does not supply misconception evidence.
+    if any(_misconceptions_by_slot(case.id) for case in cases):
+        # For these closed families the author does not supply misconception evidence.
         # Prefer the independent checks before considering compound errors.
         slots = [index % 6 + 1 for index in range(len(slots))]
     rows = [
@@ -108,11 +116,7 @@ def check_h2_template(
                 record["explanation"] = case.explanation
             elif aspect == "options":
                 record["option_values"] = h2_choices(case, item)
-                misconceptions = (
-                    CHI_MISCONCEPTIONS.get(capability, {})
-                    if capability is not None
-                    else {}
-                )
+                misconceptions = _misconceptions_by_slot(case.id)
                 if misconceptions:
                     record["misconceptions_tested"] = [
                         label

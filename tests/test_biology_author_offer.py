@@ -226,14 +226,14 @@ def test_explicit_exclusions_do_not_require_those_formats() -> None:
             "thylakoid membrane and inner mitochondrial membrane. Ask which "
             "compartment accumulates protons and which compartment receives newly "
             "made ATP in each organelle.",
+            "skill.energy.chemiosmosis_compartments",
             "skill.energy.chemiosmosis_compare",
-            "energy.chemiosmosis",
         ),
         (
             "In mitochondria, ask what role oxygen plays as the terminal acceptor "
             "in the electron transport chain and ATP production.",
             "energy.chemiosmosis",
-            "skill.energy.chemiosmosis_compare",
+            "skill.energy.chemiosmosis_compartments",
         ),
     ],
 )
