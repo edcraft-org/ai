@@ -316,8 +316,8 @@ def test_supplied_counts_ask_for_statistic_and_decision(
 @pytest.mark.parametrize("required", [2, 3, 4])
 def test_chemiosmosis_options_isolate_the_compartment_assignments(required) -> None:
     case_ids = [
-        "skill.energy.chemiosmosis_compartments",
-        "skill.energy.chemiosmosis_acidity",
+        "skill.energy.chemiosmosis_compartment_contrasts",
+        "skill.energy.chemiosmosis_acidity_contrasts",
     ]
     item = BiologyTemplateContent.model_validate(
         h2_proposal(cases=case_ids, slots=[6] * (required + 3))
@@ -333,6 +333,8 @@ def test_chemiosmosis_options_isolate_the_compartment_assignments(required) -> N
     for case in resolve_h2_cases(selected):
         assert tuple(case.answer.removesuffix(".").split(". ")) == expected
         contrasts = set()
+        has_different_sides = False
+        has_adjacent_compartments = False
         for slot in selected.distractors:
             cells = case.choice(slot).removesuffix(".").split(". ")
             differences = [
@@ -344,6 +346,21 @@ def test_chemiosmosis_options_isolate_the_compartment_assignments(required) -> N
             ]
             assert len(differences) == 1
             contrasts.add(differences[0])
+            thylakoid_h, thylakoid_atp, mitochondrial_h, mitochondrial_atp = (
+                cell.split(" = ")[1] for cell in cells
+            )
+            has_different_sides |= (
+                thylakoid_h != thylakoid_atp and mitochondrial_h != mitochondrial_atp
+            )
+            has_adjacent_compartments |= {thylakoid_h, thylakoid_atp} <= {
+                "lumen",
+                "stroma",
+            } and {mitochondrial_h, mitochondrial_atp} <= {
+                "intermembrane space",
+                "matrix",
+            }
+        assert has_different_sides
+        assert has_adjacent_compartments
         assert len(contrasts) == required
         assert contrasts & {0, 1} and contrasts & {2, 3}  # both organelles
         assert contrasts & {0, 2} and contrasts & {1, 3}  # both processes

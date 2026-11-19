@@ -25,7 +25,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v9"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v10"
 
 BIOLOGY_SCOPE_PROMPT = """\
 Return one JSON object with exactly two top-level fields, `proposal` and

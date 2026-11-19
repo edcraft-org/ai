@@ -59,7 +59,9 @@ needed to isolate all four assignments within one question. The default
 three isolate three assignments in each variant and cover all four across
 the pair. Each variant with two or three distractors checks both processes
 and both organelles. Review reports how many assignments the choices isolate.
-The previous comparison and its choices remain available to saved approvals.
+The choices include a different-side alternative and an anatomically local
+alternative. Either pattern by itself leaves a distractor. Earlier
+comparisons and their choices remain available to saved approvals.
 
 The grouped chi-square family asks learners to derive expected counts from an
 independently assorting two-locus cross, pool genotypes by visible phenotype,

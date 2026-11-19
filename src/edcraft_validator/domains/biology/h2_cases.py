@@ -28,7 +28,13 @@ SYLLABUS_URL = (
 SUPERSEDED_H2_CASES = {
     "skill.cell.osmosis": "skill.cell.osmosis_gradient",
     "skill.practical.axes": "skill.practical.axes_convention",
-    "skill.energy.chemiosmosis_compare": "skill.energy.chemiosmosis_compartments",
+    "skill.energy.chemiosmosis_compare": (
+        "skill.energy.chemiosmosis_compartment_contrasts"
+    ),
+    "skill.energy.chemiosmosis_compartments": (
+        "skill.energy.chemiosmosis_compartment_contrasts"
+    ),
+    "skill.energy.chemiosmosis_acidity": "skill.energy.chemiosmosis_acidity_contrasts",
 }
 
 
@@ -382,8 +388,8 @@ _CHEMIOSMOSIS_LABELS = (
 _CHEMIOSMOSIS_ORDERS = {
     # Each initial pair covers both organelles and both processes. Rotate
     # the omitted contrast between variants when three slots are requested.
-    "skill.energy.chemiosmosis_compartments": (0, 3, 2, 1),
-    "skill.energy.chemiosmosis_acidity": (2, 1, 0, 3),
+    "skill.energy.chemiosmosis_compartment_contrasts": (0, 3, 2, 1),
+    "skill.energy.chemiosmosis_acidity_contrasts": (2, 1, 0, 3),
 }
 CHEMIOSMOSIS_CONTRASTS = {
     case_id: tuple(_CHEMIOSMOSIS_LABELS[index] for index in order)
@@ -393,13 +399,13 @@ CHEMIOSMOSIS_CONTRASTS = {
 
 def _chemiosmosis_cases() -> tuple[H2Case, ...]:
     questions = {
-        "skill.energy.chemiosmosis_compartments": (
+        "skill.energy.chemiosmosis_compartment_contrasts": (
             "Compare the thylakoid membrane of an illuminated chloroplast and "
             "the inner membrane of a respiring mitochondrion. "
             "For each organelle, identify the compartment where protons accumulate "
             "and the compartment that first receives ATP made by ATP synthase."
         ),
-        "skill.energy.chemiosmosis_acidity": (
+        "skill.energy.chemiosmosis_acidity_contrasts": (
             "An illuminated chloroplast and a respiring mitochondrion both "
             "maintain proton gradients across the thylakoid and inner "
             "mitochondrial membranes, respectively. "
@@ -408,14 +414,22 @@ def _chemiosmosis_cases() -> tuple[H2Case, ...]:
         ),
     }
     correct = ("lumen", "stroma", "intermembrane space", "matrix")
-    reversed_sides = ("stroma", "lumen", "matrix", "intermembrane space")
+    alternatives = (
+        "chloroplast intermembrane space",
+        "lumen",
+        "cytosol",
+        "intermembrane space",
+    )
 
-    def option(swapped: tuple[int, ...]) -> str:
+    def option(sides: tuple[str, ...]) -> str:
         assignments = [
-            f"{label} = {reversed_sides[index] if index in swapped else correct[index]}"
-            for index, label in enumerate(_CHEMIOSMOSIS_LABELS)
+            f"{label} = {side}"
+            for label, side in zip(_CHEMIOSMOSIS_LABELS, sides, strict=True)
         ]
         return ". ".join(assignments) + "."
+
+    def single_contrast(index: int) -> str:
+        return option((*correct[:index], alternatives[index], *correct[index + 1 :]))
 
     return tuple(
         H2Case(
@@ -423,11 +437,11 @@ def _chemiosmosis_cases() -> tuple[H2Case, ...]:
             "energy.respiration",
             "3(l)",
             questions[case_id],
-            option(()),
+            option(correct),
             (
-                *(option((index,)) for index in order),
-                option(order[:2]),
-                option(order[2:]),
+                *(single_contrast(index) for index in order),
+                option(("stroma", "lumen", *correct[2:])),
+                option((*correct[:2], "matrix", "intermembrane space")),
             ),
             "Protons accumulate in the thylakoid lumen and the mitochondrial "
             "intermembrane space. They flow down their electrochemical gradients "
