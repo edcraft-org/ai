@@ -16,7 +16,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from edcraft_validator.application.fidelity.contracts import FidelityReport
 from edcraft_validator.application.fidelity.engine import verify_text_fidelity
 from edcraft_validator.domains.biology.biology_schemas import (
-    MonohybridTemplateSpec,
+    BiologyTemplateSpec,
+    H2TemplateSpec,
 )
 from edcraft_validator.domains.biology.biology_types import (
     BIOLOGY_CROSS_TOOL,
@@ -30,6 +31,7 @@ from edcraft_validator.domains.biology.fidelity import (
     biology_fidelity_plugin,
     representative_variants,
 )
+from edcraft_validator.domains.biology.h2_authoring import check_h2_template
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.judge_configuration import (
     configured_judge_provider,
@@ -45,7 +47,7 @@ class BiologyFidelityRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    template: MonohybridTemplateSpec | None = None
+    template: BiologyTemplateSpec | None = None
     timeout_seconds: float = Field(default=60.0, gt=0, le=310)
 
 
@@ -76,7 +78,7 @@ def register_biology_tools(
             "openWorldHint": False,
         },
         description=(
-            "Check a monohybrid biology template's cross exactly. The engine "
+            "Check a biology template's cross or H2 catalogue case exactly. The engine "
             "derives each variant's gametes, Punnett square, genotype and "
             "phenotype distributions and key, then compares every claimed "
             "example. It decides correctness only; options and text are separate "
@@ -84,7 +86,7 @@ def register_biology_tools(
         ),
     )
     async def biology_verify_cross(
-        template: MonohybridTemplateSpec | None = None,
+        template: BiologyTemplateSpec | None = None,
     ) -> ToolEvidence:
         return verify_cross(template, settings=property_settings)
 
@@ -106,7 +108,7 @@ def register_biology_tools(
         ),
     )
     async def biology_validate_options(
-        template: MonohybridTemplateSpec | None = None,
+        template: BiologyTemplateSpec | None = None,
     ) -> ToolEvidence:
         return validate_options(template, settings=property_settings)
 
@@ -127,11 +129,11 @@ def register_biology_tools(
             "contrasting rendered variants (every parameter at its first value, "
             "then at its last) without seeing the template, so a placeholder "
             "used in the wrong role is caught. A mismatch quarantines the item "
-            "and judge failures are inconclusive, never approved."
+            "and judge failures are inconclusive. H2 cases use canonical text."
         ),
     )
     async def biology_verify_text_fidelity(
-        template: MonohybridTemplateSpec | None = None,
+        template: BiologyTemplateSpec | None = None,
         timeout_seconds: Annotated[float, Field(gt=0, le=310)] = 60.0,
     ) -> ToolEvidence:
         request = BiologyFidelityRequest(
@@ -142,11 +144,12 @@ def register_biology_tools(
             request,
             provider_factory=selected_provider,
             timeout_seconds=min(request.timeout_seconds, fidelity_timeout_seconds),
+            property_settings=property_settings,
         )
 
 
 def verify_cross(
-    template: MonohybridTemplateSpec | None,
+    template: BiologyTemplateSpec | None,
     *,
     settings: PropertyCheckSettings | None = None,
 ) -> ToolEvidence:
@@ -154,7 +157,7 @@ def verify_cross(
 
 
 def validate_options(
-    template: MonohybridTemplateSpec | None,
+    template: BiologyTemplateSpec | None,
     *,
     settings: PropertyCheckSettings | None = None,
 ) -> ToolEvidence:
@@ -163,7 +166,7 @@ def validate_options(
 
 def _run_report(
     name: str,
-    template: MonohybridTemplateSpec | None,
+    template: BiologyTemplateSpec | None,
     settings: PropertyCheckSettings | None,
     *,
     aspect: Literal["cross", "options"],
@@ -173,7 +176,10 @@ def _run_report(
         return _missing_subject(name, "template")
 
     try:
-        report = check_template(template, settings, aspect=aspect)
+        if isinstance(template, H2TemplateSpec):
+            report = check_h2_template(template, settings, aspect=aspect)
+        else:
+            report = check_template(template, settings, aspect=aspect)
     except Exception as exc:  # noqa: BLE001 - the tool boundary reports failures
         return _check_error(name, exc, started)
 
@@ -241,12 +247,24 @@ async def verify_text_fidelity_tool(
     *,
     provider_factory: JudgeProviderFactory,
     timeout_seconds: float,
+    property_settings: PropertyCheckSettings | None = None,
 ) -> ToolEvidence:
     """Every representative variant must pass; one failure fails the template."""
     started = time.perf_counter()
     template = request.template
     if template is None:
         return _missing_subject(BIOLOGY_FIDELITY_TOOL, "template")
+
+    if isinstance(template, H2TemplateSpec):
+        report = check_h2_template(template, property_settings, aspect="fidelity")
+        return ToolEvidence(
+            tool=BIOLOGY_FIDELITY_TOOL,
+            version=BIOLOGY_TOOL_VERSION,
+            status=report.status,
+            findings=report.findings,
+            details=_report_details(report, property_settings),
+            duration_ms=_elapsed_ms(started),
+        )
 
     reports: list[tuple[dict[str, str], FidelityReport]] = []
     for parameters in representative_variants(template):

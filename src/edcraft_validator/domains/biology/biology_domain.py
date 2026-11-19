@@ -14,12 +14,14 @@ from edcraft_validator.application.difficulty_rubrics import (
 )
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domains.biology.biology_schemas import (
-    BiologyQuestionInstance,
+    BiologyQuestionBase,
+    BiologyQuestionPayload,
     BiologyTemplateCandidate,
     BiologyTemplateContent,
     BiologyTemplateRequest,
+    BiologyTemplateSpec,
     BiologyValidationSummary,
-    MonohybridTemplateSpec,
+    H2TemplateSpec,
     ValidatedBiologyTemplate,
 )
 from edcraft_validator.domains.biology.biology_types import (
@@ -35,7 +37,9 @@ from edcraft_validator.domains.biology.candidate_builder import (
 )
 from edcraft_validator.domains.biology.difficulty import (
     BIOLOGY_DIFFICULTY_RUBRIC_ID,
+    H2_BIOLOGY_DIFFICULTY_RUBRIC_ID,
     blinded_biology_template_payload,
+    h2_biology_difficulty_rubric,
     load_biology_difficulty_rubric,
 )
 from edcraft_validator.domains.biology.prompt_builder import (
@@ -69,13 +73,13 @@ from edcraft_validator.validation.property_summary import property_details
 
 
 class BiologyDomain:
-    """Prompting, validation, and expansion for monohybrid biology templates."""
+    """Prompting, validation, and expansion for biology templates."""
 
     name = "biology"
     request_model = BiologyTemplateRequest
     candidate_model = BiologyTemplateCandidate
     validated_model = ValidatedBiologyTemplate
-    question_model = BiologyQuestionInstance
+    question_model = BiologyQuestionPayload
     template_language = None
     capabilities = frozenset(
         {TEMPLATE_DIFFICULTY_CAPABILITY, TEMPLATE_RELEVANCE_CAPABILITY}
@@ -84,6 +88,7 @@ class BiologyDomain:
     def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
         """Register the biology domain's authoritative and advisory tools."""
         register_difficulty_rubric(load_biology_difficulty_rubric())
+        register_difficulty_rubric(h2_biology_difficulty_rubric())
         register_biology_tools(
             server,
             property_settings=dependencies.property_settings,
@@ -124,7 +129,11 @@ class BiologyDomain:
             }
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
             return {
-                "rubric_id": BIOLOGY_DIFFICULTY_RUBRIC_ID,
+                "rubric_id": (
+                    H2_BIOLOGY_DIFFICULTY_RUBRIC_ID
+                    if isinstance(template, H2TemplateSpec)
+                    else BIOLOGY_DIFFICULTY_RUBRIC_ID
+                ),
                 "question_payload": blinded_biology_template_payload(typed_candidate),
                 "distractor_count": len(template.distractors),
                 "requested_difficulty": typed_candidate.difficulty,
@@ -195,13 +204,13 @@ class BiologyDomain:
 
     def generate_question(
         self, validated: BaseModel, *, seed: int
-    ) -> BiologyQuestionInstance:
+    ) -> BiologyQuestionBase:
         return generate_biology_question(
             require_type(validated, ValidatedBiologyTemplate), seed
         )
 
 
-def _require_distractor_count(template: MonohybridTemplateSpec) -> None:
+def _require_distractor_count(template: BiologyTemplateSpec) -> None:
     """Keep the option count within the range the artifact format allows."""
     count = len(template.distractors)
     if count < MIN_DISTRACTORS:

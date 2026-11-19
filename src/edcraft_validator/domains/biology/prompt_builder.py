@@ -10,13 +10,14 @@ from edcraft_validator.domains.biology.biology_types import (
     MAX_DISTRACTORS,
     MIN_DISTRACTORS,
 )
+from edcraft_validator.domains.biology.h2_cases import h2_catalogue
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v2"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v3"
 
 BIOLOGY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable biology multiple-choice template and recommend its fixed
@@ -24,7 +25,11 @@ validation checks in the same structured response. Do not generate one concrete
 question. The local application derives identity, difficulty and question type;
 you author the reusable task and its wrong choices.
 
-Return one monohybrid inheritance item family in the `item` field.
+Return one item family in the `item` field. For a reusable monohybrid
+calculation with custom variables, use the monohybrid recipe described below.
+For a Singapore H2 9477 request that matches a catalogue case, use the H2
+catalogue schema at the end of this message instead. Select cases only when
+they match the requested concept. Never invent new H2 case IDs, stems or choices.
 
 ITEM FAMILY (`item`)
 - `item.schema_version` is exactly "bio-mono/0.1".
@@ -130,7 +135,7 @@ ANSWER FORMS
   "3 purple : 1 white". Every class label appears at most once; an unlabelled
   "3:1" is rejected.
 
-UNSUPPORTED FEATURES
+UNSUPPORTED FEATURES FOR THE MONOHYBRID SCHEMA
 - Do not use incomplete dominance, codominance, multiple alleles, sex linkage,
   mitochondrial inheritance, non-Mendelian segregation, two or more genes,
   linkage, epistasis, lethal genotypes, penetrance, pedigrees, multi-generation
@@ -208,6 +213,33 @@ offspring with {given_phenotype} petals, how many are expected to have genotype 
 }
 """
 
+
+H2_CATALOGUE_GUIDANCE = """\
+H2 CATALOGUE ITEM FAMILY
+Use closed case selections only. All cases in the family must share one topic.
+Prefer multiple relevant cases for a reusable family. Provide the exact requested
+candidate count using integers 1 through 6 in preferred order. Slot 0 is the
+key and is never a wrong choice. When more than six candidate slots are requested,
+repeat some slots after the six distinct options. The catalogue can provide up
+to six usable wrong choices per question. The application supplies the catalogue
+digest and renders the question and all choices. Do not include a free-text
+stem, answer, topic or distractor text. For three usable distractors, for example:
+
+{"item": {"schema_version": "bio-h2/1", "cases": ["dihybrid.self", "dihybrid.test"],
+          "distractors": [1, 2, 3, 4, 5, 6]}}
+
+The same three required check names and the advisory checks apply. Choose by
+meaning using this inventory (topic, case ID and stem):
+"""
+
+
+def _h2_inventory() -> str:
+    return "\n".join(
+        f"{case.topic} | {case.id} | {case.question}"
+        for case in h2_catalogue().values()
+    )
+
+
 RESPONSE_GUIDANCE = """\
 Use native JSON values. Parameter values are strings such as "30" or "Pp".
 Answer values and fixed distractors are exact fractions, whole-number counts or
@@ -232,7 +264,13 @@ Supported usable distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
     return StructuredGenerationRequest(
         revise_from_authored_pool=True,
         messages=[
-            {"role": "system", "content": BIOLOGY_TEMPLATE_SYSTEM_PROMPT},
+            {
+                "role": "system",
+                "content": (
+                    f"{BIOLOGY_TEMPLATE_SYSTEM_PROMPT}\n"
+                    f"{H2_CATALOGUE_GUIDANCE}{_h2_inventory()}"
+                ),
+            },
             {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
         ],
         response_model=PlannedGenerationResponse[BiologyTemplateContent],

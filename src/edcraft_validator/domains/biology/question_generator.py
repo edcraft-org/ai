@@ -16,6 +16,8 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyCrossParents,
     BiologyGametes,
     BiologyQuestionInstance,
+    H2BiologyQuestionInstance,
+    H2TemplateSpec,
     MonohybridTemplateSpec,
     ValidatedBiologyTemplate,
 )
@@ -23,6 +25,7 @@ from edcraft_validator.domains.biology.cross import (
     BiologyCheckError,
     check_variant,
 )
+from edcraft_validator.domains.biology.h2_authoring import generate_h2_question
 from edcraft_validator.domains.biology.options import check_options
 from edcraft_validator.domains.domain_support import seeded_index
 
@@ -126,10 +129,12 @@ def _placeholder_kinds(template: MonohybridTemplateSpec) -> dict[str, ValueKind]
 
 def generate_biology_question(
     validated: ValidatedBiologyTemplate, seed: int
-) -> BiologyQuestionInstance:
+) -> BiologyQuestionInstance | H2BiologyQuestionInstance:
     """Expand one approved template without AI calls, MCP calls or network I/O."""
     template = validated.template
     item = template.item
+    if isinstance(item, H2TemplateSpec):
+        return generate_h2_question(validated, item, seed)
     combinations = _declared_combinations(item)
     if not combinations:
         raise ValueError("validated template has an empty parameter domain")

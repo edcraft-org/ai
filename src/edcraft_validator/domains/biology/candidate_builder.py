@@ -7,6 +7,7 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateContent,
     BiologyTemplateRequest,
     DistractorSpec,
+    H2TemplateSpec,
     MonohybridTemplateSpec,
 )
 from edcraft_validator.domains.biology.cross import (
@@ -15,6 +16,7 @@ from edcraft_validator.domains.biology.cross import (
     format_value,
     parse_answer,
 )
+from edcraft_validator.domains.biology.h2_authoring import select_h2_distractors
 from edcraft_validator.domains.biology.options import (
     check_applicability,
     distractor_value,
@@ -46,9 +48,12 @@ def build_biology_candidate(
             f"Provide exactly {pool_size} candidate distractor recipes, "
             f"but the proposal contains {len(item.distractors)}."
         )
-    _check_pool_structure(item)
-    selected = _select_options(item, request.num_distractors)
-    item = item.model_copy(update={"distractors": selected})
+    if isinstance(item, H2TemplateSpec):
+        item = select_h2_distractors(item, request.num_distractors)
+    else:
+        _check_pool_structure(item)
+        selected = _select_options(item, request.num_distractors)
+        item = item.model_copy(update={"distractors": selected})
     selected_proposal = proposal.model_copy(update={"item": item})
 
     return BiologyTemplateCandidate(

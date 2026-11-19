@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domains.biology.biology_types import (
@@ -283,12 +283,36 @@ class MonohybridTemplateSpec(BaseModel):
         return self
 
 
+class H2TemplateSpec(BaseModel):
+    """Select source-controlled H2 cases and order their distractor recipes."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    schema_version: Literal["bio-h2/1"]
+    cases: list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_.]{0,63}$")]] = Field(
+        min_length=1, max_length=12
+    )
+    distractors: list[Annotated[int, Field(ge=0, le=6)]] = Field(
+        min_length=1, max_length=13
+    )
+    catalogue_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+
+    @model_validator(mode="after")
+    def unique_cases(self) -> H2TemplateSpec:
+        if len(self.cases) != len(set(self.cases)):
+            raise ValueError("each selected case must be distinct")
+        return self
+
+
+BiologyTemplateSpec = MonohybridTemplateSpec | H2TemplateSpec
+
+
 class BiologyTemplateContent(BaseModel):
     """Model-authored biology template wrapped in the shared content envelope."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    item: MonohybridTemplateSpec
+    item: BiologyTemplateSpec
 
 
 class BiologyTemplateCandidate(BiologyTemplateContent):
@@ -335,8 +359,8 @@ class BiologyGametes(BaseModel):
     parent2: list[str]
 
 
-class BiologyQuestionInstance(BaseModel):
-    """A reproducible question expanded from a validated biology template."""
+class BiologyQuestionBase(BaseModel):
+    """Fields shared by both reproducible biology question formats."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -350,14 +374,9 @@ class BiologyQuestionInstance(BaseModel):
     answer: str = Field(min_length=1)
     topic: str
     requires_manual_review: Literal[True] = True
-    cross: BiologyCrossParents
-    gametes: BiologyGametes
-    punnett: list[list[str]]
-    genotype_distribution: dict[str, str]
-    phenotype_distribution: dict[str, str]
 
     @model_validator(mode="after")
-    def validate_choices(self) -> BiologyQuestionInstance:
+    def validate_choices(self) -> BiologyQuestionBase:
         if self.correct_index >= len(self.choices):
             raise ValueError("correct_index must identify one choice")
         if len(self.choices) != len(set(self.choices)):
@@ -365,3 +384,26 @@ class BiologyQuestionInstance(BaseModel):
         if self.choices[self.correct_index] != self.answer:
             raise ValueError("answer must equal the choice at correct_index")
         return self
+
+
+class BiologyQuestionInstance(BiologyQuestionBase):
+    """A monohybrid question with reviewer-only cross evidence."""
+
+    cross: BiologyCrossParents
+    gametes: BiologyGametes
+    punnett: list[list[str]]
+    genotype_distribution: dict[str, str]
+    phenotype_distribution: dict[str, str]
+
+
+class H2BiologyQuestionInstance(BiologyQuestionBase):
+    """A canonical H2 case with reviewer-only explanation."""
+
+    case_id: str
+    explanation: str
+
+
+class BiologyQuestionPayload(
+    RootModel[BiologyQuestionInstance | H2BiologyQuestionInstance]
+):
+    """The two flat question formats accepted at the domain boundary."""

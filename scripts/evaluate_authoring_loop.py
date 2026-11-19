@@ -1070,13 +1070,13 @@ def _domain_versions(domain_name):
 
 def _biology_versions():
     from edcraft_validator.domains.biology.difficulty import (
+        h2_biology_difficulty_rubric,
         load_biology_difficulty_rubric,
     )
     from edcraft_validator.domains.biology.prompt_builder import (
         BIOLOGY_TEMPLATE_PROMPT_VERSION,
     )
 
-    rubric = load_biology_difficulty_rubric()
     return {
         "prompt_versions": [f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1"],
         "rubric_versions": [
@@ -1088,6 +1088,10 @@ def _biology_versions():
                 "reasoning_prompt_version": rubric.reasoning_prompt_version,
                 "decision_prompt_version": rubric.decision_prompt_version,
             }
+            for rubric in (
+                load_biology_difficulty_rubric(),
+                h2_biology_difficulty_rubric(),
+            )
         ],
     }
 

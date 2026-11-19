@@ -1,7 +1,8 @@
 # Biology domain: exact monohybrid recipes, options and text fidelity
 
-The `biology` domain authors reusable item families for autosomal monohybrid
-inheritance. The model authors the template, the declared parameter domain, the
+This page describes the original `bio-mono/0.1` format for reusable
+autosomal monohybrid inheritance. See the [H2 Biology catalogue](biology-h2-catalogue.md)
+for the separate `bio-h2/1` format. The model authors the template, the declared parameter domain, the
 claimed examples and the distractor rules. A deterministic engine computes the
 gametes, the Punnett square, the genotype and phenotype distributions and the
 key. Nothing is solved by the model and no answer is inferred from prose.
@@ -31,8 +32,7 @@ These constructs are refused with a named code rather than approximated:
 
 Dihybrid crosses, linkage, epistasis, lethal genotypes, penetrance, pedigrees,
 multi-generation crosses and inference of parents from offspring have no
-representation in the schema. A request for one of them is not accepted as a
-template.
+representation in the monohybrid schema. Some are available as canonical H2 cases.
 
 A technical pass covers the template alone. It means the template's answer and
 wrong choices are correct for its own cross on the checked inputs. When a
@@ -41,7 +41,7 @@ dominance or a dihybrid cross, the model may write a related monohybrid
 question that the domain can check, and that question passes if it is correct.
 The reviewer judges whether it still matches the request. The advisory
 relevance assessment can flag such cases but does not block approval. In both
-live evaluation runs all four unsupported requests were reshaped this way, and
+original pilot runs all four unsupported requests were reshaped this way, and
 relevance flagged every one (scores 0.03 to 0.47).
 
 ## Template contract (`bio-mono/0.1`)

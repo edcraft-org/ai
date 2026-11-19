@@ -16,7 +16,9 @@ from edcraft_validator.application.difficulty_rubrics import (
 )
 from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateCandidate,
+    H2TemplateSpec,
 )
+from edcraft_validator.domains.biology.h2_cases import resolve_h2_cases
 
 BIOLOGY_DIFFICULTY_RUBRIC_ID = "biology"
 BIOLOGY_TEMPLATE_DIFFICULTY_PROMPT_VERSION = (
@@ -121,6 +123,28 @@ def blinded_biology_template_payload(
     candidate: BiologyTemplateCandidate,
 ) -> str:
     """Remove identity fields and the topic label before judging difficulty."""
+    if isinstance(candidate.item, H2TemplateSpec):
+        return json.dumps(
+            {
+                "variants": [
+                    {
+                        "question": case.question,
+                        "choices": sorted(
+                            [
+                                case.answer,
+                                *(
+                                    case.choice(slot)
+                                    for slot in candidate.item.distractors
+                                ),
+                            ]
+                        ),
+                    }
+                    for case in resolve_h2_cases(candidate.item)
+                ]
+            },
+            allow_nan=False,
+        )
+
     return json.dumps(
         {
             "template": candidate.model_dump(
@@ -158,4 +182,32 @@ def load_biology_difficulty_rubric() -> DifficultyRubric:
         decision_prompt_version=(BIOLOGY_TEMPLATE_DIFFICULTY_DECISION_PROMPT_VERSION),
         reasoning_schema_name=BIOLOGY_TEMPLATE_DIFFICULTY_SCHEMA_NAME,
         decision_schema_name=(BIOLOGY_TEMPLATE_DIFFICULTY_DECISION_SCHEMA_NAME),
+    )
+
+
+H2_BIOLOGY_DIFFICULTY_RUBRIC_ID = "biology-h2"
+
+
+def h2_biology_difficulty_rubric() -> DifficultyRubric:
+    """Provisional classroom reasoning rubric for the H2 catalogue."""
+    text = (
+        "For Singapore H2 Biology students, classify the typical stem and options. "
+        "Easy is direct recognition, medium is one application or interpretation, "
+        "and hard requires several linked inferences or calculations. "
+        "Use the cross_complexity dimension for the complexity of the biological "
+        "scenario, even when it does not concern inheritance."
+    )
+    return DifficultyRubric(
+        rubric_id=H2_BIOLOGY_DIFFICULTY_RUBRIC_ID,
+        text=text,
+        version="bio-h2-v1-provisional",
+        assessment_conditions_version="bio-h2-v1-paper",
+        scope="Assess the typical single-best-answer variant for an H2 learner.",
+        reasoning_procedure=text,
+        reference=text,
+        dimensions_model=BiologyDifficultyDimensions,
+        reasoning_prompt_version="biology-h2-reasoning-v1",
+        decision_prompt_version="biology-h2-decision-v1",
+        reasoning_schema_name="biology_h2_difficulty_assessment",
+        decision_schema_name="biology_h2_difficulty_decision",
     )
