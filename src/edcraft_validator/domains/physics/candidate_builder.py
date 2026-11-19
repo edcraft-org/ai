@@ -24,6 +24,7 @@ from edcraft_validator.validation.distractor_pool import (
     SURPLUS_RECIPES,
     DistractorPoolError,
     OptionValue,
+    UnusableOption,
     sample_assignments,
     select_fixed_subset,
 )
@@ -49,6 +50,7 @@ def build_physics_candidate(
     chosen = select_fixed_subset(
         (_option_row(proposal.item, assignment) for assignment in assignments),
         required,
+        assignments=assignments,
     )
     item = proposal.item.model_dump()
     authored = item["body"]["distractors"]
@@ -64,7 +66,7 @@ def build_physics_candidate(
 
 def _option_row(
     spec: PhysicsTemplateSpec, assignment: dict[str, str]
-) -> tuple[OptionValue, list[OptionValue | None]]:
+) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
     body = spec.body
     unit = QUANTITY_UNITS[TARGET_QUANTITIES[body.target]]
     decimals = body.display.decimals
@@ -85,21 +87,29 @@ def _option_row(
     try:
         key = correctness.check_key(spec, assignment)
     except correctness.PhysicsCheckError as error:
-        raise DistractorPoolError(f"{error.code}: {error.message}") from error
+        raise DistractorPoolError(
+            f"{error.code} at {assignment!r}: {error.message}"
+        ) from error
 
-    options: list[OptionValue | None] = []
+    options: list[OptionValue | UnusableOption] = []
     for distractor in body.distractors:
         try:
             value, _ = correctness.evaluate_recipe(distractor.recipe, spec, values)
-        except correctness.PhysicsCheckError:
-            options.append(None)
+        except correctness.PhysicsCheckError as exc:
+            options.append(UnusableOption(f"{exc.code}: {exc.message}"))
             continue
         usable = correctness.is_exact(value, decimals) and (
             correctness.is_physical_distractor(
                 value, form=body.answer_form, target=body.target
             )
         )
-        options.append(option(value) if usable else None)
+        options.append(
+            option(value)
+            if usable
+            else UnusableOption(
+                "inexact at the requested precision or invalid physical magnitude"
+            )
+        )
     return option(key), options
 
 
