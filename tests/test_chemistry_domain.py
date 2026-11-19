@@ -131,6 +131,12 @@ def test_tool_bindings_are_json_serialisable_for_required_and_advisory_checks():
         bindings = domain.tool_bindings(request_value, candidate_value, name)
         assert isinstance(bindings, dict)
         json.dumps(bindings)
+    assert (
+        domain.tool_bindings(request_value, candidate_value, TEMPLATE_DIFFICULTY_CHECK)[
+            "rubric_id"
+        ]
+        == "chemistry"
+    )
 
 
 def test_required_checks_are_always_both_chemistry_tools():

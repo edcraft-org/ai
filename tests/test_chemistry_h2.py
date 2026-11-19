@@ -1,5 +1,10 @@
+import json
+
 import pytest
 
+from edcraft_validator.application.template_difficulty import (
+    build_template_decision_request,
+)
 from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
@@ -13,12 +18,16 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
 from edcraft_validator.domains.chemistry.concept_catalogue import (
     SKILL_CATALOGUE_VERSION,
 )
+from edcraft_validator.domains.chemistry.difficulty import (
+    h2_chemistry_difficulty_rubric,
+)
 from edcraft_validator.mcp.chemistry_tools import (
     ChemistryToolRequest,
     verify_balance,
     verify_content,
     verify_options,
 )
+from edcraft_validator.validation.check_names import TEMPLATE_DIFFICULTY_CHECK
 from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
@@ -52,6 +61,9 @@ def test_limiting_reactant_yield_checks_saves_and_generates():
     candidate = domain.build_candidate(
         request, ChemistryTemplateContent.model_validate({"item": item})
     )
+    difficulty = domain.tool_bindings(request, candidate, TEMPLATE_DIFFICULTY_CHECK)
+    assert difficulty["rubric_id"] == "chemistry-h2"
+    assert difficulty["distractor_count"] == 3
     binding = ChemistryToolRequest(template=candidate.template_spec())
     evidence = [verify_balance(binding), verify_options(binding)]
     artifact = domain.finalize_checked_template(
@@ -108,6 +120,18 @@ def test_concept_catalogue_variants_verify_and_forged_key_fails():
         "Linear",
     }
     assert all(len(set(question.choices)) == 4 for question in variants)
+    difficulty = domain.tool_bindings(request, candidate, TEMPLATE_DIFFICULTY_CHECK)
+    assert difficulty["rubric_id"] == "chemistry-h2"
+    sample = variants[0]
+    guidance = build_template_decision_request(
+        rubric=h2_chemistry_difficulty_rubric(),
+        question_payload=json.dumps(
+            {"question": sample.question, "choices": sample.choices}
+        ),
+    )
+    assert guidance.schema_name == "chemistry_h2_difficulty_decision"
+    assert "ordinary calculator" in guidance.messages[0]["content"]
+    assert json.loads(guidance.messages[1]["content"])["question"] == sample.question
 
     assert isinstance(spec.catalogue, ConceptCatalogueSnapshot)
     first, second = spec.catalogue.contexts

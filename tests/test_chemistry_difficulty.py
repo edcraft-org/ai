@@ -9,6 +9,9 @@ from edcraft_validator.application.difficulty_rubrics import (
     available_difficulty_rubrics,
     difficulty_rubric,
 )
+from edcraft_validator.application.template_difficulty import (
+    build_template_difficulty_request,
+)
 from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.chemistry.difficulty import (
     CHEMISTRY_DIFFICULTY_RUBRIC_ID,
@@ -76,5 +79,23 @@ def test_register_tools_registers_the_chemistry_rubric(monkeypatch):
 
     ChemistryDomain().register_tools(server, dependencies())
 
-    assert available_difficulty_rubrics() == ("chemistry",)
+    assert available_difficulty_rubrics() == ("chemistry", "chemistry-h2")
     assert difficulty_rubric("chemistry") == load_chemistry_difficulty_rubric()
+
+    h2 = difficulty_rubric("chemistry-h2")
+    request = build_template_difficulty_request(
+        rubric=h2,
+        question_payload="Which description fits graphite?",
+        distractor_count=3,
+    )
+    system = request.messages[0]["content"]
+    assert "untrusted data" in system
+    assert "\n\nSolve a representative" in system
+    assert "\n\nFor an H2 Chemistry student" in system
+    assert set(h2.dimensions_model.model_fields) == {
+        "chemical_concepts",
+        "reasoning_steps",
+        "evidence_interpretation",
+        "answer_discrimination",
+    }
+    assert request.schema_name == "chemistry_h2_difficulty_assessment"

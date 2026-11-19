@@ -19,6 +19,7 @@ from edcraft_validator.domains.chemistry.candidate_builder import (
 )
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryConceptItemSpec,
+    ChemistryItemSpec,
     ChemistryQuestionInstance,
     ChemistryTemplateCandidate,
     ChemistryTemplateContent,
@@ -33,7 +34,9 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
 )
 from edcraft_validator.domains.chemistry.difficulty import (
     CHEMISTRY_DIFFICULTY_RUBRIC_ID,
+    CHEMISTRY_H2_DIFFICULTY_RUBRIC_ID,
     blinded_chemistry_template_payload,
+    h2_chemistry_difficulty_rubric,
     load_chemistry_difficulty_rubric,
 )
 from edcraft_validator.domains.chemistry.prompt_builder import (
@@ -82,6 +85,7 @@ class ChemistryDomain:
     def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
         """Register the chemistry domain's authoritative and advisory tools."""
         register_difficulty_rubric(load_chemistry_difficulty_rubric())
+        register_difficulty_rubric(h2_chemistry_difficulty_rubric())
         register_chemistry_tools(server)
 
     def review_view(
@@ -121,7 +125,9 @@ class ChemistryDomain:
             }
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
             return {
-                "rubric_id": CHEMISTRY_DIFFICULTY_RUBRIC_ID,
+                "rubric_id": CHEMISTRY_DIFFICULTY_RUBRIC_ID
+                if isinstance(item, ChemistryItemSpec)
+                else CHEMISTRY_H2_DIFFICULTY_RUBRIC_ID,
                 "question_payload": blinded_chemistry_template_payload(typed_candidate),
                 "distractor_count": len(item.distractors),
                 "requested_difficulty": typed_candidate.difficulty,
