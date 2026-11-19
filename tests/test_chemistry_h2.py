@@ -1,6 +1,7 @@
 import json
 
 import pytest
+from pydantic import ValidationError
 
 from edcraft_validator.application.template_difficulty import (
     build_template_decision_request,
@@ -234,10 +235,78 @@ def test_skill_search_previews_molar_mass_cases_and_real_family():
         prompt="Calculate molar mass from gas mass, volume, pressure and temperature.",
         difficulty="medium",
     )
-    offered = ChemistryDomain().generation_request(request).messages[-1]["content"]
+    messages = ChemistryDomain().generation_request(request).messages
+    assert "numeric answers in curated calculation contexts" in messages[0]["content"]
+    offered = messages[-1]["content"]
     preview = offered.split("Syllabus skill index", 1)[0]
     assert "3.c-2 | family gaseous_state" in preview
     assert "skill-3-c-2-a | A gas sample of mass" in preview
+
+
+def ionisation_proposal(family, contexts):
+    return ChemistryTemplateContent.model_validate_json(
+        json.dumps(
+            {
+                "item": {
+                    "schema_version": "chem-concept/0.1",
+                    "family": family,
+                    "parameters": [{"name": "context", "values": contexts}],
+                    "target": {"kind": "concept"},
+                    "answer_recipe": {"kind": "concept_key"},
+                    "distractors": [
+                        {"kind": "concept_alternative", "index": index}
+                        for index in range(1, 7)
+                    ],
+                }
+            }
+        )
+    )
+
+
+def test_skill_id_alias_is_canonicalised_only_for_new_proposals():
+    domain = ChemistryDomain()
+    contexts = ["skill-1-j-1-a", "skill-1-j-1-b"]
+    request = ChemistryTemplateRequest(
+        prompt="H2 skill 1.j-1. Use both successive ionisation cases.",
+        difficulty="hard",
+    )
+    proposal = ionisation_proposal("1.j-1", contexts)
+    assert proposal == ionisation_proposal("atomic_structure", contexts)
+    candidate = domain.build_candidate(request, proposal)
+    binding = ChemistryToolRequest(template=candidate.template_spec())
+    artefact = domain.finalize_checked_template(
+        candidate,
+        [verify_content(binding), verify_options(binding)],
+        advisory_checks=frozenset(),
+    )
+    saved = artefact.model_dump(mode="json")
+    assert saved["template"]["item"]["family"] == "atomic_structure"
+    assert saved["template"]["catalogue"]["family"]["id"] == "atomic_structure"
+    domain.validated_model.model_validate(saved)
+
+    saved["template"]["item"]["family"] = "1.j-1"
+    with pytest.raises(ValidationError, match="does not match item family"):
+        domain.validated_model.model_validate(saved)
+    saved["template"]["catalogue"]["family"]["id"] = "1.j-1"
+    with pytest.raises(ValidationError, match="belong to the declared topic"):
+        domain.validated_model.model_validate(saved)
+
+
+@pytest.mark.parametrize(
+    ("family", "second_context"),
+    [
+        ("99.j-1", "skill-1-j-1-b"),
+        ("1.J-1", "skill-1-j-1-b"),
+        ("periodic_table", "skill-1-j-1-b"),
+        ("1.j-1", "skill-1-d-1-b"),
+        ("1.j-1", "skill-3-c-2-a"),
+        ("1.j-1", "unknown-context"),
+        ("1.e-1", "skill-1-j-1-b"),
+    ],
+)
+def test_skill_alias_rejects_wrong_family_or_context(family, second_context):
+    with pytest.raises(ValidationError):
+        ionisation_proposal(family, ["skill-1-j-1-a", second_context])
 
 
 def test_direct_practical_performance_has_no_mcq_proposal():

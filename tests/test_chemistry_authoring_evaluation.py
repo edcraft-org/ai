@@ -67,7 +67,7 @@ def test_chemistry_domain_versions_report_prompt_and_rubric():
     versions = evaluation._domain_versions("chemistry")
     rubric = load_chemistry_difficulty_rubric()
 
-    assert versions["prompt_versions"] == ["chemistry-template-v8+response-v1"]
+    assert versions["prompt_versions"] == ["chemistry-template-v9+response-v1"]
     assert versions["rubric_versions"] == [
         {
             "rubric_id": rubric.rubric_id,

@@ -25,7 +25,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
     ConceptContext,
-    resolve_contexts,
+    resolve_proposal_family,
 )
 from edcraft_validator.domains.chemistry.slots import ASKED, SLOT_PATTERN, slot_formula
 from edcraft_validator.domains.domain_support import TemplateRequest
@@ -519,7 +519,11 @@ class ChemistryTemplateContent(_Record):
         if isinstance(self.item, ChemistryUnsupportedItem):
             return self
         if isinstance(self.item, ChemistryConceptItemSpec):
-            resolve_contexts(self.item.family, self.item.parameters[0].values)
+            family = resolve_proposal_family(
+                self.item.family, self.item.parameters[0].values
+            )
+            if family != self.item.family:
+                self.item = self.item.model_copy(update={"family": family})
         else:
             require_reactions_fit_item(self.item, _catalogue_reactions(self.item))
         return self

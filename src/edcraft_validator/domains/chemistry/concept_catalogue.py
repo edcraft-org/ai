@@ -129,6 +129,24 @@ def resolve_contexts(family: str, ids: list[str]) -> list[ConceptContext]:
     return contexts
 
 
+def _skill_by_id(skill_id: str) -> ConceptSkill | None:
+    bank, _ = load_skill_catalogue()
+    return next((skill for skill in bank.skills if skill.id == skill_id), None)
+
+
+def resolve_proposal_family(family: str, ids: list[str]) -> str:
+    """Accept an exact selectable skill ID as an alias on a new proposal."""
+    skill = _skill_by_id(family)
+    if skill is not None:
+        if skill.mode != "selection" or not set(ids) <= set(skill.contexts):
+            raise ValueError(
+                f"Concept proposal contexts must belong to skill {family!r}"
+            )
+        family = skill.family
+    resolve_contexts(family, ids)
+    return family
+
+
 def concept_catalogue_version(ids: list[str]) -> str:
     legacy, _ = load_concepts()
     return (
@@ -158,8 +176,7 @@ def requested_skill(prompt: str) -> ConceptSkill | None:
     if match is None:
         return None
     skill_id = match[1].lower().rstrip(".")
-    bank, _ = load_skill_catalogue()
-    skill = next((skill for skill in bank.skills if skill.id == skill_id), None)
+    skill = _skill_by_id(skill_id)
     if skill is None:
         raise ValueError(f"Unknown 9476 skill {skill_id!r}")
     if skill.mode == "umbrella":

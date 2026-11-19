@@ -29,7 +29,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v8"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v9"
 _WORDS = re.compile(r"[a-z]{3,}")
 _NON_SKILL_WORDS = frozenset(
     "and both can case cases chemistry classroom contexts create different examples "
@@ -65,10 +65,13 @@ ITEM KINDS
   Keep all requested axis values. Extent recipes based on a single side can
   equal the key whenever that side limits the reaction, and either side can
   limit it when the teacher asks for independent varying amounts.
-- For a concept or other curated classroom multiple-choice question use
-  `schema_version: chem-concept/0.1`. Copy one listed concept family and matching
-  context IDs into a single `context` parameter with a `values` array. Set target
-  to {"kind":"concept"} and answer recipe to {"kind":"concept_key"}. Candidate
+- For any matching vetted classroom context, use `schema_version: chem-concept/0.1`.
+  This includes numeric answers in curated calculation contexts. For example,
+  use the listed gas molar-mass contexts for calculations from gas mass, volume,
+  pressure and temperature. A context supplies the numbers, stem, key and options.
+  Copy one listed context family and put its matching IDs in the `values` array
+  of a single `context` parameter. Set target to {"kind":"concept"} and answer
+  recipe to {"kind":"concept_key"}. Candidate
   distractors are {"kind":"concept_alternative","index":1} and so on up to 6.
   Include indices 1, 2 and 3 when three distractors are requested. Additional
   indices may be unavailable in some contexts. Select two matching contexts
@@ -80,11 +83,11 @@ ITEM KINDS
   An explicit `H2 skill` ID limits the choices to that skill.
 - If the requested subject or response is unsupported, use
   `schema_version: chem-unsupported/0.1` with `reason` at most 300 characters.
-  Preserve the
-  intended assessment, including practical performance, open-written reasoning
-  or drawing when explicitly requested. Offer an MCQ only if it meets the request.
+  Look for matching vetted contexts before declining a calculation request.
+  Preserve the intended assessment, including practical performance, open-written
+  reasoning or drawing when requested. Offer an MCQ only if it meets the request.
 
-CATALOGUE AND REACTIONS
+REACTION CATALOGUE FOR chem-balance/0.1 AND chem-yield/0.1
 - Choose one family and 1 to 16 reaction ids ONLY from the catalogue listed
   in the user message. Never invent species or formulas, and never use a
   reaction from another family.
@@ -142,9 +145,8 @@ DISTRACTOR RECIPES
   avoid perturbations that can reach zero or duplicate another option.
 
 RENDERING
-- The application renders the stem: the family description, then the task and the
-  instruction "Use the smallest whole-number coefficients." Do not write any
-  part of it.
+- The application supplies the complete stem for each item kind. For balancing
+  it includes the instruction "Use the smallest whole-number coefficients."
 
 CHECK PLAN
 - Select a nonempty fixed subset of the available MCP tools using their supplied
