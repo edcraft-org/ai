@@ -1,0 +1,132 @@
+[
+  {
+    "subject": "math",
+    "artifact": {
+      "artifact_id": "9165754a8b2a479bae51eded3998ef95",
+      "format_version": "h2-2026.2",
+      "template": {
+        "family": "1.2.transformations",
+        "example_answer": "(-1,2)",
+        "allowed_cases": null,
+        "subject": "math",
+        "template_id": "math.easy.f5475a40def0",
+        "difficulty": "easy",
+        "required": 3
+      },
+      "family_sha256": "786c681a7c79441e8ece85a14740ddb3b9eb80d9de86fc53fe9ae0febdfb45b3",
+      "selected_slots": [
+        0,
+        1,
+        2
+      ],
+      "validation": {
+        "checking_mode": "property_based",
+        "examples_checked": 1,
+        "execution_calls": 1,
+        "max_examples": 2,
+        "max_execution_calls": 2,
+        "timeout_seconds": 5.0,
+        "seed": 9758,
+        "whole_domain": false,
+        "declared_domain_size": 2,
+        "evidence": [
+          {
+            "check": "h2_verify_syllabus_family",
+            "status": "passed",
+            "issues": [],
+            "details": {
+              "tool_version": "1.0.0"
+            },
+            "duration_ms": 0.0
+          }
+        ],
+        "validator_version": "mcp-h2-2026-v1"
+      }
+    },
+    "expected": {
+      "template_id": "math.easy.f5475a40def0",
+      "artifact_id": "9165754a8b2a479bae51eded3998ef95",
+      "topic": "Graphs and transformations",
+      "family": "1.2.transformations",
+      "seed": 31,
+      "parameters": {
+        "case": 0
+      },
+      "question": "The point (−2,3) lies on y=f(x). Which point corresponds to it on y=2f(3x+1)−4?",
+      "choices": [
+        "(-1,2)",
+        "(-1,10)",
+        "(-5,2)",
+        "(-7,2)"
+      ],
+      "answer": "(-1,2)",
+      "correct_index": 0,
+      "requires_manual_review": true
+    }
+  },
+  {
+    "subject": "code",
+    "artifact": {
+      "artifact_id": "6f94365e769942b482f92f0d995dc573",
+      "format_version": "h2-2026.2",
+      "template": {
+        "family": "1.3",
+        "example_answer": "1",
+        "allowed_cases": null,
+        "subject": "code",
+        "template_id": "code.easy.4f399b32ee3d",
+        "difficulty": "easy",
+        "required": 3
+      },
+      "family_sha256": "72311774a1ef7e431d534b83ad4338e43c73cd841e77f6987e0a240895b430be",
+      "selected_slots": [
+        0,
+        1,
+        2
+      ],
+      "validation": {
+        "checking_mode": "property_based",
+        "examples_checked": 31,
+        "execution_calls": 31,
+        "max_examples": 32,
+        "max_execution_calls": 32,
+        "timeout_seconds": 5.0,
+        "seed": 9758,
+        "whole_domain": false,
+        "declared_domain_size": 1024,
+        "evidence": [
+          {
+            "check": "h2_verify_syllabus_family",
+            "status": "passed",
+            "issues": [],
+            "details": {
+              "tool_version": "1.0.0"
+            },
+            "duration_ms": 0.0
+          }
+        ],
+        "validator_version": "mcp-h2-2026-v1"
+      }
+    },
+    "expected": {
+      "template_id": "code.easy.4f399b32ee3d",
+      "artifact_id": "6f94365e769942b482f92f0d995dc573",
+      "topic": "Data structures",
+      "family": "1.3",
+      "seed": 31,
+      "parameters": {
+        "case": 610
+      },
+      "question": "A circular queue has 14 slots numbered 0 to 13. Its front index is 6. After 9 successful removals, advancing front after each removal, what is the new front index?",
+      "choices": [
+        "0",
+        "1",
+        "15",
+        "2"
+      ],
+      "answer": "1",
+      "correct_index": 1,
+      "requires_manual_review": true
+    }
+  }
+]

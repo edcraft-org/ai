@@ -73,6 +73,17 @@ def test_author_check_reload_and_expand(subject, number, answer):
         domain.for_saved_format(saved.format_version).review_view(saved).language
         is None
     )
+    previews = (
+        domain.for_saved_format(saved.format_version).review_view(saved).case_previews
+    )
+    assert {preview.seed for preview in previews} == {0, 31, 847}
+    for preview in previews:
+        variant = app.generate_question(saved, domain=domain, seed=preview.seed)
+        assert (preview.question, preview.choices, preview.answer) == (
+            variant.question,
+            variant.choices,
+            variant.answer,
+        )
     q = app.generate_question(saved, domain=domain, seed=19)
     assert q == app.generate_question(saved, domain=domain, seed=19)
     assert len(set(q.choices)) == 4 and q.choices[q.correct_index] == q.answer
@@ -204,6 +215,13 @@ def test_reviewed_subset_qualifies_and_replays_only_its_two_requested_cases():
     assert [(case.question, case.answer) for case in cases] == [
         (family.render(i).stem, family.render(i).answer) for i in selected
     ]
+    for preview, index in zip(cases, selected, strict=True):
+        item = family.render(index)
+        assert preview.choices == [
+            item.answer,
+            *(item.distractors[i] for i in saved.selected_slots),
+        ]
+        assert preview.seed is None
     assert saved.validation.declared_domain_size == 2
     assert {
         app.generate_question(saved, domain=domain, seed=n).parameters["case"]
@@ -272,3 +290,21 @@ def test_syllabus_reference_within_a_teacher_request():
     )
     assert isinstance(route("Create H2 MCQs about queues."), H2Domain)
     assert route("Trace the value of a Python variable named h2.") is domain
+
+
+def test_archived_h2_previews_replay_with_their_released_choices():
+    import json
+    from pathlib import Path
+
+    from edcraft_validator.domains.domain_modes import for_artifact, load_artifact
+    from edcraft_validator.domains.domain_registry import create_domain
+
+    path = Path(__file__).parent / "fixtures/h2-saved-previews.json"
+    for record in json.loads(path.read_text()):
+        domain = create_domain(record["subject"])
+        artifact = load_artifact(domain, json.dumps(record["artifact"]))
+        expected = record["expected"]
+        sample = for_artifact(domain, artifact).generate_question(
+            artifact, seed=expected["seed"]
+        )
+        assert sample.model_dump(mode="json") == expected

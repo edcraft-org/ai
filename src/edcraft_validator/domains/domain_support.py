@@ -52,6 +52,8 @@ class ReviewCasePreview(BaseModel):
     outcome: str | None = None
     question: str
     answer: str
+    choices: list[str] | None = None
+    seed: int | None = None
 
 
 class ReviewTemplateView(BaseModel):

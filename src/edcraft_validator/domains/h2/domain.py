@@ -22,6 +22,7 @@ from edcraft_validator.domains.h2.catalogue import (
     family_for,
 )
 from edcraft_validator.domains.h2.checks import CHECK_NAME, identity
+from edcraft_validator.domains.h2.families import AnswerType, Item
 from edcraft_validator.domains.h2.reviewed_cases import ReviewedVariants
 from edcraft_validator.domains.h2.schemas import (
     FORMAT,
@@ -48,6 +49,20 @@ from edcraft_validator.validation.property_summary import (
 )
 
 
+def _display_choices(
+    item: Item, selected_slots: list[int], answer_type: AnswerType
+) -> list[str] | None:
+    """Resolve the choices this saved selector can display for one input."""
+    if max(selected_slots) >= len(item.distractors):
+        return None
+    choices = [item.answer, *(item.distractors[i] for i in selected_slots)]
+    return (
+        choices
+        if len({identity(text, answer_type) for text in choices}) == len(choices)
+        else None
+    )
+
+
 class H2Domain:
     """Author from original subject families with checked stems and options."""
 
@@ -70,18 +85,44 @@ class H2Domain:
             return None
         family = family_for(self.name, artifact.template.family)
         sample = self.generate_question(artifact, seed=0)
-        previews = None
+        previews = []
         if isinstance(family.render, ReviewedVariants):
-            indices = eligible_cases(family, artifact.template.allowed_cases)
-            previews = [
-                ReviewCasePreview(
-                    case_id=f"{family.number}/{index}",
-                    outcome=family.scope,
-                    question=family.render.items[index].stem,
-                    answer=family.render.items[index].answer,
+            for index in eligible_cases(family, artifact.template.allowed_cases):
+                item = family.render.items[index]
+                choices = _display_choices(
+                    item, artifact.selected_slots, family.answer_type
                 )
-                for index in indices
-            ]
+                if choices is None:
+                    continue
+                previews.append(
+                    ReviewCasePreview(
+                        case_id=f"{family.number}/{index}",
+                        outcome=family.scope,
+                        question=item.stem,
+                        answer=item.answer,
+                        choices=choices,
+                    )
+                )
+        else:
+            seen = set()
+            for seed in (0, 31, 847):
+                variant = (
+                    sample if seed == 0 else self.generate_question(artifact, seed=seed)
+                )
+                case = variant.parameters["case"]
+                if case in seen:
+                    continue
+                seen.add(case)
+                previews.append(
+                    ReviewCasePreview(
+                        case_id=f"{family.number}/{case}",
+                        outcome=family.scope,
+                        question=variant.question,
+                        answer=variant.answer,
+                        choices=variant.choices,
+                        seed=seed,
+                    )
+                )
         return view.model_copy(
             update={
                 "case_previews": previews,
@@ -269,15 +310,10 @@ class H2Domain:
             )
             case = cases[index]
             item = family.render(case)
-            if max(validated.selected_slots) >= len(item.distractors):
-                continue
-            choices = [
-                item.answer,
-                *(item.distractors[i] for i in validated.selected_slots),
-            ]
-            if len({identity(text, family.answer_type) for text in choices}) != len(
-                choices
-            ):
+            choices = _display_choices(
+                item, validated.selected_slots, family.answer_type
+            )
+            if choices is None:
                 continue
             random.Random(
                 seeded_index(candidate.template_id, seed, "h2-order", 2**32)
