@@ -68,7 +68,7 @@ def requested_calculation_cases(
         skill_id is None
         and re.search(potentials, text)
         and re.search(
-            r"\b(?:successive|consecutive|sequential|weighted|gibbs|free energy)\b",
+            r"\b(?:successive|consecutive|sequential|weighted|gibbs|free[- ]energy)\b",
             text,
         )
     )
@@ -90,6 +90,10 @@ def requested_calculation_cases(
             )
         )
         if step != overall:
+            # An explicit single numerical output takes precedence over a
+            # difficulty label. The harder paired choice adds a cathode decision.
+            if not re.search(r"\b(?:cathode|galvanic|electrode comparison)\b", text):
+                cases = REDUCTION_CASES["medium"]
             return (cases[0] if step else cases[1],)
         return cases
 
@@ -131,10 +135,10 @@ def requested_calculation_cases(
         and ksp
         and re.search(r"\b(?:precipitat\w*|ionic product|ion product)\b", text)
     )
-    if difficulty != "medium":
-        return ()
     if conversion and not precipitation:
         return _solubility_cases(text)
+    if difficulty != "medium":
+        return ()
     if (
         precipitation
         and not conversion
@@ -151,12 +155,17 @@ def _solubility_cases(text: str) -> tuple[str, ...]:
         re.search(r"\b(?:1\s*:\s*1|equal numbers?|calcium sul[fp]ate|caso4)\b", text)
     )
     double = bool(
-        re.search(r"\b(?:1\s*:\s*2|twice as many|calcium fluoride|caf2)\b", text)
+        re.search(
+            r"\b(?:1\s*:\s*2|twice as many|unequal (?:ion )?coefficients|"
+            r"non[- ]1[- ]to[- ]1|calcium fluoride|caf2)\b",
+            text,
+        )
     )
     ksp = r"(?:k_?\s*sp|solubility product)"
     forward = bool(
         re.search(
             rf"\b{_FIND}\s+(?:the\s+)?(?:numerical\s+)?{ksp}\b"
+            rf"|(?:molar )?solubility to (?:the )?{ksp}\b"
             r"|from (?:the |given )?(?:molar )?solubility\b",
             text,
         )

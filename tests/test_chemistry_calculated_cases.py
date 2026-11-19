@@ -144,7 +144,7 @@ def test_solubility_subset_cannot_omit_unequal_stoichiometry():
         (
             "H2 skill 12.i-2. Calculate the missing standard reduction step potential.",
             "hard",
-            "calc-reduction-hard-step",
+            "calc-reduction-medium-step",
             "calc-reduction-hard-overall",
         ),
         (
@@ -311,3 +311,21 @@ def test_missing_reduction_step_conserves_free_energy_across_values(given_total,
     lower = (Fraction(first, 100) + 2 * (inferred - half_centivolt)) / 3
     upper = (Fraction(first, 100) + 2 * (inferred + half_centivolt)) / 3
     assert lower <= Fraction(given_total, 100) <= upper
+
+
+def test_demand_does_not_change_the_requested_numerical_output():
+    from edcraft_validator.domains.chemistry.calculation_requests import (
+        requested_calculation_cases,
+    )
+
+    assert requested_calculation_cases(
+        "Deduce a combined potential from tabulated reduction potentials "
+        "by free-energy additivity.",
+        "hard",
+        None,
+    ) == ("calc-reduction-medium-overall",)
+    assert requested_calculation_cases(
+        "Convert molar solubility to solubility product for unequal ion coefficients.",
+        "hard",
+        None,
+    ) == ("calc-solubility-double-ksp",)
