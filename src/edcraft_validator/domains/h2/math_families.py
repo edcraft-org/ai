@@ -4,6 +4,7 @@ from fractions import Fraction
 from math import comb
 from statistics import NormalDist
 
+from edcraft_validator.domains.h2 import variance_families
 from edcraft_validator.domains.h2.families import Family, Item, question
 
 
@@ -409,4 +410,4 @@ FAMILIES = (
         "Regression and interpolation from summary statistics",
         regression,
     ),
-)
+) + variance_families.FAMILIES
