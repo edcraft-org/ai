@@ -148,9 +148,12 @@ and every variant must change the composition of its slot. A respelling such as
 `(O2)` for `O2` is therefore refused in the catalogue and in saved snapshots, and
 would be proved correct rather than wrong.
 
-The application enforces the requested distractor count. Too few is reported to
-the author model as a failed check, and extra distractors are dropped when the
-candidate is built.
+For a request for `n` distractors, the author submits exactly `n + 3` candidate
+recipes. An isolated worker tests sampled reactions and asked slots, then chooses
+one fixed set of `n` recipes that are wrong and mutually distinct on those inputs.
+The selected set runs through the required balance and options checks. A pool
+with the wrong size or without a usable fixed set triggers revision. Checked
+artifacts store the selected `n` recipes and use them for seeded generation.
 
 ## Variety
 

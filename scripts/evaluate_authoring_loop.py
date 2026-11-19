@@ -71,7 +71,7 @@ CHEMISTRY_DRILL_CASE_IDS = (
     "element-synthesis-coefficient",
     "metal-acid-coefficient",
 )
-CHEMISTRY_DRILL_CASES_VERSION = "chemistry-authoring-correction-drill-v1"
+CHEMISTRY_DRILL_CASES_VERSION = "chemistry-authoring-correction-drill-v2"
 
 
 class ObservedProvider:
@@ -113,7 +113,8 @@ def _corrupt_proposal(proposal):
     Code keeps the historical answer_expression suffix. A math proposal carries
     a typed answer recipe, so adding one to its first value makes the key wrong
     while leaving the item family itself well formed. A chemistry proposal names
-    distractor recipes directly on its item, so one recipe is repeated.
+    distractor recipes directly on its item, so every recipe is replaced by
+    a copy of its first recipe.
     """
     if hasattr(proposal, "answer_expression"):
         return proposal.model_copy(
@@ -126,7 +127,7 @@ def _corrupt_proposal(proposal):
 
 
 def _corrupt_chemistry_proposal(proposal):
-    """Repeat the first distractor as the last one so the options check fails.
+    """Collapse the pool to one distinct recipe so fixed selection fails.
 
     A single distractor stays unchanged, because there is nothing to collide
     with and a chemistry item must keep at least one distractor.
@@ -135,7 +136,7 @@ def _corrupt_chemistry_proposal(proposal):
     distractors = list(item.distractors)
     if len(distractors) < 2:
         return proposal
-    distractors[-1] = distractors[0]
+    distractors = [distractors[0]] * len(distractors)
     return proposal.model_copy(
         update={"item": item.model_copy(update={"distractors": distractors})}
     )
@@ -345,6 +346,8 @@ def _math_finding_cause(finding, details):
 
     if code.startswith("FIDELITY_"):
         return "fidelity"
+    if code == "DISTRACTOR_POOL_REJECTED":
+        return "distractor_pool"
     if code.startswith("CHEM_"):
         return _chemistry_cause(code)
     if (

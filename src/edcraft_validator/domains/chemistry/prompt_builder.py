@@ -17,8 +17,9 @@ from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v4"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v5"
 
 CHEMISTRY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable chemistry balancing template and recommend its fixed
@@ -40,7 +41,8 @@ CATALOGUE AND REACTIONS
   requested difficulty, declare several of them (at least three where the family
   has them, and all suitable ones is fine). Declare a single reaction only when
   the request names one specific reaction. Every listed reaction must still
-  suit the request, and the distractor recipes must work for all of them.
+  suit the request, and the pool must support one fixed set of distractors that
+  works for all of them.
 - The application recomputes the balance of every listed reaction from the
   embedded catalogue snapshot, so your recipes never supply coefficients or
   species.
@@ -63,8 +65,9 @@ TARGETS
 
 DISTRACTOR RECIPES
 - `item.answer_recipe` is always `{"kind": "normalised_coefficients"}`.
-- Provide exactly the requested number of distractors; fewer is rejected and
-  extra ones are dropped. Each distractor has one closed recipe kind, a
+- Provide exactly the stated number of candidate distractor recipes, including
+  the surplus alternatives. Order them by plausible misconceptions. Each has
+  one closed recipe kind, a
   `misconception` tag and an optional short `reason`:
   - `perturb_coefficient`: `slot` (a slot or `asked`) and `delta` in
     -2, -1, 1, 2. Misconception `unbalanced_element`.
@@ -77,9 +80,9 @@ DISTRACTOR RECIPES
     the domain. Misconception `wrong_species`.
 - `swap_species` is available only for the equation target. Every reaction in the
   domain must declare the named variant.
-- The fixed distractor list must be wrong and distinct for EVERY reaction in the
-  domain and for every declared asked slot, not just for one convenient
-  reaction. Prefer recipes that hold for all reactions. For example, avoid
+- The application selects one fixed set of the requested size. Make sure that
+  enough candidate recipes yield wrong and distinct options for every reaction
+  and asked slot. Offer alternatives for recipes that may collide. For example, avoid
   `skeleton_coefficients` when a skeleton is already the reduced balance, and
   avoid perturbations that can reach zero or duplicate another option.
 
@@ -119,6 +122,7 @@ Author request (preserve its meaning):
 
 Requested difficulty: {request.difficulty}
 Required usable distractors: {request.num_distractors}
+Candidate distractor recipes to supply: {request.num_distractors + SURPLUS_RECIPES}
 Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 
 Catalogue version: {catalogue.catalogue_version}

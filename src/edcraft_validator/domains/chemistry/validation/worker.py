@@ -8,6 +8,10 @@ from typing import Any
 
 from edcraft_validator.domains.chemistry.checks import check_balance, check_options
 from edcraft_validator.domains.chemistry.chemistry_schemas import ChemistryTemplateSpec
+from edcraft_validator.domains.chemistry.distractor_selection import (
+    select_chemistry_distractors,
+)
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
 def main() -> int:
@@ -27,12 +31,17 @@ def main() -> int:
 
 def _run(payload: dict[str, Any]) -> dict[str, Any]:
     operation = payload.get("operation")
-    if operation not in {"balance", "options"}:
+    if operation not in {"balance", "options", "select_distractors"}:
         raise ValueError(f"unknown validation operation {operation!r}")
 
     spec = ChemistryTemplateSpec.model_validate(payload["template"])
     if operation == "balance":
         return {"report": check_balance(spec)}
+    if operation == "select_distractors":
+        try:
+            return {"indices": select_chemistry_distractors(spec, payload["required"])}
+        except DistractorPoolError as error:
+            return {"selection_error": str(error)}
     return {"report": check_options(spec)}
 
 

@@ -67,6 +67,10 @@ def test_generation_request_uses_the_chemistry_response_contract():
     assert generation_request.messages[1]["role"] == "user"
     assert "Requested difficulty: medium" in generation_request.messages[1]["content"]
     assert "Required usable distractors: 3" in generation_request.messages[1]["content"]
+    assert (
+        "Candidate distractor recipes to supply: 6"
+        in generation_request.messages[1]["content"]
+    )
 
 
 def test_system_prompt_asks_for_several_reactions_per_template():

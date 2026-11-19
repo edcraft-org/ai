@@ -1,9 +1,7 @@
 """Build chemistry template candidates from model-authored proposals.
 
-The candidate keeps the item, trims distractors beyond the requested number,
-embeds the catalogue snapshot for the declared reactions in declared order and
-derives a content identifier. Saved templates therefore never read the live
-catalogue again.
+The builder embeds a catalogue snapshot and selects one fixed set of wrong
+choices from the authored pool before the required template checks run.
 """
 
 from __future__ import annotations
@@ -18,13 +16,19 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateCandidate,
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
+    ChemistryTemplateSpec,
     FamilySnapshot,
     ReactionSnapshot,
     reaction_ids,
 )
+from edcraft_validator.domains.chemistry.validation.isolation import run_isolated
 from edcraft_validator.domains.domain_support import (
     build_template_id,
     content_sha256,
+)
+from edcraft_validator.validation.distractor_pool import (
+    SURPLUS_RECIPES,
+    DistractorPoolError,
 )
 
 
@@ -33,9 +37,12 @@ def build_chemistry_candidate(
 ) -> ChemistryTemplateCandidate:
     """Build the canonical chemistry template from the model proposal."""
     item = proposal.item
-    if len(item.distractors) > request.num_distractors:
-        item = item.model_copy(
-            update={"distractors": item.distractors[: request.num_distractors]}
+    required = request.num_distractors
+    expected = required + SURPLUS_RECIPES
+    if len(item.distractors) != expected:
+        raise DistractorPoolError(
+            f"Expected exactly {expected} candidate recipes for "
+            f"{required} distractors. Received {len(item.distractors)}."
         )
 
     catalogue = load_catalogue()
@@ -50,6 +57,29 @@ def build_chemistry_candidate(
             description=family.description,
         ),
         reactions=[_snapshot(reaction) for reaction in reactions],
+    )
+    selection = run_isolated(
+        {
+            "operation": "select_distractors",
+            "template": ChemistryTemplateSpec(item=item, catalogue=snapshot).model_dump(
+                mode="json"
+            ),
+            "required": required,
+        }
+    )
+    failure = selection.get("selection_error")
+    if isinstance(failure, str):
+        raise DistractorPoolError(failure)
+    indices = selection.get("indices")
+    if (
+        not isinstance(indices, list)
+        or len(indices) != required
+        or any(type(index) is not int or not 0 <= index < expected for index in indices)
+        or indices != sorted(set(indices))
+    ):
+        raise ValueError("Chemistry worker returned an invalid distractor selection")
+    item = item.model_copy(
+        update={"distractors": [item.distractors[index] for index in indices]}
     )
 
     return ChemistryTemplateCandidate(

@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from edcraft_validator.domains.chemistry.catalogue import (
     catalogue_sha256,
@@ -32,6 +33,7 @@ from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_CHECK,
     TEMPLATE_RELEVANCE_CHECK,
 )
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 from tests.chemistry_helpers import build_chemistry_spec
 
 PERTURB = {
@@ -160,13 +162,20 @@ def test_required_checks_are_always_both_chemistry_tools():
     assert domain.required_checks(coefficient_candidate) == expected
 
 
-def test_build_candidate_trims_distractors_and_embeds_snapshots_in_order():
+def test_build_candidate_selects_from_the_full_pool_and_preserves_reaction_order():
     domain = ChemistryDomain()
     proposal = ChemistryTemplateContent(
         item=build_chemistry_spec(
             "alkane_combustion",
             ["comb.ethane", "comb.methane"],
-            distractors=DISTRACTORS,
+            distractors=[
+                PERTURB,
+                PERTURB,
+                SCALE,
+                SWAP_COEFFICIENTS,
+                SKELETON,
+                SWAP_SPECIES,
+            ],
         ).item
     )
 
@@ -174,7 +183,7 @@ def test_build_candidate_trims_distractors_and_embeds_snapshots_in_order():
 
     assert len(built.item.distractors) == 3
     assert [recipe.kind for recipe in built.item.distractors] == [
-        recipe["kind"] for recipe in DISTRACTORS[:3]
+        recipe["kind"] for recipe in (PERTURB, SCALE, SWAP_COEFFICIENTS)
     ]
     assert [reaction.id for reaction in built.catalogue.reactions] == [
         "comb.ethane",
@@ -184,6 +193,91 @@ def test_build_candidate_trims_distractors_and_embeds_snapshots_in_order():
     assert built.catalogue.catalogue_sha256 == catalogue_sha256()
     assert built.difficulty == "easy"
     assert built.template_id.startswith("chemistry.easy.")
+    artifact = domain.finalize_checked_template(
+        built,
+        [
+            report_evidence(
+                CHEMISTRY_BALANCE_TOOL, check_balance(built.template_spec())
+            ),
+            report_evidence(
+                CHEMISTRY_OPTIONS_TOOL, check_options(built.template_spec())
+            ),
+        ],
+        advisory_checks=frozenset(),
+    )
+    reloaded = domain.validated_model.model_validate_json(artifact.model_dump_json())
+    question = domain.generate_question(reloaded, seed=42)
+    assert len(reloaded.template.item.distractors) == 3
+    assert len(set(question.choices)) == 4
+
+
+@pytest.mark.parametrize("count", [3, 5, 7])
+def test_build_candidate_requires_exactly_three_surplus_recipes(count):
+    proposal = ChemistryTemplateContent(
+        item=build_chemistry_spec(
+            "alkane_combustion", ["comb.methane"], distractors=[PERTURB] * count
+        ).item
+    )
+    with pytest.raises(
+        DistractorPoolError, match="Expected exactly 6 candidate recipes"
+    ):
+        ChemistryDomain().build_candidate(request(), proposal)
+
+
+def test_build_candidate_rejects_pool_without_three_distinct_coefficient_options():
+    proposal = ChemistryTemplateContent(
+        item=build_chemistry_spec(
+            "element_synthesis",
+            ["synth.ammonia", "synth.hydrogen_chloride"],
+            target="coefficient",
+            slots=["reactant:2"],
+            distractors=[
+                {**PERTURB, "slot": "asked"},
+                {**PERTURB, "slot": "asked", "delta": 2},
+                {**PERTURB, "slot": "asked", "delta": -1},
+                SCALE,
+                {**SCALE, "factor": 3},
+                SKELETON,
+            ],
+        ).item
+    )
+    with pytest.raises(
+        DistractorPoolError, match="No fixed set of 3 distinct distractors"
+    ):
+        ChemistryDomain().build_candidate(request(), proposal)
+
+
+def test_maximum_request_accepts_thirteen_recipes_and_retains_ten():
+    perturbations = [
+        {**PERTURB, "slot": slot, "delta": delta}
+        for slot in ("reactant:1", "reactant:2", "product:1", "product:2")
+        for delta in (1, 2)
+    ]
+    proposal = ChemistryTemplateContent(
+        item=build_chemistry_spec(
+            "alkane_combustion",
+            ["comb.methane"],
+            distractors=[
+                *perturbations,
+                SCALE,
+                {**SCALE, "factor": 3},
+                PERTURB,
+                SKELETON,
+                SWAP_SPECIES,
+            ],
+        ).item
+    )
+    built = ChemistryDomain().build_candidate(
+        request().model_copy(update={"num_distractors": 10}), proposal
+    )
+    assert len(built.item.distractors) == 10
+    with pytest.raises(ValidationError, match="allows up to 10 distractors"):
+        ChemistryTemplateCandidate.model_validate(
+            {
+                **built.model_dump(),
+                "item": proposal.item,
+            }
+        )
 
 
 def test_finalize_copies_catalogue_identity_and_balance_property_details():

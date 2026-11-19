@@ -59,7 +59,7 @@ def test_chemistry_cases_are_loaded_and_filtered_by_set():
 def test_chemistry_drill_cases_keep_declared_order_and_version():
     version, cases = evaluation._drill_cases("chemistry")
 
-    assert version == "chemistry-authoring-correction-drill-v1"
+    assert version == "chemistry-authoring-correction-drill-v2"
     assert [case["id"] for case in cases] == list(evaluation.CHEMISTRY_DRILL_CASE_IDS)
 
 
@@ -67,7 +67,7 @@ def test_chemistry_domain_versions_report_prompt_and_rubric():
     versions = evaluation._domain_versions("chemistry")
     rubric = load_chemistry_difficulty_rubric()
 
-    assert versions["prompt_versions"] == ["chemistry-template-v4+response-v1"]
+    assert versions["prompt_versions"] == ["chemistry-template-v5+response-v1"]
     assert versions["rubric_versions"] == [
         {
             "rubric_id": rubric.rubric_id,
@@ -80,7 +80,7 @@ def test_chemistry_domain_versions_report_prompt_and_rubric():
     ]
 
 
-def test_chemistry_corruption_repeats_the_first_distractor():
+def test_chemistry_corruption_collapses_the_pool_to_one_distinct_recipe():
     proposal = _proposal(DISTRACTORS)
 
     corrupted = evaluation._corrupt_proposal(proposal)
@@ -88,7 +88,7 @@ def test_chemistry_corruption_repeats_the_first_distractor():
     assert corrupted is not proposal
     assert [recipe.kind for recipe in corrupted.item.distractors] == [
         "perturb_coefficient",
-        "scale_balanced",
+        "perturb_coefficient",
         "perturb_coefficient",
     ]
     assert corrupted.item.distractors[0] == corrupted.item.distractors[-1]
@@ -112,6 +112,7 @@ def test_chemistry_finding_codes_are_classified():
         )
 
     assert cause("CHEM_DISTRACTOR_DUPLICATE") == "distractor_collision"
+    assert cause("DISTRACTOR_POOL_REJECTED") == "distractor_pool"
     assert cause("CHEM_DISTRACTOR_CORRECT") == "distractor_collision"
     assert cause("CHEM_DISTRACTOR_UNUSABLE") == "schema"
     assert cause("CHEM_SKELETON_MISMATCH") == "schema"

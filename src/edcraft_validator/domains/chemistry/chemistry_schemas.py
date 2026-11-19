@@ -17,6 +17,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_CHECKING_MODE,
     CHEMISTRY_FORMAT_VERSION,
     CHEMISTRY_VALIDATOR_VERSION,
+    MAX_DISTRACTORS,
     MAX_FORMULA_LENGTH,
     MAX_REACTIONS,
     MAX_SPECIES,
@@ -24,6 +25,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
 )
 from edcraft_validator.domains.chemistry.slots import ASKED, SLOT_PATTERN, slot_formula
 from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
 ChemistryTemplateRequest = TemplateRequest
@@ -149,7 +151,9 @@ class ChemistryItemSpec(_Record):
     parameters: list[Parameter] = Field(min_length=1)
     target: ChemistryTarget
     answer_recipe: NormalisedCoefficientsRecipe
-    distractors: list[DistractorRecipe] = Field(min_length=1, max_length=10)
+    distractors: list[DistractorRecipe] = Field(
+        min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -376,6 +380,10 @@ class ChemistryTemplateCandidate(_Record):
 
     @model_validator(mode="after")
     def require_snapshot_fits_item(self) -> ChemistryTemplateCandidate:
+        if len(self.item.distractors) > MAX_DISTRACTORS:
+            raise ValueError(
+                f"A chemistry candidate allows up to {MAX_DISTRACTORS} distractors"
+            )
         require_family_fits_item(self.item, self.catalogue.family)
         require_reactions_fit_item(self.item, self.catalogue.reactions)
         return self
