@@ -83,8 +83,8 @@ The plugin then compares each reading exactly with its variant:
 - Any motion claim or additional rule that the template does not declare fails.
 
 A concrete disagreement is `failed`. A reading that is ambiguous, or that leaves
-a required value or side unstated, is `inconclusive`; it is never silently
-approved. A template with no net force role may still pass when the text names
+a required value or side unstated, is `inconclusive`, and it is never silently
+approved. A definite disagreement fails even when another value is unreadable. A template with no net force role may still pass when the text names
 only its given forces, because the parser is told to report a net force only
 when the text states one.
 

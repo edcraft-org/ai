@@ -175,7 +175,7 @@ async def verify_text_fidelity_tool(
     provider_factory: JudgeProviderFactory,
     timeout_seconds: float,
 ) -> ToolEvidence:
-    """Every representative variant must pass; one failure fails the template."""
+    """Every representative variant must pass, so one failure fails the template."""
     started = time.perf_counter()
     template = request.template
     if template is None:

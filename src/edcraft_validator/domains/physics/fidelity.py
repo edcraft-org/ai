@@ -3,7 +3,7 @@
 The plugin owns the blind parse-back prompt, the deterministic text anchors and a
 conservative comparison between one rendered question and the structured
 template that was supposed to produce it. A reading that cannot be compared is
-``inconclusive``; it is never silently approved.
+``inconclusive``, and it is never silently approved.
 """
 
 from __future__ import annotations
@@ -272,14 +272,15 @@ class PhysicsFidelityPlugin:
                 "the text adds unsupported rules or objects: " + "; ".join(extra_rules)
             )
 
+        # A definite mismatch fails even when another value could not be read.
+        if reasons:
+            return FidelityVerdict(
+                status="failed", reasons=[*reasons, *unreadable], evidence=evidence
+            )
         if unreadable:
             return FidelityVerdict(
-                status="inconclusive",
-                reasons=[*unreadable, *reasons],
-                evidence=evidence,
+                status="inconclusive", reasons=unreadable, evidence=evidence
             )
-        if reasons:
-            return FidelityVerdict(status="failed", reasons=reasons, evidence=evidence)
         return FidelityVerdict(
             status="passed",
             reasons=[
@@ -305,8 +306,10 @@ def _extra_rules(item: PhysicsTemplateSpec, rules: list[str]) -> list[str]:
         rule_text = _normalised(rule)
         # A restatement must be a substantial part of one standard sentence, so
         # a short rule such as "gravity" is never absorbed by accident.
+        # A rule that contains a standard sentence plus more is kept, because the
+        # extra words may add a real rule.
         restates = any(
-            sentence in rule_text
+            rule_text == sentence
             or (len(rule_text.split()) >= 4 and rule_text in sentence)
             for sentence in standard
         )

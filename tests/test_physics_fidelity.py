@@ -403,3 +403,50 @@ def test_standard_assumption_sentences_are_not_extra_rules() -> None:
             update={"additional_rules": extra}
         )
         assert physics_fidelity_plugin().equivalent(subject, reading).status == "failed"
+
+
+def test_a_rule_that_extends_a_standard_sentence_still_fails() -> None:
+    from physics_helpers import missing_force_spec
+
+    from edcraft_validator.domains.physics.fidelity import (
+        PhysicsFidelitySubject,
+        identity_reconstruction,
+        physics_fidelity_plugin,
+        representative_variants,
+    )
+    from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateSpec
+
+    spec = PhysicsTemplateSpec.model_validate(missing_force_spec())
+    subject = PhysicsFidelitySubject(
+        template=spec, parameters=representative_variants(spec)[0]
+    )
+    reading = identity_reconstruction(subject).model_copy(
+        update={
+            "additional_rules": [
+                "All forces act along one horizontal line, and friction of 2 N acts"
+            ]
+        }
+    )
+    assert physics_fidelity_plugin().equivalent(subject, reading).status == "failed"
+
+
+def test_a_definite_mismatch_fails_even_with_an_unreadable_value() -> None:
+    from physics_helpers import missing_force_spec
+
+    from edcraft_validator.domains.physics.fidelity import (
+        PhysicsFidelitySubject,
+        identity_reconstruction,
+        physics_fidelity_plugin,
+        representative_variants,
+    )
+    from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateSpec
+
+    spec = PhysicsTemplateSpec.model_validate(missing_force_spec())
+    subject = PhysicsFidelitySubject(
+        template=spec, parameters=representative_variants(spec)[0]
+    )
+    reading = identity_reconstruction(subject).model_copy(
+        update={"target": "mass", "positive_direction": "unspecified"}
+    )
+    verdict = physics_fidelity_plugin().equivalent(subject, reading)
+    assert verdict.status == "failed"
