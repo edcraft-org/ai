@@ -152,6 +152,15 @@ The application enforces the requested distractor count. Too few is reported to
 the author model as a failed check, and extra distractors are dropped when the
 candidate is built.
 
+## Variety
+
+Each generated question uses one reaction from the template's list, so a template with
+one reaction gives the same question for every seed. The prompt asks the model to declare
+several suitable reactions, at least three where the family has them, and a single reaction
+only when the request names one. A single-reaction template is still valid and is not
+blocked. The review preview states plainly that every generated question uses the same
+reaction, so the reviewer can decide.
+
 ## Context sentence
 
 The model does not write a lead-in. A free sentence cannot be proved true, so the

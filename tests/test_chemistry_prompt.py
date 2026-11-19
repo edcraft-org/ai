@@ -67,3 +67,11 @@ def test_generation_request_uses_the_chemistry_response_contract():
     assert generation_request.messages[1]["role"] == "user"
     assert "Requested difficulty: medium" in generation_request.messages[1]["content"]
     assert "Required usable distractors: 3" in generation_request.messages[1]["content"]
+
+
+def test_system_prompt_asks_for_several_reactions_per_template():
+    prompt = CHEMISTRY_TEMPLATE_SYSTEM_PROMPT
+
+    assert "repeats the same question for every" in prompt
+    assert "at least three where the family" in prompt
+    assert "only when\n  the request names one specific reaction" in prompt

@@ -18,7 +18,7 @@ from edcraft_validator.llm.llm_contracts import (
     StructuredGenerationRequest,
 )
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v3"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v4"
 
 CHEMISTRY_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable chemistry balancing template and recommend its fixed
@@ -34,6 +34,13 @@ CATALOGUE AND REACTIONS
   reaction from another family.
 - `item.family` is the chosen family id. The `reaction` parameter's values are
   the chosen reaction ids in the order they should be expanded.
+- Give the template variety. Each generated question uses one reaction from the
+  list, so a template with one reaction repeats the same question for every
+  seed. When the family lists several reactions that fit the request and the
+  requested difficulty, declare several of them (at least three where the family
+  has them, and all suitable ones is fine). Declare a single reaction only when
+  the request names one specific reaction. Every listed reaction must still
+  suit the request, and the distractor recipes must work for all of them.
 - The application recomputes the balance of every listed reaction from the
   embedded catalogue snapshot, so your recipes never supply coefficients or
   species.
