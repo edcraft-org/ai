@@ -132,6 +132,7 @@ def test_concept_catalogue_variants_verify_and_forged_key_fails():
         review.case_previews, loaded.template.catalogue.contexts, strict=True
     ):
         assert case.key_source == "catalogue"
+        assert case.key_evidence is None
         assert case.choices is not None
         assert case.choices.count(case.answer) == 1
         assert [choice for choice in case.choices if choice != case.answer] == [
@@ -243,6 +244,19 @@ def test_explicit_h2_skill_saves_and_regenerates_only_vetted_contexts():
         advisory_checks=frozenset(),
     )
     loaded = domain.validated_model.model_validate_json(artifact.model_dump_json())
+    view = domain.review_view(loaded)
+    assert view is not None and view.case_previews is not None
+    assert all(
+        case.key_evidence == ["separate_reference"] for case in view.case_previews
+    )
+
+    # An older snapshot can use the same context ID with different content.
+    older = loaded.model_dump(mode="json")
+    older["template"]["catalogue"]["contexts"][0]["question"] += " Select one option."
+    older_view = domain.review_view(domain.validated_model.model_validate(older))
+    assert older_view is not None and older_view.case_previews is not None
+    assert older_view.case_previews[0].key_evidence is None
+    assert older_view.case_previews[1].key_evidence == ["separate_reference"]
     variants = [domain.generate_question(loaded, seed=seed) for seed in range(16)]
     assert {variant.answer for variant in variants} == {
         "12, 13, 12",

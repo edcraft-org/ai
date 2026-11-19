@@ -33,6 +33,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     CHEMISTRY_CONTENT_TOOL,
     CHEMISTRY_OPTIONS_TOOL,
 )
+from edcraft_validator.domains.chemistry.concept_evidence import concept_key_evidence
 from edcraft_validator.domains.chemistry.difficulty import (
     CHEMISTRY_DIFFICULTY_RUBRIC_ID,
     CHEMISTRY_H2_DIFFICULTY_RUBRIC_ID,
@@ -117,6 +118,7 @@ class ChemistryDomain:
                     answer=choices[correct_index],
                     choices=choices,
                     key_source="catalogue",
+                    key_evidence=concept_key_evidence(context),
                 )
             )
         view.case_previews = cases or None

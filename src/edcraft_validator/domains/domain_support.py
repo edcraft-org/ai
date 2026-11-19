@@ -53,6 +53,11 @@ class ReviewCaseFigure(BaseModel):
     credit: str
 
 
+ReviewCaseKeyEvidence = Literal[
+    "separate_reference", "external_blind", "author_second_pass"
+]
+
+
 class ReviewCasePreview(BaseModel):
     case_id: str
     outcome: str | None = None
@@ -61,6 +66,7 @@ class ReviewCasePreview(BaseModel):
     figure: ReviewCaseFigure | None = None
     choices: list[str] | None = None
     key_source: Literal["catalogue"] | None = None
+    key_evidence: list[ReviewCaseKeyEvidence] | None = None
 
 
 class ReviewTemplateView(BaseModel):
