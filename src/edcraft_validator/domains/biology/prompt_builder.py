@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from dataclasses import asdict
+
 from edcraft_validator.domains.biology.author_offer import (
     BiologyAuthorOffer,
     biology_author_offer,
@@ -21,7 +24,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v5"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v6"
 
 BIOLOGY_SCOPE_PROMPT = """\
 Return one proposal and select its validation checks. First decide whether the
@@ -266,13 +269,24 @@ def build_biology_generation_request(
     request: BiologyTemplateRequest,
 ) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyAuthorProposal]]:
     """Return the per-request closed author contract."""
-    offer = biology_author_offer(request.prompt)
+    offer = biology_author_offer(request.prompt, request.difficulty)
     author_model = biology_author_proposal_type(
         tuple(case.id for case in offer.cases), offer.allows_monohybrid
     )
     instructions = [BIOLOGY_SCOPE_PROMPT]
     if offer.scope_note:
         instructions.append(offer.scope_note)
+    if offer.task:
+        instructions.extend(
+            (
+                "Required task capabilities: " + json.dumps(asdict(offer.task)),
+                "Select all offered variants satisfying the complete request. "
+                "If an additional constraint is unavailable, request clarification "
+                "via bio-unsupported/1.",
+            )
+        )
+    if offer.difficulty_note:
+        instructions.append("Difficulty note: " + offer.difficulty_note)
     if offer.allows_monohybrid:
         instructions.append(BIOLOGY_TEMPLATE_SYSTEM_PROMPT)
     if offer.cases:

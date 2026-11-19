@@ -174,3 +174,96 @@ def test_h2_figures_are_pinned_to_the_case_without_changing_legacy_digests() -> 
     assert case.figure.alt.strip()
     altered = replace(case, figure=case.figure.model_copy(update={"alt": "Changed"}))
     assert cases_sha256((case,)) != cases_sha256((altered,))
+
+
+@pytest.mark.parametrize(
+    ("suffix", "observed", "fractions", "chi_square", "conclusion"),
+    [
+        ("petal", (75, 33, 52), (9, 3, 4), "6.40", "Reject"),
+        ("leaf", (80, 64, 16), (9, 6, 1), "4.98", "Fail to reject"),
+    ],
+)
+def test_grouped_goodness_of_fit_and_easier_controls_solve_independently(
+    suffix, observed, fractions, chi_square, conclusion
+) -> None:
+    from fractions import Fraction
+
+    catalogue = h2_catalogue()
+    hard = catalogue[f"genetics.chi_model_{suffix}"]
+    easy = catalogue[f"genetics.chi_interpret_{suffix}"]
+    # At each locus, selfing a heterozygote gives dominant/recessive 3/4 and
+    # 1/4. Multiplying gives 9:3:3:1. Group the phenotypes as the stem specifies.
+    expected = [Fraction(sum(observed) * count, 16) for count in fractions]
+    terms = [(o - e) ** 2 / e for o, e in zip(observed, expected, strict=True)]
+    statistic = sum(terms)
+    assert f"{float(statistic):.2f}" == chi_square
+    assert (statistic > Fraction(599, 100)) == (conclusion == "Reject")
+    assert f"χ² = {chi_square}" in hard.explanation
+    assert f"χ² = {chi_square}" in easy.question
+    assert "5.99" in easy.question and "5.99" in hard.question
+    assert "5.99" not in hard.answer
+    assert hard.answer == (
+        f"Expected counts {', '.join(map(str, expected))}. df = 2. "
+        f"{conclusion} the model."
+    )
+    assert easy.answer.startswith(conclusion)
+    assert len(set((hard.answer, *hard.distractors))) == 7
+    fields = hard.answer.split(". ")
+    assert [
+        [left != right for left, right in zip(fields, wrong.split(". "), strict=True)]
+        for wrong in hard.distractors[:3]
+    ] == [[True, False, False], [False, True, False], [False, False, True]]
+
+
+def test_grouped_chi_square_prioritizes_one_distractor_per_decision() -> None:
+    cases = ["genetics.chi_model_petal", "genetics.chi_model_leaf"]
+    item = BiologyTemplateContent.model_validate(
+        h2_proposal(cases=cases, slots=[6, 5, 4, 6, 6, 6])
+    ).item
+    selected = select_h2_distractors(item, required=3)
+    assert selected.distractors == [1, 2, 3]
+
+    domain = BiologyDomain()
+    application = TemplateApplication(
+        tool_client=FastMcpToolClient(create_validation_server())
+    )
+
+    class Author(RequestPendingTools):
+        provider = "test"
+        model = "test"
+
+        def generate(self, request):
+            return request.response_model.model_validate(
+                {
+                    "proposal": h2_proposal(cases=cases, slots=[6, 5, 4, 6, 6, 6]),
+                    "checks": [{"name": BIOLOGY_CROSS_TOOL, "arguments": {}}],
+                }
+            )
+
+    request = BiologyTemplateRequest(
+        prompt="Set an MCQ on chi-square where students derive expected counts "
+        "from a cross, determine degrees of freedom, and decide model fit.",
+        difficulty="hard",
+        num_distractors=3,
+    )
+    outcome = application.author_template(request, domain=domain, provider=Author())
+    assert outcome.status == "checked", outcome
+    assert outcome.artifact is not None
+    options = next(
+        row.evidence
+        for row in outcome.attempts[0].executions
+        if row.tool == BIOLOGY_OPTIONS_TOOL
+    )
+    assert options is not None
+    for variant in options.details["variants"]:
+        assert variant["misconceptions_tested"] == [
+            "misgroup two-locus phenotype classes",
+            "use the wrong number of observed classes",
+            "reverse the critical-value decision",
+        ]
+        assert variant["misconceptions_omitted"] == []
+    previews = [
+        domain.generate_question(outcome.artifact, seed=seed) for seed in range(10)
+    ]
+    assert {item.case_id for item in previews} == set(cases)
+    assert all(item.choices[item.correct_index] == item.answer for item in previews)

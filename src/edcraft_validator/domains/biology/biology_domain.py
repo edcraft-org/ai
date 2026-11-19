@@ -52,6 +52,7 @@ from edcraft_validator.domains.biology.h2_cases import (
     SUPERSEDED_H2_CASES,
     resolve_h2_cases,
 )
+from edcraft_validator.domains.biology.h2_task_scope import hard_task_note
 from edcraft_validator.domains.biology.prompt_builder import (
     build_biology_generation_request,
 )
@@ -119,6 +120,7 @@ class BiologyDomain:
         if not isinstance(item, H2TemplateSpec):
             return view
         try:
+            cases = resolve_h2_cases(item)
             view.case_previews = [
                 ReviewCasePreview(
                     case_id=case.id,
@@ -129,8 +131,10 @@ class BiologyDomain:
                     choices=[case.answer, *h2_choices(case, item)],
                     superseded_by=SUPERSEDED_H2_CASES.get(case.id),
                 )
-                for case in resolve_h2_cases(item)
+                for case in cases
             ]
+            if note := hard_task_note(tuple(item.cases), artifact.template.difficulty):
+                view.warnings.append(note)
         except BiologyCheckError:
             # Invalid or stale artifacts cannot supply authoritative review copies.
             pass
@@ -146,7 +150,7 @@ class BiologyDomain:
         self, request: BaseModel, proposal: BaseModel
     ) -> BiologyTemplateCandidate:
         typed_request = require_type(request, BiologyTemplateRequest)
-        offer = biology_author_offer(typed_request.prompt)
+        offer = biology_author_offer(typed_request.prompt, typed_request.difficulty)
         if not offer.cases and not offer.allows_monohybrid:
             raise UnsupportedAuthoringRequest(offer.scope_note)
 
@@ -172,7 +176,7 @@ class BiologyDomain:
                 )
         elif not offer.allows_monohybrid:
             raise DistractorPoolError(
-                "Select a catalogue case with the requested figure format."
+                "Select a catalogue case that matches the requested task and format."
             )
         return build_biology_candidate(typed_request, content)
 

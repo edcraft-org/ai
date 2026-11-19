@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any, Literal
 
 from edcraft_validator.domains.biology.biology_schemas import (
@@ -16,6 +17,11 @@ from edcraft_validator.domains.biology.h2_cases import (
     H2Case,
     cases_sha256,
     resolve_h2_cases,
+)
+from edcraft_validator.domains.biology.h2_task_scope import (
+    CAPABILITIES,
+    CHI_MODEL,
+    CHI_MODEL_MISCONCEPTIONS,
 )
 from edcraft_validator.domains.domain_support import seeded_index
 from edcraft_validator.validation.check_contracts import ToolFinding
@@ -39,10 +45,15 @@ def select_h2_distractors(item: H2TemplateSpec, required: int) -> H2TemplateSpec
         cases = resolve_h2_cases(item, require_digest=False)
     except BiologyCheckError as exc:
         raise DistractorPoolError(f"{exc.code}: {exc.message}") from None
+    slots = item.distractors
+    if any(CAPABILITIES.get(case.id) == CHI_MODEL for case in cases):
+        # For this closed family the author does not supply misconception evidence.
+        # Prefer the independent checks before considering compound errors.
+        slots = [index % 6 + 1 for index in range(len(slots))]
     rows = [
         (
             OptionValue(0, case.answer),
-            [OptionValue(slot, case.choice(slot)) for slot in item.distractors],
+            [OptionValue(slot, case.choice(slot)) for slot in slots],
         )
         for case in cases
     ]
@@ -53,7 +64,7 @@ def select_h2_distractors(item: H2TemplateSpec, required: int) -> H2TemplateSpec
     )
     return item.model_copy(
         update={
-            "distractors": [item.distractors[index] for index in indexes],
+            "distractors": [slots[index] for index in indexes],
             "catalogue_sha256": cases_sha256(cases),
         }
     )
@@ -89,12 +100,26 @@ def check_h2_template(
         def check(values: dict[str, str], budget: PropertyCheckRun) -> dict[str, Any]:
             budget.reserve_execution()
             case = by_id[values["case"]]
-            record = {"case": case.id, "outcome": case.outcome}
+            record: dict[str, Any] = {"case": case.id, "outcome": case.outcome}
+            capability = CAPABILITIES.get(case.id)
+            if capability is not None:
+                record["task_capability"] = asdict(capability)
             if aspect == "cross":
                 record["answer"] = case.answer
                 record["explanation"] = case.explanation
             elif aspect == "options":
                 record["option_values"] = h2_choices(case, item)
+                if capability == CHI_MODEL:
+                    record["misconceptions_tested"] = [
+                        label
+                        for slot, label in CHI_MODEL_MISCONCEPTIONS.items()
+                        if slot in item.distractors
+                    ]
+                    record["misconceptions_omitted"] = [
+                        label
+                        for slot, label in CHI_MODEL_MISCONCEPTIONS.items()
+                        if slot not in item.distractors
+                    ]
             else:
                 record["question"] = case.question
                 record["rendering"] = "canonical_catalogue"

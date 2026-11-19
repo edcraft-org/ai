@@ -10,6 +10,7 @@ from typing import Literal
 
 from pydantic import Field, create_model
 
+from edcraft_validator.domain_types import Difficulty
 from edcraft_validator.domains.biology.biology_schemas import (
     BiologyAuthorProposal,
     BiologyUnsupportedSpec,
@@ -17,6 +18,15 @@ from edcraft_validator.domains.biology.biology_schemas import (
     MonohybridTemplateSpec,
 )
 from edcraft_validator.domains.biology.h2_cases import FigureKind, H2Case, h2_catalogue
+from edcraft_validator.domains.biology.h2_task_scope import (
+    CAPABILITIES,
+    TaskCapability,
+    hard_task_note,
+    task_scope,
+)
+from edcraft_validator.domains.biology.h2_task_scope import (
+    requested as _requested,
+)
 
 _OFFER_LIMIT = 12
 _MC_FORMAT = re.compile(
@@ -43,12 +53,6 @@ _BENCH_OBSERVATION = re.compile(
     r"(?:original|own)\s+(?:graticule\s+)?(?:readings|measurements))\b",
     re.I,
 )
-_EXCLUDED = re.compile(
-    r"\b(?:no|not|without|avoid|instead of|rather than)\s+"
-    r"(?:(?:a|an|the|any|actual|real|transmission|scanning|electron|light|"
-    r"micrographs?|photomicrographs?|schematics?|essays?|or|nor|and)\s+){0,8}$",
-    re.I,
-)
 _STOP = frozenset(
     "a an and are as assess at be biology by create for from give h2 in is it "
     "make mcq of on or question should students that the to use using what "
@@ -61,14 +65,8 @@ class BiologyAuthorOffer:
     cases: tuple[H2Case, ...]
     allows_monohybrid: bool
     scope_note: str = ""
-
-
-def _requested(pattern: str | re.Pattern[str], prompt: str) -> bool:
-    compiled = re.compile(pattern, re.I) if isinstance(pattern, str) else pattern
-    return any(
-        not _EXCLUDED.search(prompt[: match.start()])
-        for match in compiled.finditer(prompt)
-    )
+    task: TaskCapability | None = None
+    difficulty_note: str = ""
 
 
 def _unsupported_format(prompt: str) -> str:
@@ -178,8 +176,10 @@ def _single_contrast(prompt: str) -> tuple[H2Case, ...]:
     return matches[0] if len(matches) == 1 else ()
 
 
-def biology_author_offer(prompt: str) -> BiologyAuthorOffer:
-    """Offer only supported visual formats when the educator names one."""
+def biology_author_offer(
+    prompt: str, difficulty: Difficulty = "medium"
+) -> BiologyAuthorOffer:
+    """Offer only qualifying case IDs for known learner actions and formats."""
     unsupported = _unsupported_format(prompt)
     if unsupported:
         return BiologyAuthorOffer((), False, unsupported)
@@ -192,18 +192,43 @@ def biology_author_offer(prompt: str) -> BiologyAuthorOffer:
     )
     if visual and not cases:
         return BiologyAuthorOffer((), False, "The requested image type is unavailable.")
+    identifiers = set(re.findall(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+", prompt.lower()))
+    explicit = tuple(case for case in cases if {case.topic, case.id} & identifiers)
+    scope = task_scope(prompt, difficulty)
+    if scope is not None:
+        required = scope.capability
+        if required is None:
+            return BiologyAuthorOffer((), False, scope.note)
+        matched = tuple(
+            case
+            for case in (explicit or cases)
+            if (capability := CAPABILITIES.get(case.id)) is not None
+            and capability.satisfies(required)
+        )
+        if not matched:
+            label = " and ".join(required.actions)
+            return BiologyAuthorOffer(
+                (),
+                False,
+                f"No verified catalogue case can {label} "
+                "with the requested givens and format.",
+                task=required,
+            )
+        return BiologyAuthorOffer(
+            matched,
+            False,
+            task=required,
+            difficulty_note=hard_task_note(
+                tuple(case.id for case in matched), difficulty
+            ),
+        )
     if visual:
-        # The visual sets are small. Include every case with the requested kind.
         kinds = " or ".join(sorted(visual))
         return BiologyAuthorOffer(cases, False, f"Use an actual {kinds}.")
 
     direct = _single_contrast(prompt)
     if direct:
         return BiologyAuthorOffer(direct, False)
-
-    # A named family is a direct route to all of its canonical variants.
-    identifiers = set(re.findall(r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+", prompt.lower()))
-    explicit = tuple(case for case in cases if {case.topic, case.id} & identifiers)
     if explicit:
         return BiologyAuthorOffer(explicit, True)
 

@@ -2,8 +2,7 @@
 
 Request Biology as the authoring domain and describe the H2 concept and skill.
 For example, ask for a practice family on offspring probabilities from
-independently assorting dihybrid crosses. The provider selects matching cases
-from the source-controlled catalogue. Each request offers a closed list of case IDs.
+independently assorting dihybrid crosses. The provider selects from a closed list of source-controlled case IDs.
 The offer identifies whether each case uses text, a schematic, a light
 photomicrograph or a transmission electron micrograph. Naming an image
 kind restricts the offer to cases with that kind. If the request names one
@@ -42,6 +41,32 @@ case records are archived so saved templates can still generate their exact
 approved wording. A template that selects the corrected wording requires its
 own approval. Review flags the superseded case and recommends authoring the
 corrected version before using it with learners.
+
+## Task matching and demand
+
+For mitosis, seasonal food and pollination mismatches, chemiosmosis comparisons,
+and inheritance chi-square questions, the offer distinguishes the givens,
+learner action, constraints and answer form. For example, asking about mitosis
+in growth and repair excludes questions about stages. The original request
+stays in the author prompt so the provider can flag other constraints. Outside
+these tasks, the author receives a shortlist of potentially relevant cases.
+When a teacher requests hard but the exact task has a routine question, review
+shows a possible more demanding task. The preview retains the original task.
+
+The grouped chi-square family asks learners to derive expected counts from an
+independently assorting two-locus cross, pool genotypes by visible phenotype,
+choose degrees of freedom and use the result to test fit. The two examples give
+expected counts of 90, 30 and 40 for petal colour and 90, 60 and 10 for leaf
+pattern. The exact test statistics are 6.40 and 224/45 (about 4.98), respectively.
+Both use two degrees of freedom and the 5% threshold of 5.99. The first rejects
+the model and the second fails to reject. A paired control supplies the
+statistic and threshold and asks what the comparison means for the model.
+
+Three preferred distractor slots each isolate one decision in the grouped
+family. They misgroup the phenotype classes, use incorrect degrees of freedom
+or reverse the test conclusion. Checks report which distinctions are covered.
+A request for fewer than three distractors cannot cover all three separately.
+These are evidence of reasoning demand. Difficulty ratings remain provisional.
 
 The H2 catalogue covers the four core ideas and two extension topics of
 [SEAB syllabus 9477 (2026)](https://isomer-user-content.by.gov.sg/334/3fed64fd-6bf8-4a8b-b81b-931f2f8ccf74/9477_y26_sy.pdf).

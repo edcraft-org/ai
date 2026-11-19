@@ -67,6 +67,7 @@ class ReviewTemplateView(BaseModel):
     language: str | None = None
     limits: dict[str, Any] | None = None
     case_previews: list[ReviewCasePreview] | None = None
+    warnings: list[str] = Field(default_factory=list)
 
 
 def build_review_view(

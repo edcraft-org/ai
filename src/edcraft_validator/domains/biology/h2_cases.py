@@ -173,8 +173,154 @@ def _chi_square_case(
     return replace(case, answer=answer)
 
 
+@dataclass(frozen=True)
+class GroupedChiSquareCase:
+    suffix: str
+    phenotype_rule: str
+    # Display labels for A_B_, A_bb, aaB_ and aabb in that order.
+    phenotype_by_class: tuple[str, str, str, str]
+    observed: tuple[int, int, int]
+    wrong_expected: tuple[int, int, int]
+    wrong_df: int
+
+    def variants(self) -> tuple[H2Case, H2Case]:
+        phenotype_by_class = dict(
+            zip(product((True, False), repeat=2), self.phenotype_by_class, strict=True)
+        )
+        labels = tuple(dict.fromkeys(self.phenotype_by_class))
+        total = sum(self.observed)
+        expected = tuple(
+            total
+            * independent_cross_probability(
+                "AaBb",
+                "AaBb",
+                lambda g, label=label: phenotype_by_class["A" in g, "B" in g] == label,
+            )
+            for label in labels
+        )
+        df = len(labels) - 1
+        critical_values = (Fraction("3.84"), Fraction("5.99"), Fraction("7.81"))
+        critical = critical_values[df - 1]
+        statistic = sum(
+            Fraction(o - e) ** 2 / e
+            for o, e in zip(self.observed, expected, strict=True)
+        )
+        reject = "Reject the model."
+        retain = "Fail to reject the model."
+        decision, opposite = (
+            (reject, retain) if statistic > critical else (retain, reject)
+        )
+
+        def option(
+            counts: tuple[int, ...] | tuple[Fraction, ...],
+            degrees: int,
+            conclusion: str,
+        ) -> str:
+            count_text = ", ".join(map(str, counts))
+            return f"Expected counts {count_text}. df = {degrees}. {conclusion}"
+
+        context = (
+            "In a fictional plant, independently assorting loci A/a and B/b show "
+            "complete dominance. The proposed model applies to an AaBb × AaBb cross. "
+            + self.phenotype_rule
+        )
+        observed = ", ".join(
+            f"{o} {label}" for label, o in zip(labels, self.observed, strict=True)
+        )
+        statistic_text = f"χ² = {float(statistic):.2f}"
+        critical_text = f"{float(critical):.2f}"
+        hard = H2Case(
+            f"genetics.chi_model_{self.suffix}",
+            "inheritance.chi_square",
+            "2(x), 2(dd)",
+            context + f" The independently sampled offspring were {observed}. "
+            "No proportions were fitted from these data. For df = 1, 2 and 3, "
+            "the respective 5% critical values are 3.84, 5.99 and 7.81. "
+            "Which expected counts (in the stated phenotype order), degrees of "
+            "freedom and chi-squared test decision are correct?",
+            option(expected, df, decision),
+            (
+                option(self.wrong_expected, df, decision),
+                option(expected, self.wrong_df, decision),
+                option(expected, df, opposite),
+                option(self.wrong_expected, self.wrong_df, opposite),
+                option(self.wrong_expected, df, opposite),
+                option(expected, self.wrong_df, opposite),
+            ),
+            "The four two-locus dominance classes occur in a 9 : 3 : 3 : 1 ratio. "
+            "In that class order, the model gives "
+            + ", ".join(self.phenotype_by_class)
+            + ". Grouping matching phenotypes and multiplying by the sample size gives "
+            + ", ".join(map(str, expected))
+            + ". "
+            f"The three observed phenotype classes give df = {df} because no "
+            f"parameters were fitted. The sum of (O − E)²/E gives {statistic_text}, "
+            f"{'above' if decision == reject else 'below'} {critical_text}. {decision}",
+        )
+        significant = "The discrepancies are statistically significant at 5%."
+        insufficient = "The evidence is insufficient to reject it at 5%."
+        evidence, opposite_evidence = (
+            (significant, insufficient)
+            if decision == reject
+            else (insufficient, significant)
+        )
+        wrong_interpretation = (
+            "The test identifies the true alternative inheritance model."
+            if decision == reject
+            else "The test proves the model is true."
+        )
+        easy = H2Case(
+            f"genetics.chi_interpret_{self.suffix}",
+            "inheritance.chi_square",
+            "2(dd)",
+            "A student uses a chi-squared goodness-of-fit test for the offspring "
+            f"phenotypes in a fictional plant cross and obtains {statistic_text}. "
+            f"The 5% critical value is {critical_text}. "
+            "Which conclusion and interpretation follow?",
+            f"{decision} {evidence}",
+            (
+                f"{opposite} {opposite_evidence}",
+                f"{decision} {wrong_interpretation}",
+                f"{decision} The probability that the model is false is 5%.",
+                f"{opposite} {wrong_interpretation}",
+                f"{decision} Every observed count must equal its expected count.",
+                f"{opposite} The probability that the model is true is 5%.",
+            ),
+            f"{statistic_text} is {'above' if decision == reject else 'below'} "
+            f"the 5% critical value {critical_text}. {decision} {evidence} "
+            "The calculation does not establish whether the proposed model is true "
+            "or identify an alternative model.",
+        )
+        return hard, easy
+
+
 def _numeric_cases() -> tuple[H2Case, ...]:
-    return (*_dihybrid_cases(), *_population_cases())
+    petals = GroupedChiSquareCase(
+        "petal",
+        "A dominant A allele is required to produce pigment. In pigmented plants "
+        "a dominant B allele makes petals violet and bb plants have red petals. "
+        "Plants without pigment have white petals.",
+        ("violet", "red", "white", "white"),
+        (75, 33, 52),
+        (90, 40, 30),
+        3,
+    )
+    leaves = GroupedChiSquareCase(
+        "leaf",
+        "Plants with a dominant allele at both loci have striped leaves. Plants "
+        "with a dominant allele at exactly one locus have dark leaves. Plants "
+        "homozygous recessive at both loci have pale leaves.",
+        ("striped", "dark", "dark", "pale"),
+        (80, 64, 16),
+        (90, 30, 40),
+        1,
+    )
+    return (
+        *_dihybrid_cases(),
+        *_population_cases(),
+        *petals.variants(),
+        *leaves.variants(),
+    )
 
 
 def _packaged_figures() -> dict[str, tuple[H2BiologyFigure, FigureKind]]:

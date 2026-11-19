@@ -178,3 +178,129 @@ def test_explicit_exclusions_do_not_require_those_formats() -> None:
     )
     with pytest.raises(ValidationError):
         generation.response_model.model_validate(proposal(h2_item("climate.mangrove")))
+
+
+@pytest.mark.parametrize(
+    ("prompt", "matching", "nearby"),
+    [
+        (
+            "Create an easy H2 Biology MCQ on what lets mitosis support growth, "
+            "tissue repair and asexual reproduction while preserving the chromosome "
+            "complement in both daughter cells.",
+            "skill.genetic.mitosis_roles",
+            "genetics.mitosis",
+        ),
+        (
+            "Assess why mitotic division supports wound healing without changing "
+            "chromosome number.",
+            "skill.genetic.mitosis_roles",
+            "skill.genetic.mitotic_stages",
+        ),
+        (
+            "Ask students to put the events of mitosis in stage order.",
+            "skill.genetic.mitotic_stages",
+            "skill.genetic.mitosis_roles",
+        ),
+        (
+            "Create a medium H2 Biology MCQ on how warming makes the seasonal "
+            "insect peak advance in a food chain while arriving birds keep their "
+            "usual arrival date. Ask what happens to insect food availability during "
+            "the birds’ breeding season.",
+            "skill.climate.food_chains",
+            "climate.food",
+        ),
+        (
+            "With an earlier spring, birds arrive on schedule after their insect prey "
+            "peaks. Assess the likely consequences for food for their chicks.",
+            "skill.climate.food_chains",
+            "climate.food",
+        ),
+        (
+            "Ask how warming shifts flowering relative to pollinator emergence "
+            "and affects pollination and fruit set.",
+            "climate.food",
+            "skill.climate.food_chains",
+        ),
+        (
+            "Create a hard H2 Biology MCQ comparing chemiosmosis across the "
+            "thylakoid membrane and inner mitochondrial membrane. Ask which "
+            "compartment accumulates protons and which compartment receives newly "
+            "made ATP in each organelle.",
+            "skill.energy.chemiosmosis_compare",
+            "energy.chemiosmosis",
+        ),
+        (
+            "In mitochondria, ask what role oxygen plays as the terminal acceptor "
+            "in the electron transport chain and ATP production.",
+            "energy.chemiosmosis",
+            "skill.energy.chemiosmosis_compare",
+        ),
+    ],
+)
+def test_structured_task_offer_excludes_nearby_cases(prompt, matching, nearby) -> None:
+    domain = BiologyDomain()
+    generation = domain.generation_request(request(prompt))
+    generation.response_model.model_validate(proposal(h2_item(matching)))
+    mixed = h2_item(matching) | {"cases": [matching, nearby]}
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(proposal(mixed))
+
+
+def test_hard_chi_square_with_supplied_counts_does_not_replace_the_givens() -> None:
+    req = request(
+        "Set an H2 inheritance data question where students must calculate "
+        "chi-squared from expected and observed offspring counts and use a "
+        "supplied 5% critical value to choose the statistical decision."
+    ).model_copy(update={"difficulty": "hard"})
+    generation = BiologyDomain().generation_request(req)
+    generation.response_model.model_validate(proposal(h2_item("genetics.chi_square")))
+    assert "Difficulty note" in generation.messages[0]["content"]
+    assert "derive expected counts" in generation.messages[0]["content"]
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(
+            proposal(h2_item("skill.genetic.chi_df"))
+        )
+
+
+def test_chi_square_hard_model_reasoning_and_easier_control_have_separate_offers() -> (
+    None
+):
+    domain = BiologyDomain()
+    for difficulty, expected_ids, adjacent in (
+        (
+            "hard",
+            ["genetics.chi_model_petal", "genetics.chi_model_leaf"],
+            "genetics.chi_square",
+        ),
+        (
+            "easy",
+            ["genetics.chi_interpret_petal", "genetics.chi_interpret_leaf"],
+            "genetics.chi_model_petal",
+        ),
+    ):
+        req = request(
+            "Create a Biology MCQ using chi-square to test inheritance model fit."
+        )
+        generation = domain.generation_request(
+            req.model_copy(update={"difficulty": difficulty})
+        )
+        item = h2_item(expected_ids[0]) | {"cases": expected_ids}
+        generation.response_model.model_validate(proposal(item))
+        with pytest.raises(ValidationError):
+            generation.response_model.model_validate(proposal(h2_item(adjacent)))
+
+
+def test_scoped_offer_requests_clarification_when_constraints_cannot_be_matched() -> (
+    None
+):
+    generation = BiologyDomain().generation_request(
+        request(
+            "Compare photosynthetic and mitochondrial chemiosmosis from experimental "
+            "results after selectively dissipating each proton gradient."
+        )
+    )
+    assert "experimental change" in generation.messages[0]["content"]
+    with pytest.raises(ValidationError):
+        generation.response_model.model_validate(
+            proposal(h2_item("skill.energy.chemiosmosis_compare"))
+        )
