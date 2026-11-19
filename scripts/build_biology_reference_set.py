@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET_DIR = ROOT / "reference_sets" / "biology_templates"
 DATASET_PATH = DATASET_DIR / "dataset.json"
 REVIEW_PATH = DATASET_DIR / "review-sheet.md"
+SECOND_RATER_PATH = DATASET_DIR / "astra-ratings.json"
 RUBRIC_VERSION = "bio-mono-v0.1"
 ASSESSMENT_CONDITIONS = (
     "Assessment conditions: paper-no-calculator-v0.1. Untimed paper "
@@ -2052,6 +2053,9 @@ def build_dataset(items: list[Item]) -> dict[str, Any]:
             "reviewer_count": 1,
             "reviewer": "project owner",
             "independent_second_rater": False,
+            "second_ai_rater": (
+                "astra-ratings.json: blind Codex gpt-6-astra ratings, AI not human"
+            ),
             "note": (
                 "Proposed ratings are AI drafted. They become reference labels only "
                 "after the project owner reviews and fills the owner fields."
@@ -2061,7 +2065,20 @@ def build_dataset(items: list[Item]) -> dict[str, Any]:
     }
 
 
-def render_review_sheet(dataset: dict[str, Any]) -> str:
+def load_second_ratings(path: Path = SECOND_RATER_PATH) -> dict[str, Any]:
+    """Blind rater B by question id, or nothing before the rating exists."""
+    if not path.exists():
+        return {}
+    return {
+        rating["question_id"]: rating
+        for rating in json.loads(path.read_text())["ratings"]
+    }
+
+
+def render_review_sheet(
+    dataset: dict[str, Any], second_ratings: dict[str, Any] | None = None
+) -> str:
+    second = load_second_ratings() if second_ratings is None else second_ratings
     lines = [
         "# Biology difficulty review sheet",
         "",
@@ -2108,6 +2125,7 @@ def render_review_sheet(dataset: dict[str, Any]) -> str:
                 "",
                 f"Proposed reason: {entry['proposed_reason']}",
                 "",
+                *_second_rater_lines(second.get(entry["question_id"])),
                 "Your level:",
                 "",
                 "Your dimensions:",
@@ -2119,6 +2137,23 @@ def render_review_sheet(dataset: dict[str, Any]) -> str:
             ]
         )
     return "\n".join(lines)
+
+
+def _second_rater_lines(rating: dict[str, Any] | None) -> list[str]:
+    """Rater B (blind Codex) beside the proposal, so the owner can compare."""
+    if rating is None:
+        return []
+    dimensions = ", ".join(
+        f"{name}={value}" for name, value in rating["dimensions"].items()
+    )
+    return [
+        f"Rater B (blind Codex) level: **{rating['difficulty']}** "
+        f"(confidence {rating['confidence']:.2f})  ",
+        f"Rater B dimensions: {dimensions}",
+        "",
+        f"Rater B reason: {rating['reason']}",
+        "",
+    ]
 
 
 def main() -> None:

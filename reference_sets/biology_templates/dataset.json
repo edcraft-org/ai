@@ -7,6 +7,7 @@
     "reviewer_count": 1,
     "reviewer": "project owner",
     "independent_second_rater": false,
+    "second_ai_rater": "astra-ratings.json: blind Codex gpt-6-astra ratings, AI not human",
     "note": "Proposed ratings are AI drafted. They become reference labels only after the project owner reviews and fills the owner fields."
   },
   "questions": [

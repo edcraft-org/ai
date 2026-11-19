@@ -154,4 +154,29 @@ owner field preservation and the review sheet.
 
 ## Second AI rater
 
-Pending.
+`astra-ratings.json` holds blind ratings from Codex `gpt-6-astra` (19 November
+2026). It ran in an empty working directory and saw only the rubric and the
+seed-0 questions with their options (`astra-prompt.md`), never the proposed
+ratings. Both raters are AI models, so their agreement measures how
+consistently two models apply this rubric. It is not evidence of human or
+learner difficulty. `review-sheet.md` shows rater B beside each proposal.
+
+| Proposal (rater A) | Codex easy | Codex medium | Codex hard |
+| --- | ---: | ---: | ---: |
+| easy | 7 | 3 | 0 |
+| medium | 0 | 12 | 0 |
+| hard | 0 | 0 | 8 |
+
+Exact agreement 0.90, adjacent agreement 1.00, quadratic-weighted kappa 0.91
+and Krippendorff's alpha (interval) 0.91 over 30 items. Per-dimension exact
+agreement: cross complexity 0.97, mapping steps 0.83, conceptual demand 0.73
+and answer discrimination 0.97. All three disagreements are proposed-easy ratio
+items (`genotype-ratio-01`, `genotype-ratio-02`, `phenotype-ratio-01`) that
+Codex rated medium because the options require telling genotype labels from
+phenotype labels.
+
+Agreement is much higher than for the mathematics set (exact 0.43). The pilot
+domain is narrow and the rubric maps cross structure to a level almost
+directly, which makes two AI raters likely to agree. Thirty items give wide
+uncertainty, and the owner's labels decide the reference. The statistics are
+computed by `outputs/domain-biology-2026-11-17/agreement.py` in the workspace.

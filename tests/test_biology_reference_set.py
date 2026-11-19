@@ -159,3 +159,16 @@ def test_owner_fields_are_preserved_by_question_id(monkeypatch, tmp_path):
     assert all(
         question["owner_difficulty"] is None for question in dataset["questions"][1:]
     )
+
+
+def test_second_rater_covers_every_question_blindly():
+    ratings = json.loads((builder.SECOND_RATER_PATH).read_text())
+    ids = [rating["question_id"] for rating in ratings["ratings"]]
+    assert sorted(ids) == sorted(question["question_id"] for question in QUESTIONS)
+    assert ratings["rater_role"].startswith("blind")
+    prompt = (builder.DATASET_DIR / "astra-prompt.md").read_text()
+    # The rater never saw the proposals.
+    assert "proposed" not in prompt.lower()
+    sheet = builder.render_review_sheet(DATASET)
+    assert sheet.count("Rater B (blind Codex) level") == len(QUESTIONS)
+    assert "Rater B" not in builder.render_review_sheet(DATASET, second_ratings={})
