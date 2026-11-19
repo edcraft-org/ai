@@ -1,6 +1,6 @@
 """Prove chemistry options on sampled inputs before choosing one recipe set."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 
 from edcraft_validator.domains.chemistry.balance import balance_equation
 from edcraft_validator.domains.chemistry.chemistry_schemas import ChemistryTemplateSpec
@@ -30,7 +30,7 @@ def select_chemistry_distractors(
 
 
 def _option_rows(
-    template: ChemistryTemplateSpec, assignments: list[Mapping[str, str]]
+    template: ChemistryTemplateSpec, assignments: Iterable[Mapping[str, str]]
 ) -> Iterator[tuple[OptionValue, list[OptionValue | None]]]:
     item = template.item
     snapshots = {reaction.id: reaction for reaction in template.catalogue.reactions}
