@@ -30,7 +30,7 @@ from edcraft_validator.domains.physics.physics_schemas import (
 from edcraft_validator.domains.physics.quantities import OPPOSITE_SIDE, parse_decimal
 from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 
-PROMPT_VERSION = "physics-fidelity/1"
+PROMPT_VERSION = "physics-fidelity/2"
 SCHEMA_NAME = "physics_reconstruction"
 
 Side = Literal["left", "right", "unspecified"]
@@ -64,11 +64,21 @@ Rules:
   question asks about in `unknown_force_label`; otherwise leave it null.
 - `answer_form` is the answer form the question asks for:
   magnitude_and_direction, signed_component or magnitude.
-- List every motion claim the text makes in `motion_claims`, for example at rest,
-  constant velocity or slowing down. Leave it empty when the text makes none.
+- List in `motion_claims` only statements about the object's velocity: at rest,
+  stationary, constant velocity or speed, speeding up or slowing down. Moving,
+  sliding or being pushed along a surface is not a motion claim, and neither is
+  the acceleration the text gives (report that in `acceleration`). Leave the
+  list empty when the text makes no such statement.
 - List in `additional_rules` every other stated rule or extra body, for example a
   second object, a payload, friction coefficients, gravity or an incline. Leave
   it empty when there are none.
+- These standard sentences appear in every question and are NOT additional
+  rules: which direction is taken as positive, that all forces act along one
+  horizontal line, that the forces described (including any unknown force) are
+  the only horizontal forces, that a given net force is the resultant of all
+  horizontal forces, and the side an unknown force acts on. Use them to fill
+  the fields above, and never list them, or a paraphrase of them, in
+  `additional_rules`.
 - If the text supports more than one reading, set ambiguous=true and give at
   least one concrete ambiguity. Do not guess a single reading.
 """
@@ -253,10 +263,13 @@ class PhysicsFidelityPlugin:
                 "the text states motion that the template does not: "
                 + "; ".join(parse.motion_claims)
             )
-        if parse.additional_rules:
+        extra_rules = _extra_rules(item, parse.additional_rules)
+        evidence["ignored_standard_rules"] = [
+            rule for rule in parse.additional_rules if rule not in extra_rules
+        ]
+        if extra_rules:
             reasons.append(
-                "the text adds unsupported rules or objects: "
-                + "; ".join(parse.additional_rules)
+                "the text adds unsupported rules or objects: " + "; ".join(extra_rules)
             )
 
         if unreadable:
@@ -274,6 +287,33 @@ class PhysicsFidelityPlugin:
             ],
             evidence=evidence,
         )
+
+
+def _normalised(text: str) -> str:
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in text.lower()).split())
+
+
+def _extra_rules(item: PhysicsTemplateSpec, rules: list[str]) -> list[str]:
+    """Drop rules that only restate the application's own assumption sentences.
+
+    Every question carries these fixed sentences, so a parser that echoes one of
+    them has not found anything the template does not already model.
+    """
+    standard = [_normalised(sentence) for sentence in physics_text.assumptions(item)]
+    extra = []
+    for rule in rules:
+        rule_text = _normalised(rule)
+        # A restatement must be a substantial part of one standard sentence, so
+        # a short rule such as "gravity" is never absorbed by accident.
+        restates = any(
+            sentence in rule_text
+            or (len(rule_text.split()) >= 4 and rule_text in sentence)
+            for sentence in standard
+        )
+        if not rule_text or restates:
+            continue
+        extra.append(rule)
+    return extra
 
 
 PLUGIN = PhysicsFidelityPlugin()

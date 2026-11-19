@@ -375,3 +375,31 @@ def test_mcp_tool_reports_an_error_when_rendering_raises(monkeypatch) -> None:
     assert evidence.findings[0].code == "FIDELITY_EXECUTION_ERROR"
     assert "secret internal detail" not in evidence.findings[0].message
     assert evidence.findings[0].message.endswith("RuntimeError")
+
+
+def test_standard_assumption_sentences_are_not_extra_rules() -> None:
+    from physics_helpers import missing_force_spec
+
+    from edcraft_validator.domains.physics.fidelity import (
+        PhysicsFidelitySubject,
+        identity_reconstruction,
+        physics_fidelity_plugin,
+        representative_variants,
+    )
+    from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateSpec
+    from edcraft_validator.domains.physics.text import assumptions
+
+    spec = PhysicsTemplateSpec.model_validate(missing_force_spec())
+    subject = PhysicsFidelitySubject(
+        template=spec, parameters=representative_variants(spec)[0]
+    )
+    echoed = identity_reconstruction(subject).model_copy(
+        update={"additional_rules": [s.rstrip(".") for s in assumptions(spec)]}
+    )
+    assert physics_fidelity_plugin().equivalent(subject, echoed).status == "passed"
+
+    for extra in (["gravity"], ["a payload sits inside the box"], ["forces"]):
+        reading = identity_reconstruction(subject).model_copy(
+            update={"additional_rules": extra}
+        )
+        assert physics_fidelity_plugin().equivalent(subject, reading).status == "failed"

@@ -274,6 +274,8 @@ def _fidelity_evidence(
                     "parameters": parameters,
                     "status": report.status,
                     "reasons": list(report.verdict.reasons),
+                    "reconstruction": report.reconstruction,
+                    "prompt_version": report.prompt_version,
                     "usage": report.usage.model_dump(mode="json"),
                 }
                 for parameters, report in reports
