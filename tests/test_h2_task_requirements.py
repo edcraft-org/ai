@@ -68,6 +68,12 @@ def test_classroom_h2_routes_without_a_subject_name():
         prompt="My H2 class needs estimates from totals.", difficulty="medium"
     )
     assert isinstance(domain.for_authoring(req), H2Domain)
+    assert isinstance(
+        domain.for_authoring(
+            req.model_copy(update={"prompt": "Make an H2 hypothesis-test item."})
+        ),
+        H2Domain,
+    )
     assert (
         domain.for_authoring(req.model_copy(update={"prompt": "Find variable h2."}))
         is domain

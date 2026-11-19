@@ -465,7 +465,7 @@ class H2SyllabusModes:
 
     def for_authoring(self, request: TemplateRequest) -> H2Domain | Self:
         syllabus_reference = re.search(
-            r"(?:^\s*(?:Singapore\s+)?H2\b|\bSingapore\s+H2\b|"
+            r"(?:^\s*(?:Singapore\s+)?H2\b|\b(?:an?|Singapore)\s+H2\s+(?=[a-z])|"
             r"\bH2\s+(?:maths?|mathematics|computing|MCQs?|questions?|syllabus)\b)",
             request.prompt,
             flags=re.IGNORECASE,
