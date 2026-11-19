@@ -216,3 +216,35 @@ def test_reviewed_subset_qualifies_and_replays_only_its_two_requested_cases():
         assert verify(candidate).status == "failed"
     native = Candidate(**(defaults | {"family": "6.4"}), allowed_cases=selected)
     assert verify(native).status == "failed"
+
+
+def test_advisory_uses_qualified_choices():
+    import json
+
+    from edcraft_validator.domains.h2.checks import verify
+    from edcraft_validator.domains.h2.domain import H2Domain
+    from edcraft_validator.domains.h2.schemas import Candidate
+    from edcraft_validator.validation.check_names import TEMPLATE_DIFFICULTY_CHECK
+
+    domain = H2Domain("code")
+    request = domain.request_model(prompt="H2 skill 1.3.", difficulty="easy")
+    candidate = Candidate(
+        subject="code",
+        family="1.3",
+        required=3,
+        difficulty="easy",
+        template_id="test",
+        example_answer=family_for("code", "1.3").render(0).answer,
+    )
+    evidence = [verify(candidate)]
+    checked = domain.finalize_checked_template(
+        candidate, evidence, advisory_checks=frozenset()
+    )
+    payload = json.loads(
+        domain.checked_tool_bindings(
+            request, candidate, TEMPLATE_DIFFICULTY_CHECK, evidence
+        )["question_payload"]
+    )
+    for seed in (0, 31, 847):
+        sample = domain.generate_question(checked, seed=seed)
+        assert {"question": sample.question, "choices": sample.choices} in payload

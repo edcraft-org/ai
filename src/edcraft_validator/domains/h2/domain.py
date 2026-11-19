@@ -192,7 +192,29 @@ class H2Domain:
         raise ValueError(f"Unknown H2 check {tool_name}")
 
     def checked_tool_bindings(self, request, candidate, tool_name, evidence):
-        return self.tool_bindings(request, candidate, tool_name)
+        bindings = self.tool_bindings(request, candidate, tool_name)
+        if tool_name not in (TEMPLATE_DIFFICULTY_CHECK, TEMPLATE_RELEVANCE_CHECK):
+            return bindings
+        checked = self.finalize_checked_template(
+            candidate,
+            [item for item in evidence if item.tool == CHECK_NAME],
+            advisory_checks=frozenset(),
+        )
+        # Both advisers see the same learner-visible options the released
+        # generator can actually emit, including any reserve slots selected.
+        samples = []
+        for seed in (0, 31, 847):
+            question = self.generate_question(checked, seed=seed)
+            display = {"question": question.question, "choices": question.choices}
+            if display not in samples:
+                samples.append(display)
+        field = (
+            "question_payload"
+            if tool_name == TEMPLATE_DIFFICULTY_CHECK
+            else "question_text"
+        )
+        bindings[field] = json.dumps(samples, ensure_ascii=False)
+        return bindings
 
     def finalize_checked_template(self, candidate, evidence, *, advisory_checks):
         require_checked(
