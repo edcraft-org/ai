@@ -32,9 +32,17 @@ These constructs are refused with a named code rather than approximated:
 Dihybrid crosses, linkage, epistasis, lethal genotypes, penetrance, pedigrees,
 multi-generation crosses and inference of parents from offspring have no
 representation in the schema. A request for one of them is not accepted as a
-template. In a live authoring run the model may reshape such a request into a
-supported monohybrid item, and a reviewer decides whether the reshape still
-serves the request.
+template.
+
+A technical pass covers the template alone. It means the template's answer and
+wrong choices are correct for its own cross on the checked inputs. When a
+request asks for something the domain cannot check, such as incomplete
+dominance or a dihybrid cross, the model may write a related monohybrid
+question that the domain can check, and that question passes if it is correct.
+The reviewer judges whether it still matches the request. The advisory
+relevance assessment can flag such cases but does not block approval. In both
+live evaluation runs all four unsupported requests were reshaped this way, and
+relevance flagged every one (scores 0.03 to 0.47).
 
 ## Template contract (`bio-mono/0.1`)
 
