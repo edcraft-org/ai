@@ -22,18 +22,41 @@ KSP_INPUTS = {
     "calc-precipitate-forms": "3.7e-11",
     "calc-precipitate-absent": "3.7e-11",
 }
+CONJUGATE_INPUTS = {
+    "calc-conjugate-ammonium": ("NH₄⁺", "NH₃", ("nh4+", "ammonium")),
+    "calc-conjugate-bicarbonate": (
+        "HCO₃⁻",
+        "CO₃²⁻",
+        ("hco3-", "hydrogen carbonate", "bicarbonate"),
+    ),
+    "calc-conjugate-dihydrogen-phosphate": (
+        "H₂PO₄⁻",
+        "HPO₄²⁻",
+        ("h2po4-", "dihydrogen phosphate"),
+    ),
+    "calc-conjugate-ethanoic": (
+        "CH₃COOH",
+        "CH₃COO⁻",
+        ("ch3cooh", "ethanoic acid", "acetic acid"),
+    ),
+}
+HALF_LIFE_CASES = ("calc-half-life-one-interval", "calc-half-life-two-intervals")
 
 
 def _case(
-    identifier: str, topic: Literal["12", "10.2"], stem: str, options: list[str]
+    identifier: str,
+    topic: Literal["12", "10.2", "4", "8"],
+    stem: str,
+    options: list[str],
 ) -> ConceptContext:
     from edcraft_validator.domains.chemistry.concept_catalogue import ConceptContext
 
-    family, title = (
-        ("electrochemistry", "Electrochemistry")
-        if topic == "12"
-        else ("solubility_equilibria", "Solubility equilibria")
-    )
+    family, title = {
+        "12": ("electrochemistry", "Electrochemistry"),
+        "10.2": ("solubility_equilibria", "Solubility equilibria"),
+        "4": ("acid_base_theories", "Acid and base theories"),
+        "8": ("reaction_kinetics", "Reaction kinetics"),
+    }[topic]
     answer, *alternatives = options
     return ConceptContext(
         id=identifier,
@@ -60,7 +83,7 @@ class SuccessiveReduction:
     unknown: Literal["step", "overall"]
     comparison: tuple[str, int] | None = None
 
-    def context(self, identifier: str) -> ConceptContext:
+    def context(self, identifier: str, *, tabulated: bool = False) -> ConceptContext:
         first, second = self.first_electrons, self.second_electrons
         total = first + second
         initial = self.element + _charge(total)
@@ -99,7 +122,10 @@ class SuccessiveReduction:
             f"For a hypothetical element the standard reduction data are "
             f"{half1} ({_volts(p1)}) and {known_reaction} ({_volts(given)})."
         )
+        rows = [(half1, p1), (known_reaction, given)]
         if self.comparison is None:
+            if tabulated:
+                stem = _reduction_table(rows)
             return _case(
                 identifier,
                 "12",
@@ -108,12 +134,20 @@ class SuccessiveReduction:
             )
 
         other, reference = self.comparison
+        reference_half = f"{other}²⁺ + 2e⁻ → {other}(s)"
         cathode = self.element if correct > reference else other
         anode = other if cathode == self.element else self.element
+        if tabulated:
+            rows.append((reference_half, reference))
+            stem = _reduction_table(rows) + f" The couple {tested} forms a standard "
+            stem += f"galvanic cell with {reference_half}."
+        else:
+            stem += (
+                f" The couple {tested} forms a standard galvanic cell with "
+                f"{reference_half} ({_volts(reference)})."
+            )
         stem += (
-            f" The couple {tested} forms a standard galvanic cell with "
-            f"{other}²⁺ + 2e⁻ → {other}(s) ({_volts(reference)}). "
-            "Select the target E° and identify which couple is reduced at the cathode."
+            " Select the target E° and identify which couple is reduced at the cathode."
         )
         # Both results matter. The first two wrong pairs retain one correct
         # component each and the third completes the two-by-two contrast.
@@ -140,6 +174,22 @@ def _charge(charge: int) -> str:
 
 def _electrons(amount: int) -> str:
     return "e⁻" if amount == 1 else f"{amount}e⁻"
+
+
+def _reduction_table(rows: list[tuple[str, int]]) -> str:
+    header = (
+        "Use the standard reduction data below.\n\n"
+        "| Standard reduction half-equation | E° / V |\n"
+        "| --- | --- |\n"
+    )
+    return (
+        header
+        + "\n".join(
+            f"| {equation} | {_volts(potential).removesuffix(' V')} |"
+            for equation, potential in rows
+        )
+        + "\n\n"
+    )
 
 
 def _cell(
@@ -272,20 +322,71 @@ def _scientific(value: Decimal) -> str:
     return f"{mantissa} × 10{str(int(exponent)).translate(_SUPERSCRIPT)}"
 
 
-def calculation_cases() -> list[ConceptContext]:
-    sulfate = Salt("CaSO₄", "Ca²⁺", "SO₄²⁻", 1)
-    fluoride = Salt("CaF₂", "Ca²⁺", "F⁻", 2)
+def _successive_reduction_cases(*, tabulated: bool = False) -> list[ConceptContext]:
+    prefix = "calc-reduction-table" if tabulated else "calc-reduction"
     step = SuccessiveReduction("X", 1, 2, 80, 20, "step")
     overall = SuccessiveReduction("Y", 2, 1, 62, -16, "overall")
     return [
-        step.context("calc-reduction-medium-step"),
-        overall.context("calc-reduction-medium-overall"),
+        step.context(f"{prefix}-medium-step", tabulated=tabulated),
+        overall.context(f"{prefix}-medium-overall", tabulated=tabulated),
         SuccessiveReduction("X", 1, 2, 80, 20, "step", ("R", 3)).context(
-            "calc-reduction-hard-step"
+            f"{prefix}-hard-step", tabulated=tabulated
         ),
         SuccessiveReduction("Y", 2, 1, 62, -16, "overall", ("T", 34)).context(
-            "calc-reduction-hard-overall"
+            f"{prefix}-hard-overall", tabulated=tabulated
         ),
+    ]
+
+
+def _half_life_case(
+    identifier: str, start: int, end: int, initial: str, final: str
+) -> ConceptContext:
+    ratio = Fraction(initial) / Fraction(final)
+    halvings = ratio.numerator.bit_length() - 1
+    if halvings not in {1, 2} or ratio != 2**halvings:
+        raise ValueError("Expected one or two complete halvings in the supplied data")
+    elapsed = end - start
+    half_life = Fraction(elapsed, halvings)
+    options = [
+        half_life,
+        start,
+        end,
+        Fraction(elapsed, 3 - halvings),
+        half_life / 3,
+        start + end,
+        3 * elapsed,
+    ]
+    stem = (
+        "The disappearance of A follows first-order kinetics. "
+        f"At t = {start} s, [A] = {initial} mol dm⁻³. "
+        f"At t = {end} s, [A] = {final} mol dm⁻³. What is the half-life?"
+    )
+    return _case(identifier, "8", stem, [f"{value:g} s" for value in options])
+
+
+def assessment_cases() -> list[ConceptContext]:
+    return [
+        *(
+            _case(
+                identifier,
+                "4",
+                f"Consider {acid} + H₂O ⇌ {base} + H₃O⁺. "
+                f"The indicated acid is {acid}. Which species is its conjugate base?",
+                [base, acid, "H₃O⁺", "H₂O", "OH⁻", "H⁺", "Cl⁻"],
+            )
+            for identifier, (acid, base, _) in CONJUGATE_INPUTS.items()
+        ),
+        _half_life_case(HALF_LIFE_CASES[0], 10, 25, "0.80", "0.40"),
+        _half_life_case(HALF_LIFE_CASES[1], 12, 48, "0.96", "0.24"),
+        *_successive_reduction_cases(tabulated=True),
+    ]
+
+
+def calculation_cases() -> list[ConceptContext]:
+    sulfate = Salt("CaSO₄", "Ca²⁺", "SO₄²⁻", 1)
+    fluoride = Salt("CaF₂", "Ca²⁺", "F⁻", 2)
+    return [
+        *_successive_reduction_cases(),
         *(_cell(identifier, *inputs) for identifier, inputs in CELL_INPUTS.items()),
         sulfate.solubility_case("calc-solubility-equal-ksp", "0.0050", "ksp"),
         sulfate.solubility_case(

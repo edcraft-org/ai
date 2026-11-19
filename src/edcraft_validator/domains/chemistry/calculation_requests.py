@@ -6,6 +6,8 @@ from typing import Literal
 
 from edcraft_validator.domains.chemistry.calculation_cases import (
     CELL_INPUTS,
+    CONJUGATE_INPUTS,
+    HALF_LIFE_CASES,
     KSP_INPUTS,
 )
 from edcraft_validator.domains.chemistry.chemistry_types import Difficulty
@@ -28,13 +30,25 @@ REDUCTION_CASES = {
     )
     for difficulty in ("medium", "hard")
 }
+TABULATED_REDUCTION_CASES = {
+    difficulty: tuple(case.replace("reduction-", "reduction-table-") for case in cases)
+    for difficulty, cases in REDUCTION_CASES.items()
+}
 _CALCULATION_SKILLS = {
     "12.e-1": CELL_CASES,
-    "12.i-2": REDUCTION_CASES["medium"] + REDUCTION_CASES["hard"],
+    "12.i-2": (
+        REDUCTION_CASES["medium"]
+        + REDUCTION_CASES["hard"]
+        + TABULATED_REDUCTION_CASES["medium"]
+        + TABULATED_REDUCTION_CASES["hard"]
+    ),
     "10.2.a-1": PRECIPITATION_CASES,
     "10.2.b-1": SOLUBILITY_CASES,
+    "4.b-2": tuple(CONJUGATE_INPUTS),
+    "8.a-3": HALF_LIFE_CASES,
 }
 _FIND = r"(?:calculate|calculating|compute|work out|find|determine|deduce|derive)"
+_HALF_LIFE = r"(?:half[- ‐‑–]life|t½|t_?1/2)"
 _KSP = r"(?:k_?\s*sp|solubility[- ]product)"
 _STOICHIOMETRY_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉ₛₚ", "0123456789sp")
 _NUMERICAL_SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻−⁺", "0123456789--+")
@@ -86,7 +100,11 @@ def calculation_skill_cases(skill_id: str) -> tuple[str, ...]:
 
 
 def paired_calculation_case(context_id: str) -> bool:
-    return context_id in (*REDUCTION_CASES["hard"], *PRECIPITATION_CASES)
+    return context_id in (
+        *REDUCTION_CASES["hard"],
+        *TABULATED_REDUCTION_CASES["hard"],
+        *PRECIPITATION_CASES,
+    )
 
 
 def requested_calculation_cases(
@@ -103,6 +121,9 @@ def requested_calculation_cases(
         flags=re.IGNORECASE,
     )
     text = re.sub(r"\bk\s*_\s*\{\s*sp\s*\}", "ksp", prompt.casefold())
+    foundational = _foundational_cases(prompt, text, skill_id)
+    if foundational:
+        return foundational
     ksp_mentioned = re.search(rf"\b{_KSP}\b", text)
     numerical_text = text.translate(_NUMERICAL_SUPERSCRIPTS)
     conversion = skill_id == "10.2.b-1" or (
@@ -158,6 +179,8 @@ def requested_calculation_cases(
             text,
         )
     )
+    if direct_cell:
+        _check_direct_cell_conditions(text)
     # The direct-cell catalogue can check exact electrode data. Other task
     # types keep their existing route when teacher-supplied values are present.
     scope_text = _VOLTAGE.sub(" ", text) if direct_cell else text
@@ -184,7 +207,12 @@ def requested_calculation_cases(
         )
     )
     if weighted:
-        cases = REDUCTION_CASES.get(difficulty, ())
+        reduction_cases = (
+            TABULATED_REDUCTION_CASES
+            if re.search(r"\b(?:tabulat\w*|table)\b", text)
+            else REDUCTION_CASES
+        )
+        cases = reduction_cases.get(difficulty, ())
         if not cases:
             return ()
         step = bool(
@@ -204,7 +232,7 @@ def requested_calculation_cases(
             # An explicit single numerical output takes precedence over a
             # difficulty label. The harder paired choice adds a cathode decision.
             if not re.search(r"\b(?:cathode|galvanic|electrode comparison)\b", text):
-                cases = REDUCTION_CASES["medium"]
+                cases = reduction_cases["medium"]
             return (cases[0] if step else cases[1],)
         return cases
 
@@ -226,6 +254,89 @@ def requested_calculation_cases(
     ):
         solubility_cases = PRECIPITATION_CASES
     return _match_solubility_inputs(solubility_cases, specified_ksp, species)
+
+
+def _foundational_cases(
+    prompt: str, text: str, skill_id: str | None
+) -> tuple[str, ...]:
+    if (
+        skill_id in {None, "4.b-2"}
+        and re.search(r"\bconjugate base\b", text)
+        and re.search(r"\b(?:of|indicated|stated|given|acid)\b", text)
+        and not re.search(r"\b(?:buffers?|pka|pkb|ka|kb|conjugate acid)\b", text)
+    ):
+        normalized = text.translate(_NUMERICAL_SUPERSCRIPTS)
+        specific = tuple(
+            case
+            for case, (_, _, aliases) in CONJUGATE_INPUTS.items()
+            if any(
+                re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", normalized)
+                for alias in aliases
+            )
+        )
+        if not specific and (
+            _precipitation_species(prompt) - {"H2O", "H3O"}
+            or re.search(r"\bconjugate base of (?:the )?(?:water|h2o)\b", text)
+            or re.search(
+                r"\b(?:nitric|sul[fp]uric|phosphoric|citric|hydrochloric|carbonic|"
+                r"methanoic|benzoic|lactic) acid\b",
+                text,
+            )
+        ):
+            raise UnsupportedAuthoringRequest(
+                "No verified conjugate-base case uses the specified acid."
+            )
+        return specific or tuple(CONJUGATE_INPUTS)[:2]
+
+    if (
+        skill_id in {None, "8.a-3"}
+        and re.search(
+            rf"\b(?:{_FIND}|finding|deriving|infer|read|estimate)\s+"
+            rf"(?:(?:an?|the|numerical|value of|first-order|reaction['’]s)\s+){{0,6}}"
+            rf"{_HALF_LIFE}\b",
+            text,
+        )
+        and re.search(r"\bconcentrations?\b", text)
+        and re.search(r"\btime\b", text)
+    ):
+        if re.search(r"\b\d+(?:\.\d+)?\s*(?:s|seconds?|min(?:utes?)?|mol)\b", text):
+            raise UnsupportedAuthoringRequest(
+                "No verified half-life case can preserve the supplied measurements."
+            )
+        return HALF_LIFE_CASES
+    return ()
+
+
+def _check_direct_cell_conditions(text: str) -> None:
+    cell_target = r"\b(?:cell (?:potential|voltage|emf)|e°\s*cell)\b"
+    for target in re.finditer(cell_target, text):
+        qualifier = re.match(
+            r"(?:\s+value)?\s*(?:=|of\b|is\b|:)\s*", text[target.end() :]
+        )
+        if qualifier and _VOLTAGE.match(text, target.end() + qualifier.end()):
+            raise UnsupportedAuthoringRequest(
+                "The verified direct-cell cases calculate the cell potential from two "
+                "reduction potentials. This request gives a supplied cell potential."
+            )
+
+    number = r"(?<![\w.])([+-]?(?:\d+(?:\.\d+)?|\.\d+))"
+    temperatures = re.findall(rf"{number}\s*(°\s*c|k|kelvin)\b", text)
+    concentrations = re.findall(
+        rf"{number}\s*(mm|m|mol\s*(?:/\s*l|dm\s*\^?[⁻−-][³3]))\b", text
+    )
+    if any(
+        Decimal(value)
+        not in (
+            {Decimal(298), Decimal("298.15")} if unit.startswith("k") else {Decimal(25)}
+        )
+        for value, unit in temperatures
+    ) or any(
+        Decimal(value) != (1000 if unit == "mm" else 1)
+        for value, unit in concentrations
+    ):
+        raise UnsupportedAuthoringRequest(
+            "No verified direct-cell case uses the specified cell conditions."
+        )
 
 
 def _direct_cell_cases(prompt: str) -> tuple[str, ...]:

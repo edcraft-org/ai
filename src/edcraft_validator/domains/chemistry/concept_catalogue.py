@@ -9,7 +9,10 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from edcraft_validator.domains.chemistry.calculation_cases import calculation_cases
+from edcraft_validator.domains.chemistry.calculation_cases import (
+    assessment_cases,
+    calculation_cases,
+)
 from edcraft_validator.domains.chemistry.calculation_requests import (
     calculation_skill_cases,
 )
@@ -18,8 +21,14 @@ from edcraft_validator.domains.domain_contract import UnsupportedAuthoringReques
 CONCEPT_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.1"
 SKILL_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.2"
 CALCULATION_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.3"
+ASSESSMENT_CATALOGUE_VERSION = "chem-h2-9476-concepts/0.4"
 CONCEPT_CATALOGUE_VERSIONS = frozenset(
-    {CONCEPT_CATALOGUE_VERSION, SKILL_CATALOGUE_VERSION, CALCULATION_CATALOGUE_VERSION}
+    {
+        CONCEPT_CATALOGUE_VERSION,
+        SKILL_CATALOGUE_VERSION,
+        CALCULATION_CATALOGUE_VERSION,
+        ASSESSMENT_CATALOGUE_VERSION,
+    }
 )
 _Text = Annotated[str, Field(min_length=1, max_length=500)]
 _SKILL_REQUEST = re.compile(
@@ -105,7 +114,7 @@ def load_skill_catalogue() -> tuple[SkillCatalogue, bytes]:
     return SkillCatalogue.model_validate_json(payload), payload
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def load_concepts(
     version: str = CONCEPT_CATALOGUE_VERSION,
 ) -> tuple[dict[str, ConceptContext], str]:
@@ -120,10 +129,14 @@ def load_concepts(
         bank, extension = load_skill_catalogue()
         records += bank.contexts
         digest.update(b"\0" + extension)
-    if version == CALCULATION_CATALOGUE_VERSION:
+    if version in {CALCULATION_CATALOGUE_VERSION, ASSESSMENT_CATALOGUE_VERSION}:
         calculated = calculation_cases()
         records += calculated
         digest.update(concept_snapshot_digest(version, calculated).encode())
+    if version == ASSESSMENT_CATALOGUE_VERSION:
+        assessed = assessment_cases()
+        records += assessed
+        digest.update(b"\0" + concept_snapshot_digest(version, assessed).encode())
     entries = {record.id: record for record in records}
     if len(entries) != len(records):
         raise ValueError("concept context ids must be unique")
@@ -131,7 +144,7 @@ def load_concepts(
 
 
 def resolve_contexts(family: str, ids: list[str]) -> list[ConceptContext]:
-    catalogue, _ = load_concepts(CALCULATION_CATALOGUE_VERSION)
+    catalogue, _ = load_concepts(ASSESSMENT_CATALOGUE_VERSION)
     contexts = []
     for context_id in ids:
         entry = catalogue.get(context_id)
@@ -169,7 +182,10 @@ def concept_catalogue_version(ids: list[str]) -> str:
     skill_cases, _ = load_concepts(SKILL_CATALOGUE_VERSION)
     if all(context_id in skill_cases for context_id in ids):
         return SKILL_CATALOGUE_VERSION
-    return CALCULATION_CATALOGUE_VERSION
+    calculated, _ = load_concepts(CALCULATION_CATALOGUE_VERSION)
+    if all(context_id in calculated for context_id in ids):
+        return CALCULATION_CATALOGUE_VERSION
+    return ASSESSMENT_CATALOGUE_VERSION
 
 
 def concept_snapshot_digest(version: str, contexts: list[ConceptContext]) -> str:

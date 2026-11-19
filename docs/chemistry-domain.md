@@ -34,6 +34,12 @@ For direct cell calculations, recognised electrode symbols and ion charges
 restrict the available pairs. Values written in volts restrict the tabulated
 potentials offered with those electrodes.
 
+Catalogue `chem-h2-9476-concepts/0.4` adds cases that identify the conjugate
+base of a named acid in a proton-transfer equation and derive a numerical
+half-life from concentration and time. It also adds tabulated versions of the
+successive reduction questions. The generated question carries both columns and
+the review interface renders them as a table.
+
 The `chem-yield/0.1` schema calculates theoretical product amount in mmol from
 two independently variable initial reactant amounts. The application recomputes
 the balanced coefficients and derives the extent from the limiting reactant.

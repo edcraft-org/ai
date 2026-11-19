@@ -13,9 +13,11 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateRequest,
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
+    ASSESSMENT_CATALOGUE_VERSION,
     CALCULATION_CATALOGUE_VERSION,
     load_concepts,
 )
+from edcraft_validator.domains.chemistry.formula import parse_formula
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.mcp.chemistry_tools import (
     ChemistryToolRequest,
@@ -317,6 +319,130 @@ def test_direct_cell_preserves_supported_ions_and_volts():
     assert "calc-cell-ag-cu" not in offer
 
 
+@pytest.mark.parametrize(
+    ("prompt", "message"),
+    [
+        (
+            "Calculate the standard cell potential of Zn/Cu at 0.10 M zinc ions.",
+            "specified cell conditions",
+        ),
+        (
+            "Calculate the standard cell potential of Zn/Cu at 40 °C.",
+            "specified cell conditions",
+        ),
+        (
+            "Given a cell EMF of 0.34 V, calculate the reduction potential of Cu.",
+            "supplied cell potential",
+        ),
+    ],
+)
+def test_direct_cell_does_not_substitute_a_different_input_or_target(prompt, message):
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty="easy")
+    with pytest.raises(UnsupportedAuthoringRequest, match=message):
+        ChemistryDomain().generation_request(request)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "difficulty", "family", "case_ids", "neighbour", "answer"),
+    [
+        (
+            "Find the conjugate base of the indicated acid NH₄⁺.",
+            "easy",
+            "acid_base_theories",
+            ["calc-conjugate-ammonium"],
+            "skill-4-b-2-a",
+            "NH₃",
+        ),
+        (
+            "Derive the half-life from concentration–time data for a first-order "
+            "reaction.",
+            "medium",
+            "reaction_kinetics",
+            ["calc-half-life-one-interval", "calc-half-life-two-intervals"],
+            "skill-8-b-ii-2-b",
+            "18 s",
+        ),
+        (
+            WEIGHTED + " Display the standard reduction potentials in a table.",
+            "hard",
+            "electrochemistry",
+            ["calc-reduction-table-hard-step", "calc-reduction-table-hard-overall"],
+            "calc-reduction-hard-step",
+            "+0.36 V, Y couple",
+        ),
+    ],
+)
+def test_assessment_targets_are_enforced_through_preview(
+    prompt, difficulty, family, case_ids, neighbour, answer
+):
+    domain = ChemistryDomain()
+    request = ChemistryTemplateRequest(prompt=prompt, difficulty=difficulty)
+    offer = domain.generation_request(request).messages[-1]["content"]
+    assert all(case in offer for case in case_ids)
+    with pytest.raises(DistractorPoolError, match="required calculation cases"):
+        domain.build_candidate(request, _proposal(family, [neighbour]))
+
+    candidate = domain.build_candidate(request, _proposal(family, case_ids))
+    tools = ChemistryToolRequest(template=candidate.template_spec())
+    artifact = domain.finalize_checked_template(
+        candidate,
+        [verify_content(tools), verify_options(tools)],
+        advisory_checks=frozenset(),
+    )
+    saved = domain.validated_model.model_validate_json(artifact.model_dump_json())
+    view = domain.review_view(saved)
+    assert [case.case_id for case in view.case_previews] == case_ids
+    assert answer in {case.answer for case in view.case_previews}
+    preview = domain.generate_question(saved, seed=0)
+    assert preview.question in {case.question for case in view.case_previews}
+    assert preview.choices.count(preview.answer) == 1
+    if family == "electrochemistry":
+        assert "| Standard reduction half-equation | E° / V |" in preview.question
+
+
+def test_assessment_keys_satisfy_proton_transfer_and_first_order_relations():
+    catalogue, _ = load_concepts(ASSESSMENT_CATALOGUE_VERSION)
+    subscripts = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+
+    def composition(species):
+        formula, magnitude, sign = re.fullmatch(
+            r"([A-Za-z0-9]+)([²³]?)([⁺⁻]?)", species.translate(subscripts)
+        ).groups()
+        charge = {"⁺": 1, "⁻": -1, "": 0}[sign] * int(
+            magnitude.translate(_SUPERSCRIPT_DIGITS) or "1"
+        )
+        return parse_formula(formula), charge
+
+    for identifier, case in catalogue.items():
+        if identifier.startswith("calc-conjugate-"):
+            acid = re.search(r"The indicated acid is (\S+)\.", case.question)[1]
+            reactant, reactant_charge = composition(acid)
+            product, product_charge = composition(case.answer)
+            reactant["H"] -= 1
+            assert {
+                element: count for element, count in reactant.items() if count
+            } == product
+            assert reactant_charge - product_charge == 1
+        if identifier.startswith("calc-half-life-"):
+            first, second = re.findall(r"t = (\d+) s, \[A\] = ([\d.]+)", case.question)
+            elapsed = Fraction(second[0]) - Fraction(first[0])
+            half_life = Fraction(case.answer.removesuffix(" s"))
+            intervals = elapsed / half_life
+            assert intervals.denominator == 1
+            assert Fraction(second[1]) * 2**intervals.numerator == Fraction(first[1])
+        if identifier.startswith("calc-reduction-table-"):
+            archived_case = catalogue[
+                identifier.replace("reduction-table-", "reduction-")
+            ]
+            assert (case.answer, case.alternatives) == (
+                archived_case.answer,
+                archived_case.alternatives,
+            )
+            assert len(
+                re.findall(r"^\| .+ \| [−+]\d\.\d{2} \|$", case.question, re.M)
+            ) in {2, 3}
+
+
 def test_paired_options_check_rejects_a_set_that_can_ignore_one_result():
     domain = ChemistryDomain()
     request = ChemistryTemplateRequest(prompt=WEIGHTED, difficulty="hard")
@@ -436,6 +562,12 @@ def test_demand_does_not_change_the_requested_numerical_output():
 
     assert requested_calculation_cases(
         "Deduce a combined potential from tabulated reduction potentials "
+        "by free-energy additivity.",
+        "hard",
+        None,
+    ) == ("calc-reduction-table-medium-overall",)
+    assert requested_calculation_cases(
+        "Deduce a combined potential from successive reduction potentials "
         "by free-energy additivity.",
         "hard",
         None,

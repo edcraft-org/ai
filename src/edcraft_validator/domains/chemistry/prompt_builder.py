@@ -21,7 +21,7 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
     MIN_DISTRACTORS,
 )
 from edcraft_validator.domains.chemistry.concept_catalogue import (
-    CALCULATION_CATALOGUE_VERSION,
+    ASSESSMENT_CATALOGUE_VERSION,
     load_concepts,
     load_skill_catalogue,
     requested_skill,
@@ -34,7 +34,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v10"
+CHEMISTRY_TEMPLATE_PROMPT_VERSION = "chemistry-template-v11"
 _WORDS = re.compile(r"[a-z]{3,}")
 _NON_SKILL_WORDS = frozenset(
     "and both can case cases chemistry classroom contexts create different examples "
@@ -182,7 +182,7 @@ def build_chemistry_generation_request(
         request.prompt, request.difficulty, skill.id if skill else None
     )
     if calculation:
-        contexts, _ = load_concepts(CALCULATION_CATALOGUE_VERSION)
+        contexts, _ = load_concepts(ASSESSMENT_CATALOGUE_VERSION)
         paired = any(paired_calculation_case(case) for case in calculation)
         if request.num_distractors > 3 or (paired and request.num_distractors < 2):
             raise UnsupportedAuthoringRequest(
@@ -275,7 +275,7 @@ def render_catalogue(catalogue: Catalogue) -> str:
 
 def render_concepts(ids: list[str] | None = None) -> str:
     if ids is not None:
-        concepts, _ = load_concepts(CALCULATION_CATALOGUE_VERSION)
+        concepts, _ = load_concepts(ASSESSMENT_CATALOGUE_VERSION)
         return "\n".join(
             f"{context_id} | {concepts[context_id].question}" for context_id in ids
         )
