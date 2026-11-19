@@ -379,6 +379,33 @@ def _structured_cause(message, details):
     return None
 
 
+# Biology findings carry stable codes, so they need no message parsing.
+BIOLOGY_FINDING_CAUSES = {
+    "CLAIMED_ANSWER_MISMATCH": "wrong_answer",
+    "CLAIMED_EXAMPLE_NOT_DECLARED": "schema",
+    "MALFORMED_GENOTYPE": "schema",
+    "MALFORMED_PHENOTYPE": "schema",
+    "MALFORMED_COUNT": "schema",
+    "MALFORMED_ANSWER": "schema",
+    "UNKNOWN_PLACEHOLDER": "schema",
+    "UNSUPPORTED_PLACEHOLDER": "schema",
+    "DISTRACTOR_EQUALS_KEY": "distractor_collision",
+    "DISTRACTORS_NOT_DISTINCT": "distractor_collision",
+    "INAPPLICABLE_DISTRACTOR_RULE": "distractor_rule",
+    "DISTRACTOR_UNDEFINED": "distractor_rule",
+    "DISTRACTOR_NOT_INTEGER": "distractor_rule",
+    "DISTRACTOR_OUT_OF_RANGE": "distractor_rule",
+    "NON_INTEGER_EXPECTED_COUNT": "domain_choice",
+    "CONDITION_IMPOSSIBLE": "domain_choice",
+    "DEGENERATE_RATIO": "domain_choice",
+    "UNSUPPORTED_INHERITANCE": "engine_unknown_or_unsupported",
+    "UNSUPPORTED_DOMINANCE": "engine_unknown_or_unsupported",
+    "UNSUPPORTED_SEGREGATION": "engine_unknown_or_unsupported",
+    "UNSUPPORTED_ALLELE_COUNT": "engine_unknown_or_unsupported",
+    "REAL_ORGANISM_REFERENCE": "engine_unknown_or_unsupported",
+}
+
+
 def _math_finding_cause(finding, details):
     """Classify one math finding from evidence, then from its message prefix."""
     code = _finding_value(finding, "code") or ""
@@ -387,6 +414,8 @@ def _math_finding_cause(finding, details):
 
     if code.startswith("FIDELITY_"):
         return "fidelity"
+    if code in BIOLOGY_FINDING_CAUSES:
+        return BIOLOGY_FINDING_CAUSES[code]
     if (
         code == "VALIDATION_TIMEOUT"
         or "BUDGET_EXCEEDED" in code
@@ -522,12 +551,12 @@ def _correction_outcome(result):
 
 
 def _first_attempt_failed(result, domain):
-    """Math advisory skips leave the first attempt incomplete, not uncorrected."""
+    """Advisory skips leave the first attempt incomplete, not uncorrected."""
     attempt = result["attempts"][0]
     if attempt.get("complete"):
         return not attempt.get("passed")
     return bool(
-        domain == "math"
+        domain in {"math", "biology"}
         and not attempt.get("passed")
         and _failure_codes(attempt.get("executions", []))
     )
@@ -902,7 +931,7 @@ def summarize_records(
     }
     if domain == "math":
         summary["failure_causes"] = dict(sorted(failure_causes.items()))
-    if drill and domain == "math":
+    if drill and domain in {"math", "biology"}:
         summary["correction_drill"] = _correction_drill_summary(records)
     return summary
 

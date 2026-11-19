@@ -349,3 +349,41 @@ def test_nonpositive_job_count_stops_before_model_creation(monkeypatch, tmp_path
     )
     with pytest.raises(SystemExit):
         evaluation.main()
+
+
+def test_biology_failed_first_attempts_and_codes_are_classified():
+    record = {
+        "status": "checked",
+        "duration_ms": 1.0,
+        "authoring_result": {
+            "status": "checked",
+            "attempts": [
+                {
+                    "number": 1,
+                    "complete": False,
+                    "passed": False,
+                    "executions": [
+                        {
+                            "tool": "biology_verify_cross",
+                            "error": None,
+                            "evidence": {
+                                "tool": "biology_verify_cross",
+                                "status": "failed",
+                                "findings": [
+                                    {"code": "CLAIMED_ANSWER_MISMATCH", "message": "x"}
+                                ],
+                                "details": {},
+                            },
+                        }
+                    ],
+                },
+                {"number": 2, "complete": True, "passed": True, "executions": []},
+            ],
+        },
+    }
+    summary = evaluation.summarize_records([record], 1, domain="biology", drill=True)
+    assert summary["correction_eligible_jobs"] == 1
+    assert summary["corrected_jobs"] == 1
+    drill = summary["correction_drill"]
+    assert drill["corrected_jobs"] == 1
+    assert drill["failure_causes"] == {"wrong_answer": 1}
