@@ -66,6 +66,14 @@ that question passes if it is correct. The reviewer judges whether it still
 matches the request. The advisory relevance assessment can flag such cases but
 does not block approval.
 
+A saved artifact's technical evidence records which checks passed, not a digest
+of the template they checked. The library therefore trusts a saved file: if
+someone edits a template file and runs `generate` locally, the old evidence is
+not re-verified. The backend closes this gap. It stores the SHA-256 of the
+artifact bytes when checking finishes, binds approval to that digest, and
+rejects a stored artifact whose bytes no longer match before review, approval
+or generation.
+
 The selected difficulty check runs after correctness checks pass. It first returns
 only a level. A decision at confidence >=0.70 is accepted; otherwise the same model
 runs one structured reasoning assessment. Difficulty mismatches are advisory: they
