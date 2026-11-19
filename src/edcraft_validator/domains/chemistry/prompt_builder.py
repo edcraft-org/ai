@@ -132,6 +132,7 @@ Families and reactions (choose one family and 1 to {MAX_REACTIONS} reactions fro
 """
 
     return StructuredGenerationRequest(
+        revise_from_authored_pool=True,
         messages=[
             {"role": "system", "content": CHEMISTRY_TEMPLATE_SYSTEM_PROMPT},
             {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
