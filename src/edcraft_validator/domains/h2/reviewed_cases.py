@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from importlib import resources
+from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -17,7 +18,7 @@ class ReviewedCase(BaseModel):
     wrong: list[str] = Field(min_length=3, max_length=10)
 
     @model_validator(mode="after")
-    def distinct_choices(self):
+    def distinct_choices(self) -> Self:
         choices = [self.key, *self.wrong]
         canonical = {value.strip().casefold() for value in choices}
         if "" in canonical or len(canonical) != len(choices):
@@ -33,7 +34,7 @@ class ReviewedFamily(BaseModel):
     cases: list[ReviewedCase] = Field(min_length=2)
 
     @model_validator(mode="after")
-    def distinct_stems(self):
+    def distinct_stems(self) -> Self:
         if len({case.stem.strip() for case in self.cases}) != len(self.cases):
             raise ValueError("Reviewed cases must have distinct question stems")
         return self

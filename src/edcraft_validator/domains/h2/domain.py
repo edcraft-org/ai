@@ -1,12 +1,16 @@
 """Author, check and replay a constrained family under its existing subject."""
 
+from __future__ import annotations
+
 import json
 import random
 import re
+from typing import Self
 
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewCasePreview,
+    ReviewTemplateView,
     TemplateRequest,
     build_review_view,
     build_template_id,
@@ -29,6 +33,7 @@ from edcraft_validator.domains.h2.schemas import (
     Candidate,
     CheckedTemplate,
     H2ValidationSummary,
+    Proposal,
     Question,
     Subject,
 )
@@ -37,6 +42,7 @@ from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
+from edcraft_validator.validation.check_contracts import ToolEvidence
 from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_CAPABILITY,
     TEMPLATE_DIFFICULTY_CHECK,
@@ -79,7 +85,7 @@ class H2Domain:
     def __init__(self, subject: Subject):
         self.name = subject
 
-    def review_view(self, artifact):
+    def review_view(self, artifact: CheckedTemplate) -> ReviewTemplateView | None:
         view = build_review_view(artifact, language=None)
         if view is None:
             return None
@@ -142,13 +148,20 @@ class H2Domain:
             }
         )
 
-    def generation_request(self, request):
+    def generation_request(
+        self, request: TemplateRequest
+    ) -> StructuredGenerationRequest[PlannedGenerationResponse[Proposal]]:
         offered = offered_families(self.name, request.prompt)
         entries = []
         for number in offered:
             family = family_for(self.name, number)
-            curated = isinstance(family.render, ReviewedVariants)
-            items = family.render.items if curated else (family.render(0),)
+            render = family.render
+            if isinstance(render, ReviewedVariants):
+                items = render.items
+                curated = True
+            else:
+                items = (render(0),)
+                curated = False
             entries.append(f"{number} {family.topic} | {family.scope}")
             for i, item in enumerate(items):
                 choices = list(dict.fromkeys((item.answer, *item.distractors)))
@@ -188,11 +201,14 @@ class H2Domain:
                     ),
                 },
             ],
-            response_model=PlannedGenerationResponse[proposal_type(offered)],
+            # Pydantic specialises the response with a request-specific model.
+            response_model=PlannedGenerationResponse[proposal_type(offered)],  # type: ignore[misc, arg-type]
             prompt_version="h2-syllabus-2026.6",
         )
 
-    def build_candidate(self, request, proposal):
+    def build_candidate(
+        self, request: TemplateRequest, proposal: Proposal
+    ) -> Candidate:
         offered = offered_families(self.name, request.prompt)
         if proposal.family == "unsupported":
             raise UnsupportedAuthoringRequest(proposal.example_answer)
@@ -209,13 +225,15 @@ class H2Domain:
             required=request.num_distractors,
         )
 
-    def required_checks(self, candidate):
+    def required_checks(self, candidate: Candidate) -> frozenset[str]:
         return frozenset({CHECK_NAME})
 
-    def distractor_count(self, candidate):
+    def distractor_count(self, candidate: Candidate) -> int:
         return candidate.required
 
-    def tool_bindings(self, request, candidate, tool_name):
+    def tool_bindings(
+        self, request: TemplateRequest, candidate: Candidate, tool_name: str
+    ) -> dict[str, object]:
         if tool_name == CHECK_NAME:
             return {"candidate": candidate.model_dump(mode="json")}
         family = family_for(self.name, candidate.family)
@@ -246,7 +264,13 @@ class H2Domain:
             }
         raise ValueError(f"Unknown H2 check {tool_name}")
 
-    def checked_tool_bindings(self, request, candidate, tool_name, evidence):
+    def checked_tool_bindings(
+        self,
+        request: TemplateRequest,
+        candidate: Candidate,
+        tool_name: str,
+        evidence: list[ToolEvidence],
+    ) -> dict[str, object]:
         bindings = self.tool_bindings(request, candidate, tool_name)
         if tool_name not in (TEMPLATE_DIFFICULTY_CHECK, TEMPLATE_RELEVANCE_CHECK):
             return bindings
@@ -271,7 +295,13 @@ class H2Domain:
         bindings[field] = json.dumps(samples, ensure_ascii=False)
         return bindings
 
-    def finalize_checked_template(self, candidate, evidence, *, advisory_checks):
+    def finalize_checked_template(
+        self,
+        candidate: Candidate,
+        evidence: list[ToolEvidence],
+        *,
+        advisory_checks: frozenset[str],
+    ) -> CheckedTemplate:
         require_checked(
             evidence,
             required=self.required_checks(candidate),
@@ -346,7 +376,7 @@ class H2SyllabusModes:
             for family in CATALOGUES[self.name].values()
         }
 
-    def for_authoring(self, request):
+    def for_authoring(self, request: TemplateRequest) -> H2Domain | Self:
         syllabus_reference = re.search(
             r"(?:^\s*(?:Singapore\s+)?H2\b|\bSingapore\s+H2\b|"
             r"\bH2\s+(?:maths?|mathematics|computing|MCQs?|questions?|syllabus)\b)",
@@ -357,5 +387,5 @@ class H2SyllabusModes:
             return H2Domain(self.name)
         return self
 
-    def for_saved_format(self, version):
+    def for_saved_format(self, version: str | None) -> H2Domain | Self:
         return H2Domain(self.name) if version == FORMAT else self

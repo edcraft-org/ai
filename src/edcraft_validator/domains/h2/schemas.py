@@ -1,6 +1,6 @@
 """Wire types for constrained H2 authoring and deterministic reuse."""
 
-from typing import Literal
+from typing import Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -9,7 +9,7 @@ from edcraft_validator.domain_types import Difficulty
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
 Subject = Literal["math", "code"]
-FORMAT = "h2-2026.2"
+FORMAT: Final = "h2-2026.2"
 
 
 class ClosedModel(BaseModel):
@@ -46,7 +46,7 @@ class CheckedTemplate(ValidatedTemplateArtifact):
     validation: H2ValidationSummary
 
     @model_validator(mode="after")
-    def check_selection(self):
+    def check_selection(self) -> Self:
         if (
             len(self.selected_slots) != self.template.required
             or len(set(self.selected_slots)) != self.template.required

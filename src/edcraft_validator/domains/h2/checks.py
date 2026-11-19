@@ -22,8 +22,10 @@ TIME_LIMIT = 5.0
 CHECK_NAME = "h2_verify_syllabus_family"
 
 
-def option_row(item: Item, count: int, answer_type: AnswerType):
-    options = [
+def option_row(
+    item: Item, count: int, answer_type: AnswerType
+) -> tuple[OptionValue, list[OptionValue | None]]:
+    options: list[OptionValue | None] = [
         OptionValue(identity(text, answer_type), text)
         for text in item.distractors[:count]
     ]

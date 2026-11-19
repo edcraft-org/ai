@@ -83,7 +83,8 @@ def tree_traversal(case: int, order: str) -> Item:
         "postorder": (b, a, d, e, c),
     }
     key = traversals[order]
-    errors = [seq for name, seq in traversals.items() if name != order]
+    # A type comment preserves the fingerprint of the saved family.
+    errors = [seq for name, seq in traversals.items() if name != order]  # type: list[tuple[int, ...]]
     errors.extend(
         [(c, a, e, b, d), tuple(reversed(key)), (c, e, d, a, b), (a, c, b, e, d)]
     )

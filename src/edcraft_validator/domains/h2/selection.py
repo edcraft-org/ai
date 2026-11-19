@@ -65,12 +65,16 @@ def offered_families(subject: str, prompt: str) -> tuple[str, ...]:
 
 
 @lru_cache(maxsize=128)
-def proposal_type(offered: tuple[str, ...]):
+def proposal_type(offered: tuple[str, ...]) -> type[Proposal]:
     # A closed provider schema prevents labels, tool names and other free text
     # from being mistaken for a stable family ID during a correction.
     ids = (*offered, "unsupported")
     return create_model(
         "H2FamilyProposal",
         __base__=Proposal,
-        family=(Literal[ids], Field(description="A listed family ID or unsupported.")),
+        # Pydantic requires the request's runtime enum in its generated schema.
+        family=(
+            Literal[ids],  # type: ignore[valid-type]
+            Field(description="A listed family ID or unsupported."),
+        ),
     )

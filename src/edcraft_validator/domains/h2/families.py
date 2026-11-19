@@ -27,5 +27,5 @@ class Family:
     topic: str
     scope: str
     render: Callable[[int], Item]
-    dependencies: tuple[Callable, ...] = ()
+    dependencies: tuple[Callable[..., object], ...] = ()
     answer_type: AnswerType = "value"

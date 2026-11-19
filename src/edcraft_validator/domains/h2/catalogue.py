@@ -4,6 +4,7 @@ import ast
 import hashlib
 import inspect
 import json
+from collections.abc import Callable
 from dataclasses import asdict
 from functools import cache
 from textwrap import dedent
@@ -73,10 +74,12 @@ def family_digest(subject: str, number: str) -> str:
             ast.dump(ast.parse(dedent(inspect.getsource(ReviewedVariants.__call__)))),
         ]
     else:
-        sources = [
-            ast.dump(ast.parse(inspect.getsource(fn)))
-            for fn in (question, family.render, *family.dependencies)
-        ]
+        builders: tuple[Callable[..., object], ...] = (
+            question,
+            family.render,
+            *family.dependencies,
+        )
+        sources = [ast.dump(ast.parse(inspect.getsource(fn))) for fn in builders]
     if family.answer_type != "value":
         sources.append(family.answer_type)
     content = "\n".join((subject, number, family.topic, family.scope, *sources))

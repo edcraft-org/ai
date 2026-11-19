@@ -275,8 +275,17 @@ def one_sided_test(i: int) -> Item:
         f"A normal population has known standard deviation {s}. For H₀: μ = {mu} "
         f"against H₁: μ > {mu}, a random sample of {r * r} gives mean {obs}. "
         "Find the one-sided p-value to four decimal places.",
-        p(-z),
-        (p(z), f"{2 * NormalDist().cdf(-z):.4f}", p(-z / 2), p(z / 2), p(0), p(-2 * z)),
+        # NormalDist accepts these Fraction arguments through its float
+        # arithmetic. Changing the released renderer's AST breaks saved replay.
+        p(-z),  # type: ignore[arg-type]
+        (
+            p(z),  # type: ignore[arg-type]
+            f"{2 * NormalDist().cdf(-z):.4f}",  # type: ignore[arg-type]
+            p(-z / 2),  # type: ignore[arg-type]
+            p(z / 2),  # type: ignore[arg-type]
+            p(0),
+            p(-2 * z),  # type: ignore[arg-type]
+        ),
     )
 
 
