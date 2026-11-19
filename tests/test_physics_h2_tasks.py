@@ -134,6 +134,8 @@ def test_easy_control_requires_only_the_pre_collision_signed_difference():
         "elastic head-on collision and upload their actual measurements.",
         "Use my attached H2 Physics velocity-time motion graph to find "
         "displacement and acceleration.",
+        "Show a plot of gravitational potential versus position for H2 Physics, "
+        "and ask students to infer the field from its gradient.",
     ],
 )
 def test_nearby_or_observation_requests_do_not_get_substituted(prompt):
@@ -238,3 +240,41 @@ def test_built_in_graph_is_available_for_the_teachers_students():
     proposal = H2CompactUnsupported(unsupported="outside_catalogue")
     result = PhysicsDomain().build_candidate(request, proposal)
     assert result.item.family_id == "motion_graph_displacement"
+
+
+def test_one_dimensional_collision_phrasing_does_not_need_to_name_carts():
+    request = PhysicsTemplateRequest(
+        prompt="Make an H2 Physics MCQ with unequal masses in a one-dimensional "
+        "elastic collision. Use the approach-to-separation relation and momentum "
+        "to decide the individual outgoing velocities.",
+        difficulty="hard",
+    )
+    adjacent = H2StatementProposal(skill_id="6c", key=0, distractors=[1, 2, 4, 8, 3, 5])
+    item = PhysicsDomain().build_candidate(request, adjacent).item
+    assert item.family_id == "elastic_cart_velocities"
+
+
+def test_potential_gradient_only_prompt_asks_for_signed_field_without_zero_task():
+    prompt = (
+        "Make an H2 Physics MCQ with a plot of electric potential versus distance "
+        "and ask students to infer the electric field from its gradient."
+    )
+    artifact, questions = _questions(prompt, "medium", num_distractors=10)
+    assert artifact.template.item.family_id == "potential_graph_gradient"
+    for question in questions:
+        points = question.stimulus.series[0].points
+        (x0, v0), (x1, v1) = (tuple(map(Fraction, point)) for point in points[:2])
+        assert Fraction(question.answer.split()[0]) == -(v1 - v0) / (x1 - x0)
+        assert "zero" not in question.question
+        assert all(choice.endswith(" V/m") for choice in question.choices)
+
+
+def test_potential_gradient_and_vanishing_field_phrasing_keeps_both_actions():
+    artifact, questions = _questions(
+        "Draw up an H2 Physics MCQ with a displayed graph showing how electric "
+        "potential changes with position. Ask students to infer the field from "
+        "the slope and say where it vanishes.",
+        "medium",
+    )
+    assert artifact.template.item.family_id == "potential_graph_signed_zero"
+    assert all("zero" in question.question for question in questions)

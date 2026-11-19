@@ -27,6 +27,7 @@ TaskId = Literal[
     "motion_graph_both",
     "motion_graph_either",
     "potential_graph_signed_zero",
+    "potential_graph_gradient",
 ]
 
 
@@ -386,7 +387,9 @@ def _joint_choices(
     return _choices(f"{first}{separator}{second}", alternatives)
 
 
-def _potential_case(points: tuple[tuple[int, int], ...]) -> TaskCase:
+def _potential_cases(
+    points: tuple[tuple[int, int], ...],
+) -> tuple[TaskCase, TaskCase]:
     ((x0, v0), (x1, v1)), *other_segments = pairwise(points)
     first = (x0, x1)
     field = -Fraction(v1 - v0, x1 - x0)
@@ -421,25 +424,51 @@ def _potential_case(points: tuple[tuple[int, int], ...]) -> TaskCase:
         TaskChoice(label=region(span), reason="Chooses a segment with nonzero slope.")
         for span in nonzero
     ]
-    return TaskCase(
-        question=(
-            "The graph shows the electric potential along the x-axis. The field "
-            "has only an x component. What is the signed electric field component "
-            f"Eₓ for {region(first)}, and in which interval on the plot is Eₓ zero?"
-        ),
+    stem = (
+        "The graph shows the electric potential along the x-axis. The field "
+        "has only an x component. What is the signed electric field component "
+        f"Eₓ for {region(first)}"
+    )
+    solution = (
+        f"Eₓ is minus the potential gradient, so −({v1} − ({v0})) / "
+        f"({x1} − {x0}) = {e_x} on the first segment."
+    )
+    stimulus = _graph("Position x / m", "Electric potential / V", "Potential", points)
+    joint = TaskCase(
+        question=f"{stem}, and in which interval on the plot is Eₓ zero?",
         answer=f"{e_x}; {zero_region}",
         distractors=_joint_choices(
             e_x, zero_region, field_wrong, region_wrong, separator="; "
         ),
         worked_solution=(
-            f"Eₓ is minus the potential gradient, so −({v1} − ({v0})) / "
-            f"({x1} − {x0}) = {e_x} on the first segment. Potential is constant "
-            f"for {zero_region}, so Eₓ is zero there."
+            f"{solution} Potential is constant for {zero_region}, so Eₓ is zero there."
         ),
-        stimulus=_graph(
-            "Position x / m", "Electric potential / V", "Potential", points
-        ),
+        stimulus=stimulus,
     )
+    gradient = TaskCase(
+        question=f"{stem}?",
+        answer=e_x,
+        distractors=_choices(
+            e_x,
+            [
+                *((choice.label, choice.reason) for choice in field_wrong),
+                (e(field * 2), "Uses half the separation of the two points."),
+                (e(-field * 2), "Uses half the separation and reverses the sign."),
+                (e(field * 3), "Uses one third of the actual interval length."),
+                (
+                    e(field / 4),
+                    "Overestimates the horizontal scale by a factor of four.",
+                ),
+                (e(-field / 2), "Reverses the sign and doubles the interval length."),
+                (e(-field / 4), "Reverses the sign and multiplies the length by four."),
+                (e(v0 + v1), "Adds the potential values instead of finding a slope."),
+                (e(v0 - v1), "Uses the potential difference as a field."),
+            ],
+        ),
+        worked_solution=solution,
+        stimulus=stimulus,
+    )
+    return joint, gradient
 
 
 _MOTION_GRAPHS = tuple(
@@ -453,7 +482,7 @@ _MOTION_GRAPHS = tuple(
     )
 )
 _POTENTIAL_GRAPHS = tuple(
-    _potential_case(points)
+    _potential_cases(points)
     for points in (
         ((0, 8), (2, 2), (3, 2), (5, 6)),
         ((0, -3), (2, 5), (4, 1), (5, 1)),
@@ -526,7 +555,13 @@ FAMILIES: dict[TaskId, TaskFamily] = {
             "apply the negative sign to the local potential gradient",
             "identify the interval of constant potential",
         ),
-        cases=_POTENTIAL_GRAPHS,
+        cases=tuple(joint for joint, _ in _POTENTIAL_GRAPHS),
+    ),
+    "potential_graph_gradient": TaskFamily(
+        outcome="14f",
+        description="Find the signed electric field from a potential graph's slope",
+        operations=("apply the negative sign to the local potential gradient",),
+        cases=tuple(gradient for _, gradient in _POTENTIAL_GRAPHS),
     ),
 }
 
@@ -539,9 +574,9 @@ def references_external_stimulus(prompt: str) -> bool:
     return bool(
         re.search(
             r"\b(?:attached|uploaded) (?:[\w-]+ ){0,7}"
-            r"(?:graph|diagram|image|data|dataset)\b"
+            r"(?:graph|plot|diagram|image|data|dataset)\b"
             r"|\b(?:my|our) (?:(?:own|original|recorded|supplied|experimental|"
-            r"[a-z]+-[a-z]+) ){0,2}(?:graph|diagram|image|data|dataset)\b",
+            r"[a-z]+-[a-z]+) ){0,2}(?:graph|plot|diagram|image|data|dataset)\b",
             _normalise(prompt),
         )
     )
@@ -561,12 +596,16 @@ def match_task(prompt: str) -> TaskId | None:
 
     if (
         outcome in (None, "6c", "6d")
-        and re.search(r"\b(?:carts?|trolleys?)\b", words)
         and re.search(r"\b(?:collision|collide|colliding)\b", words)
         and re.search(r"\belastic\b", words)
-        and not re.search(r"\b(?:inelastic|stick together|stationary|at rest)\b", words)
+        and not re.search(
+            r"\b(?:inelastic|stick together|stationary|at rest|overtakes?"
+            r"|same direction)\b",
+            words,
+        )
         and re.search(
-            r"\b(?:head[- ]on|opposite|one[- ]dimensional|same straight)\b", words
+            r"\b(?:head[- ]on|opposite|one[- ]dimensional|1[- ]?d|same straight)\b",
+            words,
         )
         and not re.search(r"\b\d+(?:\.\d+)?\s*(?:kg|m/s)\b", words)
         and re.search(
@@ -585,13 +624,23 @@ def match_task(prompt: str) -> TaskId | None:
         final = re.search(
             r"\b(?:after|outgoing|final|post[- ](?:collision|impact))\b", words
         )
-        if pair and final:
+        carts = re.search(r"\b(?:carts?|trolleys?)\b", words)
+        abstract_collision = (
+            re.search(r"\bmomentum\b", words)
+            and re.search(r"\b(?:relative|approach|separation|closing)\b", words)
+            and not re.search(r"\b(?:balls?|pucks?|blocks?|particles?|atoms?)\b", words)
+        )
+        if pair and final and (carts or abstract_collision):
             return "elastic_cart_velocities"
-        if re.search(
-            r"\b(?:relative|closing) speed(?:s)? (?:of |during the )?approach\b"
-            r"|\bclosing speed\b",
-            words,
-        ) and not re.search(r"\b(?:separation|outgoing|final|after)\b", words):
+        if (
+            carts
+            and re.search(
+                r"\b(?:relative|closing) speed(?:s)? (?:of |during the )?approach\b"
+                r"|\bclosing speed\b",
+                words,
+            )
+            and not re.search(r"\b(?:separation|outgoing|final|after)\b", words)
+        ):
             return "elastic_cart_approach"
     if outcome in (None, "3c") and re.search(r"\bgraph\b", words):
         velocity_graph = re.search(
@@ -622,14 +671,23 @@ def match_task(prompt: str) -> TaskId | None:
         outcome in (None, "14f")
         and re.search(r"\b(?:graph|plot|trace)\b", words)
         and re.search(
-            r"\b(?:potential[- /]+(?:versus |against |vs\.? )?position|v[- ]x)\b"
-            r"|\bpotential (?:along|against|versus) (?:the )?"
-            r"(?:x[- ]axis|x|position)\b",
+            r"\bpotential[- /]+(?:versus |against |vs\.? )?(?:position|distance)\b"
+            r"|\bv[- ]x\b|\bpotential (?:graph|plot|trace)\b"
+            r"|\bpotential (?:along|against|versus|changes? with|varies? with"
+            r"|as a function of) (?:the )?(?:x[- ]axis|x|position|distance)\b",
             words,
         )
-        and re.search(r"\b(?:electric )?field\b", words)
-        and re.search(r"\b(?:signed|direction|positive|negative)\b", words)
-        and re.search(r"\b(?:zero|vanishes|no electric field)\b", words)
+        and re.search(r"\bfield\b", words)
+        and re.search(
+            r"\b(?:gradient|slope|signed|direction|positive|negative)\b", words
+        )
+        and not re.search(
+            r"\b(?:nonlinear|curved|magnitude only|gravitational|magnetic)\b", words
+        )
     ):
-        return "potential_graph_signed_zero"
+        if re.search(
+            r"\b(?:zero|vanishes|no electric field|where the field is absent)\b", words
+        ):
+            return "potential_graph_signed_zero"
+        return "potential_graph_gradient"
     return None
