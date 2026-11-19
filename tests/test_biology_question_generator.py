@@ -132,3 +132,51 @@ def test_probability_template_generates_exact_choices() -> None:
 
     assert instance.answer == "1/2"
     assert set(instance.choices) == {"1/2", "1/3", "3/4", "1/4"}
+
+
+# Live-run wording: articles agree with the rendered value and a phenotype
+# word that starts a sentence is capitalised. Genotypes are never recased.
+
+
+def _rendered(text: str, values: dict[str, str]) -> str:
+    from edcraft_validator.domains.biology.question_generator import render_text
+
+    data = conditional_count_template()
+    data["text"]["template"] = text
+    item = MonohybridTemplateSpec.model_validate(data)
+    return render_text(item, values)
+
+
+VALUES = {"parent1": "Pp", "parent2": "Pp", "target": "Pp", "n": "30"}
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("Pp", "A Pp"), ("pp", "A pp"), ("Ff", "An Ff"), ("Aa", "An Aa")],
+)
+def test_article_agrees_with_a_genotype(value: str, expected: str) -> None:
+    from edcraft_validator.domains.biology.question_generator import with_article
+
+    assert with_article("A", value, "genotype") == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("8", "an 8"), ("11", "an 11"), ("18", "an 18"), ("30", "a 30"), ("80", "an 80")],
+)
+def test_article_agrees_with_a_count(value: str, expected: str) -> None:
+    from edcraft_validator.domains.biology.question_generator import with_article
+
+    assert with_article("a", value, "count") == expected
+
+
+def test_rendering_fixes_articles_and_sentence_starts() -> None:
+    text = (
+        "{dominant_phenotype} {trait} is dominant over {recessive_phenotype} in "
+        "{organism}. A {parent1} plant is crossed with an {parent2} plant. Of {n} "
+        "offspring with {given_phenotype} petals, how many have genotype {target}?"
+    )
+    rendered = _rendered(text, VALUES)
+    assert rendered.startswith("Purple petal colour is dominant over white")
+    assert "A Pp plant is crossed with a Pp plant." in rendered
+    assert "genotype Pp?" in rendered

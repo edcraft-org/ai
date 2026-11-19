@@ -7,8 +7,10 @@ or repeated choices are skipped.
 
 from __future__ import annotations
 
+import re
 import string
 from itertools import product
+from typing import Literal
 
 from edcraft_validator.domains.biology.biology_schemas import (
     BiologyCrossParents,
@@ -44,9 +46,10 @@ def render_text(template: MonohybridTemplateSpec, values: dict[str, str]) -> str
             "MALFORMED_TEXT", f"text has invalid braces: {exc}"
         ) from None
 
-    parts: list[str] = []
+    kinds = _placeholder_kinds(template)
+    text = ""
     for literal, name, format_spec, conversion in parsed:
-        parts.append(literal)
+        text += literal
         if name is None:
             continue
         if format_spec or conversion is not None:
@@ -59,8 +62,58 @@ def render_text(template: MonohybridTemplateSpec, values: dict[str, str]) -> str
                 "UNKNOWN_PLACEHOLDER",
                 f"text placeholder {name!r} cannot be rendered",
             )
-        parts.append(mapping[name])
-    return "".join(parts)
+        text = _append_value(text, mapping[name], kinds.get(name, "word"))
+    return text
+
+
+ValueKind = Literal["genotype", "count", "word"]
+
+# Letters whose spoken names start with a vowel sound: "an F", "an R".
+_VOWEL_SOUND_LETTERS = frozenset("AEFHILMNORSX")
+_TRAILING_ARTICLE = re.compile(r"(?:^|(?<=\s))(a|an|A|An)\s+$")
+_SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|\n\s*)$")
+
+
+def needs_an(value: str, kind: ValueKind) -> bool:
+    """Whether the rendered value is spoken with a leading vowel sound."""
+    if not value:
+        return False
+    if kind == "genotype":
+        return value[0].upper() in _VOWEL_SOUND_LETTERS
+    if kind == "count":
+        return value.startswith("8") or value in {"11", "18"}
+    return value[0].lower() in "aeiou"
+
+
+def with_article(article: str, value: str, kind: ValueKind) -> str:
+    """The article that agrees with the value, keeping its capitalisation."""
+    wanted = "an" if needs_an(value, kind) else "a"
+    if article[:1].isupper():
+        wanted = wanted.capitalize()
+    return f"{wanted} {value}"
+
+
+def _append_value(text: str, value: str, kind: ValueKind) -> str:
+    """Fix a preceding a/an and capitalise a word that starts a sentence.
+
+    Genotypes and counts are never recased, because case carries meaning.
+    """
+    match = _TRAILING_ARTICLE.search(text)
+    if match is not None:
+        return text[: match.start()] + with_article(match.group(1), value, kind)
+    if kind == "word" and _SENTENCE_START.search(text):
+        value = value[:1].upper() + value[1:]
+    return text + value
+
+
+def _placeholder_kinds(template: MonohybridTemplateSpec) -> dict[str, ValueKind]:
+    kinds: dict[str, ValueKind] = {}
+    for parameter in template.parameters:
+        if parameter.kind == "genotype":
+            kinds[parameter.name] = "genotype"
+        elif parameter.kind == "count":
+            kinds[parameter.name] = "count"
+    return kinds
 
 
 def generate_biology_question(
