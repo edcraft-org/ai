@@ -7,7 +7,7 @@ from time import monotonic
 from fastmcp import FastMCP
 
 from edcraft_validator.domains.domain_support import content_sha256
-from edcraft_validator.domains.h2.catalogue import family_for, variant_count
+from edcraft_validator.domains.h2.catalogue import eligible_cases, family_for
 from edcraft_validator.domains.h2.families import AnswerType, Item
 from edcraft_validator.domains.h2.schemas import Candidate
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
@@ -49,7 +49,8 @@ def verify(candidate: Candidate) -> ToolEvidence:
     start = monotonic()
     try:
         family = family_for(candidate.subject, candidate.family)
-        example = family.render(0)
+        cases = eligible_cases(family, candidate.allowed_cases)
+        example = family.render(cases[0])
         if identity(candidate.example_answer, family.answer_type) != identity(
             example.answer, family.answer_type
         ):
@@ -57,9 +58,9 @@ def verify(candidate: Candidate) -> ToolEvidence:
                 f"The example answer does not match family {family.number}. "
                 f"Re-evaluate the displayed example: {example.stem}"
             )
-        size = variant_count(family)
+        size = len(cases)
         budget = min(size, BUDGET)
-        rows = sample_assignments({"case": range(size)}, budget=budget, seed=9758)
+        rows = sample_assignments({"case": cases}, budget=budget, seed=9758)
         material = []
         for row in rows:
             if monotonic() - start > TIME_LIMIT:

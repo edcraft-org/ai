@@ -37,6 +37,25 @@ def variant_count(family: Family) -> int:
     return 1024
 
 
+def eligible_cases(family: Family, allowed: list[int] | None) -> range | list[int]:
+    """Resolve positions within the immutable family revision named by the artifact."""
+    size = variant_count(family)
+    if allowed is None:
+        return range(size)
+    if not isinstance(family.render, ReviewedVariants):
+        raise ValueError("Numbered case selections apply only to curated families")
+    if (
+        len(allowed) < 2
+        or allowed != sorted(set(allowed))
+        or allowed[0] < 0
+        or allowed[-1] >= size
+    ):
+        raise ValueError(
+            "Select at least two distinct listed case numbers in ascending order"
+        )
+    return allowed
+
+
 def family_for(subject: str, number: str) -> Family:
     try:
         return CATALOGUES[subject][number]

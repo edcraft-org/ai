@@ -19,6 +19,11 @@ class ClosedModel(BaseModel):
 class Proposal(ClosedModel):
     family: str = Field(min_length=1, max_length=80)
     example_answer: str = Field(min_length=1, max_length=400)
+    allowed_cases: list[int] | None = Field(
+        default=None,
+        description="Sorted zero-based curated case numbers fulfilling the request. "
+        "Use null for the whole family or a parameterised family.",
+    )
 
 
 class Candidate(Proposal):

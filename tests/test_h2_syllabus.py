@@ -155,3 +155,64 @@ def test_program_output_preserves_leading_zeroes():
     assert (
         verify(candidate.model_copy(update={"example_answer": "8"})).status == "failed"
     )
+
+
+def test_reviewed_subset_qualifies_and_replays_only_its_two_requested_cases():
+    from edcraft_validator.application.template_workflow import TemplateApplication
+    from edcraft_validator.domains.domain_modes import load_artifact
+    from edcraft_validator.domains.domain_registry import create_domain
+    from edcraft_validator.domains.h2.checks import CHECK_NAME, verify
+    from edcraft_validator.domains.h2.schemas import Candidate
+    from edcraft_validator.mcp.client import FastMcpToolClient
+    from edcraft_validator.mcp.server import create_validation_server
+
+    family = family_for("math", "6.4.unbiased-estimates")
+    selected = [1, 2]  # zero-based immutable catalogue positions; no case zero
+    answer = family.render(1).answer
+    domain = create_domain("math")
+
+    class SummaryCases:
+        provider = "stub"
+        model = "worked-example"
+
+        def generate(self, request):
+            return request.response_model.model_validate(
+                {
+                    "proposal": {
+                        "family": family.number,
+                        "example_answer": answer,
+                        "allowed_cases": selected,
+                    },
+                    "checks": [{"name": CHECK_NAME, "arguments": {}}],
+                }
+            )
+
+    app = TemplateApplication(
+        tool_client=FastMcpToolClient(create_validation_server()),
+        max_correction_attempts=0,
+    )
+    result = app.author_template(
+        domain.request_model(prompt=f"H2 skill {family.number}.", difficulty="hard"),
+        domain=domain,
+        provider=SummaryCases(),
+    )
+    assert result.status == "checked", result.reason
+    saved = load_artifact(domain, result.artifact.model_dump_json())
+    assert saved.validation.declared_domain_size == 2
+    assert {
+        app.generate_question(saved, domain=domain, seed=n).parameters["case"]
+        for n in range(24)
+    } == set(selected)
+    defaults = dict(
+        subject="math",
+        family=family.number,
+        template_id="invalid",
+        difficulty="hard",
+        required=3,
+        example_answer=answer,
+    )
+    for invalid in ([1], [1, 1], [2, 1], [1, 40], []):
+        candidate = Candidate(**defaults, allowed_cases=invalid)
+        assert verify(candidate).status == "failed"
+    native = Candidate(**(defaults | {"family": "6.4"}), allowed_cases=selected)
+    assert verify(native).status == "failed"

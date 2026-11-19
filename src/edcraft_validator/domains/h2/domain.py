@@ -16,9 +16,9 @@ from edcraft_validator.domains.domain_support import (
 )
 from edcraft_validator.domains.h2.catalogue import (
     CATALOGUES,
+    eligible_cases,
     family_digest,
     family_for,
-    variant_count,
 )
 from edcraft_validator.domains.h2.checks import CHECK_NAME, identity
 from edcraft_validator.domains.h2.reviewed_cases import ReviewedVariants
@@ -74,6 +74,7 @@ class H2Domain:
                 "candidate": {
                     **view.candidate,
                     "scope": family.scope,
+                    "selected_cases": artifact.template.allowed_cases,
                     "authoring_mode": (
                         "Curated H2 cases"
                         if isinstance(family.render, ReviewedVariants)
@@ -91,19 +92,14 @@ class H2Domain:
         entries = []
         for number in offered:
             family = family_for(self.name, number)
-            example = family.render(0)
-            options = list(dict.fromkeys((example.answer, *example.distractors)))
-            random.Random(f"{self.name}/{family.number}").shuffle(options)
-            other_tasks = ""
-            if isinstance(family.render, ReviewedVariants):
-                other_tasks = "".join(
-                    f"\nOther variant asks: {variant.stem}"
-                    for variant in family.render.items[1:]
-                )
-            entries.append(
-                f"{family.number} {family.topic} | {family.scope}\n"
-                f"Example: {example.stem}\nChoices: {' | '.join(options)}{other_tasks}"
-            )
+            curated = isinstance(family.render, ReviewedVariants)
+            items = family.render.items if curated else (family.render(0),)
+            entries.append(f"{number} {family.topic} | {family.scope}")
+            for i, item in enumerate(items):
+                choices = list(dict.fromkeys((item.answer, *item.distractors)))
+                random.Random(f"{self.name}/{number}/{i}").shuffle(choices)
+                label = f"Case {i}" if curated else "Parameterised example"
+                entries.append(f"{label}: {item.stem}\nChoices: {' | '.join(choices)}")
         catalogue = "\n\n".join(entries)
         instructions = (
             f"Select one 2026 Singapore H2 {self.name} family. Each entry lists "
@@ -111,13 +107,18 @@ class H2Domain:
             "requested skill AND the required student response across its variants. "
             "Compare the action in the actual questions with the action requested. "
             "Choose the family that consistently asks for the requested result. "
-            "Solve only the first example. Every family assesses "
+            "For a parameterised family use null for allowed_cases. For a curated "
+            "family compare every numbered case. If only some fulfil the request, "
+            "return their numbers in ascending order in allowed_cases. A reusable "
+            "selection needs at least two matching cases. Use null if all fit. "
+            "Solve the first selected case (or the first example when all fit). "
+            "Every family assesses "
             "a student choosing one answer from displayed options. When the teacher "
             "requires producing, submitting or performing original work, a related "
             "multiple-choice question does not fulfil the requested response. "
             "If no family fulfils the request, use 'unsupported' as the family and "
             "explain the missing skill in example_answer. Otherwise solve the "
-            "displayed example and copy its correct choice into example_answer. "
+            "selected example and copy its correct choice into example_answer. "
             f"Select {CHECK_NAME} and the offered advisory checks with empty "
             "arguments."
         )
@@ -133,7 +134,7 @@ class H2Domain:
                 },
             ],
             response_model=PlannedGenerationResponse[proposal_type(offered)],
-            prompt_version="h2-syllabus-2026.5",
+            prompt_version="h2-syllabus-2026.6",
         )
 
     def build_candidate(self, request, proposal):
@@ -163,7 +164,8 @@ class H2Domain:
         if tool_name == CHECK_NAME:
             return {"candidate": candidate.model_dump(mode="json")}
         family = family_for(self.name, candidate.family)
-        example = family.render(0)
+        cases = eligible_cases(family, candidate.allowed_cases)
+        example = family.render(cases[0])
         sha = content_sha256(candidate)
         if tool_name == TEMPLATE_RELEVANCE_CHECK:
             return {
@@ -224,10 +226,12 @@ class H2Domain:
             raise ValueError(
                 "Restore the checked catalogue revision to replay this family"
             )
+        cases = eligible_cases(family, candidate.allowed_cases)
         for attempt in range(32):
-            case = seeded_index(
-                candidate.template_id, seed, f"h2-case-{attempt}", variant_count(family)
+            index = seeded_index(
+                candidate.template_id, seed, f"h2-case-{attempt}", len(cases)
             )
+            case = cases[index]
             item = family.render(case)
             if max(validated.selected_slots) >= len(item.distractors):
                 continue
