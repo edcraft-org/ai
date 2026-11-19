@@ -31,6 +31,8 @@ and the correct option's position. The author proposes `n + 3` ways to change
 the selected statement group. The usual selection keeps one fixed set of
 `n` distinct changes. The stored fingerprint binds the artefact to the
 specific scenario family and reference used at checking time.
+The approval panel shows each scenario once in its canonical statement order,
+with the correct set and its stimulus.
 
 The four required Physics tools cover both H2 forms. Numeric item and option
 checks use rational arithmetic and repeat at generation. Statement checks

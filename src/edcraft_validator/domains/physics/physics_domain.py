@@ -47,7 +47,7 @@ from edcraft_validator.domains.physics.h2_statement_data import (
 )
 from edcraft_validator.domains.physics.h2_statements import (
     build_statement_candidate,
-    statement_stem,
+    statement_case_previews,
 )
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
@@ -128,6 +128,7 @@ class PhysicsDomain:
             return view
         spec = artifact.template.item
         if isinstance(spec, H2StatementSpec):
+            view.case_previews = statement_case_previews(spec)
             statement_family = catalogue()[spec.skill_id]
             item = view.candidate["item"]
             item.update(
@@ -137,9 +138,7 @@ class PhysicsDomain:
             )
             item["body"].update(
                 target="Statement set",
-                text=statement_stem(
-                    statement_family.cases[0], (0, 1, 2, 3), ask_false=False
-                ),
+                text=view.case_previews[0].question,
                 answer_form="statement_set",
                 distractors=[],
             )

@@ -5,7 +5,11 @@ from __future__ import annotations
 from itertools import permutations
 from time import monotonic
 
-from edcraft_validator.domains.domain_support import build_template_id, seeded_index
+from edcraft_validator.domains.domain_support import (
+    ReviewCasePreview,
+    build_template_id,
+    seeded_index,
+)
 from edcraft_validator.domains.physics.h2_statement_data import (
     ChoiceFamily,
     H2StatementProposal,
@@ -266,6 +270,28 @@ def statement_stem(
         ),
     ]
     return "\n\n".join([*lines, f"Which listed statements are {terms}?"])
+
+
+def statement_case_previews(spec: H2StatementSpec) -> list[ReviewCasePreview]:
+    family = _checked_body(spec)
+    order = _ORDERS[0]
+    outcome = f"{spec.skill_id[:-1]}({spec.skill_id[-1]})"
+    return [
+        ReviewCasePreview(
+            case_id=f"{spec.skill_id}-{number}",
+            outcome=outcome,
+            question=statement_stem(case, order, ask_false=False),
+            answer=labelled_mask(
+                key_mask(
+                    [statement.valid for statement in case.statements],
+                    order,
+                    ask_false=False,
+                )
+            ),
+            stimulus=case.stimulus.model_dump(mode="json") if case.stimulus else None,
+        )
+        for number, case in enumerate(family.cases, start=1)
+    ]
 
 
 def roll_question(
