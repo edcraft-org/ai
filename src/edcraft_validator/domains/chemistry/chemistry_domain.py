@@ -40,11 +40,13 @@ from edcraft_validator.domains.chemistry.difficulty import (
     h2_chemistry_difficulty_rubric,
     load_chemistry_difficulty_rubric,
 )
+from edcraft_validator.domains.chemistry.extensions import evaluate_extension
 from edcraft_validator.domains.chemistry.prompt_builder import (
     build_chemistry_generation_request,
 )
 from edcraft_validator.domains.chemistry.question_generator import (
     generate_chemistry_question,
+    render_extension_choices,
 )
 from edcraft_validator.domains.chemistry.relevance import template_relevance_text
 from edcraft_validator.domains.domain_support import (
@@ -96,17 +98,28 @@ class ChemistryDomain:
         view = build_review_view(artifact, language=self.template_language)
         if view is None or not isinstance(artifact, ValidatedChemistryTemplate):
             return view
-        catalogue = artifact.template.catalogue
-        if (
-            isinstance(catalogue, ConceptCatalogueSnapshot)
-            and len(catalogue.contexts) > 1
-        ):
-            view.case_previews = [
+        template = artifact.template
+        catalogue = template.catalogue
+        if not isinstance(catalogue, ConceptCatalogueSnapshot):
+            return view
+        spec = template.template_spec()
+        cases = []
+        for context in catalogue.contexts:
+            result = evaluate_extension(spec, {"context": context.id})
+            rendered = render_extension_choices(result, template.template_id, seed=0)
+            if rendered is None:
+                continue
+            choices, correct_index = rendered
+            cases.append(
                 ReviewCasePreview(
-                    case_id=context.id, question=context.question, answer=context.answer
+                    case_id=context.id,
+                    question=result.question,
+                    answer=choices[correct_index],
+                    choices=choices,
+                    key_source="catalogue",
                 )
-                for context in catalogue.contexts
-            ]
+            )
+        view.case_previews = cases or None
         return view
 
     def generation_request(

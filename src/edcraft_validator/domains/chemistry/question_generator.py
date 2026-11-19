@@ -25,7 +25,10 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ValidatedChemistryTemplate,
     reaction_ids,
 )
-from edcraft_validator.domains.chemistry.extensions import evaluate_extension
+from edcraft_validator.domains.chemistry.extensions import (
+    ExtensionEvaluation,
+    evaluate_extension,
+)
 from edcraft_validator.domains.chemistry.formula import FormulaError
 from edcraft_validator.domains.chemistry.options import (
     OptionValue,
@@ -86,13 +89,10 @@ def _generate_extension(
             index, position = divmod(index, len(axis.values))
             inputs[axis.name] = axis.values[position]
         result = evaluate_extension(spec, inputs)
-        if any(verdict != "wrong" for verdict in result.verdicts()):
+        rendered = render_extension_choices(result, template.template_id, seed)
+        if rendered is None:
             continue
-        choices = [option.display for option in result.options if option is not None]
-        correct_index = seeded_index(
-            template.template_id, seed, "correct-index", len(choices) + 1
-        )
-        choices.insert(correct_index, result.key.display)
+        choices, correct_index = rendered
         return ChemistryQuestionInstance(
             template_id=template.template_id,
             artifact_id=validated.artifact_id,
@@ -105,6 +105,18 @@ def _generate_extension(
             answer=result.key.display,
         )
     raise UnusableVariant("Could not produce a usable H2 question from this template")
+
+
+def render_extension_choices(
+    result: ExtensionEvaluation, template_id: str, seed: int
+) -> tuple[list[str], int] | None:
+    """Render the saved wrong slots and place the key using the usual seed."""
+    if any(verdict != "wrong" for verdict in result.verdicts()):
+        return None
+    choices = [option.display for option in result.options if option is not None]
+    correct_index = seeded_index(template_id, seed, "correct-index", len(choices) + 1)
+    choices.insert(correct_index, result.key.display)
+    return choices, correct_index
 
 
 def _combinations(item: ChemistryItemSpec) -> list[tuple[str, str | None]]:

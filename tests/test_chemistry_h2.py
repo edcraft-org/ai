@@ -100,7 +100,7 @@ def test_concept_catalogue_variants_verify_and_forged_key_fails():
                 "answer_recipe": {"kind": "concept_key"},
                 "distractors": [
                     {"kind": "concept_alternative", "index": index}
-                    for index in range(1, 7)
+                    for index in (4, 2, 3, 1, 5, 6)
                 ],
             }
         }
@@ -127,6 +127,24 @@ def test_concept_catalogue_variants_verify_and_forged_key_fails():
         (context.id, context.question, context.answer)
         for context in loaded.template.catalogue.contexts
     ]
+    assert [recipe.index for recipe in loaded.template.item.distractors] == [4, 2, 3]
+    for case, context in zip(
+        review.case_previews, loaded.template.catalogue.contexts, strict=True
+    ):
+        assert case.key_source == "catalogue"
+        assert case.choices is not None
+        assert case.choices.count(case.answer) == 1
+        assert [choice for choice in case.choices if choice != case.answer] == [
+            context.alternatives[index - 1] for index in (4, 2, 3)
+        ]
+
+    first_question = domain.generate_question(loaded, seed=0)
+    first_case = next(
+        case
+        for case in review.case_previews
+        if case.case_id == first_question.reaction_id
+    )
+    assert first_case.choices == first_question.choices
     variants = [domain.generate_question(loaded, seed=seed) for seed in range(16)]
     assert {question.answer for question in variants} == {
         "Trigonal pyramidal",

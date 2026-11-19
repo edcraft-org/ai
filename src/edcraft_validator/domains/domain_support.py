@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -59,6 +59,8 @@ class ReviewCasePreview(BaseModel):
     question: str
     answer: str
     figure: ReviewCaseFigure | None = None
+    choices: list[str] | None = None
+    key_source: Literal["catalogue"] | None = None
 
 
 class ReviewTemplateView(BaseModel):
