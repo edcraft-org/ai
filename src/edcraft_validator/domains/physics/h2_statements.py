@@ -7,6 +7,7 @@ from time import monotonic
 
 from edcraft_validator.domains.domain_support import (
     ReviewCasePreview,
+    ReviewChoiceExample,
     build_template_id,
     seeded_index,
 )
@@ -280,24 +281,40 @@ def statement_stem(
 
 def statement_case_previews(spec: H2StatementSpec) -> list[ReviewCasePreview]:
     family = _checked_body(spec)
-    order = _ORDERS[0]
     outcome = f"{spec.skill_id[:-1]}({spec.skill_id[-1]})"
     previews = []
     for number, case in enumerate(family.cases, start=1):
-        key, distractors = _options(case, spec.body.distractors, order, ask_false=False)
+        positive = _review_choice_example(
+            case, spec.body.distractors, _ORDERS[0], ask_false=False
+        )
+        negative = _review_choice_example(
+            case, spec.body.distractors, (1, 2, 3, 0), ask_false=True
+        )
         previews.append(
             ReviewCasePreview(
                 case_id=f"{spec.skill_id}-{number}",
                 outcome=outcome,
-                question=statement_stem(case, order, ask_false=False),
-                answer=key.display,
-                choices=[key.display, *(choice.display for choice in distractors)],
+                question=positive.question,
+                answer=positive.answer,
+                choices=positive.choices,
                 stimulus=case.stimulus.model_dump(mode="json")
                 if case.stimulus
                 else None,
+                incorrect_statements_example=negative,
             )
         )
     return previews
+
+
+def _review_choice_example(
+    case: StatementCase, masks: list[int], order: tuple[int, ...], *, ask_false: bool
+) -> ReviewChoiceExample:
+    key, distractors = _options(case, masks, order, ask_false=ask_false)
+    return ReviewChoiceExample(
+        question=statement_stem(case, order, ask_false=ask_false),
+        answer=key.display,
+        choices=[key.display, *(choice.display for choice in distractors)],
+    )
 
 
 def roll_question(

@@ -89,6 +89,14 @@ def test_review_choices_use_each_case_truth_pattern_and_the_retained_masks():
     ]
     assert position.answer == "A and B only"
     assert position.choices == ["A and B only", "B only", "A only", "A, B and C only"]
+    negative = position.incorrect_statements_example
+    assert negative is not None
+    assert negative.question.endswith("Which listed statements are incorrect?")
+    assert negative.question.split("\n\n")[1] != position.question.split("\n\n")[1]
+    assert negative.answer == "B and C only"
+    assert negative.choices == ["B and C only", "A, B and C only", "C only", "B only"]
+    assert velocity.incorrect_statements_example is not None
+    assert velocity.incorrect_statements_example.answer == "C only"
 
 
 @pytest.fixture

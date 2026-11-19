@@ -47,6 +47,12 @@ class TemplateRequest(BaseModel):
         return value
 
 
+class ReviewChoiceExample(BaseModel):
+    question: str
+    answer: str
+    choices: list[str]
+
+
 class ReviewCasePreview(BaseModel):
     """Canonical teacher view of one scenario in a finite checked bank."""
 
@@ -56,6 +62,7 @@ class ReviewCasePreview(BaseModel):
     answer: str
     choices: list[str] | None = None
     stimulus: dict[str, JsonValue] | None = None
+    incorrect_statements_example: ReviewChoiceExample | None = None
 
 
 class ReviewTemplateView(BaseModel):
