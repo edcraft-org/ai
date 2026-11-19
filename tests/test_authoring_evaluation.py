@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from physics_helpers import TextKeyedBlindParser, mass_spec
+from physics_helpers import TextKeyedBlindParser, distractor, mass_spec, op, param
 from test_authoring_loop import (
     SEMANTIC,
     STRUCTURE,
@@ -368,10 +368,17 @@ class PhysicsAuthor:
             "assess_template_difficulty",
             "assess_template_relevance",
         )
+        item = mass_spec()
+        body = item["body"]
+        key = body["answer_recipe"]
+        body["distractors"] = [
+            distractor(key, "other", "Repeats the correct answer."),
+            *body["distractors"],
+            distractor(op("neg", key), "other", "Negates the mass."),
+            distractor(param("F"), "reported_net_force", "Reports the net force."),
+        ]
         return PlannedGenerationResponse(
-            proposal=PhysicsTemplateContent(
-                item=PhysicsTemplateSpec.model_validate(mass_spec())
-            ),
+            proposal=PhysicsTemplateContent.model_validate({"item": item}),
             checks=[{"name": name, "arguments": {}} for name in checks],
         )
 
@@ -430,7 +437,7 @@ def test_physics_case_set_and_versions_are_wired_to_the_domain():
     assert {case["set"] for case in natural} == {"natural"}
 
     versions = evaluation._domain_versions("physics")
-    assert versions["prompt_versions"] == ["physics-template-v2+response-v1"]
+    assert versions["prompt_versions"] == ["physics-template-v3+response-v1"]
     assert versions["rubric_versions"][0]["version"] == "physics-1d-v0.1"
 
 
@@ -508,6 +515,7 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     previews = json.loads((output.with_suffix("") / record["preview_file"]).read_text())
     assert [preview["seed"] for preview in previews] == [0, 1, 42]
     assert all(preview["template_id"] for preview in previews)
+    assert all(len(preview["choices"]) == 4 for preview in previews)
 
     summary = json.loads(output.with_suffix(".summary.json").read_text())
     assert summary["outcomes"]["checked"] == 1
@@ -516,6 +524,6 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     manifest = json.loads(output.with_suffix(".manifest.json").read_text())
     assert manifest["domain"] == "physics"
     assert manifest["cases_version"] == "physics-authoring-baseline-v1"
-    assert manifest["prompt_versions"] == ["physics-template-v2+response-v1"]
+    assert manifest["prompt_versions"] == ["physics-template-v3+response-v1"]
     assert manifest["rubric_versions"][0]["version"] == "physics-1d-v0.1"
     assert manifest["cases"][0]["set"] == "natural"

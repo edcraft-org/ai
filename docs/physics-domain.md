@@ -37,6 +37,13 @@ form only changes how the value is shown:
 The application writes the direction convention, the assumptions and the
 question sentence, so the question asked always matches the target checked.
 
+When the request asks for `n` distractors, the author supplies exactly `n + 3`
+candidate recipes. EdCraft uses exact values and displayed labels on a limited
+sample of parameter assignments to select one fixed set of `n`. A proposal goes
+back for revision if the count is wrong or no fixed subset survives. The usual
+Physics checks assess the selected recipes, and checked artifacts store only
+those recipes. Existing approved artifacts keep their saved distractors.
+
 ## Checks
 
 All four checks are required. Item, options and text run in process over exact
