@@ -25,6 +25,7 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
     ChemistryValidationSummary,
+    ConceptCatalogueSnapshot,
     ValidatedChemistryTemplate,
 )
 from edcraft_validator.domains.chemistry.chemistry_types import (
@@ -47,6 +48,7 @@ from edcraft_validator.domains.chemistry.question_generator import (
 )
 from edcraft_validator.domains.chemistry.relevance import template_relevance_text
 from edcraft_validator.domains.domain_support import (
+    ReviewCasePreview,
     ReviewTemplateView,
     build_review_view,
     require_checked,
@@ -91,7 +93,21 @@ class ChemistryDomain:
     def review_view(
         self, artifact: ValidatedTemplateArtifact
     ) -> ReviewTemplateView | None:
-        return build_review_view(artifact, language=self.template_language)
+        view = build_review_view(artifact, language=self.template_language)
+        if view is None or not isinstance(artifact, ValidatedChemistryTemplate):
+            return view
+        catalogue = artifact.template.catalogue
+        if (
+            isinstance(catalogue, ConceptCatalogueSnapshot)
+            and len(catalogue.contexts) > 1
+        ):
+            view.case_previews = [
+                ReviewCasePreview(
+                    case_id=context.id, question=context.question, answer=context.answer
+                )
+                for context in catalogue.contexts
+            ]
+        return view
 
     def generation_request(
         self, request: BaseModel

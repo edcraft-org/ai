@@ -115,6 +115,15 @@ def test_concept_catalogue_variants_verify_and_forged_key_fails():
         advisory_checks=frozenset(),
     )
     loaded = domain.validated_model.model_validate_json(artifact.model_dump_json())
+    review = domain.review_view(loaded)
+    assert review is not None
+    assert review.case_previews is not None
+    assert [
+        (case.case_id, case.question, case.answer) for case in review.case_previews
+    ] == [
+        (context.id, context.question, context.answer)
+        for context in loaded.template.catalogue.contexts
+    ]
     variants = [domain.generate_question(loaded, seed=seed) for seed in range(16)]
     assert {question.answer for question in variants} == {
         "Trigonal pyramidal",
