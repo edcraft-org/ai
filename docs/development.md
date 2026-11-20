@@ -188,7 +188,9 @@ discoverable tools. Evaluation orchestration belongs to the application layer.
 ### Adding a domain: checklist
 
 A new domain follows the same standards as the code and maths domains. It is done
-when `tests/test_domain_conformance.py` passes for it.
+when `tests/test_domain_conformance.py` passes for it. The biology domain is a
+worked example of a small exact-recipe domain with its own documentation in
+`docs/biology-domain.md` and frozen fixtures in `tests/fixtures/biology_eval/`.
 
 1. **Contract.** Implement every `DomainModule` method in `domains/domain_contract.py`
    and register the factory with `register_domain`. Reuse `TemplateRequest`,

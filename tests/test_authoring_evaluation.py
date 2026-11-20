@@ -48,6 +48,28 @@ def record(result):
     }
 
 
+def test_biology_authoring_cases_load_and_select():
+    version, natural = evaluation._cases_for("biology", "natural")
+    assert version == evaluation.BIOLOGY_CASES_VERSION
+    assert natural and all(case["set"] == "natural" for case in natural)
+
+    _, unsupported = evaluation._cases_for("biology", "unsupported")
+    assert {case["id"] for case in unsupported} >= {
+        "incomplete-dominance",
+        "sex-linked-inheritance",
+        "dihybrid-cross",
+        "human-genetic-disease",
+    }
+
+    drill_version, drill = evaluation._drill_cases("biology")
+    assert drill_version == evaluation.BIOLOGY_DRILL_CASES_VERSION
+    assert {case["id"] for case in drill} == set(evaluation.BIOLOGY_DRILL_CASE_IDS)
+
+    versions = evaluation._domain_versions("biology")
+    assert versions["prompt_versions"] == ["biology-template-v10+response-v1"]
+    assert versions["rubric_versions"][0]["rubric_id"] == "biology"
+
+
 def test_summary_separates_jobs_attempts_corrections_and_missing_usage():
     success, _ = run(Provider())
     corrected, _ = run(Provider([wrong_answer(), Provider().proposals[0]]))
@@ -527,3 +549,42 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     assert manifest["prompt_versions"] == ["physics-template-v4+response-v1"]
     assert manifest["rubric_versions"][0]["version"] == "physics-1d-v0.1"
     assert manifest["cases"][0]["set"] == "natural"
+
+
+def test_biology_failed_first_attempts_and_codes_are_classified():
+    record = {
+        "status": "checked",
+        "duration_ms": 1.0,
+        "authoring_result": {
+            "status": "checked",
+            "attempts": [
+                {
+                    "number": 1,
+                    "complete": False,
+                    "passed": False,
+                    "executions": [
+                        {
+                            "tool": "biology_verify_cross",
+                            "error": None,
+                            "evidence": {
+                                "tool": "biology_verify_cross",
+                                "status": "failed",
+                                "findings": [
+                                    {"code": "CLAIMED_ANSWER_MISMATCH", "message": "x"}
+                                ],
+                                "details": {},
+                            },
+                        }
+                    ],
+                },
+                {"number": 2, "complete": True, "passed": True, "executions": []},
+            ],
+        },
+    }
+    summary = evaluation.summarize_records([record], 1, domain="biology", drill=True)
+    assert summary["correction_eligible_jobs"] == 1
+    assert summary["corrected_jobs"] == 1
+    drill = summary["correction_drill"]
+    assert drill["corrected_jobs"] == 1
+    assert drill["failure_causes"] == {"wrong_answer": 1}
+    assert summary["failure_causes"] == {"wrong_answer": 1}

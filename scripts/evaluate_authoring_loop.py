@@ -57,8 +57,9 @@ CASES = (
 )
 MATH_CASES_PATH = Path(__file__).with_name("math_authoring_cases.json")
 PHYSICS_CASES_PATH = Path(__file__).with_name("physics_authoring_cases.json")
+BIOLOGY_CASES_PATH = Path(__file__).with_name("biology_authoring_cases.json")
 PREVIEW_SEEDS = (0, 1, 42)
-DOMAIN_CHOICES = ("code", "math", "physics")
+DOMAIN_CHOICES = ("code", "math", "physics", "biology")
 SET_CHOICES = ("natural", "unsupported", "all")
 MATH_DRILL_CASE_IDS = (
     "linear-equation",
@@ -66,6 +67,12 @@ MATH_DRILL_CASE_IDS = (
     "two-by-two-determinant",
 )
 MATH_DRILL_CASES_VERSION = "math-authoring-correction-drill-v1"
+BIOLOGY_DRILL_CASE_IDS = (
+    "monohybrid-probability",
+    "expected-offspring-count",
+    "conditional-genotype-probability",
+)
+BIOLOGY_DRILL_CASES_VERSION = "biology-authoring-correction-drill-v1"
 
 
 class ObservedProvider:
@@ -106,13 +113,60 @@ def _corrupt_proposal(proposal):
 
     Code keeps the historical answer_expression suffix. A math proposal carries
     a typed answer recipe, so adding one to its first value makes the key wrong
-    while leaving the item family itself well formed.
+    while leaving the item family itself well formed. A biology proposal carries
+    its claimed examples directly, so the first claimed answer is replaced with
+    a different valid value of the same answer kind.
     """
     if hasattr(proposal, "answer_expression"):
         return proposal.model_copy(
             update={"answer_expression": f"({proposal.answer_expression}) + 1"}
         )
+    item = getattr(proposal, "item", None)
+    if item is not None and hasattr(item, "answer_recipe"):
+        return _corrupt_biology_proposal(proposal)
     return _corrupt_math_proposal(proposal)
+
+
+def _corrupt_biology_proposal(proposal):
+    from edcraft_validator.domains.biology.cross import (
+        BiologyCheckError,
+        compute_key,
+        format_value,
+    )
+
+    item = proposal.item
+    recipe = item.answer_recipe
+    examples = list(recipe.claimed_examples)
+    first = examples[0]
+    try:
+        key = format_value(compute_key(item, dict(first.parameters)), item)
+    except (BiologyCheckError, KeyError):
+        return proposal
+
+    if item.question.quantity in {"probability", "expected_count"}:
+        answer = "0" if key not in {"0", "0/1"} else "1"
+    else:
+        answer = _increment_first_ratio_count(first.answer)
+        if answer is None:
+            return proposal
+    if answer == key:
+        return proposal
+
+    examples[0] = first.model_copy(update={"answer": answer})
+    recipe = recipe.model_copy(update={"claimed_examples": examples})
+    return proposal.model_copy(
+        update={"item": item.model_copy(update={"answer_recipe": recipe})}
+    )
+
+
+def _increment_first_ratio_count(answer):
+    import re
+
+    match = re.search(r"\d+", answer)
+    if match is None:
+        return None
+    value = int(match.group(0)) + 1
+    return f"{answer[: match.start()]}{value}{answer[match.end() :]}"
 
 
 def _corrupt_math_proposal(proposal):
@@ -189,6 +243,23 @@ def load_physics_cases():
 
 
 PHYSICS_CASES_VERSION, PHYSICS_CASES = load_physics_cases()
+
+
+def load_biology_cases():
+    """Read and validate the fixed biology prompt set once."""
+    version, cases = load_cases(BIOLOGY_CASES_PATH, "biology")
+    missing = set(BIOLOGY_DRILL_CASE_IDS) - {case["id"] for case in cases}
+    if missing:
+        raise ValueError(
+            f"biology drill cases are not declared: {', '.join(sorted(missing))}"
+        )
+    return version, cases
+
+
+BIOLOGY_CASES_VERSION, BIOLOGY_CASES = load_biology_cases()
+BIOLOGY_DRILL_CASES = tuple(
+    case for case in BIOLOGY_CASES if case["id"] in BIOLOGY_DRILL_CASE_IDS
+)
 
 
 def _is_advisory(execution):
@@ -306,6 +377,40 @@ def _structured_cause(message, details):
     return None
 
 
+# Domains whose attempts are classified into failure causes and corrections.
+CAUSE_DOMAINS = frozenset({"math", "biology"})
+
+# Biology findings carry stable codes, so they need no message parsing.
+BIOLOGY_FINDING_CAUSES = {
+    "CLAIMED_ANSWER_MISMATCH": "wrong_answer",
+    "CLAIMED_EXAMPLE_NOT_DECLARED": "schema",
+    "MALFORMED_GENOTYPE": "schema",
+    "MALFORMED_PHENOTYPE": "schema",
+    "MALFORMED_COUNT": "schema",
+    "MALFORMED_ANSWER": "schema",
+    "UNKNOWN_PLACEHOLDER": "schema",
+    "UNSUPPORTED_PLACEHOLDER": "schema",
+    "MALFORMED_TEXT": "schema",
+    "MISSING_TARGET": "schema",
+    "MISSING_OFFSPRING_COUNT": "schema",
+    "NO_OPTIONS": "schema",
+    "DISTRACTOR_EQUALS_KEY": "distractor_collision",
+    "DISTRACTORS_NOT_DISTINCT": "distractor_collision",
+    "INAPPLICABLE_DISTRACTOR_RULE": "distractor_rule",
+    "DISTRACTOR_UNDEFINED": "distractor_rule",
+    "DISTRACTOR_NOT_INTEGER": "distractor_rule",
+    "DISTRACTOR_OUT_OF_RANGE": "distractor_rule",
+    "NON_INTEGER_EXPECTED_COUNT": "domain_choice",
+    "CONDITION_IMPOSSIBLE": "domain_choice",
+    "DEGENERATE_RATIO": "domain_choice",
+    "UNSUPPORTED_INHERITANCE": "engine_unknown_or_unsupported",
+    "UNSUPPORTED_DOMINANCE": "engine_unknown_or_unsupported",
+    "UNSUPPORTED_SEGREGATION": "engine_unknown_or_unsupported",
+    "UNSUPPORTED_ALLELE_COUNT": "engine_unknown_or_unsupported",
+    "REAL_ORGANISM_REFERENCE": "engine_unknown_or_unsupported",
+}
+
+
 def _math_finding_cause(finding, details):
     """Classify one math finding from evidence, then from its message prefix."""
     code = _finding_value(finding, "code") or ""
@@ -314,6 +419,8 @@ def _math_finding_cause(finding, details):
 
     if code.startswith("FIDELITY_"):
         return "fidelity"
+    if code in BIOLOGY_FINDING_CAUSES:
+        return BIOLOGY_FINDING_CAUSES[code]
     if (
         code == "VALIDATION_TIMEOUT"
         or "BUDGET_EXCEEDED" in code
@@ -449,12 +556,12 @@ def _correction_outcome(result):
 
 
 def _first_attempt_failed(result, domain):
-    """Math advisory skips leave the first attempt incomplete, not uncorrected."""
+    """Advisory skips leave the first attempt incomplete, not uncorrected."""
     attempt = result["attempts"][0]
     if attempt.get("complete"):
         return not attempt.get("passed")
     return bool(
-        domain == "math"
+        domain in CAUSE_DOMAINS
         and not attempt.get("passed")
         and _failure_codes(attempt.get("executions", []))
     )
@@ -664,7 +771,7 @@ def summarize_records(
                 for cause in _math_execution_causes(execution):
                     failure_causes[cause] += 1
                     record_has_causes = True
-        if domain == "math" and not record_has_causes:
+        if domain in CAUSE_DOMAINS and not record_has_causes:
             failure = result.get("failure") or record.get("failure")
             cause = _terminal_failure_cause(failure)
             if cause is not None:
@@ -827,9 +934,9 @@ def summarize_records(
         ),
         "replay_failed_jobs": sum("replay_error" in record for record in records),
     }
-    if domain == "math":
+    if domain in CAUSE_DOMAINS:
         summary["failure_causes"] = dict(sorted(failure_causes.items()))
-    if drill and domain == "math":
+    if drill and domain in CAUSE_DOMAINS:
         summary["correction_drill"] = _correction_drill_summary(records)
     return summary
 
@@ -914,6 +1021,8 @@ def _cases_for(domain_name, set_name):
         version, cases = CASES_VERSION, _code_cases()
     elif domain_name == "physics":
         version, cases = PHYSICS_CASES_VERSION, PHYSICS_CASES
+    elif domain_name == "biology":
+        version, cases = BIOLOGY_CASES_VERSION, BIOLOGY_CASES
     else:
         version, cases = MATH_CASES_VERSION, MATH_CASES
 
@@ -925,10 +1034,14 @@ def _cases_for(domain_name, set_name):
 def _drill_cases(domain_name):
     if domain_name == "code":
         return CASES_VERSION, _code_cases()
+    if domain_name == "biology":
+        return BIOLOGY_DRILL_CASES_VERSION, BIOLOGY_DRILL_CASES
     return MATH_DRILL_CASES_VERSION, MATH_DRILL_CASES
 
 
 def _domain_versions(domain_name):
+    if domain_name == "biology":
+        return _biology_versions()
     if domain_name == "math":
         from edcraft_validator.domains.math.difficulty import (
             load_math_difficulty_rubric,
@@ -966,6 +1079,34 @@ def _rubric_record(rubric):
         "assessment_conditions_version": (rubric.assessment_conditions_version),
         "reasoning_prompt_version": rubric.reasoning_prompt_version,
         "decision_prompt_version": rubric.decision_prompt_version,
+    }
+
+
+def _biology_versions():
+    from edcraft_validator.domains.biology.difficulty import (
+        h2_biology_difficulty_rubric,
+        load_biology_difficulty_rubric,
+    )
+    from edcraft_validator.domains.biology.prompt_builder import (
+        BIOLOGY_TEMPLATE_PROMPT_VERSION,
+    )
+
+    return {
+        "prompt_versions": [f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1"],
+        "rubric_versions": [
+            {
+                "rubric_id": rubric.rubric_id,
+                "version": rubric.version,
+                "sha256": rubric.sha256,
+                "assessment_conditions_version": (rubric.assessment_conditions_version),
+                "reasoning_prompt_version": rubric.reasoning_prompt_version,
+                "decision_prompt_version": rubric.decision_prompt_version,
+            }
+            for rubric in (
+                load_biology_difficulty_rubric(),
+                h2_biology_difficulty_rubric(),
+            )
+        ],
     }
 
 
@@ -1227,11 +1368,11 @@ def main():
             record["failed_check_codes_by_attempt"] = _attempt_failure_codes(
                 authoring_result
             )
-            if args.domain == "math":
+            if args.domain in CAUSE_DOMAINS:
                 record["failure_causes_by_attempt"] = _attempt_failure_causes(
                     authoring_result
                 )
-            if args.correction_drill and args.domain == "math":
+            if args.correction_drill and args.domain in CAUSE_DOMAINS:
                 detected, corrected = _correction_outcome(authoring_result)
                 record["error_detected"] = detected
                 record["error_corrected"] = corrected

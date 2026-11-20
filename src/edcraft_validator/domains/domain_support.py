@@ -64,6 +64,8 @@ class ReviewCasePreview(BaseModel):
     seed: int | None = None
     stimulus: dict[str, JsonValue] | None = None
     incorrect_statements_example: ReviewChoiceExample | None = None
+    figure: dict[str, str] | None = None
+    superseded_by: str | None = None
 
 
 class ReviewTemplateView(BaseModel):
@@ -74,6 +76,7 @@ class ReviewTemplateView(BaseModel):
     language: str | None = None
     limits: dict[str, Any] | None = None
     case_previews: list[ReviewCasePreview] | None = None
+    warnings: list[str] = Field(default_factory=list)
 
 
 def build_review_view(

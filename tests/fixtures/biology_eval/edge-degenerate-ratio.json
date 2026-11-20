@@ -1,0 +1,57 @@
+{
+  "id": "edge-degenerate-ratio",
+  "category": "edge",
+  "expected": "fail",
+  "expected_code": "DEGENERATE_RATIO",
+  "note": "A recessive self-cross has only one non-zero genotype class.",
+  "aspect": "cross",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.degenerate_ratio",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent",
+        "kind": "genotype",
+        "values": [
+          "pp"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent",
+      "parent2": "parent"
+    },
+    "question": {
+      "quantity": "ratio",
+      "ratio_kind": "genotype"
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent} plant is self-crossed. What is the expected genotype ratio of the offspring?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent": "pp"
+          },
+          "answer": "1 pp"
+        }
+      ]
+    },
+    "distractors": []
+  }
+}
