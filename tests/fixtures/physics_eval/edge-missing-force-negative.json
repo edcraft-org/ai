@@ -1,0 +1,138 @@
+{
+  "id": "edge-missing-force-negative",
+  "category": "edge",
+  "description": "When m a is smaller than the known push, the unknown force would have to point against its stated direction, so that combination contradicts the model.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "failed",
+        "codes": [
+          "PHYSICS_CONTRADICTORY_ASSUMPTIONS"
+        ]
+      },
+      "physics_validate_options": {
+        "status": "failed",
+        "codes": [
+          "PHYSICS_CONTRADICTORY_ASSUMPTIONS"
+        ]
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
+      }
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "1"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "4",
+          "5"
+        ]
+      },
+      {
+        "name": "F1",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "3",
+          "4.5"
+        ]
+      }
+    ],
+    "body": {
+      "target": "missing_force",
+      "mass": "m",
+      "forces": [
+        {
+          "param": "F1",
+          "direction": "positive",
+          "label": "push"
+        }
+      ],
+      "acceleration": {
+        "param": "a",
+        "direction": "positive"
+      },
+      "unknown_force": {
+        "direction": "positive",
+        "label": "pull"
+      },
+      "text": "A {m} block accelerates at {a}. A push of {F1} acts on it and an unknown pull acts on it.",
+      "answer_form": "magnitude",
+      "display": {
+        "decimals": 1
+      },
+      "answer_recipe": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          {
+            "param": "F1"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          "misconception": "reported_net_force",
+          "explanation": "Reports the net force instead of the missing force."
+        },
+        {
+          "recipe": {
+            "const": "10"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed force of ten newtons."
+        },
+        {
+          "recipe": {
+            "const": "20"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed force of twenty newtons."
+        }
+      ]
+    }
+  }
+}

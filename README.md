@@ -107,6 +107,22 @@ unsupported. The same artifact and seed reproduce the same draft without model,
 MCP or per-instance Python execution calls. Expansion uses bounded local recipe
 checks and may reject a seed if usable options cannot be produced.
 
+## Task-specific H2 Physics
+
+Requests for outgoing velocities in head-on elastic collisions between moving
+unequal-mass carts, signed field and zero-field intervals from potential graphs,
+and displacement or acceleration from velocity graphs can use built-in cases
+with objective keys and task-specific wrong choices. Selection uses the requested
+student action and can recover a matching case from an author decline. The easy
+collision control asks for the approach speed. For the hard collision task,
+two distractors are enough to test momentum and signed relative velocity
+independently. With four distractors, each outgoing velocity also has a foil
+that keeps its value while changing the other cart's velocity.
+
+Each checked artifact pins its case content. Review shows every included scenario
+and its actual choices. The item evidence records the worked solutions.
+Changing an existing family requires preserving its earlier version for replay.
+
 ## Integration and development
 
 The general authoring flow's typed worker boundary

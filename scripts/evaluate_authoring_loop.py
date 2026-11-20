@@ -56,8 +56,9 @@ CASES = (
     ),
 )
 MATH_CASES_PATH = Path(__file__).with_name("math_authoring_cases.json")
+PHYSICS_CASES_PATH = Path(__file__).with_name("physics_authoring_cases.json")
 PREVIEW_SEEDS = (0, 1, 42)
-DOMAIN_CHOICES = ("code", "math")
+DOMAIN_CHOICES = ("code", "math", "physics")
 SET_CHOICES = ("natural", "unsupported", "all")
 MATH_DRILL_CASE_IDS = (
     "linear-equation",
@@ -149,32 +150,45 @@ def _corrupt_math_proposal(proposal):
     return proposal.model_copy(update={"item": item.model_copy(update={"body": body})})
 
 
-def load_math_cases():
-    """Read and validate the fixed mathematics prompt set once."""
-    payload = json.loads(MATH_CASES_PATH.read_text())
+def load_cases(path, label):
+    """Read and validate a fixed prompt set once."""
+    payload = json.loads(path.read_text())
     cases = payload.get("cases")
     if not isinstance(cases, list) or not cases:
-        raise ValueError("math cases must be a non-empty list")
+        raise ValueError(f"{label} cases must be a non-empty list")
 
     seen = set()
     for case in cases:
         if set(case) != {"id", "set", "difficulty", "prompt"}:
-            raise ValueError("each math case needs id, set, difficulty and prompt")
+            raise ValueError(f"each {label} case needs id, set, difficulty and prompt")
         if case["id"] in seen:
-            raise ValueError(f"duplicate math case id {case['id']!r}")
+            raise ValueError(f"duplicate {label} case id {case['id']!r}")
         if case["set"] not in {"natural", "unsupported"}:
-            raise ValueError(f"invalid math case set {case['set']!r}")
+            raise ValueError(f"invalid {label} case set {case['set']!r}")
         if case["difficulty"] not in {"easy", "medium", "hard"}:
-            raise ValueError(f"invalid math difficulty {case['difficulty']!r}")
+            raise ValueError(f"invalid {label} difficulty {case['difficulty']!r}")
         seen.add(case["id"])
 
     return payload["version"], tuple(cases)
+
+
+def load_math_cases():
+    """Read and validate the fixed mathematics prompt set once."""
+    return load_cases(MATH_CASES_PATH, "math")
 
 
 MATH_CASES_VERSION, MATH_CASES = load_math_cases()
 MATH_DRILL_CASES = tuple(
     case for case in MATH_CASES if case["id"] in MATH_DRILL_CASE_IDS
 )
+
+
+def load_physics_cases():
+    """Read and validate the fixed physics prompt set once."""
+    return load_cases(PHYSICS_CASES_PATH, "physics")
+
+
+PHYSICS_CASES_VERSION, PHYSICS_CASES = load_physics_cases()
 
 
 def _is_advisory(execution):
@@ -898,6 +912,8 @@ def _code_cases():
 def _cases_for(domain_name, set_name):
     if domain_name == "code":
         version, cases = CASES_VERSION, _code_cases()
+    elif domain_name == "physics":
+        version, cases = PHYSICS_CASES_VERSION, PHYSICS_CASES
     else:
         version, cases = MATH_CASES_VERSION, MATH_CASES
 
@@ -913,29 +929,43 @@ def _drill_cases(domain_name):
 
 
 def _domain_versions(domain_name):
-    if domain_name != "math":
-        return {"prompt_versions": [], "rubric_versions": []}
+    if domain_name == "math":
+        from edcraft_validator.domains.math.difficulty import (
+            load_math_difficulty_rubric,
+        )
+        from edcraft_validator.domains.math.prompt_builder import (
+            MATH_TEMPLATE_PROMPT_VERSION,
+        )
 
-    from edcraft_validator.domains.math.difficulty import (
-        load_math_difficulty_rubric,
-    )
-    from edcraft_validator.domains.math.prompt_builder import (
-        MATH_TEMPLATE_PROMPT_VERSION,
-    )
+        rubric = load_math_difficulty_rubric()
+        return {
+            "prompt_versions": [f"{MATH_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "rubric_versions": [_rubric_record(rubric)],
+        }
+    if domain_name == "physics":
+        from edcraft_validator.domains.physics.difficulty import (
+            load_physics_difficulty_rubric,
+        )
+        from edcraft_validator.domains.physics.prompt_builder import (
+            PHYSICS_TEMPLATE_PROMPT_VERSION,
+        )
 
-    rubric = load_math_difficulty_rubric()
+        rubric = load_physics_difficulty_rubric()
+        return {
+            "prompt_versions": [f"{PHYSICS_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "rubric_versions": [_rubric_record(rubric)],
+        }
+    return {"prompt_versions": [], "rubric_versions": []}
+
+
+def _rubric_record(rubric):
     return {
-        "prompt_versions": [f"{MATH_TEMPLATE_PROMPT_VERSION}+response-v1"],
-        "rubric_versions": [
-            {
-                "rubric_id": rubric.rubric_id,
-                "version": rubric.version,
-                "sha256": rubric.sha256,
-                "assessment_conditions_version": (rubric.assessment_conditions_version),
-                "reasoning_prompt_version": rubric.reasoning_prompt_version,
-                "decision_prompt_version": rubric.decision_prompt_version,
-            }
-        ],
+        "rubric_id": rubric.rubric_id,
+        "version": rubric.version,
+        "sha256": rubric.sha256,
+        "assessment_conditions_version": (rubric.assessment_conditions_version),
+        "reasoning_prompt_version": rubric.reasoning_prompt_version,
+        "decision_prompt_version": rubric.decision_prompt_version,
     }
 
 
@@ -1020,6 +1050,8 @@ def main():
     if args.env_file:
         load_dotenv(args.env_file)
 
+    if args.correction_drill and args.domain == "physics":
+        parser.error("--correction-drill has no physics cases yet")
     if args.correction_drill:
         cases_version, cases = _drill_cases(args.domain)
     else:

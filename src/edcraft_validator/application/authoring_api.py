@@ -98,6 +98,12 @@ def _public_error(report: AuthoringResult) -> PublicAuthoringError | None:
             ),
         }
 
+        if report.failure.code == "UNSUPPORTED_REQUEST":
+            return PublicAuthoringError(
+                code=report.failure.code,
+                message=report.reason
+                or "This assessment is outside the supported formats.",
+            )
         if report.failure.code == "TEMPLATE_CHECKS_FAILED":
             return PublicAuthoringError(
                 code=report.failure.code,

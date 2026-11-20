@@ -10,7 +10,7 @@ import hashlib
 import json
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domain_types import (
@@ -47,13 +47,23 @@ class TemplateRequest(BaseModel):
         return value
 
 
+class ReviewChoiceExample(BaseModel):
+    question: str
+    answer: str
+    choices: list[str]
+
+
 class ReviewCasePreview(BaseModel):
+    """Canonical teacher view of one scenario in a finite checked bank."""
+
     case_id: str
     outcome: str | None = None
     question: str
     answer: str
     choices: list[str] | None = None
     seed: int | None = None
+    stimulus: dict[str, JsonValue] | None = None
+    incorrect_statements_example: ReviewChoiceExample | None = None
 
 
 class ReviewTemplateView(BaseModel):

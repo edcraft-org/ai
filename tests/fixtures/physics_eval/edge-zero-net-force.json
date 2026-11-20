@@ -1,0 +1,100 @@
+{
+  "id": "edge-zero-net-force",
+  "category": "edge",
+  "description": "A zero net force gives a zero acceleration, which renders without a direction. Designed to pass: a sign-error distractor would equal the key at zero, so the distractors are constants instead.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 2
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "2",
+          "4"
+        ]
+      },
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "0"
+        ]
+      }
+    ],
+    "body": {
+      "target": "acceleration",
+      "mass": "m",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "text": "A {m} box moves under a net force of {F}.",
+      "answer_form": "magnitude_and_direction",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "m"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "const": "1"
+          },
+          "misconception": "other",
+          "explanation": "Reports a small fixed acceleration."
+        },
+        {
+          "recipe": {
+            "const": "2"
+          },
+          "misconception": "other",
+          "explanation": "Reports a small fixed acceleration."
+        },
+        {
+          "recipe": {
+            "const": "3"
+          },
+          "misconception": "other",
+          "explanation": "Reports a small fixed acceleration."
+        }
+      ]
+    }
+  }
+}

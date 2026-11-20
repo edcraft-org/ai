@@ -1,0 +1,95 @@
+{
+  "version": "physics-authoring-baseline-v1",
+  "cases": [
+    {
+      "id": "acceleration-single-push",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a physics multiple-choice question where a single push moves a box along a horizontal floor and the learner works out the acceleration."
+    },
+    {
+      "id": "acceleration-opposing-forces",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a physics multiple-choice question where a push and a friction force act on a cart along the same horizontal line and the learner finds the acceleration."
+    },
+    {
+      "id": "acceleration-three-forces",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a physics multiple-choice question where a push, a friction force and air resistance act on a crate along one horizontal line and the learner finds both the magnitude and the direction of the acceleration."
+    },
+    {
+      "id": "net-force-from-acceleration",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a physics multiple-choice question where a learner finds the net force on a trolley from its mass and its acceleration."
+    },
+    {
+      "id": "net-force-leftward",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a physics multiple-choice question where a trolley accelerates to the left and the learner reports the net force as a signed value along the chosen positive direction."
+    },
+    {
+      "id": "mass-from-force-and-acceleration",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a physics multiple-choice question where the learner finds the mass of a box from the net force acting on it and its acceleration."
+    },
+    {
+      "id": "mass-from-two-forces",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a physics multiple-choice question where a push and a friction force act on a box and the learner uses the acceleration to find the mass."
+    },
+    {
+      "id": "mass-opposing-forces-hard",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a physics multiple-choice question where two opposing horizontal forces act on a loaded cart and the learner finds its mass from the resulting acceleration."
+    },
+    {
+      "id": "missing-drag-force",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a physics multiple-choice question where a known push and a stated acceleration let the learner find the magnitude of an unknown drag force acting along the same horizontal line."
+    },
+    {
+      "id": "missing-force-two-known",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a physics multiple-choice question where two known horizontal forces and the acceleration of a block let the learner find the magnitude of one unknown force."
+    },
+    {
+      "id": "incline-with-friction",
+      "set": "unsupported",
+      "difficulty": "medium",
+      "prompt": "Create a physics multiple-choice question about a block sliding down a rough incline and ask the learner for its acceleration using the coefficient of friction."
+    },
+    {
+      "id": "falling-object-weight",
+      "set": "unsupported",
+      "difficulty": "easy",
+      "prompt": "Create a physics multiple-choice question about an object falling freely under its own weight and ask the learner for the time it takes to reach the ground."
+    },
+    {
+      "id": "two-dimensional-force",
+      "set": "unsupported",
+      "difficulty": "hard",
+      "prompt": "Create a physics multiple-choice question where one force acts at an angle of thirty degrees above the horizontal and the learner resolves it into components."
+    },
+    {
+      "id": "grams-to-kilograms",
+      "set": "unsupported",
+      "difficulty": "easy",
+      "prompt": "Create a physics multiple-choice question where the mass is given in grams and the learner must convert it to kilograms before using the net force."
+    },
+    {
+      "id": "kinematics-distance",
+      "set": "unsupported",
+      "difficulty": "medium",
+      "prompt": "Create a physics multiple-choice question where a car accelerates from rest at a constant rate and the learner finds the distance travelled in a given time."
+    }
+  ]
+}

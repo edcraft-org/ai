@@ -17,14 +17,27 @@ from typing import Any
 import pytest
 from fastmcp import FastMCP
 from math_helpers import ir_candidate, quadratic_ir_template
+from physics_helpers import TextKeyedBlindParser, acceleration_from_forces_spec
 
 from edcraft_validator.application.difficulty_rubrics import difficulty_rubric
+from edcraft_validator.application.fidelity.engine import default_cache
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateCandidate,
     CodeTemplateRequest,
 )
 from edcraft_validator.domains.domain_registry import available_domains, create_domain
 from edcraft_validator.domains.math.math_schemas import MathTemplateRequest
+from edcraft_validator.domains.physics.physics_schemas import (
+    PhysicsTemplateCandidate,
+    PhysicsTemplateRequest,
+    PhysicsTemplateSpec,
+)
+from edcraft_validator.domains.physics.physics_types import (
+    PHYSICS_FIDELITY_TOOL,
+    PHYSICS_ITEM_TOOL,
+    PHYSICS_OPTIONS_TOOL,
+    PHYSICS_TEXT_TOOL,
+)
 from edcraft_validator.llm.judge_configuration import (
     JudgeSettings,
     configured_judge_provider,
@@ -32,6 +45,7 @@ from edcraft_validator.llm.judge_configuration import (
 from edcraft_validator.llm.judging import DEFAULT_JUDGE_TIMEOUT_SECONDS
 from edcraft_validator.mcp.catalogue import resolve_domain_tools
 from edcraft_validator.mcp.client import FastMcpToolClient
+from edcraft_validator.mcp.physics_tools import register_physics_tools
 from edcraft_validator.mcp.server import create_validation_server
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
 from edcraft_validator.tools.python_execution import ExecutionResult
@@ -127,12 +141,61 @@ def _math_candidate():
     return ir_candidate(quadratic_ir_template())
 
 
+def _physics_request() -> PhysicsTemplateRequest:
+    return PhysicsTemplateRequest(
+        prompt="Author a generic physics multiple-choice template.",
+        difficulty="easy",
+        num_distractors=4,
+    )
+
+
+def _physics_candidate() -> PhysicsTemplateCandidate:
+    return PhysicsTemplateCandidate(
+        template_id="physics.easy.conformance",
+        difficulty="easy",
+        item=PhysicsTemplateSpec.model_validate(acceleration_from_forces_spec()),
+    )
+
+
 def _code_evidence() -> list[ToolEvidence]:
     return _passing_evidence("code")
 
 
 def _math_evidence() -> list[ToolEvidence]:
     return _passing_evidence("math")
+
+
+def _physics_evidence() -> list[ToolEvidence]:
+    """Run the exact checks on the real server and fake only the blind parse."""
+    default_cache().clear()
+    case = _case("physics")
+    domain = create_domain("physics")
+    request, candidate = case.request(), case.candidate()
+    item = candidate.item
+
+    with FastMcpToolClient(_validation_server()) as client:
+        exact = [
+            ToolEvidence.model_validate(
+                client.call_tool(name, domain.tool_bindings(request, candidate, name))
+            )
+            for name in (PHYSICS_ITEM_TOOL, PHYSICS_OPTIONS_TOOL, PHYSICS_TEXT_TOOL)
+        ]
+
+    fidelity_server = FastMCP(name="physics fidelity conformance")
+    parser = TextKeyedBlindParser(item)
+    register_physics_tools(
+        fidelity_server,
+        fidelity_provider_factory=lambda: parser,
+        fidelity_timeout_seconds=10.0,
+    )
+    with FastMcpToolClient(fidelity_server) as client:
+        fidelity = ToolEvidence.model_validate(
+            client.call_tool(
+                PHYSICS_FIDELITY_TOOL,
+                domain.tool_bindings(request, candidate, PHYSICS_FIDELITY_TOOL),
+            )
+        )
+    return [*exact, fidelity]
 
 
 DOMAIN_CASES: dict[str, DomainCase] = {
@@ -146,6 +209,12 @@ DOMAIN_CASES: dict[str, DomainCase] = {
         request=_math_request,
         candidate=_math_candidate,
         required_evidence=_math_evidence,
+        distractors=lambda candidate: candidate.item.body.distractors,
+    ),
+    "physics": DomainCase(
+        request=_physics_request,
+        candidate=_physics_candidate,
+        required_evidence=_physics_evidence,
         distractors=lambda candidate: candidate.item.body.distractors,
     ),
 }
