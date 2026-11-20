@@ -58,8 +58,9 @@ CASES = (
 MATH_CASES_PATH = Path(__file__).with_name("math_authoring_cases.json")
 PHYSICS_CASES_PATH = Path(__file__).with_name("physics_authoring_cases.json")
 BIOLOGY_CASES_PATH = Path(__file__).with_name("biology_authoring_cases.json")
+CHEMISTRY_CASES_PATH = Path(__file__).with_name("chemistry_authoring_cases.json")
 PREVIEW_SEEDS = (0, 1, 42)
-DOMAIN_CHOICES = ("code", "math", "physics", "biology")
+DOMAIN_CHOICES = ("code", "math", "physics", "biology", "chemistry")
 SET_CHOICES = ("natural", "unsupported", "all")
 MATH_DRILL_CASE_IDS = (
     "linear-equation",
@@ -73,6 +74,12 @@ BIOLOGY_DRILL_CASE_IDS = (
     "conditional-genotype-probability",
 )
 BIOLOGY_DRILL_CASES_VERSION = "biology-authoring-correction-drill-v1"
+CHEMISTRY_DRILL_CASE_IDS = (
+    "alkane-combustion-equation",
+    "element-synthesis-coefficient",
+    "metal-acid-coefficient",
+)
+CHEMISTRY_DRILL_CASES_VERSION = "chemistry-authoring-correction-drill-v2"
 
 
 class ObservedProvider:
@@ -116,12 +123,16 @@ def _corrupt_proposal(proposal):
     while leaving the item family itself well formed. A biology proposal carries
     its claimed examples directly, so the first claimed answer is replaced with
     a different valid value of the same answer kind.
+    Chemistry proposals name the distractors directly on their item. Every
+    recipe is replaced with a copy of the first.
     """
     if hasattr(proposal, "answer_expression"):
         return proposal.model_copy(
             update={"answer_expression": f"({proposal.answer_expression}) + 1"}
         )
     item = getattr(proposal, "item", None)
+    if item is not None and hasattr(item, "distractors") and hasattr(item, "target"):
+        return _corrupt_chemistry_proposal(proposal)
     if item is not None and hasattr(item, "answer_recipe"):
         return _corrupt_biology_proposal(proposal)
     return _corrupt_math_proposal(proposal)
@@ -167,6 +178,22 @@ def _increment_first_ratio_count(answer):
         return None
     value = int(match.group(0)) + 1
     return f"{answer[: match.start()]}{value}{answer[match.end() :]}"
+
+
+def _corrupt_chemistry_proposal(proposal):
+    """Collapse the pool to one distinct recipe so fixed selection fails.
+
+    A single distractor stays unchanged, because there is nothing to collide
+    with and a chemistry item must keep at least one distractor.
+    """
+    item = proposal.item
+    distractors = list(item.distractors)
+    if len(distractors) < 2:
+        return proposal
+    distractors = [distractors[0]] * len(distractors)
+    return proposal.model_copy(
+        update={"item": item.model_copy(update={"distractors": distractors})}
+    )
 
 
 def _corrupt_math_proposal(proposal):
@@ -231,9 +258,18 @@ def load_math_cases():
     return load_cases(MATH_CASES_PATH, "math")
 
 
+def load_chemistry_cases():
+    """Read and validate the fixed chemistry prompt set once."""
+    return load_cases(CHEMISTRY_CASES_PATH, "chemistry")
+
+
 MATH_CASES_VERSION, MATH_CASES = load_math_cases()
 MATH_DRILL_CASES = tuple(
     case for case in MATH_CASES if case["id"] in MATH_DRILL_CASE_IDS
+)
+CHEMISTRY_CASES_VERSION, CHEMISTRY_CASES = load_chemistry_cases()
+CHEMISTRY_DRILL_CASES = tuple(
+    case for case in CHEMISTRY_CASES if case["id"] in CHEMISTRY_DRILL_CASE_IDS
 )
 
 
@@ -378,7 +414,7 @@ def _structured_cause(message, details):
 
 
 # Domains whose attempts are classified into failure causes and corrections.
-CAUSE_DOMAINS = frozenset({"math", "biology"})
+CAUSE_DOMAINS = frozenset({"math", "biology", "chemistry"})
 
 # Biology findings carry stable codes, so they need no message parsing.
 BIOLOGY_FINDING_CAUSES = {
@@ -421,6 +457,10 @@ def _math_finding_cause(finding, details):
         return "fidelity"
     if code in BIOLOGY_FINDING_CAUSES:
         return BIOLOGY_FINDING_CAUSES[code]
+    if code == "DISTRACTOR_POOL_REJECTED":
+        return "distractor_pool"
+    if code.startswith("CHEM_"):
+        return _chemistry_cause(code)
     if (
         code == "VALIDATION_TIMEOUT"
         or "BUDGET_EXCEEDED" in code
@@ -477,6 +517,13 @@ def _math_finding_cause(finding, details):
     ):
         return "engine_unknown_or_unsupported"
     return "other"
+
+
+def _chemistry_cause(code):
+    """Chemistry findings carry stable codes, so the code decides the cause."""
+    if code in {"CHEM_DISTRACTOR_CORRECT", "CHEM_DISTRACTOR_DUPLICATE"}:
+        return "distractor_collision"
+    return "schema"
 
 
 def _detail_causes(details):
@@ -1023,6 +1070,8 @@ def _cases_for(domain_name, set_name):
         version, cases = PHYSICS_CASES_VERSION, PHYSICS_CASES
     elif domain_name == "biology":
         version, cases = BIOLOGY_CASES_VERSION, BIOLOGY_CASES
+    elif domain_name == "chemistry":
+        version, cases = CHEMISTRY_CASES_VERSION, CHEMISTRY_CASES
     else:
         version, cases = MATH_CASES_VERSION, MATH_CASES
 
@@ -1036,10 +1085,25 @@ def _drill_cases(domain_name):
         return CASES_VERSION, _code_cases()
     if domain_name == "biology":
         return BIOLOGY_DRILL_CASES_VERSION, BIOLOGY_DRILL_CASES
+    if domain_name == "chemistry":
+        return CHEMISTRY_DRILL_CASES_VERSION, CHEMISTRY_DRILL_CASES
     return MATH_DRILL_CASES_VERSION, MATH_DRILL_CASES
 
 
 def _domain_versions(domain_name):
+    if domain_name == "chemistry":
+        from edcraft_validator.domains.chemistry.difficulty import (
+            load_chemistry_difficulty_rubric,
+        )
+        from edcraft_validator.domains.chemistry.prompt_builder import (
+            CHEMISTRY_TEMPLATE_PROMPT_VERSION,
+        )
+
+        rubric = load_chemistry_difficulty_rubric()
+        return {
+            "prompt_versions": [f"{CHEMISTRY_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "rubric_versions": [_rubric_record(rubric)],
+        }
     if domain_name == "biology":
         return _biology_versions()
     if domain_name == "math":
@@ -1174,12 +1238,12 @@ def main():
         choices=SET_CHOICES,
         default="all",
         dest="case_set",
-        help="math prompt set (code has only natural cases)",
+        help="prompt set for the selected subject (code has only natural cases)",
     )
     parser.add_argument(
         "--jobs",
         type=int,
-        help="total authoring jobs (default: five for code, the selected set for math)",
+        help="total jobs (default: five for code, the selected set otherwise)",
     )
     parser.add_argument(
         "--correction-drill",

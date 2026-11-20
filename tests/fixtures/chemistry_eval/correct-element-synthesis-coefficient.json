@@ -1,0 +1,47 @@
+{
+  "id": "correct-element-synthesis-coefficient",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Coefficient target on the diatomic reactant slot; both perturbations stay positive for every reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "element_synthesis",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "synth.ammonia",
+          "synth.magnesium_oxide",
+          "synth.water"
+        ]
+      },
+      {
+        "name": "species",
+        "values": [
+          "reactant:2"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "coefficient"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": 2,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

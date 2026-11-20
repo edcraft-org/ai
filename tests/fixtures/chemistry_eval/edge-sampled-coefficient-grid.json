@@ -1,0 +1,61 @@
+{
+  "id": "edge-sampled-coefficient-grid",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "All fifteen element-synthesis reactions times three asked slots declare 45 combinations, so the option check samples the grid instead of enumerating it.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "element_synthesis",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "synth.ammonia",
+          "synth.water",
+          "synth.hydrogen_chloride",
+          "synth.sodium_chloride",
+          "synth.magnesium_oxide",
+          "synth.aluminium_oxide",
+          "synth.iron_oxide",
+          "synth.iron_chloride",
+          "synth.aluminium_chloride",
+          "synth.calcium_oxide",
+          "synth.lithium_oxide",
+          "synth.phosphorus_oxide",
+          "synth.potassium_bromide",
+          "synth.magnesium_nitride",
+          "synth.aluminium_sulfide"
+        ]
+      },
+      {
+        "name": "species",
+        "values": [
+          "reactant:1",
+          "reactant:2",
+          "product:1"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "coefficient"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": 2,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

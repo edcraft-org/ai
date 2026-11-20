@@ -39,6 +39,7 @@ step-tracer = { git = "https://github.com/edcraft-org/step-tracer.git", rev = "a
 "docs/physics-difficulty-rubric.md" = "edcraft_validator/domains/physics/physics-difficulty-rubric.md"
 "docs/physics-h2-difficulty-rubric.md" = "edcraft_validator/domains/physics/physics-h2-difficulty-rubric.md"
 "docs/biology-difficulty-rubric.md" = "edcraft_validator/domains/biology/biology-difficulty-rubric.md"
+"docs/chemistry-difficulty-rubric.md" = "edcraft_validator/domains/chemistry/chemistry-difficulty-rubric.md"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

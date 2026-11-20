@@ -1,0 +1,3708 @@
+{
+  "dataset_id": "chemistry-template-difficulty-2026-11-17-chem-balance-v0.1",
+  "rubric_version": "chem-balance-v0.1",
+  "assessment_conditions": "Untimed paper practice without a calculator, computer algebra system or AI assistant, with the relevant chemical prerequisites understood. No periodic-table lookup is needed because every formula and atom count comes from the displayed equation. Difficulty is assessed on the typical concrete expansion of the declared reaction and asked-slot family.",
+  "review_metadata": {
+    "status": "proposed, AI drafted, awaiting owner review",
+    "reviewer_count": 1,
+    "reviewer": "project owner",
+    "independent_second_rater": false,
+    "note": "Proposed ratings are AI drafted. They become reference labels only after the project owner reviews and fills the owner fields."
+  },
+  "questions": [
+    {
+      "question_id": "alkane-combustion-01",
+      "family": "alkane_combustion",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.alkane-combustion-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "alkane_combustion",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "comb.methane"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "alkane_combustion",
+            "title": "Complete combustion of alkanes",
+            "description": "An alkane burns completely in oxygen to give carbon dioxide and water."
+          },
+          "reactions": [
+            {
+              "id": "comb.methane",
+              "family": "alkane_combustion",
+              "name": "methane combustion",
+              "reactants": [
+                "CH4",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An alkane burns completely in oxygen to give carbon dioxide and water. Balance the equation CH4 + O2 \u2192 CO2 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "CH4 + 2 O2 \u2192 CO2 + 2 H2O"
+          },
+          {
+            "id": "B",
+            "value": "2 CH4 + 4 O2 \u2192 2 CO2 + 4 H2O"
+          },
+          {
+            "id": "C",
+            "value": "CH4 + 3 O2 \u2192 CO2 + 2 H2O"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Methane combustion has three species and two elements, carbon then hydrogen fix the products in one pass, and the options are separated by a quick atom count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "alkane-combustion-02",
+      "family": "alkane_combustion",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.alkane-combustion-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "alkane_combustion",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "comb.propane",
+                "comb.butane"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_species",
+              "variant": "O2_as_O",
+              "misconception": "wrong_species"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "alkane_combustion",
+            "title": "Complete combustion of alkanes",
+            "description": "An alkane burns completely in oxygen to give carbon dioxide and water."
+          },
+          "reactions": [
+            {
+              "id": "comb.propane",
+              "family": "alkane_combustion",
+              "name": "propane combustion",
+              "reactants": [
+                "C3H8",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            },
+            {
+              "id": "comb.butane",
+              "family": "alkane_combustion",
+              "name": "butane combustion",
+              "reactants": [
+                "C4H10",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An alkane burns completely in oxygen to give carbon dioxide and water. Balance the equation C4H10 + O2 \u2192 CO2 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "4 C4H10 + 26 O2 \u2192 16 CO2 + 20 H2O"
+          },
+          {
+            "id": "B",
+            "value": "2 C4H10 + 13 O2 \u2192 8 CO2 + 10 H2O"
+          },
+          {
+            "id": "C",
+            "value": "2 C4H10 + 14 O2 \u2192 8 CO2 + 10 H2O"
+          },
+          {
+            "id": "D",
+            "value": "C4H10 + 13 O \u2192 4 CO2 + 5 H2O"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. Propane and butane have four species and three elements, the coefficients must be found in order, and each option needs a full count of one element.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "alkane-combustion-03",
+      "family": "alkane_combustion",
+      "target_kind": "coefficient",
+      "split": "development",
+      "template_id": "chemistry.reference.alkane-combustion-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "alkane_combustion",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "comb.ethane",
+                "comb.octane"
+              ]
+            },
+            {
+              "name": "species",
+              "values": [
+                "reactant:2"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "coefficient"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": -1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "alkane_combustion",
+            "title": "Complete combustion of alkanes",
+            "description": "An alkane burns completely in oxygen to give carbon dioxide and water."
+          },
+          "reactions": [
+            {
+              "id": "comb.ethane",
+              "family": "alkane_combustion",
+              "name": "ethane combustion",
+              "reactants": [
+                "C2H6",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            },
+            {
+              "id": "comb.octane",
+              "family": "alkane_combustion",
+              "name": "octane combustion",
+              "reactants": [
+                "C8H18",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An alkane burns completely in oxygen to give carbon dioxide and water. When the equation C8H18 + O2 \u2192 CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?",
+        "options": [
+          {
+            "id": "A",
+            "value": "25"
+          },
+          {
+            "id": "B",
+            "value": "26"
+          },
+          {
+            "id": "C",
+            "value": "24"
+          },
+          {
+            "id": "D",
+            "value": "50"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "high",
+        "formula_structure": "low",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Ethane and octane both pass through a fractional oxygen intermediate that must be cleared by doubling, and the coefficient options need the reduction rule as well as an atom count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "alcohol-combustion-01",
+      "family": "alcohol_combustion",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.alcohol-combustion-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "alcohol_combustion",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "burn.ethanol"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "alcohol_combustion",
+            "title": "Complete combustion of alcohols",
+            "description": "An alcohol burns completely in oxygen to give carbon dioxide and water."
+          },
+          "reactions": [
+            {
+              "id": "burn.ethanol",
+              "family": "alcohol_combustion",
+              "name": "ethanol combustion",
+              "reactants": [
+                "C2H5OH",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An alcohol burns completely in oxygen to give carbon dioxide and water. Balance the equation C2H5OH + O2 \u2192 CO2 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "C2H5OH + 3 O2 \u2192 2 CO2 + 3 H2O"
+          },
+          {
+            "id": "B",
+            "value": "2 C2H5OH + 6 O2 \u2192 4 CO2 + 6 H2O"
+          },
+          {
+            "id": "C",
+            "value": "C2H5OH + 4 O2 \u2192 2 CO2 + 3 H2O"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. Ethanol has four species and three elements, and the hydroxy group must be read before carbon and hydrogen fix the products in order.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "alcohol-combustion-02",
+      "family": "alcohol_combustion",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.alcohol-combustion-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "alcohol_combustion",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "burn.methanol",
+                "burn.butanol"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_species",
+              "variant": "O2_as_O",
+              "misconception": "wrong_species"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "alcohol_combustion",
+            "title": "Complete combustion of alcohols",
+            "description": "An alcohol burns completely in oxygen to give carbon dioxide and water."
+          },
+          "reactions": [
+            {
+              "id": "burn.methanol",
+              "family": "alcohol_combustion",
+              "name": "methanol combustion",
+              "reactants": [
+                "CH3OH",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            },
+            {
+              "id": "burn.butanol",
+              "family": "alcohol_combustion",
+              "name": "butanol combustion",
+              "reactants": [
+                "C4H9OH",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An alcohol burns completely in oxygen to give carbon dioxide and water. Balance the equation C4H9OH + O2 \u2192 CO2 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 C4H9OH + 12 O2 \u2192 8 CO2 + 10 H2O"
+          },
+          {
+            "id": "B",
+            "value": "C4H9OH + 6 O2 \u2192 4 CO2 + 5 H2O"
+          },
+          {
+            "id": "C",
+            "value": "C4H9OH + 7 O2 \u2192 4 CO2 + 5 H2O"
+          },
+          {
+            "id": "D",
+            "value": "C4H9OH + 12 O \u2192 4 CO2 + 5 H2O"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "high",
+        "formula_structure": "moderate",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Methanol needs a fractional oxygen intermediate cleared by doubling, while butanol is a longer ordered count, so the family varies within the hard band.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "alcohol-combustion-03",
+      "family": "alcohol_combustion",
+      "target_kind": "coefficient",
+      "split": "held_out",
+      "template_id": "chemistry.reference.alcohol-combustion-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "alcohol_combustion",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "burn.propanol",
+                "burn.butanol"
+              ]
+            },
+            {
+              "name": "species",
+              "values": [
+                "reactant:2"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "coefficient"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": -1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "alcohol_combustion",
+            "title": "Complete combustion of alcohols",
+            "description": "An alcohol burns completely in oxygen to give carbon dioxide and water."
+          },
+          "reactions": [
+            {
+              "id": "burn.propanol",
+              "family": "alcohol_combustion",
+              "name": "propanol combustion",
+              "reactants": [
+                "C3H7OH",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            },
+            {
+              "id": "burn.butanol",
+              "family": "alcohol_combustion",
+              "name": "butanol combustion",
+              "reactants": [
+                "C4H9OH",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "O2_as_O": {
+                  "slot": "reactant:2",
+                  "formula": "O"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An alcohol burns completely in oxygen to give carbon dioxide and water. When the equation C3H7OH + O2 \u2192 CO2 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of O2?",
+        "options": [
+          {
+            "id": "A",
+            "value": "9"
+          },
+          {
+            "id": "B",
+            "value": "10"
+          },
+          {
+            "id": "C",
+            "value": "8"
+          },
+          {
+            "id": "D",
+            "value": "18"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "high",
+        "formula_structure": "moderate",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Propanol and butanol need a fractional intermediate and coefficients up to nine, and the coefficient options are separated by an atom count or the reduction rule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "element-synthesis-01",
+      "family": "element_synthesis",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.element-synthesis-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "element_synthesis",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "synth.hydrogen_chloride",
+                "synth.sodium_chloride"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "skeleton_coefficients",
+              "misconception": "unbalanced_skeleton"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "element_synthesis",
+            "title": "Synthesis from elements",
+            "description": "Two elements combine to form a single compound."
+          },
+          "reactions": [
+            {
+              "id": "synth.hydrogen_chloride",
+              "family": "element_synthesis",
+              "name": "hydrogen chloride synthesis",
+              "reactants": [
+                "H2",
+                "Cl2"
+              ],
+              "products": [
+                "HCl"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "synth.sodium_chloride",
+              "family": "element_synthesis",
+              "name": "sodium chloride synthesis",
+              "reactants": [
+                "Na",
+                "Cl2"
+              ],
+              "products": [
+                "NaCl"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "Two elements combine to form a single compound. Balance the equation H2 + Cl2 \u2192 HCl. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "H2 + Cl2 \u2192 2 HCl"
+          },
+          {
+            "id": "B",
+            "value": "2 H2 + 2 Cl2 \u2192 4 HCl"
+          },
+          {
+            "id": "C",
+            "value": "H2 + Cl2 \u2192 3 HCl"
+          },
+          {
+            "id": "D",
+            "value": "H2 + Cl2 \u2192 HCl"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Both reactions have three species and two elements, and a single pass fixes the product coefficient before the diatomic reactant.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "element-synthesis-02",
+      "family": "element_synthesis",
+      "target_kind": "coefficient",
+      "split": "development",
+      "template_id": "chemistry.reference.element-synthesis-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "element_synthesis",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "synth.ammonia",
+                "synth.magnesium_oxide"
+              ]
+            },
+            {
+              "name": "species",
+              "values": [
+                "reactant:2"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "coefficient"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 2,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "element_synthesis",
+            "title": "Synthesis from elements",
+            "description": "Two elements combine to form a single compound."
+          },
+          "reactions": [
+            {
+              "id": "synth.ammonia",
+              "family": "element_synthesis",
+              "name": "ammonia synthesis",
+              "reactants": [
+                "N2",
+                "H2"
+              ],
+              "products": [
+                "NH3"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "synth.magnesium_oxide",
+              "family": "element_synthesis",
+              "name": "magnesium oxide synthesis",
+              "reactants": [
+                "Mg",
+                "O2"
+              ],
+              "products": [
+                "MgO"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "Two elements combine to form a single compound. When the equation Mg + O2 \u2192 MgO is balanced using the smallest whole-number coefficients, what is the coefficient of O2?",
+        "options": [
+          {
+            "id": "A",
+            "value": "1"
+          },
+          {
+            "id": "B",
+            "value": "2"
+          },
+          {
+            "id": "C",
+            "value": "3"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. The asked diatomic coefficients are one or three, and every wrong option is rejected by one atom count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "element-synthesis-03",
+      "family": "element_synthesis",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.element-synthesis-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "element_synthesis",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "synth.aluminium_oxide",
+                "synth.iron_oxide",
+                "synth.phosphorus_oxide"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "reactant:2",
+              "slot_b": "product:1",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "element_synthesis",
+            "title": "Synthesis from elements",
+            "description": "Two elements combine to form a single compound."
+          },
+          "reactions": [
+            {
+              "id": "synth.aluminium_oxide",
+              "family": "element_synthesis",
+              "name": "aluminium oxide synthesis",
+              "reactants": [
+                "Al",
+                "O2"
+              ],
+              "products": [
+                "Al2O3"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "synth.iron_oxide",
+              "family": "element_synthesis",
+              "name": "iron(III) oxide synthesis",
+              "reactants": [
+                "Fe",
+                "O2"
+              ],
+              "products": [
+                "Fe2O3"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "synth.phosphorus_oxide",
+              "family": "element_synthesis",
+              "name": "phosphorus(V) oxide synthesis",
+              "reactants": [
+                "P4",
+                "O2"
+              ],
+              "products": [
+                "P4O10"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "Two elements combine to form a single compound. Balance the equation P4 + O2 \u2192 P4O10. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "P4 + 5 O2 \u2192 P4O10"
+          },
+          {
+            "id": "B",
+            "value": "2 P4 + 10 O2 \u2192 2 P4O10"
+          },
+          {
+            "id": "C",
+            "value": "P4 + 5 O2 \u2192 2 P4O10"
+          },
+          {
+            "id": "D",
+            "value": "P4 + O2 \u2192 5 P4O10"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion without its fourth species. Three synthesis reactions need ordered inspection because the product coefficient fixes the metal or phosphorus first, and the options need one full count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "decomposition-01",
+      "family": "decomposition",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.decomposition-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "decomposition",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "decomp.calcium_carbonate",
+                "decomp.magnesium_carbonate"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "decomposition",
+            "title": "Decomposition",
+            "description": "One compound breaks down into two simpler substances."
+          },
+          "reactions": [
+            {
+              "id": "decomp.calcium_carbonate",
+              "family": "decomposition",
+              "name": "calcium carbonate decomposition",
+              "reactants": [
+                "CaCO3"
+              ],
+              "products": [
+                "CaO",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "decomp.magnesium_carbonate",
+              "family": "decomposition",
+              "name": "magnesium carbonate decomposition",
+              "reactants": [
+                "MgCO3"
+              ],
+              "products": [
+                "MgO",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "One compound breaks down into two simpler substances. Balance the equation MgCO3 \u2192 MgO + CO2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "MgCO3 \u2192 MgO + CO2"
+          },
+          {
+            "id": "B",
+            "value": "2 MgCO3 \u2192 2 MgO + 2 CO2"
+          },
+          {
+            "id": "C",
+            "value": "MgCO3 \u2192 2 MgO + CO2"
+          },
+          {
+            "id": "D",
+            "value": "2 MgCO3 \u2192 MgO + CO2"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Both carbonates already balance with every coefficient one, so one inspection pass is enough and the wrong options fail an atom count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "decomposition-02",
+      "family": "decomposition",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.decomposition-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "decomposition",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "decomp.potassium_chlorate",
+                "decomp.sodium_chlorate"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "product:1",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "decomposition",
+            "title": "Decomposition",
+            "description": "One compound breaks down into two simpler substances."
+          },
+          "reactions": [
+            {
+              "id": "decomp.potassium_chlorate",
+              "family": "decomposition",
+              "name": "potassium chlorate decomposition",
+              "reactants": [
+                "KClO3"
+              ],
+              "products": [
+                "KCl",
+                "O2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "decomp.sodium_chlorate",
+              "family": "decomposition",
+              "name": "sodium chlorate decomposition",
+              "reactants": [
+                "NaClO3"
+              ],
+              "products": [
+                "NaCl",
+                "O2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "One compound breaks down into two simpler substances. Balance the equation KClO3 \u2192 KCl + O2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 KClO3 \u2192 2 KCl + 3 O2"
+          },
+          {
+            "id": "B",
+            "value": "4 KClO3 \u2192 4 KCl + 6 O2"
+          },
+          {
+            "id": "C",
+            "value": "2 KClO3 \u2192 2 KCl + 4 O2"
+          },
+          {
+            "id": "D",
+            "value": "2 KClO3 \u2192 3 KCl + 2 O2"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion at three species. Both chlorates need the potassium or sodium coefficient before oxygen, and one product option needs a full count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "decomposition-03",
+      "family": "decomposition",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.decomposition-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "decomposition",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "decomp.silver_oxide",
+                "decomp.hydrogen_peroxide"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "product:1",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "decomposition",
+            "title": "Decomposition",
+            "description": "One compound breaks down into two simpler substances."
+          },
+          "reactions": [
+            {
+              "id": "decomp.silver_oxide",
+              "family": "decomposition",
+              "name": "silver oxide decomposition",
+              "reactants": [
+                "Ag2O"
+              ],
+              "products": [
+                "Ag",
+                "O2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "decomp.hydrogen_peroxide",
+              "family": "decomposition",
+              "name": "hydrogen peroxide decomposition",
+              "reactants": [
+                "H2O2"
+              ],
+              "products": [
+                "H2O",
+                "O2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "One compound breaks down into two simpler substances. Balance the equation Ag2O \u2192 Ag + O2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 Ag2O \u2192 4 Ag + O2"
+          },
+          {
+            "id": "B",
+            "value": "4 Ag2O \u2192 8 Ag + 2 O2"
+          },
+          {
+            "id": "C",
+            "value": "2 Ag2O \u2192 4 Ag + 2 O2"
+          },
+          {
+            "id": "D",
+            "value": "2 Ag2O \u2192 Ag + 4 O2"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion at three species. Silver oxide and hydrogen peroxide both need the oxide coefficient before oxygen, so the count is ordered rather than immediate.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "hydrate-dehydration-01",
+      "family": "hydrate_dehydration",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.hydrate-dehydration-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "hydrate_dehydration",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "hydrate.copper_sulfate",
+                "hydrate.calcium_sulfate"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "product:1",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "hydrate_dehydration",
+            "title": "Dehydration of hydrated salts",
+            "description": "A hydrated salt loses its water of crystallisation on heating."
+          },
+          "reactions": [
+            {
+              "id": "hydrate.copper_sulfate",
+              "family": "hydrate_dehydration",
+              "name": "copper(II) sulfate dehydration",
+              "reactants": [
+                "CuSO4\u00b75H2O"
+              ],
+              "products": [
+                "CuSO4",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "hydrate.calcium_sulfate",
+              "family": "hydrate_dehydration",
+              "name": "calcium sulfate dehydration",
+              "reactants": [
+                "CaSO4\u00b72H2O"
+              ],
+              "products": [
+                "CaSO4",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A hydrated salt loses its water of crystallisation on heating. Balance the equation CaSO4\u00b72H2O \u2192 CaSO4 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "CaSO4\u00b72H2O \u2192 CaSO4 + 2 H2O"
+          },
+          {
+            "id": "B",
+            "value": "2 CaSO4\u00b72H2O \u2192 2 CaSO4 + 4 H2O"
+          },
+          {
+            "id": "C",
+            "value": "CaSO4\u00b72H2O \u2192 CaSO4 + 3 H2O"
+          },
+          {
+            "id": "D",
+            "value": "CaSO4\u00b72H2O \u2192 2 CaSO4 + H2O"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "high",
+        "balancing_procedure": "moderate",
+        "formula_structure": "high",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Both formulas carry a hydrate dot and a multi-digit water count, which is high formula structure, and the water coefficient needs the hydrate multiplication.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "hydrate-dehydration-02",
+      "family": "hydrate_dehydration",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.hydrate-dehydration-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "hydrate_dehydration",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "hydrate.magnesium_sulfate",
+                "hydrate.barium_chloride"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "product:1",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "hydrate_dehydration",
+            "title": "Dehydration of hydrated salts",
+            "description": "A hydrated salt loses its water of crystallisation on heating."
+          },
+          "reactions": [
+            {
+              "id": "hydrate.magnesium_sulfate",
+              "family": "hydrate_dehydration",
+              "name": "magnesium sulfate dehydration",
+              "reactants": [
+                "MgSO4\u00b77H2O"
+              ],
+              "products": [
+                "MgSO4",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "hydrate.barium_chloride",
+              "family": "hydrate_dehydration",
+              "name": "barium chloride dehydration",
+              "reactants": [
+                "BaCl2\u00b72H2O"
+              ],
+              "products": [
+                "BaCl2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A hydrated salt loses its water of crystallisation on heating. Balance the equation BaCl2\u00b72H2O \u2192 BaCl2 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 BaCl2\u00b72H2O \u2192 2 BaCl2 + 4 H2O"
+          },
+          {
+            "id": "B",
+            "value": "BaCl2\u00b72H2O \u2192 BaCl2 + 3 H2O"
+          },
+          {
+            "id": "C",
+            "value": "BaCl2\u00b72H2O \u2192 2 BaCl2 + H2O"
+          },
+          {
+            "id": "D",
+            "value": "BaCl2\u00b72H2O \u2192 BaCl2 + 2 H2O"
+          }
+        ],
+        "correct_option": "D"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "high",
+        "balancing_procedure": "moderate",
+        "formula_structure": "high",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Two hydrates with different water counts must be read as one formula each, and the product options are separated only by the multiplied water count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "hydrate-dehydration-03",
+      "family": "hydrate_dehydration",
+      "target_kind": "coefficient",
+      "split": "held_out",
+      "template_id": "chemistry.reference.hydrate-dehydration-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "hydrate_dehydration",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "hydrate.sodium_carbonate",
+                "hydrate.iron_sulfate"
+              ]
+            },
+            {
+              "name": "species",
+              "values": [
+                "product:2"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "coefficient"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": -1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "hydrate_dehydration",
+            "title": "Dehydration of hydrated salts",
+            "description": "A hydrated salt loses its water of crystallisation on heating."
+          },
+          "reactions": [
+            {
+              "id": "hydrate.sodium_carbonate",
+              "family": "hydrate_dehydration",
+              "name": "sodium carbonate dehydration",
+              "reactants": [
+                "Na2CO3\u00b710H2O"
+              ],
+              "products": [
+                "Na2CO3",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "hydrate.iron_sulfate",
+              "family": "hydrate_dehydration",
+              "name": "iron(II) sulfate dehydration",
+              "reactants": [
+                "FeSO4\u00b77H2O"
+              ],
+              "products": [
+                "FeSO4",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A hydrated salt loses its water of crystallisation on heating. When the equation Na2CO3\u00b710H2O \u2192 Na2CO3 + H2O is balanced using the smallest whole-number coefficients, what is the coefficient of H2O?",
+        "options": [
+          {
+            "id": "A",
+            "value": "11"
+          },
+          {
+            "id": "B",
+            "value": "10"
+          },
+          {
+            "id": "C",
+            "value": "9"
+          },
+          {
+            "id": "D",
+            "value": "20"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "high",
+        "balancing_procedure": "moderate",
+        "formula_structure": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. The asked water coefficients are ten and seven after multiplying the hydrate, so the learner must read the dot and then count hydrogen and oxygen.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "neutralisation-01",
+      "family": "neutralisation",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.neutralisation-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "neutralisation",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "neutral.hcl_naoh"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "neutralisation",
+            "title": "Acid-base neutralisation",
+            "description": "An acid and a base react to give a salt and water."
+          },
+          "reactions": [
+            {
+              "id": "neutral.hcl_naoh",
+              "family": "neutralisation",
+              "name": "hydrochloric acid and sodium hydroxide",
+              "reactants": [
+                "HCl",
+                "NaOH"
+              ],
+              "products": [
+                "NaCl",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An acid and a base react to give a salt and water. Balance the equation HCl + NaOH \u2192 NaCl + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 HCl + 2 NaOH \u2192 2 NaCl + 2 H2O"
+          },
+          {
+            "id": "B",
+            "value": "HCl + NaOH \u2192 NaCl + H2O"
+          },
+          {
+            "id": "C",
+            "value": "2 HCl + NaOH \u2192 NaCl + H2O"
+          },
+          {
+            "id": "D",
+            "value": "HCl + NaOH \u2192 2 NaCl + H2O"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Hydrochloric acid and sodium hydroxide balance with every coefficient one, so inspection in one pass is enough.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "neutralisation-02",
+      "family": "neutralisation",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.neutralisation-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "neutralisation",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "neutral.h2so4_naoh",
+                "neutral.h2so4_koh"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "reactant:1",
+              "slot_b": "reactant:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "neutralisation",
+            "title": "Acid-base neutralisation",
+            "description": "An acid and a base react to give a salt and water."
+          },
+          "reactions": [
+            {
+              "id": "neutral.h2so4_naoh",
+              "family": "neutralisation",
+              "name": "sulfuric acid and sodium hydroxide",
+              "reactants": [
+                "H2SO4",
+                "NaOH"
+              ],
+              "products": [
+                "Na2SO4",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "neutral.h2so4_koh",
+              "family": "neutralisation",
+              "name": "sulfuric acid and potassium hydroxide",
+              "reactants": [
+                "H2SO4",
+                "KOH"
+              ],
+              "products": [
+                "K2SO4",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An acid and a base react to give a salt and water. Balance the equation H2SO4 + KOH \u2192 K2SO4 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 H2SO4 + 4 KOH \u2192 2 K2SO4 + 4 H2O"
+          },
+          {
+            "id": "B",
+            "value": "H2SO4 + 2 KOH \u2192 K2SO4 + 2 H2O"
+          },
+          {
+            "id": "C",
+            "value": "H2SO4 + 3 KOH \u2192 K2SO4 + 2 H2O"
+          },
+          {
+            "id": "D",
+            "value": "2 H2SO4 + KOH \u2192 K2SO4 + 2 H2O"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "high",
+        "balancing_procedure": "moderate",
+        "formula_structure": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. The sulfate and hydroxide groups force the acid coefficient before water, and each wrong option needs one element counted.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "neutralisation-03",
+      "family": "neutralisation",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.neutralisation-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "neutralisation",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "neutral.h2so4_aloh3",
+                "neutral.h3po4_caoh2"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "product:1",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "neutralisation",
+            "title": "Acid-base neutralisation",
+            "description": "An acid and a base react to give a salt and water."
+          },
+          "reactions": [
+            {
+              "id": "neutral.h2so4_aloh3",
+              "family": "neutralisation",
+              "name": "sulfuric acid and aluminium hydroxide",
+              "reactants": [
+                "H2SO4",
+                "Al(OH)3"
+              ],
+              "products": [
+                "Al2(SO4)3",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "neutral.h3po4_caoh2",
+              "family": "neutralisation",
+              "name": "phosphoric acid and calcium hydroxide",
+              "reactants": [
+                "H3PO4",
+                "Ca(OH)2"
+              ],
+              "products": [
+                "Ca3(PO4)2",
+                "H2O"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "An acid and a base react to give a salt and water. Balance the equation H3PO4 + Ca(OH)2 \u2192 Ca3(PO4)2 + H2O. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "4 H3PO4 + 6 Ca(OH)2 \u2192 2 Ca3(PO4)2 + 12 H2O"
+          },
+          {
+            "id": "B",
+            "value": "2 H3PO4 + 3 Ca(OH)2 \u2192 Ca3(PO4)2 + 6 H2O"
+          },
+          {
+            "id": "C",
+            "value": "3 H3PO4 + 3 Ca(OH)2 \u2192 Ca3(PO4)2 + 6 H2O"
+          },
+          {
+            "id": "D",
+            "value": "2 H3PO4 + 3 Ca(OH)2 \u2192 6 Ca3(PO4)2 + H2O"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "high",
+        "balancing_procedure": "moderate",
+        "formula_structure": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Aluminium sulfate and calcium phosphate each need a group read twice, the coefficients reach six, and the balanced but scaled option must be rejected by the reduction rule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "metal-acid-01",
+      "family": "metal_acid",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.metal-acid-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "metal_acid",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "acid.magnesium_hcl",
+                "acid.iron_hcl"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_species",
+              "variant": "H2_as_H",
+              "misconception": "wrong_species"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "metal_acid",
+            "title": "Metal and acid",
+            "description": "A metal displaces hydrogen from a dilute acid."
+          },
+          "reactions": [
+            {
+              "id": "acid.magnesium_hcl",
+              "family": "metal_acid",
+              "name": "magnesium and hydrochloric acid",
+              "reactants": [
+                "Mg",
+                "HCl"
+              ],
+              "products": [
+                "MgCl2",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "H2_as_H": {
+                  "slot": "product:2",
+                  "formula": "H"
+                }
+              }
+            },
+            {
+              "id": "acid.iron_hcl",
+              "family": "metal_acid",
+              "name": "iron and hydrochloric acid",
+              "reactants": [
+                "Fe",
+                "HCl"
+              ],
+              "products": [
+                "FeCl2",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "H2_as_H": {
+                  "slot": "product:2",
+                  "formula": "H"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A metal displaces hydrogen from a dilute acid. Balance the equation Fe + HCl \u2192 FeCl2 + H2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 Fe + 4 HCl \u2192 2 FeCl2 + 2 H2"
+          },
+          {
+            "id": "B",
+            "value": "2 Fe + 2 HCl \u2192 FeCl2 + H2"
+          },
+          {
+            "id": "C",
+            "value": "Fe + 2 HCl \u2192 FeCl2 + H2"
+          },
+          {
+            "id": "D",
+            "value": "Fe + 2 HCl \u2192 FeCl2 + 2 H"
+          }
+        ],
+        "correct_option": "C"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. The chloride fixes the acid first and hydrogen fixes the gas second, so the inspection is ordered even though the coefficients stay small.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "metal-acid-02",
+      "family": "metal_acid",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.metal-acid-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "metal_acid",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "acid.aluminium_hcl",
+                "acid.aluminium_h2so4"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_species",
+              "variant": "H2_as_H",
+              "misconception": "wrong_species"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "metal_acid",
+            "title": "Metal and acid",
+            "description": "A metal displaces hydrogen from a dilute acid."
+          },
+          "reactions": [
+            {
+              "id": "acid.aluminium_hcl",
+              "family": "metal_acid",
+              "name": "aluminium and hydrochloric acid",
+              "reactants": [
+                "Al",
+                "HCl"
+              ],
+              "products": [
+                "AlCl3",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "H2_as_H": {
+                  "slot": "product:2",
+                  "formula": "H"
+                }
+              }
+            },
+            {
+              "id": "acid.aluminium_h2so4",
+              "family": "metal_acid",
+              "name": "aluminium and sulfuric acid",
+              "reactants": [
+                "Al",
+                "H2SO4"
+              ],
+              "products": [
+                "Al2(SO4)3",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "H2_as_H": {
+                  "slot": "product:2",
+                  "formula": "H"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A metal displaces hydrogen from a dilute acid. Balance the equation Al + HCl \u2192 AlCl3 + H2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 Al + 6 HCl \u2192 2 AlCl3 + 3 H2"
+          },
+          {
+            "id": "B",
+            "value": "4 Al + 12 HCl \u2192 4 AlCl3 + 6 H2"
+          },
+          {
+            "id": "C",
+            "value": "3 Al + 6 HCl \u2192 2 AlCl3 + 3 H2"
+          },
+          {
+            "id": "D",
+            "value": "Al + 3 HCl \u2192 AlCl3 + 3 H"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "high",
+        "formula_structure": "moderate",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Aluminium with hydrochloric or sulfuric acid leaves a fractional hydrogen intermediate that must be cleared by doubling, and the sulfate option carries a group.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "metal-acid-03",
+      "family": "metal_acid",
+      "target_kind": "coefficient",
+      "split": "development",
+      "template_id": "chemistry.reference.metal-acid-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "metal_acid",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "acid.aluminium_hcl",
+                "acid.zinc_hcl"
+              ]
+            },
+            {
+              "name": "species",
+              "values": [
+                "reactant:1"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "coefficient"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 2,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "metal_acid",
+            "title": "Metal and acid",
+            "description": "A metal displaces hydrogen from a dilute acid."
+          },
+          "reactions": [
+            {
+              "id": "acid.aluminium_hcl",
+              "family": "metal_acid",
+              "name": "aluminium and hydrochloric acid",
+              "reactants": [
+                "Al",
+                "HCl"
+              ],
+              "products": [
+                "AlCl3",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "H2_as_H": {
+                  "slot": "product:2",
+                  "formula": "H"
+                }
+              }
+            },
+            {
+              "id": "acid.zinc_hcl",
+              "family": "metal_acid",
+              "name": "zinc and hydrochloric acid",
+              "reactants": [
+                "Zn",
+                "HCl"
+              ],
+              "products": [
+                "ZnCl2",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {
+                "H2_as_H": {
+                  "slot": "product:2",
+                  "formula": "H"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A metal displaces hydrogen from a dilute acid. When the equation Zn + HCl \u2192 ZnCl2 + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Zn?",
+        "options": [
+          {
+            "id": "A",
+            "value": "2"
+          },
+          {
+            "id": "B",
+            "value": "3"
+          },
+          {
+            "id": "C",
+            "value": "1"
+          }
+        ],
+        "correct_option": "C"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. The asked metal coefficients are one or two, and the two perturbed options are separated by one atom count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "single-displacement-01",
+      "family": "single_displacement",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.single-displacement-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "single_displacement",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "displace.iron_copper_sulfate"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "single_displacement",
+            "title": "Single displacement",
+            "description": "A more reactive element displaces a less reactive one from its compound."
+          },
+          "reactions": [
+            {
+              "id": "displace.iron_copper_sulfate",
+              "family": "single_displacement",
+              "name": "iron and copper(II) sulfate",
+              "reactants": [
+                "Fe",
+                "CuSO4"
+              ],
+              "products": [
+                "FeSO4",
+                "Cu"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A more reactive element displaces a less reactive one from its compound. Balance the equation Fe + CuSO4 \u2192 FeSO4 + Cu. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 Fe + 2 CuSO4 \u2192 2 FeSO4 + 2 Cu"
+          },
+          {
+            "id": "B",
+            "value": "Fe + CuSO4 \u2192 2 FeSO4 + Cu"
+          },
+          {
+            "id": "C",
+            "value": "2 Fe + CuSO4 \u2192 FeSO4 + Cu"
+          },
+          {
+            "id": "D",
+            "value": "Fe + CuSO4 \u2192 FeSO4 + Cu"
+          }
+        ],
+        "correct_option": "D"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Iron and copper sulfate balance with every coefficient one, so one pass and a quick count are enough.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "single-displacement-02",
+      "family": "single_displacement",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.single-displacement-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "single_displacement",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "displace.aluminium_copper_sulfate",
+                "displace.chlorine_potassium_bromide"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "reactant:1",
+              "slot_b": "reactant:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "single_displacement",
+            "title": "Single displacement",
+            "description": "A more reactive element displaces a less reactive one from its compound."
+          },
+          "reactions": [
+            {
+              "id": "displace.aluminium_copper_sulfate",
+              "family": "single_displacement",
+              "name": "aluminium and copper(II) sulfate",
+              "reactants": [
+                "Al",
+                "CuSO4"
+              ],
+              "products": [
+                "Al2(SO4)3",
+                "Cu"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "displace.chlorine_potassium_bromide",
+              "family": "single_displacement",
+              "name": "chlorine and potassium bromide",
+              "reactants": [
+                "Cl2",
+                "KBr"
+              ],
+              "products": [
+                "KCl",
+                "Br2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A more reactive element displaces a less reactive one from its compound. Balance the equation Cl2 + KBr \u2192 KCl + Br2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 Cl2 + 4 KBr \u2192 4 KCl + 2 Br2"
+          },
+          {
+            "id": "B",
+            "value": "Cl2 + 2 KBr \u2192 3 KCl + Br2"
+          },
+          {
+            "id": "C",
+            "value": "Cl2 + 2 KBr \u2192 2 KCl + Br2"
+          },
+          {
+            "id": "D",
+            "value": "2 Cl2 + KBr \u2192 2 KCl + Br2"
+          }
+        ],
+        "correct_option": "C"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. Aluminium displaces copper with coefficients up to three, and the halogen displacement needs the product coefficient before the halogen molecule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "single-displacement-03",
+      "family": "single_displacement",
+      "target_kind": "coefficient",
+      "split": "development",
+      "template_id": "chemistry.reference.single-displacement-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "single_displacement",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "displace.sodium_water",
+                "displace.potassium_water"
+              ]
+            },
+            {
+              "name": "species",
+              "values": [
+                "reactant:1"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "coefficient"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "asked",
+              "delta": -1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "single_displacement",
+            "title": "Single displacement",
+            "description": "A more reactive element displaces a less reactive one from its compound."
+          },
+          "reactions": [
+            {
+              "id": "displace.sodium_water",
+              "family": "single_displacement",
+              "name": "sodium and water",
+              "reactants": [
+                "Na",
+                "H2O"
+              ],
+              "products": [
+                "NaOH",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "displace.potassium_water",
+              "family": "single_displacement",
+              "name": "potassium and water",
+              "reactants": [
+                "K",
+                "H2O"
+              ],
+              "products": [
+                "KOH",
+                "H2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A more reactive element displaces a less reactive one from its compound. When the equation Na + H2O \u2192 NaOH + H2 is balanced using the smallest whole-number coefficients, what is the coefficient of Na?",
+        "options": [
+          {
+            "id": "A",
+            "value": "3"
+          },
+          {
+            "id": "B",
+            "value": "1"
+          },
+          {
+            "id": "C",
+            "value": "4"
+          },
+          {
+            "id": "D",
+            "value": "2"
+          }
+        ],
+        "correct_option": "D"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Both alkali metals give a coefficient of two, and the options differ by one or by the reduction rule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "precipitation-01",
+      "family": "precipitation",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.precipitation-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "precipitation",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "precip.silver_chloride"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "precipitation",
+            "title": "Precipitation",
+            "description": "Two soluble compounds react in solution to give an insoluble product and a soluble salt."
+          },
+          "reactions": [
+            {
+              "id": "precip.silver_chloride",
+              "family": "precipitation",
+              "name": "silver chloride precipitation",
+              "reactants": [
+                "AgNO3",
+                "NaCl"
+              ],
+              "products": [
+                "AgCl",
+                "NaNO3"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "Two soluble compounds react in solution to give an insoluble product and a soluble salt. Balance the equation AgNO3 + NaCl \u2192 AgCl + NaNO3. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "AgNO3 + NaCl \u2192 AgCl + NaNO3"
+          },
+          {
+            "id": "B",
+            "value": "2 AgNO3 + 2 NaCl \u2192 2 AgCl + 2 NaNO3"
+          },
+          {
+            "id": "C",
+            "value": "AgNO3 + NaCl \u2192 2 AgCl + NaNO3"
+          },
+          {
+            "id": "D",
+            "value": "2 AgNO3 + NaCl \u2192 AgCl + NaNO3"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Silver nitrate and sodium chloride balance with every coefficient one, and the options fail a single atom count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "precipitation-02",
+      "family": "precipitation",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.precipitation-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "precipitation",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "precip.lead_iodide",
+                "precip.iron_hydroxide"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "reactant:1",
+              "slot_b": "reactant:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "precipitation",
+            "title": "Precipitation",
+            "description": "Two soluble compounds react in solution to give an insoluble product and a soluble salt."
+          },
+          "reactions": [
+            {
+              "id": "precip.lead_iodide",
+              "family": "precipitation",
+              "name": "lead(II) iodide precipitation",
+              "reactants": [
+                "Pb(NO3)2",
+                "KI"
+              ],
+              "products": [
+                "PbI2",
+                "KNO3"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "precip.iron_hydroxide",
+              "family": "precipitation",
+              "name": "iron(III) hydroxide precipitation",
+              "reactants": [
+                "FeCl3",
+                "NaOH"
+              ],
+              "products": [
+                "Fe(OH)3",
+                "NaCl"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "Two soluble compounds react in solution to give an insoluble product and a soluble salt. Balance the equation Pb(NO3)2 + KI \u2192 PbI2 + KNO3. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 Pb(NO3)2 + 4 KI \u2192 2 PbI2 + 4 KNO3"
+          },
+          {
+            "id": "B",
+            "value": "Pb(NO3)2 + 3 KI \u2192 PbI2 + 2 KNO3"
+          },
+          {
+            "id": "C",
+            "value": "Pb(NO3)2 + 2 KI \u2192 PbI2 + 2 KNO3"
+          },
+          {
+            "id": "D",
+            "value": "2 Pb(NO3)2 + KI \u2192 PbI2 + 2 KNO3"
+          }
+        ],
+        "correct_option": "C"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. Lead iodide and iron hydroxide need the metal nitrate or chloride coefficient before the hydroxide or iodide, so the count is ordered.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "precipitation-03",
+      "family": "precipitation",
+      "target_kind": "balanced_equation",
+      "split": "held_out",
+      "template_id": "chemistry.reference.precipitation-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "precipitation",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "precip.calcium_phosphate",
+                "precip.iron_hydroxide"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "product:1",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "precipitation",
+            "title": "Precipitation",
+            "description": "Two soluble compounds react in solution to give an insoluble product and a soluble salt."
+          },
+          "reactions": [
+            {
+              "id": "precip.calcium_phosphate",
+              "family": "precipitation",
+              "name": "calcium phosphate precipitation",
+              "reactants": [
+                "Na3PO4",
+                "CaCl2"
+              ],
+              "products": [
+                "Ca3(PO4)2",
+                "NaCl"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "precip.iron_hydroxide",
+              "family": "precipitation",
+              "name": "iron(III) hydroxide precipitation",
+              "reactants": [
+                "FeCl3",
+                "NaOH"
+              ],
+              "products": [
+                "Fe(OH)3",
+                "NaCl"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "Two soluble compounds react in solution to give an insoluble product and a soluble salt. Balance the equation Na3PO4 + CaCl2 \u2192 Ca3(PO4)2 + NaCl. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "4 Na3PO4 + 6 CaCl2 \u2192 2 Ca3(PO4)2 + 12 NaCl"
+          },
+          {
+            "id": "B",
+            "value": "2 Na3PO4 + 3 CaCl2 \u2192 Ca3(PO4)2 + 6 NaCl"
+          },
+          {
+            "id": "C",
+            "value": "2 Na3PO4 + 3 CaCl2 \u2192 Ca3(PO4)2 + 7 NaCl"
+          },
+          {
+            "id": "D",
+            "value": "2 Na3PO4 + 3 CaCl2 \u2192 6 Ca3(PO4)2 + NaCl"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Calcium phosphate carries a phosphate group with a coefficient of six for sodium chloride, and the balanced scaled option needs the reduction rule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "carbonate-acid-01",
+      "family": "carbonate_acid",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.carbonate-acid-01",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "carbonate_acid",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "carbonate.sodium_bicarbonate_hcl"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "product:1",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "carbonate_acid",
+            "title": "Carbonate and acid",
+            "description": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide."
+          },
+          "reactions": [
+            {
+              "id": "carbonate.sodium_bicarbonate_hcl",
+              "family": "carbonate_acid",
+              "name": "sodium hydrogencarbonate and hydrochloric acid",
+              "reactants": [
+                "NaHCO3",
+                "HCl"
+              ],
+              "products": [
+                "NaCl",
+                "H2O",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide. Balance the equation NaHCO3 + HCl \u2192 NaCl + H2O + CO2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 NaHCO3 + 2 HCl \u2192 2 NaCl + 2 H2O + 2 CO2"
+          },
+          {
+            "id": "B",
+            "value": "2 NaHCO3 + HCl \u2192 NaCl + H2O + CO2"
+          },
+          {
+            "id": "C",
+            "value": "NaHCO3 + HCl \u2192 2 NaCl + H2O + CO2"
+          },
+          {
+            "id": "D",
+            "value": "NaHCO3 + HCl \u2192 NaCl + H2O + CO2"
+          }
+        ],
+        "correct_option": "D"
+      },
+      "proposed_difficulty": "easy",
+      "proposed_dimensions": {
+        "system_size": "low",
+        "balancing_procedure": "low",
+        "formula_structure": "low",
+        "answer_discrimination": "low"
+      },
+      "proposed_reason": "Closest anchor is the easy synthesis. Sodium bicarbonate and hydrochloric acid already balance with every coefficient one, so inspection is immediate.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "carbonate-acid-02",
+      "family": "carbonate_acid",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.carbonate-acid-02",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "carbonate_acid",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "carbonate.calcium_hcl",
+                "carbonate.magnesium_hcl"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "reactant:2",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "carbonate_acid",
+            "title": "Carbonate and acid",
+            "description": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide."
+          },
+          "reactions": [
+            {
+              "id": "carbonate.calcium_hcl",
+              "family": "carbonate_acid",
+              "name": "calcium carbonate and hydrochloric acid",
+              "reactants": [
+                "CaCO3",
+                "HCl"
+              ],
+              "products": [
+                "CaCl2",
+                "H2O",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "carbonate.magnesium_hcl",
+              "family": "carbonate_acid",
+              "name": "magnesium carbonate and hydrochloric acid",
+              "reactants": [
+                "MgCO3",
+                "HCl"
+              ],
+              "products": [
+                "MgCl2",
+                "H2O",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide. Balance the equation MgCO3 + HCl \u2192 MgCl2 + H2O + CO2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "2 MgCO3 + 4 HCl \u2192 2 MgCl2 + 2 H2O + 2 CO2"
+          },
+          {
+            "id": "B",
+            "value": "MgCO3 + 2 HCl \u2192 MgCl2 + H2O + CO2"
+          },
+          {
+            "id": "C",
+            "value": "MgCO3 + 3 HCl \u2192 MgCl2 + H2O + CO2"
+          },
+          {
+            "id": "D",
+            "value": "MgCO3 + HCl \u2192 MgCl2 + 2 H2O + CO2"
+          }
+        ],
+        "correct_option": "B"
+      },
+      "proposed_difficulty": "medium",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "low",
+        "answer_discrimination": "moderate"
+      },
+      "proposed_reason": "Closest anchor is the medium combustion. Five species and three elements need the acid coefficient before water and carbon dioxide, and every option needs a full count.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    },
+    {
+      "question_id": "carbonate-acid-03",
+      "family": "carbonate_acid",
+      "target_kind": "balanced_equation",
+      "split": "development",
+      "template_id": "chemistry.reference.carbonate-acid-03",
+      "template": {
+        "item": {
+          "schema_version": "chem-balance/0.1",
+          "family": "carbonate_acid",
+          "parameters": [
+            {
+              "name": "reaction",
+              "values": [
+                "carbonate.calcium_hno3",
+                "carbonate.potassium_hno3"
+              ]
+            }
+          ],
+          "target": {
+            "kind": "balanced_equation"
+          },
+          "answer_recipe": {
+            "kind": "normalised_coefficients"
+          },
+          "distractors": [
+            {
+              "reason": null,
+              "kind": "scale_balanced",
+              "factor": 2,
+              "misconception": "non_reduced_coefficients"
+            },
+            {
+              "reason": null,
+              "kind": "perturb_coefficient",
+              "slot": "reactant:2",
+              "delta": 1,
+              "misconception": "unbalanced_element"
+            },
+            {
+              "reason": null,
+              "kind": "swap_coefficients",
+              "slot_a": "reactant:2",
+              "slot_b": "product:2",
+              "misconception": "misassigned_coefficients"
+            }
+          ]
+        },
+        "catalogue": {
+          "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+          "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+          "family": {
+            "id": "carbonate_acid",
+            "title": "Carbonate and acid",
+            "description": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide."
+          },
+          "reactions": [
+            {
+              "id": "carbonate.calcium_hno3",
+              "family": "carbonate_acid",
+              "name": "calcium carbonate and nitric acid",
+              "reactants": [
+                "CaCO3",
+                "HNO3"
+              ],
+              "products": [
+                "Ca(NO3)2",
+                "H2O",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            },
+            {
+              "id": "carbonate.potassium_hno3",
+              "family": "carbonate_acid",
+              "name": "potassium carbonate and nitric acid",
+              "reactants": [
+                "K2CO3",
+                "HNO3"
+              ],
+              "products": [
+                "KNO3",
+                "H2O",
+                "CO2"
+              ],
+              "source": "Standard school-chemistry reaction; citation pending owner review",
+              "variants": {}
+            }
+          ]
+        }
+      },
+      "instance": {
+        "question": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide. Balance the equation K2CO3 + HNO3 \u2192 KNO3 + H2O + CO2. Use the smallest whole-number coefficients.",
+        "options": [
+          {
+            "id": "A",
+            "value": "K2CO3 + 2 HNO3 \u2192 2 KNO3 + H2O + CO2"
+          },
+          {
+            "id": "B",
+            "value": "2 K2CO3 + 4 HNO3 \u2192 4 KNO3 + 2 H2O + 2 CO2"
+          },
+          {
+            "id": "C",
+            "value": "K2CO3 + 3 HNO3 \u2192 2 KNO3 + H2O + CO2"
+          },
+          {
+            "id": "D",
+            "value": "K2CO3 + HNO3 \u2192 2 KNO3 + 2 H2O + CO2"
+          }
+        ],
+        "correct_option": "A"
+      },
+      "proposed_difficulty": "hard",
+      "proposed_dimensions": {
+        "system_size": "moderate",
+        "balancing_procedure": "moderate",
+        "formula_structure": "high",
+        "answer_discrimination": "high"
+      },
+      "proposed_reason": "Closest anchor is the hard combustion. Calcium or potassium nitrate carries a parenthesised group, the acid coefficient must be found first, and the scaled option needs the reduction rule.",
+      "owner_difficulty": null,
+      "owner_dimensions": null,
+      "owner_notes": null
+    }
+  ]
+}

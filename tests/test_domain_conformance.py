@@ -20,6 +20,7 @@ from biology_helpers import (
     biology_candidate,
     conditional_count_template,
 )
+from chemistry_helpers import build_chemistry_spec
 from fastmcp import FastMCP
 from math_helpers import ir_candidate, quadratic_ir_template
 from physics_helpers import TextKeyedBlindParser as PhysicsBlindParser
@@ -32,6 +33,10 @@ from edcraft_validator.domains.biology.biology_types import (
     BIOLOGY_CROSS_TOOL,
     BIOLOGY_FIDELITY_TOOL,
     BIOLOGY_OPTIONS_TOOL,
+)
+from edcraft_validator.domains.chemistry.chemistry_schemas import (
+    ChemistryTemplateCandidate,
+    ChemistryTemplateRequest,
 )
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateCandidate,
@@ -182,6 +187,46 @@ def _biology_candidate():
     return biology_candidate(conditional_count_template())
 
 
+def _chemistry_request() -> ChemistryTemplateRequest:
+    return ChemistryTemplateRequest(
+        prompt="Author a chemistry balancing template.",
+        difficulty="easy",
+        num_distractors=3,
+    )
+
+
+def _chemistry_candidate() -> ChemistryTemplateCandidate:
+    template = build_chemistry_spec(
+        "alkane_combustion",
+        ["comb.methane"],
+        distractors=[
+            {
+                "kind": "perturb_coefficient",
+                "slot": "reactant:2",
+                "delta": 1,
+                "misconception": "unbalanced_element",
+            },
+            {
+                "kind": "scale_balanced",
+                "factor": 2,
+                "misconception": "non_reduced_coefficients",
+            },
+            {
+                "kind": "swap_coefficients",
+                "slot_a": "reactant:1",
+                "slot_b": "reactant:2",
+                "misconception": "misassigned_coefficients",
+            },
+        ],
+    )
+    return ChemistryTemplateCandidate(
+        item=template.item,
+        template_id="chemistry.easy.conformance",
+        difficulty="easy",
+        catalogue=template.catalogue,
+    )
+
+
 def _code_evidence() -> list[ToolEvidence]:
     return _passing_evidence("code")
 
@@ -257,6 +302,10 @@ def _biology_evidence() -> list[ToolEvidence]:
     return [*exact, fidelity]
 
 
+def _chemistry_evidence() -> list[ToolEvidence]:
+    return _passing_evidence("chemistry")
+
+
 DOMAIN_CASES: dict[str, DomainCase] = {
     "code": DomainCase(
         request=_code_request,
@@ -280,6 +329,12 @@ DOMAIN_CASES: dict[str, DomainCase] = {
         request=_biology_request,
         candidate=_biology_candidate,
         required_evidence=_biology_evidence,
+        distractors=lambda candidate: candidate.item.distractors,
+    ),
+    "chemistry": DomainCase(
+        request=_chemistry_request,
+        candidate=_chemistry_candidate,
+        required_evidence=_chemistry_evidence,
         distractors=lambda candidate: candidate.item.distractors,
     ),
 }

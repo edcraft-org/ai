@@ -1,0 +1,15 @@
+{
+  "id": "unsupported-electron",
+  "category": "unsupported",
+  "expected": "reject",
+  "expected_code": "CHEM_FORMULA_ELECTRON",
+  "note": "A bare electron is not a neutral chemical species, so an ionic half equation cannot be represented.",
+  "equation": {
+    "reactants": [
+      "e-"
+    ],
+    "products": [
+      "H2"
+    ]
+  }
+}

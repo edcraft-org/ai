@@ -30,5 +30,8 @@ def test_only_one_displayed_function_differentiates_to_the_given_product(index):
 
 
 def test_integration_by_parts_request_offers_the_antiderivative_family():
-    prompt = "H2 Ask students to select an antiderivative for a product using integration by parts."
+    prompt = (
+        "H2 Ask students to select an antiderivative for a product "
+        "using integration by parts."
+    )
     assert "5.3.parts-antiderivative" in offered_families("math", prompt)

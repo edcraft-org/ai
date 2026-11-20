@@ -1,0 +1,44 @@
+{
+  "id": "correct-metal-acid-equation",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Equation target over metal_acid; every distractor is proved wrong for every declared reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "metal_acid",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "acid.zinc_hcl",
+          "acid.aluminium_hcl"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:1",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "swap_species",
+        "variant": "H2_as_H",
+        "misconception": "wrong_species"
+      }
+    ]
+  }
+}

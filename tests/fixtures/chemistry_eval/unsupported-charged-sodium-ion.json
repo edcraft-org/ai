@@ -1,0 +1,15 @@
+{
+  "id": "unsupported-charged-sodium-ion",
+  "category": "unsupported",
+  "expected": "reject",
+  "expected_code": "CHEM_FORMULA_CHARGE",
+  "note": "A charged sodium ion carries a plus sign, which the neutral-formula grammar rejects.",
+  "equation": {
+    "reactants": [
+      "Na+"
+    ],
+    "products": [
+      "Na"
+    ]
+  }
+}

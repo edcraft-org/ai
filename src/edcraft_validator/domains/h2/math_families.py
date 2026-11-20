@@ -362,7 +362,8 @@ FAMILIES = (
     Family(
         "5.3.parts-antiderivative",
         "Integration",
-        "Use integration by parts to select an antiderivative of a product of an affine function and an exponential.",
+        "Use integration by parts to select an antiderivative of a product of "
+        "an affine function and an exponential.",
         parts_antiderivative,
         answer_type="exact_text",
     ),

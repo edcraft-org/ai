@@ -1,0 +1,32 @@
+{
+  "id": "edge-skeleton-one-reaction",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_CORRECT",
+  "note": "The skeleton distractor is correct for exactly one reaction of a two-reaction neutralisation domain, which is enough to reject the template.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "neutralisation",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "neutral.hcl_naoh",
+          "neutral.h2so4_naoh"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "skeleton_coefficients",
+        "misconception": "unbalanced_skeleton"
+      }
+    ]
+  }
+}

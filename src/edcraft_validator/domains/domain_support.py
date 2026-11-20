@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
@@ -53,6 +53,17 @@ class ReviewChoiceExample(BaseModel):
     choices: list[str]
 
 
+class ReviewCaseFigure(BaseModel):
+    data_url: str = Field(pattern=r"^data:image/png;base64,[A-Za-z0-9+/=]+$")
+    alt: str
+    credit: str
+
+
+ReviewCaseKeyEvidence = Literal[
+    "separate_reference", "external_blind", "author_second_pass"
+]
+
+
 class ReviewCasePreview(BaseModel):
     """Canonical teacher view of one scenario in a finite checked bank."""
 
@@ -64,8 +75,10 @@ class ReviewCasePreview(BaseModel):
     seed: int | None = None
     stimulus: dict[str, JsonValue] | None = None
     incorrect_statements_example: ReviewChoiceExample | None = None
-    figure: dict[str, str] | None = None
     superseded_by: str | None = None
+    figure: ReviewCaseFigure | None = None
+    key_source: Literal["catalogue"] | None = None
+    key_evidence: list[ReviewCaseKeyEvidence] | None = None
 
 
 class ReviewTemplateView(BaseModel):

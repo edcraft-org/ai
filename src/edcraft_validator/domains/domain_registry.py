@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable
 
 from edcraft_validator.domains.biology.biology_domain import BiologyDomain
+from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.code.code_domain import CodeDomain
 from edcraft_validator.domains.domain_contract import DomainModule
 from edcraft_validator.domains.math.math_domain import MathDomain
@@ -21,6 +22,7 @@ _DOMAIN_FACTORIES: dict[str, DomainFactory] = {
     "math": MathDomain,
     "physics": PhysicsDomain,
     "biology": BiologyDomain,
+    "chemistry": ChemistryDomain,
 }
 
 

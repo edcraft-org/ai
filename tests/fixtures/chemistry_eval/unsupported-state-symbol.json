@@ -1,0 +1,15 @@
+{
+  "id": "unsupported-state-symbol",
+  "category": "unsupported",
+  "expected": "reject",
+  "expected_code": "CHEM_FORMULA_STATE_SYMBOL",
+  "note": "A state symbol is presentation, not part of the formula, and the parser rejects it.",
+  "equation": {
+    "reactants": [
+      "H2O(l)"
+    ],
+    "products": [
+      "H2O"
+    ]
+  }
+}

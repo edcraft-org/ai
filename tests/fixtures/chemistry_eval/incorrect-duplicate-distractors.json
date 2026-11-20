@@ -1,0 +1,39 @@
+{
+  "id": "incorrect-duplicate-distractors",
+  "category": "incorrect",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_DUPLICATE",
+  "note": "Two identical perturbations of the same slot produce the same option, so the pair is not distinct.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "alkane_combustion",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "comb.methane"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:2",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:2",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

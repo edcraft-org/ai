@@ -1,0 +1,1422 @@
+{
+  "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+  "families": [
+    {
+      "id": "alkane_combustion",
+      "title": "Complete combustion of alkanes",
+      "reactant_count": 2,
+      "product_count": 2,
+      "description": "An alkane burns completely in oxygen to give carbon dioxide and water."
+    },
+    {
+      "id": "alcohol_combustion",
+      "title": "Complete combustion of alcohols",
+      "reactant_count": 2,
+      "product_count": 2,
+      "description": "An alcohol burns completely in oxygen to give carbon dioxide and water."
+    },
+    {
+      "id": "element_synthesis",
+      "title": "Synthesis from elements",
+      "reactant_count": 2,
+      "product_count": 1,
+      "description": "Two elements combine to form a single compound."
+    },
+    {
+      "id": "decomposition",
+      "title": "Decomposition",
+      "reactant_count": 1,
+      "product_count": 2,
+      "description": "One compound breaks down into two simpler substances."
+    },
+    {
+      "id": "hydrate_dehydration",
+      "title": "Dehydration of hydrated salts",
+      "reactant_count": 1,
+      "product_count": 2,
+      "description": "A hydrated salt loses its water of crystallisation on heating."
+    },
+    {
+      "id": "neutralisation",
+      "title": "Acid-base neutralisation",
+      "reactant_count": 2,
+      "product_count": 2,
+      "description": "An acid and a base react to give a salt and water."
+    },
+    {
+      "id": "metal_acid",
+      "title": "Metal and acid",
+      "reactant_count": 2,
+      "product_count": 2,
+      "description": "A metal displaces hydrogen from a dilute acid."
+    },
+    {
+      "id": "single_displacement",
+      "title": "Single displacement",
+      "reactant_count": 2,
+      "product_count": 2,
+      "description": "A more reactive element displaces a less reactive one from its compound."
+    },
+    {
+      "id": "precipitation",
+      "title": "Precipitation",
+      "reactant_count": 2,
+      "product_count": 2,
+      "description": "Two soluble compounds react in solution to give an insoluble product and a soluble salt."
+    },
+    {
+      "id": "carbonate_acid",
+      "title": "Carbonate and acid",
+      "reactant_count": 2,
+      "product_count": 3,
+      "description": "A carbonate or hydrogencarbonate reacts with an acid to give a salt, water and carbon dioxide."
+    }
+  ],
+  "reactions": [
+    {
+      "id": "comb.methane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "CH4",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "methane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.ethane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C2H6",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "ethane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.propane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C3H8",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "propane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.butane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C4H10",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "butane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.pentane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C5H12",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "pentane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.hexane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C6H14",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "hexane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.heptane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C7H16",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "heptane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "comb.octane",
+      "family": "alkane_combustion",
+      "reactants": [
+        "C8H18",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "octane combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "burn.methanol",
+      "family": "alcohol_combustion",
+      "reactants": [
+        "CH3OH",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "methanol combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "burn.ethanol",
+      "family": "alcohol_combustion",
+      "reactants": [
+        "C2H5OH",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "ethanol combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "burn.propanol",
+      "family": "alcohol_combustion",
+      "reactants": [
+        "C3H7OH",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "propanol combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "burn.butanol",
+      "family": "alcohol_combustion",
+      "reactants": [
+        "C4H9OH",
+        "O2"
+      ],
+      "products": [
+        "CO2",
+        "H2O"
+      ],
+      "name": "butanol combustion",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "O2_as_O": {
+          "slot": "reactant:2",
+          "formula": "O"
+        }
+      }
+    },
+    {
+      "id": "synth.ammonia",
+      "family": "element_synthesis",
+      "reactants": [
+        "N2",
+        "H2"
+      ],
+      "products": [
+        "NH3"
+      ],
+      "name": "ammonia synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.water",
+      "family": "element_synthesis",
+      "reactants": [
+        "H2",
+        "O2"
+      ],
+      "products": [
+        "H2O"
+      ],
+      "name": "water synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.hydrogen_chloride",
+      "family": "element_synthesis",
+      "reactants": [
+        "H2",
+        "Cl2"
+      ],
+      "products": [
+        "HCl"
+      ],
+      "name": "hydrogen chloride synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.sodium_chloride",
+      "family": "element_synthesis",
+      "reactants": [
+        "Na",
+        "Cl2"
+      ],
+      "products": [
+        "NaCl"
+      ],
+      "name": "sodium chloride synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.magnesium_oxide",
+      "family": "element_synthesis",
+      "reactants": [
+        "Mg",
+        "O2"
+      ],
+      "products": [
+        "MgO"
+      ],
+      "name": "magnesium oxide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.aluminium_oxide",
+      "family": "element_synthesis",
+      "reactants": [
+        "Al",
+        "O2"
+      ],
+      "products": [
+        "Al2O3"
+      ],
+      "name": "aluminium oxide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.iron_oxide",
+      "family": "element_synthesis",
+      "reactants": [
+        "Fe",
+        "O2"
+      ],
+      "products": [
+        "Fe2O3"
+      ],
+      "name": "iron(III) oxide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.iron_chloride",
+      "family": "element_synthesis",
+      "reactants": [
+        "Fe",
+        "Cl2"
+      ],
+      "products": [
+        "FeCl3"
+      ],
+      "name": "iron(III) chloride synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.aluminium_chloride",
+      "family": "element_synthesis",
+      "reactants": [
+        "Al",
+        "Cl2"
+      ],
+      "products": [
+        "AlCl3"
+      ],
+      "name": "aluminium chloride synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.calcium_oxide",
+      "family": "element_synthesis",
+      "reactants": [
+        "Ca",
+        "O2"
+      ],
+      "products": [
+        "CaO"
+      ],
+      "name": "calcium oxide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.lithium_oxide",
+      "family": "element_synthesis",
+      "reactants": [
+        "Li",
+        "O2"
+      ],
+      "products": [
+        "Li2O"
+      ],
+      "name": "lithium oxide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.phosphorus_oxide",
+      "family": "element_synthesis",
+      "reactants": [
+        "P4",
+        "O2"
+      ],
+      "products": [
+        "P4O10"
+      ],
+      "name": "phosphorus(V) oxide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.potassium_bromide",
+      "family": "element_synthesis",
+      "reactants": [
+        "K",
+        "Br2"
+      ],
+      "products": [
+        "KBr"
+      ],
+      "name": "potassium bromide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.magnesium_nitride",
+      "family": "element_synthesis",
+      "reactants": [
+        "Mg",
+        "N2"
+      ],
+      "products": [
+        "Mg3N2"
+      ],
+      "name": "magnesium nitride synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "synth.aluminium_sulfide",
+      "family": "element_synthesis",
+      "reactants": [
+        "Al",
+        "S"
+      ],
+      "products": [
+        "Al2S3"
+      ],
+      "name": "aluminium sulfide synthesis",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.hydrogen_peroxide",
+      "family": "decomposition",
+      "reactants": [
+        "H2O2"
+      ],
+      "products": [
+        "H2O",
+        "O2"
+      ],
+      "name": "hydrogen peroxide decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.potassium_chlorate",
+      "family": "decomposition",
+      "reactants": [
+        "KClO3"
+      ],
+      "products": [
+        "KCl",
+        "O2"
+      ],
+      "name": "potassium chlorate decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.calcium_carbonate",
+      "family": "decomposition",
+      "reactants": [
+        "CaCO3"
+      ],
+      "products": [
+        "CaO",
+        "CO2"
+      ],
+      "name": "calcium carbonate decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.mercury_oxide",
+      "family": "decomposition",
+      "reactants": [
+        "HgO"
+      ],
+      "products": [
+        "Hg",
+        "O2"
+      ],
+      "name": "mercury(II) oxide decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.magnesium_carbonate",
+      "family": "decomposition",
+      "reactants": [
+        "MgCO3"
+      ],
+      "products": [
+        "MgO",
+        "CO2"
+      ],
+      "name": "magnesium carbonate decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.silver_oxide",
+      "family": "decomposition",
+      "reactants": [
+        "Ag2O"
+      ],
+      "products": [
+        "Ag",
+        "O2"
+      ],
+      "name": "silver oxide decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.sodium_azide",
+      "family": "decomposition",
+      "reactants": [
+        "NaN3"
+      ],
+      "products": [
+        "Na",
+        "N2"
+      ],
+      "name": "sodium azide decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.copper_carbonate",
+      "family": "decomposition",
+      "reactants": [
+        "CuCO3"
+      ],
+      "products": [
+        "CuO",
+        "CO2"
+      ],
+      "name": "copper(II) carbonate decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.sodium_chlorate",
+      "family": "decomposition",
+      "reactants": [
+        "NaClO3"
+      ],
+      "products": [
+        "NaCl",
+        "O2"
+      ],
+      "name": "sodium chlorate decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "decomp.water",
+      "family": "decomposition",
+      "reactants": [
+        "H2O"
+      ],
+      "products": [
+        "H2",
+        "O2"
+      ],
+      "name": "water decomposition",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.copper_sulfate",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "CuSO4·5H2O"
+      ],
+      "products": [
+        "CuSO4",
+        "H2O"
+      ],
+      "name": "copper(II) sulfate dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.magnesium_sulfate",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "MgSO4·7H2O"
+      ],
+      "products": [
+        "MgSO4",
+        "H2O"
+      ],
+      "name": "magnesium sulfate dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.cobalt_chloride",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "CoCl2·6H2O"
+      ],
+      "products": [
+        "CoCl2",
+        "H2O"
+      ],
+      "name": "cobalt(II) chloride dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.calcium_sulfate",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "CaSO4·2H2O"
+      ],
+      "products": [
+        "CaSO4",
+        "H2O"
+      ],
+      "name": "calcium sulfate dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.sodium_carbonate",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "Na2CO3·10H2O"
+      ],
+      "products": [
+        "Na2CO3",
+        "H2O"
+      ],
+      "name": "sodium carbonate dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.barium_chloride",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "BaCl2·2H2O"
+      ],
+      "products": [
+        "BaCl2",
+        "H2O"
+      ],
+      "name": "barium chloride dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "hydrate.iron_sulfate",
+      "family": "hydrate_dehydration",
+      "reactants": [
+        "FeSO4·7H2O"
+      ],
+      "products": [
+        "FeSO4",
+        "H2O"
+      ],
+      "name": "iron(II) sulfate dehydration",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.hcl_naoh",
+      "family": "neutralisation",
+      "reactants": [
+        "HCl",
+        "NaOH"
+      ],
+      "products": [
+        "NaCl",
+        "H2O"
+      ],
+      "name": "hydrochloric acid and sodium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.h2so4_naoh",
+      "family": "neutralisation",
+      "reactants": [
+        "H2SO4",
+        "NaOH"
+      ],
+      "products": [
+        "Na2SO4",
+        "H2O"
+      ],
+      "name": "sulfuric acid and sodium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.hno3_caoh2",
+      "family": "neutralisation",
+      "reactants": [
+        "HNO3",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "Ca(NO3)2",
+        "H2O"
+      ],
+      "name": "nitric acid and calcium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.h3po4_koh",
+      "family": "neutralisation",
+      "reactants": [
+        "H3PO4",
+        "KOH"
+      ],
+      "products": [
+        "K3PO4",
+        "H2O"
+      ],
+      "name": "phosphoric acid and potassium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.hcl_caoh2",
+      "family": "neutralisation",
+      "reactants": [
+        "HCl",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "CaCl2",
+        "H2O"
+      ],
+      "name": "hydrochloric acid and calcium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.h2so4_aloh3",
+      "family": "neutralisation",
+      "reactants": [
+        "H2SO4",
+        "Al(OH)3"
+      ],
+      "products": [
+        "Al2(SO4)3",
+        "H2O"
+      ],
+      "name": "sulfuric acid and aluminium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.h3po4_caoh2",
+      "family": "neutralisation",
+      "reactants": [
+        "H3PO4",
+        "Ca(OH)2"
+      ],
+      "products": [
+        "Ca3(PO4)2",
+        "H2O"
+      ],
+      "name": "phosphoric acid and calcium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.hcl_mgoh2",
+      "family": "neutralisation",
+      "reactants": [
+        "HCl",
+        "Mg(OH)2"
+      ],
+      "products": [
+        "MgCl2",
+        "H2O"
+      ],
+      "name": "hydrochloric acid and magnesium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.hno3_aloh3",
+      "family": "neutralisation",
+      "reactants": [
+        "HNO3",
+        "Al(OH)3"
+      ],
+      "products": [
+        "Al(NO3)3",
+        "H2O"
+      ],
+      "name": "nitric acid and aluminium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "neutral.h2so4_koh",
+      "family": "neutralisation",
+      "reactants": [
+        "H2SO4",
+        "KOH"
+      ],
+      "products": [
+        "K2SO4",
+        "H2O"
+      ],
+      "name": "sulfuric acid and potassium hydroxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "acid.zinc_hcl",
+      "family": "metal_acid",
+      "reactants": [
+        "Zn",
+        "HCl"
+      ],
+      "products": [
+        "ZnCl2",
+        "H2"
+      ],
+      "name": "zinc and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "acid.magnesium_hcl",
+      "family": "metal_acid",
+      "reactants": [
+        "Mg",
+        "HCl"
+      ],
+      "products": [
+        "MgCl2",
+        "H2"
+      ],
+      "name": "magnesium and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "acid.aluminium_hcl",
+      "family": "metal_acid",
+      "reactants": [
+        "Al",
+        "HCl"
+      ],
+      "products": [
+        "AlCl3",
+        "H2"
+      ],
+      "name": "aluminium and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "acid.iron_hcl",
+      "family": "metal_acid",
+      "reactants": [
+        "Fe",
+        "HCl"
+      ],
+      "products": [
+        "FeCl2",
+        "H2"
+      ],
+      "name": "iron and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "acid.aluminium_h2so4",
+      "family": "metal_acid",
+      "reactants": [
+        "Al",
+        "H2SO4"
+      ],
+      "products": [
+        "Al2(SO4)3",
+        "H2"
+      ],
+      "name": "aluminium and sulfuric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "acid.zinc_h2so4",
+      "family": "metal_acid",
+      "reactants": [
+        "Zn",
+        "H2SO4"
+      ],
+      "products": [
+        "ZnSO4",
+        "H2"
+      ],
+      "name": "zinc and sulfuric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "acid.magnesium_h2so4",
+      "family": "metal_acid",
+      "reactants": [
+        "Mg",
+        "H2SO4"
+      ],
+      "products": [
+        "MgSO4",
+        "H2"
+      ],
+      "name": "magnesium and sulfuric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {
+        "H2_as_H": {
+          "slot": "product:2",
+          "formula": "H"
+        }
+      }
+    },
+    {
+      "id": "displace.iron_copper_sulfate",
+      "family": "single_displacement",
+      "reactants": [
+        "Fe",
+        "CuSO4"
+      ],
+      "products": [
+        "FeSO4",
+        "Cu"
+      ],
+      "name": "iron and copper(II) sulfate",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.copper_silver_nitrate",
+      "family": "single_displacement",
+      "reactants": [
+        "Cu",
+        "AgNO3"
+      ],
+      "products": [
+        "Cu(NO3)2",
+        "Ag"
+      ],
+      "name": "copper and silver nitrate",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.aluminium_copper_sulfate",
+      "family": "single_displacement",
+      "reactants": [
+        "Al",
+        "CuSO4"
+      ],
+      "products": [
+        "Al2(SO4)3",
+        "Cu"
+      ],
+      "name": "aluminium and copper(II) sulfate",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.sodium_water",
+      "family": "single_displacement",
+      "reactants": [
+        "Na",
+        "H2O"
+      ],
+      "products": [
+        "NaOH",
+        "H2"
+      ],
+      "name": "sodium and water",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.potassium_water",
+      "family": "single_displacement",
+      "reactants": [
+        "K",
+        "H2O"
+      ],
+      "products": [
+        "KOH",
+        "H2"
+      ],
+      "name": "potassium and water",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.calcium_water",
+      "family": "single_displacement",
+      "reactants": [
+        "Ca",
+        "H2O"
+      ],
+      "products": [
+        "Ca(OH)2",
+        "H2"
+      ],
+      "name": "calcium and water",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.chlorine_potassium_bromide",
+      "family": "single_displacement",
+      "reactants": [
+        "Cl2",
+        "KBr"
+      ],
+      "products": [
+        "KCl",
+        "Br2"
+      ],
+      "name": "chlorine and potassium bromide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.aluminium_iron_oxide",
+      "family": "single_displacement",
+      "reactants": [
+        "Al",
+        "Fe2O3"
+      ],
+      "products": [
+        "Al2O3",
+        "Fe"
+      ],
+      "name": "aluminium and iron(III) oxide",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "displace.zinc_silver_nitrate",
+      "family": "single_displacement",
+      "reactants": [
+        "Zn",
+        "AgNO3"
+      ],
+      "products": [
+        "Zn(NO3)2",
+        "Ag"
+      ],
+      "name": "zinc and silver nitrate",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.silver_chloride",
+      "family": "precipitation",
+      "reactants": [
+        "AgNO3",
+        "NaCl"
+      ],
+      "products": [
+        "AgCl",
+        "NaNO3"
+      ],
+      "name": "silver chloride precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.barium_sulfate",
+      "family": "precipitation",
+      "reactants": [
+        "BaCl2",
+        "Na2SO4"
+      ],
+      "products": [
+        "BaSO4",
+        "NaCl"
+      ],
+      "name": "barium sulfate precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.lead_iodide",
+      "family": "precipitation",
+      "reactants": [
+        "Pb(NO3)2",
+        "KI"
+      ],
+      "products": [
+        "PbI2",
+        "KNO3"
+      ],
+      "name": "lead(II) iodide precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.calcium_carbonate",
+      "family": "precipitation",
+      "reactants": [
+        "CaCl2",
+        "Na2CO3"
+      ],
+      "products": [
+        "CaCO3",
+        "NaCl"
+      ],
+      "name": "calcium carbonate precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.iron_hydroxide",
+      "family": "precipitation",
+      "reactants": [
+        "FeCl3",
+        "NaOH"
+      ],
+      "products": [
+        "Fe(OH)3",
+        "NaCl"
+      ],
+      "name": "iron(III) hydroxide precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.aluminium_hydroxide",
+      "family": "precipitation",
+      "reactants": [
+        "AlCl3",
+        "NaOH"
+      ],
+      "products": [
+        "Al(OH)3",
+        "NaCl"
+      ],
+      "name": "aluminium hydroxide precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.copper_hydroxide",
+      "family": "precipitation",
+      "reactants": [
+        "CuSO4",
+        "NaOH"
+      ],
+      "products": [
+        "Cu(OH)2",
+        "Na2SO4"
+      ],
+      "name": "copper(II) hydroxide precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "precip.calcium_phosphate",
+      "family": "precipitation",
+      "reactants": [
+        "Na3PO4",
+        "CaCl2"
+      ],
+      "products": [
+        "Ca3(PO4)2",
+        "NaCl"
+      ],
+      "name": "calcium phosphate precipitation",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.calcium_hcl",
+      "family": "carbonate_acid",
+      "reactants": [
+        "CaCO3",
+        "HCl"
+      ],
+      "products": [
+        "CaCl2",
+        "H2O",
+        "CO2"
+      ],
+      "name": "calcium carbonate and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.sodium_hcl",
+      "family": "carbonate_acid",
+      "reactants": [
+        "Na2CO3",
+        "HCl"
+      ],
+      "products": [
+        "NaCl",
+        "H2O",
+        "CO2"
+      ],
+      "name": "sodium carbonate and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.magnesium_hcl",
+      "family": "carbonate_acid",
+      "reactants": [
+        "MgCO3",
+        "HCl"
+      ],
+      "products": [
+        "MgCl2",
+        "H2O",
+        "CO2"
+      ],
+      "name": "magnesium carbonate and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.potassium_hno3",
+      "family": "carbonate_acid",
+      "reactants": [
+        "K2CO3",
+        "HNO3"
+      ],
+      "products": [
+        "KNO3",
+        "H2O",
+        "CO2"
+      ],
+      "name": "potassium carbonate and nitric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.calcium_hno3",
+      "family": "carbonate_acid",
+      "reactants": [
+        "CaCO3",
+        "HNO3"
+      ],
+      "products": [
+        "Ca(NO3)2",
+        "H2O",
+        "CO2"
+      ],
+      "name": "calcium carbonate and nitric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.sodium_h2so4",
+      "family": "carbonate_acid",
+      "reactants": [
+        "Na2CO3",
+        "H2SO4"
+      ],
+      "products": [
+        "Na2SO4",
+        "H2O",
+        "CO2"
+      ],
+      "name": "sodium carbonate and sulfuric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    },
+    {
+      "id": "carbonate.sodium_bicarbonate_hcl",
+      "family": "carbonate_acid",
+      "reactants": [
+        "NaHCO3",
+        "HCl"
+      ],
+      "products": [
+        "NaCl",
+        "H2O",
+        "CO2"
+      ],
+      "name": "sodium hydrogencarbonate and hydrochloric acid",
+      "source": "Standard school-chemistry reaction; citation pending owner review",
+      "variants": {}
+    }
+  ]
+}

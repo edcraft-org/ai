@@ -1,0 +1,52 @@
+{
+  "id": "correct-alkane-coefficient",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Coefficient target on the oxygen slot across three alkanes; the evidence covers the whole 3 by 1 grid.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "alkane_combustion",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "comb.methane",
+          "comb.ethane",
+          "comb.propane"
+        ]
+      },
+      {
+        "name": "species",
+        "values": [
+          "reactant:2"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "coefficient"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": -1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      }
+    ]
+  }
+}

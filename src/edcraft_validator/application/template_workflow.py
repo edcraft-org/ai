@@ -230,6 +230,13 @@ class TemplateApplication:
             )
             with self._tool_connection() as client:
                 return self._prepare_and_run(job, client, on_catalogue_resolved)
+        except UnsupportedAuthoringRequest as exc:
+            result.status = "needs_review"
+            result.reason = str(exc)
+            result.failure = AuthoringError(
+                stage="template_building", code="UNSUPPORTED_REQUEST"
+            )
+            return result
         except Exception as exc:
             self._record_failure(result, exc, job.stage)
             return result
@@ -307,16 +314,11 @@ class TemplateApplication:
                 candidate, response, names, planned_arguments = self._build_and_plan(
                     job, response, definitions
                 )
-            except UnsupportedAuthoringRequest as exc:
-                job.result.status = "needs_review"
-                job.result.reason = str(exc)
-                job.result.failure = AuthoringError(
-                    stage="template_building", code="UNSUPPORTED_REQUEST"
-                )
+            except UnsupportedAuthoringRequest:
                 job.result.attempts.append(
                     self._build_attempt(number, response.proposal, ())
                 )
-                return job.result
+                raise
             except DistractorPoolError as exc:
                 # The proposal is valid structured output. Preserve its original
                 # recipes for a full replacement under the author's frozen plan.

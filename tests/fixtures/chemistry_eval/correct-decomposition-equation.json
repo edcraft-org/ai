@@ -1,0 +1,45 @@
+{
+  "id": "correct-decomposition-equation",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Equation target over decomposition; every distractor is proved wrong for every declared reaction.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "decomposition",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "decomp.calcium_carbonate",
+          "decomp.potassium_chlorate"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "product:1",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "reactant:1",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

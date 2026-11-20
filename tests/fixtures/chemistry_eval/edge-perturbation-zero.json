@@ -1,0 +1,39 @@
+{
+  "id": "edge-perturbation-zero",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_UNUSABLE",
+  "note": "Subtracting one from ammonia's nitrogen coefficient of one reaches zero, which is not a usable option.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "element_synthesis",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "synth.ammonia"
+        ]
+      },
+      {
+        "name": "species",
+        "values": [
+          "reactant:1"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "coefficient"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "perturb_coefficient",
+        "slot": "asked",
+        "delta": -1,
+        "misconception": "unbalanced_element"
+      }
+    ]
+  }
+}

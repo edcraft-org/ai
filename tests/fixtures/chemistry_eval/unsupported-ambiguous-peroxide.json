@@ -1,0 +1,17 @@
+{
+  "id": "unsupported-ambiguous-peroxide",
+  "category": "unsupported",
+  "expected": "reject",
+  "expected_code": "CHEM_AMBIGUOUS_BALANCE",
+  "note": "Water and hydrogen peroxide on the product side leave two independent balances, so no single reduced answer exists.",
+  "equation": {
+    "reactants": [
+      "H2",
+      "O2"
+    ],
+    "products": [
+      "H2O",
+      "H2O2"
+    ]
+  }
+}

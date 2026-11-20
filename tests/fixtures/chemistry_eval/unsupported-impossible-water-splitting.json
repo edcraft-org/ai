@@ -1,0 +1,15 @@
+{
+  "id": "unsupported-impossible-water-splitting",
+  "category": "unsupported",
+  "expected": "reject",
+  "expected_code": "CHEM_NO_BALANCE",
+  "note": "Hydrogen alone contains no oxygen, so it cannot conserve oxygen in a product of O2. The equation has no balance at all.",
+  "equation": {
+    "reactants": [
+      "H2"
+    ],
+    "products": [
+      "O2"
+    ]
+  }
+}
