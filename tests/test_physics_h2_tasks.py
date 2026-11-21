@@ -11,7 +11,7 @@ from edcraft_validator.domains.domain_contract import UnsupportedAuthoringReques
 from edcraft_validator.domains.physics.h2_authoring import H2CompactUnsupported
 from edcraft_validator.domains.physics.h2_statement_data import H2StatementProposal
 from edcraft_validator.domains.physics.h2_task_data import FAMILIES as TASK_FAMILIES
-from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
+from edcraft_validator.domains.physics.physics_domain import LegacyPhysicsDomain
 from edcraft_validator.domains.physics.physics_schemas import PhysicsTemplateRequest
 from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 from edcraft_validator.mcp.physics_tools import (
@@ -61,7 +61,7 @@ class DecliningAuthor:
 
 
 def _author(prompt, difficulty, *, num_distractors=3):
-    domain = PhysicsDomain()
+    domain = LegacyPhysicsDomain()
     request = PhysicsTemplateRequest(
         prompt=prompt, difficulty=difficulty, num_distractors=num_distractors
     )
@@ -195,7 +195,7 @@ def test_numeric_authoring_does_not_substitute_unrequested_givens(prompt, skill_
         skill_id=skill_id, key=0, distractors=[1, 2, 4, 8, 3, 5]
     )
     with pytest.raises(UnsupportedAuthoringRequest):
-        PhysicsDomain().build_candidate(request, proposal)
+        LegacyPhysicsDomain().build_candidate(request, proposal)
 
 
 @pytest.mark.parametrize(
@@ -247,7 +247,7 @@ def test_numeric_checks_fail_when_the_key_disagrees_with_the_stem(
 @pytest.mark.parametrize("count", [3, 4, 10])
 def test_collision_requires_momentum_and_signed_separation(count):
     artifact, questions = _questions(_COLLISION, "hard", num_distractors=count)
-    reviewed = PhysicsDomain().review_view(artifact)
+    reviewed = LegacyPhysicsDomain().review_view(artifact)
     assert len(reviewed.case_previews) >= 3
     for question in questions:
         m_p, m_q, u_p, u_q = (
@@ -357,7 +357,7 @@ def test_motion_choices_require_signed_area_and_local_acceleration():
 
 
 def test_matching_collision_overrides_the_adjacent_equal_mass_suggestion():
-    domain = PhysicsDomain()
+    domain = LegacyPhysicsDomain()
     request = PhysicsTemplateRequest(prompt=_COLLISION, difficulty="hard")
     proposal = H2StatementProposal(skill_id="6c", key=0, distractors=[1, 2, 4, 8, 3, 5])
     result = domain.build_candidate(request, proposal)
@@ -377,7 +377,7 @@ def test_external_graph_is_not_replaced_even_if_author_suggests_a_builtin():
     )
     proposal = H2StatementProposal(skill_id="3c", key=0, distractors=[1, 2, 4, 8, 3, 5])
     with pytest.raises(UnsupportedAuthoringRequest, match="requested graph"):
-        PhysicsDomain().build_candidate(request, proposal)
+        LegacyPhysicsDomain().build_candidate(request, proposal)
 
 
 def test_three_choice_collision_still_requires_interacting_equations():
@@ -412,7 +412,7 @@ def test_built_in_graph_is_available_for_the_teachers_students():
         difficulty="medium",
     )
     proposal = H2CompactUnsupported(unsupported="outside_catalogue")
-    result = PhysicsDomain().build_candidate(request, proposal)
+    result = LegacyPhysicsDomain().build_candidate(request, proposal)
     assert result.item.family_id == "motion_graph_displacement"
 
 
@@ -424,7 +424,7 @@ def test_one_dimensional_collision_phrasing_does_not_need_to_name_carts():
         difficulty="hard",
     )
     adjacent = H2StatementProposal(skill_id="6c", key=0, distractors=[1, 2, 4, 8, 3, 5])
-    item = PhysicsDomain().build_candidate(request, adjacent).item
+    item = LegacyPhysicsDomain().build_candidate(request, adjacent).item
     assert item.family_id == "elastic_cart_velocities"
 
 
@@ -531,7 +531,7 @@ def test_physics_cannot_replace_supplied_graph_values_with_builtin_data(prompt, 
         skill_id=skill, key=0, distractors=[1, 2, 4, 8, 3, 5]
     )
     with pytest.raises(UnsupportedAuthoringRequest, match="graph uses fixed"):
-        PhysicsDomain().build_candidate(request, adjacent)
+        LegacyPhysicsDomain().build_candidate(request, adjacent)
     _, result = _author(prompt, "medium")
     assert result.status == "needs_review"
     assert result.artifact is None
@@ -554,7 +554,7 @@ async def test_native_fidelity_reads_the_graph_independently(
     def reject_model():
         raise AssertionError("Native fidelity must use local computation")
 
-    domain = PhysicsDomain()
+    domain = LegacyPhysicsDomain()
     family = TASK_FAMILIES[family_id]
     correct = domain.build_candidate(request, proposal).item
     passed = await verify_text_fidelity_tool(

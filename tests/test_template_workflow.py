@@ -84,6 +84,7 @@ def test_template_application_authors_once_then_generates_locally() -> None:
                 {"expression": "a + b + 1", "reason_template": "Adds one."},
                 {"expression": "a + b - 1", "reason_template": "Subtracts one."},
                 {"expression": "a + b + 2", "reason_template": "Adds two."},
+                {"expression": "a + b - 2", "reason_template": "Subtracts two."},
             ],
         }
     )

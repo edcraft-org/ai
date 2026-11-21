@@ -2,20 +2,11 @@
 
 from __future__ import annotations
 
-import json
-from dataclasses import asdict
-
-from edcraft_validator.domains.biology.author_offer import (
-    BiologyAuthorOffer,
-    biology_author_offer,
-    biology_author_proposal_type,
-)
 from edcraft_validator.domains.biology.biology_schemas import (
     BiologyAuthorProposal,
     BiologyTemplateRequest,
 )
 from edcraft_validator.domains.biology.biology_types import (
-    BIOLOGY_CROSS_TOOL,
     MAX_DISTRACTORS,
     MIN_DISTRACTORS,
 )
@@ -25,7 +16,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-template-v10"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-authored-v2"
 
 BIOLOGY_SCOPE_PROMPT = """\
 Return one JSON object with exactly two top-level fields, `proposal` and
@@ -38,8 +29,9 @@ and figures. It cannot assess an original essay, independently produced drawing
 or direct performance in a laboratory. Supporting material for a teacher does
 not change what the learner must do.
 
-If the requested objective cannot be assessed by an offered case or by the
-available monohybrid model, return an item with schema_version "bio-unsupported/1"
+Choose the verified monohybrid cross or chi-square plant-count operation below.
+If neither operation can assess the requested objective, return an item with
+schema_version "bio-unsupported/1"
 and a brief reason. Keep one offered check in the response envelope. It will
 not execute for an unsupported item. Never replace an unsupported objective
 or image kind with a nearby topic or different task to make it fit.
@@ -47,18 +39,16 @@ or image kind with a nearby topic or different task to make it fit.
 
 BIOLOGY_TEMPLATE_SYSTEM_PROMPT = """\
 For a custom reusable one-gene calculation supported by the monohybrid model,
-use the recipe below. Use the H2 catalogue selection for requests served by
-the listed cases. The application derives identity, difficulty and question type.
+author the parameters, cross, target and distractor recipes. The application
+derives identity, difficulty and question type.
 
 ITEM FAMILY (`item`)
 - `item.schema_version` is exactly "bio-mono/0.1".
 - `item.topic` is a stable dotted identifier such as
   "genetics.monohybrid.probability".
-- `item.organism` and `item.trait` are short labels. Both organisms and traits
-  must be hypothetical: invent names, and never use a real organism, breed,
-  species or human disease. The checker rejects terms such as pea, fruit fly,
-  human, mouse, maize, cystic fibrosis or sickle. "A hypothetical flowering
-  plant called the glimmerwort" is acceptable; "a pea plant" is not.
+- `item.organism` names a hypothetical organism, like "glimmerwort".
+  `item.trait` names a visible trait, like "petal colour". These labels use
+  letters, spaces and hyphens. The app provides the sentence around each label.
 - `item.gene` declares one letter `symbol` (the dominant allele is upper case,
   the recessive allele lower case) and two distinct phenotype words. Phenotype
   words are lowercase letters, spaces or hyphens, for example "purple" and
@@ -124,25 +114,13 @@ applicable to the question. The same selected recipes must yield distinct wrong
 values for every checked input. Anticipate collisions between errors on unusual
 inputs by offering genuinely different misconceptions.
 
-TEXT (`item.text.template`)
-- Write learner-facing prose of 1 to 1200 characters. It may use these reserved
-  placeholders: `{organism}`, `{trait}`, `{dominant_phenotype}`,
-  `{recessive_phenotype}` and `{given_phenotype}` (the phenotype word of the
-  given phenotype). It may also use every declared parameter name as a
-  placeholder: a genotype parameter renders as its genotype token, a phenotype
-  parameter as its phenotype word, and a count as an integer.
-- Every genotype, number and phenotype that varies must come from a placeholder.
-  Do not write genotype tokens, digits or zygosity words literally in the text.
-  Words such as heterozygous, homozygous, hybrid, pure-breeding, carrier,
-  X-linked, linked, incomplete, codominant, dihybrid, pedigree or generation are
-  rejected because the checker supplies those facts itself.
-- Use `{given_phenotype}` exactly when the question declares a given phenotype,
-  and never otherwise. Every declared parameter must appear as a placeholder.
-  Escape literal braces by doubling them. Do not write a parent genotype as
-  prose; use the parameter placeholder instead.
-- The checker runs deterministic anchors before any model parse, so a literal
-  genotype, digit or inheritance word fails the template even if the rest reads
-  correctly.
+DISPLAY
+The application renders the question from the cross and target. Omit free-text
+stems. Choose the gene symbol, hypothetical organism, trait and phenotype labels.
+Keep the requested output and conditioning. For a recessive phenotype count,
+set quantity="expected_count", target.kind="phenotype" and the target
+parameter's values to ["recessive"]. Use the optional given only if the question
+is conditional or the teacher asks for reasoning with a condition.
 
 ANSWER FORMS
 - Probability: an exact fraction such as "2/3" or a whole number "0" or "1".
@@ -172,96 +150,39 @@ CHECK PLAN
   advisory evidence for educator review and never block a technically checked
   template. The difficulty rubric is provisional and uncalibrated.
 
-WORKED PROPOSAL EXAMPLE
-Use the object below as the value of the top-level `proposal` field and include
-`checks` alongside `proposal` in the complete response.
-This conditional-count example requests three usable distractors and supplies
-six candidates. It declares a Pp x Pp
-cross, conditions on the dominant phenotype, and asks for the expected number of
-heterozygotes among N offspring. For N = 30, 60, 90, 120 the keys are 20, 40, 60,
-80. The first three candidates give N/2, N/3 and N across these inputs.
-
-{
-  "item": {
-    "schema_version": "bio-mono/0.1",
-    "topic": "genetics.monohybrid.conditional_count",
-    "organism": "a hypothetical flowering plant called the glimmerwort",
-    "trait": "petal colour",
-    "gene": {"symbol": "P", "dominant_phenotype": "purple",
-             "recessive_phenotype": "white"},
-    "assumptions": {"inheritance": "autosomal", "dominance": "complete",
-                    "segregation": "mendelian", "allele_count": 2},
-    "parameters": [
-      {"name": "parent1", "kind": "genotype", "values": ["Pp"]},
-      {"name": "parent2", "kind": "genotype", "values": ["Pp"]},
-      {"name": "target", "kind": "genotype", "values": ["Pp"]},
-      {"name": "n", "kind": "count", "values": ["30", "60", "90", "120"]}
-    ],
-    "cross": {"parent1": "parent1", "parent2": "parent2"},
-    "question": {"quantity": "expected_count",
-                 "target": {"kind": "genotype", "param": "target"},
-                 "given": {"phenotype": "dominant"},
-                 "offspring_count": "n"},
-    "text": {"template": "In {organism}, {dominant_phenotype} {trait} is dominant over \
-{recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. Of {n} \
-offspring with {given_phenotype} petals, how many are expected to have genotype \
-{target}?"},
-    "answer_recipe": {
-      "rule": "exact",
-      "claimed_examples": [
-        {"parameters": {"parent1": "Pp", "parent2": "Pp", "target": "Pp",
-                        "n": "90"}, "answer": "60"}
-      ]
-    },
-    "distractors": [
-      {"rule": "unconditioned",
-       "misconception": "unconditioned instead of conditioned probability",
-       "reason": "uses 1/2 of all offspring"},
-      {"rule": "complement",
-       "misconception": "counts homozygous dominant instead",
-       "reason": "1/3 of N"},
-      {"rule": "reverse_condition",
-       "misconception": "confuses P(dominant | Pp) with P(Pp | dominant)",
-       "reason": "every Pp plant is purple"},
-      {"rule": "forget_heterozygote",
-       "misconception": "assumes only the dominant homozygote shows purple"},
-      {"rule": "fixed_value", "value": "2",
-       "misconception": "reports the two matching Punnett square cells as the count"},
-      {"rule": "fixed_value", "value": "1",
-       "misconception": "counts the one target genotype class as one offspring"}
-    ]
-  }
-}
 """
 
+FIT_PROMPT = """\
+CHI-SQUARE GOODNESS OF FIT
+For a chi-square question from hypothetical plant counts, use item.schema_version
+"bio-fit/0.1". Give a dotted topic. Supply two to six phenotype categories, each
+with a short label, an observed list of integer counts, and a positive integer
+expected_weight. At least one category needs multiple observed counts. The
+weights form the expected ratio in category order. For each variant the
+application computes expected counts from the ratio and the observed sample size.
+Keep every expected count at least 5 for every combination. Set expected_display
+to "ratio" to show the expected ratio or "counts" to show the expected counts.
+For a statistic-only question, set critical_value to null. For a decision,
+give the critical value as a decimal string, such as "3.84". The student compares
+the unrounded statistic with the supplied critical value and rejects only when
+the statistic exceeds it. The displayed statistic has two decimal places.
 
-H2_CATALOGUE_GUIDANCE = """\
-H2 CATALOGUE ITEM FAMILY
-Use closed case selections only. All cases in the family must share one topic.
-Select at most 32 cases.
-Prefer multiple relevant cases for a reusable family. Provide the exact requested
-candidate count using integers 1 through 6 in preferred order. Slot 0 is the
-key and is never a wrong choice. When more than six candidate slots are requested,
-repeat some slots after the six distinct options. The catalogue can provide up
-to six usable wrong choices per question. The application supplies the catalogue
-digest and renders the question and all choices. Do not include a free-text
-stem, answer, topic or distractor text. Set schema_version to "bio-h2/1".
-Use the case ID verbatim from the offer's ID column. The family header
-groups cases and is never part of the case ID. Compare the complete stem and
-the supplied image kind to the educator's request before selecting a case.
+Give one to three claimed_examples. Each provides observed (one integer per
+category), statistic (a decimal string), and decision ("reject" or
+"fail_to_reject" when a critical value is supplied, otherwise null). The engine
+derives the exact result independently. Supply the requested number of candidate
+distractor recipes, each with a rule and misconception. The available rules are
+observed_denominator, unweighted_squared_error, omit_category, divide_by_total,
+largest_contribution, reverse_decision and fixed_value. Only omit_category sets
+category (a one-based row number). Reverse_decision requires a critical value.
+Only fixed_value sets statistic and, for a decision question, decision. Offer
+distinct errors across the full count grid. Do not use an observed-denominator
+recipe when an observed count can be zero.
 
-Offered cases grouped by family (case ID, image kind and stem):
+The same biology_verify_cross, biology_validate_options and
+biology_verify_text_fidelity checks apply. The application supplies the rendered
+table, selection context and task wording. The author supplies no free-text stem.
 """
-
-
-def _h2_inventory(offer: BiologyAuthorOffer) -> str:
-    groups: dict[str, list[str]] = {}
-    for case in offer.cases:
-        kind = case.figure_kind or "text only"
-        groups.setdefault(case.topic, []).append(
-            f"- `{case.id}` | {kind} | {case.question}"
-        )
-    return "\n".join(f"{topic}\n" + "\n".join(cases) for topic, cases in groups.items())
 
 
 RESPONSE_GUIDANCE = """\
@@ -274,48 +195,8 @@ fully labelled ratios. Only learner-facing text uses `{...}` placeholders.
 def build_biology_generation_request(
     request: BiologyTemplateRequest,
 ) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyAuthorProposal]]:
-    """Return the per-request closed author contract."""
-    offer = biology_author_offer(request.prompt, request.difficulty)
-    author_model = biology_author_proposal_type(
-        tuple(case.id for case in offer.cases), offer.allows_monohybrid
-    )
-    instructions = [BIOLOGY_SCOPE_PROMPT]
-    if offer.scope_note:
-        instructions.append(offer.scope_note)
-    if offer.task:
-        instructions.extend(
-            (
-                "Required task capabilities: " + json.dumps(asdict(offer.task)),
-                "Select all offered variants satisfying the complete request. "
-                "If an additional constraint is unavailable, request clarification "
-                "via bio-unsupported/1.",
-            )
-        )
-    if offer.difficulty_note:
-        instructions.append("Difficulty note: " + offer.difficulty_note)
-    if offer.allows_monohybrid:
-        instructions.append(BIOLOGY_TEMPLATE_SYSTEM_PROMPT)
+    """Ask for an authored cross or a specific unsupported explanation."""
     candidate_count = request.num_distractors + SURPLUS_RECIPES
-    example_item: dict[str, object] | None = None
-    if offer.cases:
-        instructions.extend((H2_CATALOGUE_GUIDANCE, _h2_inventory(offer)))
-        if offer.task:
-            example_item = {
-                "schema_version": "bio-h2/1",
-                "cases": [case.id for case in offer.cases],
-                "distractors": [index % 6 + 1 for index in range(candidate_count)],
-            }
-    elif not offer.allows_monohybrid:
-        example_item = {
-            "schema_version": "bio-unsupported/1",
-            "reason": offer.scope_note,
-        }
-    if example_item is not None:
-        example = {
-            "proposal": {"item": example_item},
-            "checks": [{"name": BIOLOGY_CROSS_TOOL, "arguments": {}}],
-        }
-        instructions.append("Example complete JSON response:\n" + json.dumps(example))
     user_prompt = f"""\
 Author request (preserve its meaning):
 {request.prompt}
@@ -331,11 +212,13 @@ Supported usable distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
         messages=[
             {
                 "role": "system",
-                "content": "\n".join(instructions),
+                "content": "\n".join(
+                    (BIOLOGY_SCOPE_PROMPT, BIOLOGY_TEMPLATE_SYSTEM_PROMPT, FIT_PROMPT)
+                ),
             },
             {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
         ],
-        response_model=PlannedGenerationResponse[author_model],
+        response_model=PlannedGenerationResponse[BiologyAuthorProposal],
         prompt_version=f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1",
         schema_name="template_proposal_and_check_plan",
         check_argument_models=(),

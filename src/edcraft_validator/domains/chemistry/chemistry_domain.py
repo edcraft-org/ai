@@ -4,6 +4,8 @@ The domain builds a candidate from a model proposal, binds its MCP checks,
 finalises the checked template, and expands it into a seeded question.
 """
 
+from __future__ import annotations
+
 from typing import Any
 
 from fastmcp import FastMCP
@@ -13,6 +15,13 @@ from edcraft_validator.application.difficulty_rubrics import (
     register_difficulty_rubric,
 )
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
+from edcraft_validator.domains.chemistry.authored_tasks import (
+    VERSION as AUTHORED_TASK_VERSION,
+)
+from edcraft_validator.domains.chemistry.authored_tasks import (
+    ChemistryTaskDomain,
+    ValidatedChemistryTask,
+)
 from edcraft_validator.domains.chemistry.candidate_builder import (
     build_chemistry_candidate,
     template_sha256,
@@ -72,7 +81,7 @@ from edcraft_validator.validation.check_names import (
 from edcraft_validator.validation.property_summary import property_details
 
 
-class ChemistryDomain:
+class LegacyChemistryDomain:
     """Prompting, validation, and expansion for chemistry balancing templates."""
 
     name = "chemistry"
@@ -232,4 +241,31 @@ class ChemistryDomain:
         )
 
 
-__all__ = ["ChemistryDomain"]
+class ChemistryDomain(LegacyChemistryDomain):
+    """Select authored tasks for new requests and dispatch saved formats."""
+
+    def for_authoring(self, request: BaseModel) -> ChemistryTaskDomain:
+        return ChemistryTaskDomain()
+
+    def for_saved_format(
+        self, version: str | None
+    ) -> LegacyChemistryDomain | ChemistryTaskDomain:
+        return (
+            ChemistryTaskDomain()
+            if version == AUTHORED_TASK_VERSION
+            else LegacyChemistryDomain()
+        )
+
+    def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
+        super().register_tools(server, dependencies)
+        ChemistryTaskDomain().register_tools(server, dependencies)
+
+    def review_view(
+        self, artifact: ValidatedTemplateArtifact
+    ) -> ReviewTemplateView | None:
+        if isinstance(artifact, ValidatedChemistryTask):
+            return ChemistryTaskDomain().review_view(artifact)
+        return super().review_view(artifact)
+
+
+__all__ = ["ChemistryDomain", "LegacyChemistryDomain"]

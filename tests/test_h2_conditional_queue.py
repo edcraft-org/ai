@@ -100,7 +100,9 @@ def test_sampled_queue_variants_require_both_state_components(case):
     assert (alternate_head < threshold) != first_branch
 
 
-def test_hard_queue_prompt_checks_and_replays_both_contrasts_in_normal_authoring():
+def test_legacy_hard_queue_replays_both_contrasts():
+    from edcraft_validator.domains.h2.domain import H2Domain
+
     offered = offered_families("code", PROMPT)
     assert offered[0] == FAMILY and LEGACY not in offered
     family = family_for("code", FAMILY)
@@ -131,7 +133,7 @@ def test_hard_queue_prompt_checks_and_replays_both_contrasts_in_normal_authoring
         tool_client=FastMcpToolClient(create_validation_server()),
         max_correction_attempts=0,
     )
-    result = app.author_template(request, domain=domain, provider=Provider())
+    result = app.author_template(request, domain=H2Domain("code"), provider=Provider())
     assert result.status == "checked", (result.reason, result.attempts, result.failure)
     saved = load_artifact(domain, result.artifact.model_dump_json())
     assert saved.selected_slots == [0, 1, 2]

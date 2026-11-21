@@ -16,9 +16,6 @@ from edcraft_validator.domain_types import (
     MAX_CHOICES as MAX_CHOICES,
 )
 from edcraft_validator.domain_types import (
-    MAX_DISTRACTOR_CANDIDATES as MAX_DISTRACTOR_CANDIDATES,
-)
-from edcraft_validator.domain_types import (
     MAX_DISTRACTORS as MAX_DISTRACTORS,
 )
 from edcraft_validator.domain_types import (
@@ -30,6 +27,7 @@ from edcraft_validator.domain_types import (
 from edcraft_validator.domain_types import (
     Difficulty as Difficulty,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
 AnswerTarget = Literal[
     "return_value",
@@ -84,3 +82,5 @@ MIN_CONCRETE_DISTRACTORS = 2
 MAX_CONCRETE_DISTRACTORS = 3
 
 ParameterValue = int | bool | str | list[int]
+
+MAX_DISTRACTOR_CANDIDATES = MAX_DISTRACTORS + SURPLUS_RECIPES

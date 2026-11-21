@@ -17,7 +17,9 @@ from edcraft_validator.text_templates import template_fields
 IR_VERSION: Literal["math-ir/0.1"] = "math-ir/0.1"
 
 # Text placeholders the renderer supplies in addition to declared parameters.
-RESERVED_TEXT_FIELDS = frozenset({"expr", "equation", "equations", "matrix"})
+RESERVED_TEXT_FIELDS = frozenset(
+    {"expr", "equation", "equations", "matrix", "sample_summary"}
+)
 
 
 def _is_rectangular(matrix: list[list[Expr]]) -> bool:
@@ -41,6 +43,7 @@ GoalKind = Literal[
     "limit",
     "determinant",
     "eigenvalues",
+    "sample_variance",
 ]
 AnswerKind = Literal[
     "numeric", "expression", "set", "interval", "tuple", "matrix", "boolean"
@@ -122,6 +125,16 @@ class Given(Record):
         return self
 
 
+class SampleSummary(Record):
+    """Visible totals of real observations, optionally in coded units."""
+
+    size: Expr
+    total: Expr
+    squared_total: Expr
+    origin: Expr | None = None
+    scale: Expr | None = None
+
+
 class Goal(Record):
     kind: GoalKind
     symbol: str | None = Field(default=None, pattern=r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -131,6 +144,12 @@ class Goal(Record):
     order: int = Field(default=1, ge=1, le=8)
     domain: Domain = "real"
     matrix: list[list[Expr]] | None = None
+    sample_summary: SampleSummary | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    integration_method: Literal["parts"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def require_payload(self) -> Goal:
@@ -158,6 +177,14 @@ class Goal(Record):
             raise ValueError("goal matrices must be non-empty and rectangular")
         if self.kind == "solve" and self.symbol is not None and self.symbols:
             raise ValueError("solve goals use either symbol or symbols, not both")
+        if (self.kind == "sample_variance") != (self.sample_summary is not None):
+            raise ValueError("only sample_variance goals require sample_summary")
+        if self.kind == "sample_variance" and (
+            self.symbol or self.symbols or self.expr or self.point or self.matrix
+        ):
+            raise ValueError("sample variance uses only the declared sample summary")
+        if self.integration_method is not None and self.kind != "integral":
+            raise ValueError("only integral goals use integration_method")
 
         return self
 
@@ -276,8 +303,8 @@ class MathItemSpec(Record):
 
     schema_version: Literal["math-ir/0.1"] = IR_VERSION
     topic: str = Field(min_length=1)
-    symbols: list[SymbolSpec] = Field(min_length=1)
-    givens: list[Given] = Field(min_length=1)
+    symbols: list[SymbolSpec]
+    givens: list[Given]
     goal: Goal
     answer_recipe: AnswerRecipe | None = None
     distractors: list[Distractor] = Field(default_factory=list)
@@ -285,6 +312,10 @@ class MathItemSpec(Record):
 
     @model_validator(mode="after")
     def require_unique_names(self) -> MathItemSpec:
+        if self.goal.kind == "sample_variance":
+            if self.symbols or self.givens:
+                raise ValueError("sample variance requires no other symbols or givens")
+
         names = [symbol.name for symbol in self.symbols]
         if len(names) != len(set(names)):
             raise ValueError("symbol names must be unique")
@@ -331,6 +362,16 @@ def _item_expr_nodes(item: MathItemSpec) -> Iterator[Expr]:
     for row in item.goal.matrix or []:
         for cell in row:
             yield from _expr_nodes(cell)
+    summary = item.goal.sample_summary
+    if summary is not None:
+        for field in (
+            summary.size,
+            summary.total,
+            summary.squared_total,
+            summary.origin,
+            summary.scale,
+        ):
+            yield from _expr_nodes(field)
 
     recipe = item.answer_recipe
     if recipe is not None:
@@ -408,8 +449,8 @@ class MathReconstruction(Record):
     """Blind parse-back output: the problem the text appears to state."""
 
     topic: str = Field(min_length=1)
-    symbols: list[SymbolSpec] = Field(min_length=1)
-    givens: list[Given] = Field(min_length=1)
+    symbols: list[SymbolSpec]
+    givens: list[Given]
     goal: Goal
     ambiguous: bool = False
     ambiguities: list[str] = Field(default_factory=list)

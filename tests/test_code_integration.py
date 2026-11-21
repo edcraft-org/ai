@@ -6,6 +6,7 @@ from authoring_helpers import (
     RequestPendingTools,
     proposal_for,
 )
+from code_validation_helpers import validate_code
 
 from edcraft_validator.application.code_evaluation import TemplateEvaluator
 from edcraft_validator.application.template_workflow import TemplateApplication
@@ -106,7 +107,7 @@ def test_recursive_templates_are_checked_and_replayed(
                     "expression": f"({expression}) + {offset}",
                     "reason_template": "Overcounts.",
                 }
-                for offset in (1, 2, 3)
+                for offset in range(1, 7)
             ],
             "question_type": "mcq",
         }
@@ -144,7 +145,7 @@ def test_nonterminating_recursion_cannot_produce_a_checked_artifact() -> None:
             "answer_expression": "n",
             "distractors": [
                 {"expression": f"n + {offset}", "reason_template": "Overcounts."}
-                for offset in (1, 2, 3)
+                for offset in range(1, 7)
             ],
             "question_type": "mcq",
         }
@@ -170,15 +171,7 @@ def test_template_passes_sampled_checks_and_replays(template_path: Path) -> None
 
     application = TemplateApplication(max_correction_attempts=0)
     domain = CodeDomain()
-    result = application.author_template(
-        CodeTemplateRequest(
-            prompt="Check an example template", difficulty=template.difficulty
-        ),
-        domain=domain,
-        provider=CandidateProposalProvider(proposal_for(template)),
-    )
-    assert result.status == "checked", result.reason
-    validated = result.artifact
+    validated = validate_code(template, execution_tool=LocalPythonTool())
     reloaded = ValidatedCodeTemplate.model_validate_json(validated.model_dump_json())
 
     for seed in (0, 1, 42, 999):
@@ -195,19 +188,12 @@ def test_model_proposal_is_built_then_validated() -> None:
         Path(__file__).parents[1] / "examples" / "templates" / "arithmetic_linear.json"
     )
     canonical = CodeTemplateCandidate.model_validate_json(path.read_text())
-    proposal = CodeTemplateProposal.model_validate(
-        canonical.model_dump(
-            include={
-                "question_template",
-                "code",
-                "entry_function",
-                "parameters",
-                "answer_target",
-                "answer_expression",
-                "distractors",
-            }
-        )
+    content = proposal_for(canonical).model_dump()
+    content["distractors"].extend(
+        {"expression": f"a + b - c + {offset}", "reason_template": "Adds an offset."}
+        for offset in (1, 2, 3)
     )
+    proposal = CodeTemplateProposal.model_validate(content)
 
     class StubProvider(RequestPendingTools):
         provider = "stub"

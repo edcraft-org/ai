@@ -21,6 +21,7 @@ from pydantic import (
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.domains.physics.authored_laws import AuthoredUnit
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES, H2Unit
 from edcraft_validator.domains.physics.h2_statement_data import (
     H2StatementSpec,
@@ -642,8 +643,11 @@ class PhysicsQuestionInstance(BaseModel):
     correct_index: int = Field(ge=0)
     answer: str = Field(min_length=1)
     topic: str
-    target: Target | Literal["h2_quantity", "h2_statement_set", "h2_task"]
-    unit: Unit | H2Unit | Literal[""]
+    target: (
+        Target
+        | Literal["h2_quantity", "h2_statement_set", "h2_task", "authored_quantity"]
+    )
+    unit: Unit | H2Unit | AuthoredUnit | Literal[""]
     assumptions: list[str]
     stimulus: Stimulus | None = None
     requires_manual_review: Literal[True] = True

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -30,11 +30,13 @@ from edcraft_validator.domains.biology.biology_types import (
     RESERVED_PLACEHOLDERS,
     Difficulty,
 )
+from edcraft_validator.domains.biology.fit_schema import GoodnessOfFitTemplate
 from edcraft_validator.domains.domain_support import TemplateRequest
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 from edcraft_validator.validation.validation_contracts import ValidationEvidence
 
 COUNT_VALUE_PATTERN = re.compile(r"^[1-9][0-9]{0,4}$")
+CROSS_LABEL_PATTERN = re.compile(r"[A-Za-z]+(?:[ -][A-Za-z]+)*")
 
 # One request shape serves every domain; the name is kept for existing imports.
 BiologyTemplateRequest = TemplateRequest
@@ -235,15 +237,19 @@ class DistractorSpec(BaseModel):
         return self
 
 
-class MonohybridTemplateSpec(BaseModel):
+class AuthoredCross(BaseModel):
     """A complete monohybrid template before any variant is generated."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
     schema_version: Literal["bio-mono/0.1"]
     topic: str = Field(pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
-    organism: str = Field(min_length=1, max_length=120)
-    trait: str = Field(min_length=1, max_length=80)
+    organism: str = Field(
+        min_length=1, max_length=120, pattern=rf"^{CROSS_LABEL_PATTERN.pattern}$"
+    )
+    trait: str = Field(
+        min_length=1, max_length=80, pattern=rf"^{CROSS_LABEL_PATTERN.pattern}$"
+    )
     gene: GeneSpec
     assumptions: AssumptionSpec
     parameters: list[ParameterSpec] = Field(
@@ -251,12 +257,11 @@ class MonohybridTemplateSpec(BaseModel):
     )
     cross: CrossSpec
     question: QuestionSpec
-    text: TextSpec
     answer_recipe: AnswerRecipe
     distractors: list[DistractorSpec] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def check_references(self) -> MonohybridTemplateSpec:
+    def check_references(self) -> Self:
         names = [parameter.name for parameter in self.parameters]
         if len(names) != len(set(names)):
             raise ValueError("parameter names must be unique")
@@ -289,6 +294,14 @@ class MonohybridTemplateSpec(BaseModel):
         if unused:
             raise ValueError("unused parameters: " + ", ".join(unused))
         return self
+
+
+class MonohybridTemplateSpec(AuthoredCross):
+    """Stored cross with the exact display text used for seeded replay."""
+
+    organism: str = Field(min_length=1, max_length=120)
+    trait: str = Field(min_length=1, max_length=80)
+    text: TextSpec
 
 
 class H2CaseSelection(BaseModel):
@@ -331,10 +344,10 @@ class BiologyAuthorProposal(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    item: BiologyUnsupportedSpec | MonohybridTemplateSpec | H2CaseSelection
+    item: BiologyUnsupportedSpec | AuthoredCross | GoodnessOfFitTemplate
 
 
-BiologyTemplateSpec = MonohybridTemplateSpec | H2TemplateSpec
+BiologyTemplateSpec = MonohybridTemplateSpec | H2TemplateSpec | GoodnessOfFitTemplate
 
 
 class BiologyTemplateContent(BaseModel):
@@ -454,7 +467,15 @@ class H2BiologyQuestionInstance(BiologyQuestionBase):
         return payload
 
 
+class BiologyFitQuestionInstance(BiologyQuestionBase):
+    """A goodness-of-fit question derived from a fixed parameter combination."""
+
+    operation: Literal["chi_square_goodness_of_fit"]
+
+
 class BiologyQuestionPayload(
-    RootModel[BiologyQuestionInstance | H2BiologyQuestionInstance]
+    RootModel[
+        BiologyQuestionInstance | H2BiologyQuestionInstance | BiologyFitQuestionInstance
+    ]
 ):
-    """The two flat question formats accepted at the domain boundary."""
+    """The flat question formats accepted at the domain boundary."""

@@ -9,7 +9,7 @@ from authoring_helpers import CandidateProposalProvider
 
 from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.chemistry.catalogue import load_catalogue
-from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
+from edcraft_validator.domains.chemistry.chemistry_domain import LegacyChemistryDomain
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
@@ -174,7 +174,7 @@ def test_compact_wire_schema_authors_through_the_existing_workflow():
     provider = WireProvider(
         proposal, checks=(CHEMISTRY_CONTENT_TOOL, CHEMISTRY_OPTIONS_TOOL)
     )
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     result = TemplateApplication(max_correction_attempts=1).author_template(
         ChemistryTemplateRequest(prompt=_OBTAIN_HALF_LIFE, difficulty="medium"),
         domain=domain,

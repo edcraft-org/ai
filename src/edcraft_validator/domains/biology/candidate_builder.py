@@ -16,6 +16,8 @@ from edcraft_validator.domains.biology.cross import (
     format_value,
     parse_answer,
 )
+from edcraft_validator.domains.biology.fit_schema import GoodnessOfFitTemplate
+from edcraft_validator.domains.biology.goodness_of_fit import choose_fit_distractors
 from edcraft_validator.domains.biology.h2_authoring import select_h2_distractors
 from edcraft_validator.domains.biology.options import (
     check_applicability,
@@ -50,6 +52,12 @@ def build_biology_candidate(
         )
     if isinstance(item, H2TemplateSpec):
         item = select_h2_distractors(item, request.num_distractors)
+    elif isinstance(item, GoodnessOfFitTemplate):
+        item = item.model_copy(
+            update={
+                "distractors": choose_fit_distractors(item, request.num_distractors)
+            }
+        )
     else:
         _check_pool_structure(item)
         selected = _select_options(item, request.num_distractors)

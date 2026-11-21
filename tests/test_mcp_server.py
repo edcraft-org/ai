@@ -103,6 +103,7 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
 
     assert [tool.name for tool in tools] == [
         "h2_verify_syllabus_family",
+        "code_verify_authored_h2_trace",
         "code_verify_template_structure",
         "code_validate_answers_and_distractors",
         "code_require_features",
@@ -114,12 +115,14 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         "physics_validate_options",
         "physics_verify_text",
         "physics_verify_text_fidelity",
+        "physics_verify_authored_task",
         "biology_verify_cross",
         "biology_validate_options",
         "biology_verify_text_fidelity",
         "chemistry_verify_balance",
         "chemistry_verify_content",
         "chemistry_verify_options",
+        "chemistry_verify_authored_task",
         "assess_relevance",
         "assess_template_relevance",
         "assess_template_difficulty",
@@ -130,9 +133,12 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
     ]
     for tool in (tool for tool in tools if tool.name.startswith("code_")):
         assert tool.description
-        assert tool.model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"] == [
-            "domain:code"
-        ]
+        scope = (
+            "domain:code-h2-trace"
+            if tool.name == "code_verify_authored_h2_trace"
+            else "domain:code"
+        )
+        assert tool.model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"] == [scope]
         assert tool.input_schema["additionalProperties"] is False
         assert tool.output_schema["properties"]["status"]["enum"] == [
             "passed",

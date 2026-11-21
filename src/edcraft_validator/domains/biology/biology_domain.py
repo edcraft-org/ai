@@ -13,8 +13,16 @@ from edcraft_validator.application.difficulty_rubrics import (
     register_difficulty_rubric,
 )
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
-from edcraft_validator.domains.biology.author_offer import biology_author_offer
+from edcraft_validator.domains.biology.authored_cross import (
+    checked_cross,
+    explicit_limitation,
+    fit_requested,
+    require_biology_source,
+    require_cross_output,
+    require_cross_scope,
+)
 from edcraft_validator.domains.biology.biology_schemas import (
+    AuthoredCross,
     BiologyAuthorProposal,
     BiologyQuestionBase,
     BiologyQuestionPayload,
@@ -24,7 +32,6 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateSpec,
     BiologyUnsupportedSpec,
     BiologyValidationSummary,
-    H2CaseSelection,
     H2TemplateSpec,
     ValidatedBiologyTemplate,
 )
@@ -47,13 +54,14 @@ from edcraft_validator.domains.biology.difficulty import (
     h2_biology_difficulty_rubric,
     load_biology_difficulty_rubric,
 )
+from edcraft_validator.domains.biology.fit_schema import GoodnessOfFitTemplate
 from edcraft_validator.domains.biology.h2_authoring import h2_choices
 from edcraft_validator.domains.biology.h2_cases import (
     CHEMIOSMOSIS_CONTRASTS,
     SUPERSEDED_H2_CASES,
     resolve_h2_cases,
 )
-from edcraft_validator.domains.biology.h2_task_scope import hard_task_note
+from edcraft_validator.domains.biology.h2_task_scope import hard_task_note, requested
 from edcraft_validator.domains.biology.prompt_builder import (
     build_biology_generation_request,
 )
@@ -83,7 +91,6 @@ from edcraft_validator.validation.check_names import (
     TEMPLATE_RELEVANCE_CAPABILITY,
     TEMPLATE_RELEVANCE_CHECK,
 )
-from edcraft_validator.validation.distractor_pool import DistractorPoolError
 from edcraft_validator.validation.property_summary import property_details
 
 
@@ -151,40 +158,45 @@ class BiologyDomain:
         self, request: BaseModel
     ) -> StructuredGenerationRequest[PlannedGenerationResponse[BiologyAuthorProposal]]:
         typed_request = require_type(request, BiologyTemplateRequest)
+        if limitation := explicit_limitation(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(limitation)
         return build_biology_generation_request(typed_request)
 
     def build_candidate(
         self, request: BaseModel, proposal: BaseModel
     ) -> BiologyTemplateCandidate:
         typed_request = require_type(request, BiologyTemplateRequest)
-        offer = biology_author_offer(typed_request.prompt, typed_request.difficulty)
-        if not offer.cases and not offer.allows_monohybrid:
-            raise UnsupportedAuthoringRequest(offer.scope_note)
-
         if isinstance(proposal, BiologyAuthorProposal):
             authored = proposal.item
             if isinstance(authored, BiologyUnsupportedSpec):
                 raise UnsupportedAuthoringRequest(authored.reason)
-            item = (
-                H2TemplateSpec.model_validate(authored.model_dump())
-                if isinstance(authored, H2CaseSelection)
-                else authored
-            )
-            content = BiologyTemplateContent(item=item)
         else:
-            content = require_type(proposal, BiologyTemplateContent)
-
-        if isinstance(content.item, H2TemplateSpec):
-            outside = set(content.item.cases) - {case.id for case in offer.cases}
-            if outside:
-                raise DistractorPoolError(
-                    "Select only the Biology case IDs offered for this request. "
-                    f"Unlisted choices: {', '.join(sorted(outside))}."
+            authored = require_type(proposal, BiologyTemplateContent).item
+            if isinstance(authored, H2TemplateSpec):
+                raise UnsupportedAuthoringRequest(
+                    "New biology questions require an independent calculation."
                 )
-        elif not offer.allows_monohybrid:
-            raise DistractorPoolError(
-                "Select a catalogue case that matches the requested task and format."
+            if not isinstance(authored, GoodnessOfFitTemplate):
+                authored = AuthoredCross.model_validate(
+                    authored.model_dump(exclude={"text"})
+                )
+        require_biology_source(
+            typed_request, fit=isinstance(authored, GoodnessOfFitTemplate)
+        )
+        if isinstance(authored, GoodnessOfFitTemplate):
+            _require_fit_output(typed_request, authored)
+            return build_biology_candidate(
+                typed_request, BiologyTemplateContent(item=authored)
             )
+        if fit_requested(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "Use the checked chi-square count-table operation for this task."
+            )
+        require_cross_scope(
+            typed_request.prompt, has_materials=typed_request.materials is not None
+        )
+        require_cross_output(typed_request.prompt, authored)
+        content = BiologyTemplateContent(item=checked_cross(authored))
         return build_biology_candidate(typed_request, content)
 
     def tool_bindings(
@@ -203,7 +215,7 @@ class BiologyDomain:
             return {
                 "rubric_id": (
                     H2_BIOLOGY_DIFFICULTY_RUBRIC_ID
-                    if isinstance(template, H2TemplateSpec)
+                    if isinstance(template, (H2TemplateSpec, GoodnessOfFitTemplate))
                     else BIOLOGY_DIFFICULTY_RUBRIC_ID
                 ),
                 "question_payload": blinded_biology_template_payload(typed_candidate),
@@ -291,6 +303,48 @@ def _require_distractor_count(template: BiologyTemplateSpec) -> None:
         raise ValueError(
             f"Biology templates allow at most {MAX_DISTRACTORS} distractors"
         )
+
+
+def _require_fit_output(
+    request: BiologyTemplateRequest, item: GoodnessOfFitTemplate
+) -> None:
+    prompt = request.prompt
+    if limitation := explicit_limitation(prompt):
+        raise UnsupportedAuthoringRequest(limitation)
+    if not fit_requested(prompt) and request.materials is None:
+        raise UnsupportedAuthoringRequest(
+            "Use a checked operation that matches the requested Biology task."
+        )
+    if (
+        requested(
+            r"\b(?:critical value|whether to reject|test decision|"
+            r"decision|conclusion)\b",
+            prompt,
+        )
+        and item.critical_value is None
+    ):
+        raise UnsupportedAuthoringRequest(
+            "Supply a critical value for the requested chi-square decision."
+        )
+    if (
+        requested(
+            r"\bstatistic alone\b|\bonly (?:the )?(?:numeric(?:al)? )?"
+            r"(?:chi.square )?statistic\b",
+            prompt,
+        )
+        and item.critical_value is not None
+    ):
+        raise UnsupportedAuthoringRequest("Ask for the statistic alone as requested.")
+    if item.expected_display == "ratio" and requested(
+        r"\bobserved and expected (?:phenotype )?counts\b"
+        r"|\b(?:given|supplied|provided) expected (?:phenotype )?counts\b",
+        prompt,
+    ):
+        raise UnsupportedAuthoringRequest("Display the requested expected counts.")
+    if item.expected_display == "counts" and requested(
+        r"\bexpected (?:phenotype )?ratio\b", prompt
+    ):
+        raise UnsupportedAuthoringRequest("Display the requested expected ratio.")
 
 
 def _cross_evidence(evidence: list[ToolEvidence]) -> ToolEvidence:

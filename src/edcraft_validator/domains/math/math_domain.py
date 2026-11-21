@@ -13,6 +13,7 @@ from edcraft_validator.application.difficulty_rubrics import (
     register_difficulty_rubric,
 )
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewTemplateView,
     build_review_view,
@@ -21,7 +22,11 @@ from edcraft_validator.domains.domain_support import (
     save_checked_evidence,
 )
 from edcraft_validator.domains.h2.difficulty import h2_difficulty_rubric
-from edcraft_validator.domains.h2.domain import H2SyllabusModes
+from edcraft_validator.domains.h2.domain import (
+    H2SyllabusModes,
+    is_h2_request,
+    requires_student_submission,
+)
 from edcraft_validator.domains.math.candidate_builder import (
     build_math_candidate,
     template_sha256,
@@ -30,6 +35,10 @@ from edcraft_validator.domains.math.difficulty import (
     MATH_DIFFICULTY_RUBRIC_ID,
     blinded_math_template_payload,
     load_math_difficulty_rubric,
+)
+from edcraft_validator.domains.math.h2_authoring import (
+    bind_h2_math_item,
+    requires_marking_a_proof,
 )
 from edcraft_validator.domains.math.ir.instantiate import representative_item
 from edcraft_validator.domains.math.ir.schema import MathTemplateSpec
@@ -74,6 +83,7 @@ from edcraft_validator.validation.property_summary import property_details
 class MathDomain(H2SyllabusModes):
     """Prompting, validation, and expansion for generic math templates."""
 
+    requires_visible_variants = True
     name = "math"
     request_model = MathTemplateRequest
     candidate_model = MathTemplateCandidate
@@ -103,15 +113,31 @@ class MathDomain(H2SyllabusModes):
         self, request: BaseModel
     ) -> StructuredGenerationRequest[PlannedGenerationResponse[MathTemplateContent]]:
         typed_request = require_type(request, MathTemplateRequest)
+        if requires_marking_a_proof(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "Individual method marks for a student's written proof need "
+                "open-response assessment. This math author checks one "
+                "selected answer per question."
+            )
+        if requires_student_submission(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "This request requires assessing a student's own work. "
+                "Mathematics authoring checks one selected answer per question."
+            )
         return build_math_generation_request(typed_request)
 
     def build_candidate(
         self, request: BaseModel, proposal: BaseModel
     ) -> MathTemplateCandidate:
-        return build_math_candidate(
-            require_type(request, MathTemplateRequest),
-            require_type(proposal, MathTemplateContent),
-        )
+        typed_request = require_type(request, MathTemplateRequest)
+        typed_proposal = require_type(proposal, MathTemplateContent)
+        if typed_proposal.limitation:
+            raise UnsupportedAuthoringRequest(typed_proposal.limitation)
+        if typed_proposal.item is not None:
+            typed_proposal = MathTemplateContent(
+                item=bind_h2_math_item(typed_request, typed_proposal.item)
+            )
+        return build_math_candidate(typed_request, typed_proposal)
 
     def tool_bindings(
         self, request: BaseModel, candidate: BaseModel, tool_name: str
@@ -128,8 +154,11 @@ class MathDomain(H2SyllabusModes):
                 "subject_sha256": template_sha256(typed_candidate),
             }
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
+            typed_request = require_type(request, MathTemplateRequest)
             return {
-                "rubric_id": MATH_DIFFICULTY_RUBRIC_ID,
+                "rubric_id": "math-h2"
+                if is_h2_request(typed_request.prompt)
+                else MATH_DIFFICULTY_RUBRIC_ID,
                 "question_payload": blinded_math_template_payload(typed_candidate),
                 "distractor_count": len(template.body.distractors),
                 "requested_difficulty": typed_candidate.difficulty,

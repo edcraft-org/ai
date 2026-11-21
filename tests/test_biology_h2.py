@@ -1,24 +1,24 @@
-"""H2 biology authoring and the canonical case catalogue."""
+"""Historical H2 Biology case checking and artifact replay."""
+
+import asyncio
 
 import pytest
-from authoring_helpers import RequestPendingTools
 
-from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.biology.biology_domain import BiologyDomain
 from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateContent,
     BiologyTemplateRequest,
 )
-from edcraft_validator.domains.biology.biology_types import (
-    BIOLOGY_CROSS_TOOL,
-    BIOLOGY_FIDELITY_TOOL,
-    BIOLOGY_OPTIONS_TOOL,
-)
+from edcraft_validator.domains.biology.candidate_builder import build_biology_candidate
 from edcraft_validator.domains.biology.h2_authoring import select_h2_distractors
 from edcraft_validator.domains.biology.h2_cases import h2_catalogue, resolve_h2_cases
-from edcraft_validator.mcp.biology_tools import verify_cross
-from edcraft_validator.mcp.client import FastMcpToolClient
-from edcraft_validator.mcp.server import create_validation_server
+from edcraft_validator.domains.domain_modes import load_artifact
+from edcraft_validator.mcp.biology_tools import (
+    BiologyFidelityRequest,
+    validate_options,
+    verify_cross,
+    verify_text_fidelity_tool,
+)
 from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 
@@ -32,42 +32,42 @@ def h2_proposal(cases=None, slots=None):
     }
 
 
-def test_h2_curated_cases_round_trip_through_mcp() -> None:
-    class Author(RequestPendingTools):
-        provider = "test"
-        model = "test"
-
-        def generate(self, request):
-            return request.response_model.model_validate(
-                {
-                    "proposal": h2_proposal(),
-                    "checks": [
-                        {"name": name, "arguments": {}}
-                        for name in (
-                            BIOLOGY_CROSS_TOOL,
-                            BIOLOGY_OPTIONS_TOOL,
-                            BIOLOGY_FIDELITY_TOOL,
-                        )
-                    ],
-                }
-            )
-
+def _legacy_artifact(payload, *, difficulty="medium"):
+    """Construct a checked record for the historical artifact format."""
     domain = BiologyDomain()
-    application = TemplateApplication(
-        tool_client=FastMcpToolClient(create_validation_server())
+    request = BiologyTemplateRequest(
+        prompt="Historical H2 Biology practice",
+        difficulty=difficulty,
+        num_distractors=3,
     )
-    outcome = application.author_template(
-        BiologyTemplateRequest(
-            prompt="Build two practices on independent dihybrid crosses.",
-            difficulty="medium",
-            num_distractors=3,
+    candidate = build_biology_candidate(
+        request, BiologyTemplateContent.model_validate(payload)
+    )
+    item = candidate.item
+
+    def unexpected_model():
+        raise AssertionError("historic stored case checks must be deterministic")
+
+    evidence = [
+        verify_cross(item),
+        validate_options(item),
+        asyncio.run(
+            verify_text_fidelity_tool(
+                BiologyFidelityRequest(template=item),
+                provider_factory=unexpected_model,
+                timeout_seconds=1,
+            )
         ),
-        domain=domain,
-        provider=Author(),
+    ]
+    artifact = domain.finalize_checked_template(
+        candidate, evidence, advisory_checks=frozenset()
     )
-    assert outcome.status == "checked", outcome
-    artifact = outcome.artifact
-    assert artifact is not None
+    return load_artifact(domain, artifact.model_dump_json()), evidence
+
+
+def test_saved_h2_curated_cases_replay_with_their_released_options() -> None:
+    domain = BiologyDomain()
+    artifact, _ = _legacy_artifact(h2_proposal())
     assert artifact.template.item.distractors == [1, 2, 3]
     assert artifact.validation.examples_checked == 2
     assert artifact.validation.whole_domain
@@ -224,37 +224,10 @@ def test_grouped_chi_square_prioritizes_one_distractor_per_decision() -> None:
     assert selected.distractors == [1, 2, 3]
 
     domain = BiologyDomain()
-    application = TemplateApplication(
-        tool_client=FastMcpToolClient(create_validation_server())
-    )
-
-    class Author(RequestPendingTools):
-        provider = "test"
-        model = "test"
-
-        def generate(self, request):
-            return request.response_model.model_validate(
-                {
-                    "proposal": h2_proposal(cases=cases, slots=[6, 5, 4, 6, 6, 6]),
-                    "checks": [{"name": BIOLOGY_CROSS_TOOL, "arguments": {}}],
-                }
-            )
-
-    request = BiologyTemplateRequest(
-        prompt="Set an MCQ on chi-square where students derive expected counts "
-        "from a cross, determine degrees of freedom, and decide model fit.",
+    artifact, (_, options, _) = _legacy_artifact(
+        h2_proposal(cases=cases, slots=[6, 5, 4, 6, 6, 6]),
         difficulty="hard",
-        num_distractors=3,
     )
-    outcome = application.author_template(request, domain=domain, provider=Author())
-    assert outcome.status == "checked", outcome
-    assert outcome.artifact is not None
-    options = next(
-        row.evidence
-        for row in outcome.attempts[0].executions
-        if row.tool == BIOLOGY_OPTIONS_TOOL
-    )
-    assert options is not None
     for variant in options.details["variants"]:
         assert variant["misconceptions_tested"] == [
             "misgroup two-locus phenotype classes",
@@ -262,9 +235,7 @@ def test_grouped_chi_square_prioritizes_one_distractor_per_decision() -> None:
             "reverse the critical-value decision",
         ]
         assert variant["misconceptions_omitted"] == []
-    previews = [
-        domain.generate_question(outcome.artifact, seed=seed) for seed in range(10)
-    ]
+    previews = [domain.generate_question(artifact, seed=seed) for seed in range(10)]
     assert {item.case_id for item in previews} == set(cases)
     assert all(item.choices[item.correct_index] == item.answer for item in previews)
 

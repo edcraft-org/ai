@@ -23,6 +23,13 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
+from edcraft_validator.domains.physics.authored_tasks import (
+    VERSION as AUTHORED_TASK_VERSION,
+)
+from edcraft_validator.domains.physics.authored_tasks import (
+    PhysicsTaskDomain,
+    ValidatedPhysicsTask,
+)
 from edcraft_validator.domains.physics.candidate_builder import (
     build_physics_candidate,
     template_sha256,
@@ -111,7 +118,7 @@ _PHYSICS_TOOLS = frozenset(
 )
 
 
-class PhysicsDomain:
+class LegacyPhysicsDomain:
     """Prompting, validation, and expansion for physics templates."""
 
     name = "physics"
@@ -142,16 +149,16 @@ class PhysicsDomain:
             return view
         spec = artifact.template.item
         if isinstance(spec, H2TaskSpec):
-            family = pinned_task_family(spec)
+            task_family = pinned_task_family(spec)
             view.case_previews = task_case_previews(spec)
             item = view.candidate["item"]
             item.update(
                 topic=f"H2 Physics 9478 · Outcome {view.case_previews[0].outcome}",
-                rule=family.description,
+                rule=task_family.description,
                 parameters=[],
             )
             item["body"].update(
-                target=family.description,
+                target=task_family.description,
                 text=view.case_previews[0].question,
                 answer_form="selected_response",
                 distractors=[],
@@ -345,6 +352,33 @@ class PhysicsDomain:
         return generate_physics_question(
             require_type(validated, ValidatedPhysicsTemplate), seed
         )
+
+
+class PhysicsDomain(LegacyPhysicsDomain):
+    """Select authored tasks for new requests and dispatch saved formats."""
+
+    def for_authoring(self, request: BaseModel) -> PhysicsTaskDomain:
+        return PhysicsTaskDomain()
+
+    def for_saved_format(
+        self, version: str | None
+    ) -> LegacyPhysicsDomain | PhysicsTaskDomain:
+        return (
+            PhysicsTaskDomain()
+            if version == AUTHORED_TASK_VERSION
+            else LegacyPhysicsDomain()
+        )
+
+    def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
+        super().register_tools(server, dependencies)
+        PhysicsTaskDomain().register_tools(server, dependencies)
+
+    def review_view(
+        self, artifact: ValidatedTemplateArtifact
+    ) -> ReviewTemplateView | None:
+        if isinstance(artifact, ValidatedPhysicsTask):
+            return PhysicsTaskDomain().review_view(artifact)
+        return super().review_view(artifact)
 
 
 def _require_distractor_count(template: PhysicsItem) -> None:

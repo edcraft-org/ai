@@ -1,5 +1,36 @@
 # Chemistry domain
 
+New teacher requests use `chemistry-authored/1.0`. The author model supplies the
+formulas, question target and any variable amounts or counts. The application
+builds the student-facing question from that data and checks it independently.
+
+- Formal balancing derives the smallest positive coefficient vector from the
+  displayed neutral reaction skeleton using exact atom conservation. The
+  author can supply a fixed skeleton or construct a varying skeleton from
+  formula fragments and subscripts that depend on a repeat count.
+- Counting atoms parses the formula and multiplies the selected element count
+  by the displayed number of formula units.
+- Theoretical yield checks the displayed balance, derives the limiting extent
+  from two initial reactant amounts in `mol` or `mmol`, and multiplies it by
+  the selected product coefficient. The stem stipulates that the displayed
+  reaction goes to completion without side reactions.
+
+Conservation establishes whether the displayed species can be balanced. Claims
+about whether those reactants actually form those products require separate
+chemical evidence. Tasks needing that evidence, original drawings, or other
+unsupported operations return a reason that identifies the missing check.
+
+The application selects a fixed set of distinct wrong choices from the author's
+`n + 3` recipes. It checks the author's proposed answer and the retained options
+on sampled and boundary inputs. Each seeded expansion checks the selected
+variant again before returning it. Difficulty and relevance are advisory.
+Uploaded lecture text must identify the chemical operation used in the question.
+Exam text supplies the style reference. A correct fixed balancing exercise
+does not by itself make a reusable template; the normal authoring route tests
+for distinct problems before allowing approval.
+
+## Historical formats
+
 The `chem-concept/0.1` schema selects original textbook contexts from a
 versioned catalogue. It has two contexts per family across all 13 numbered H2
 9476 topics, with separate families for both aqueous-equilibrium and all ten

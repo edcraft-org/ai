@@ -32,7 +32,6 @@ from edcraft_validator.domains.code.code_schemas import (
 )
 from edcraft_validator.domains.code.code_types import Difficulty, ProgrammingTopic
 from edcraft_validator.domains.code.profiles import code_template_profile
-from edcraft_validator.domains.code.prompt_builder import build_code_generation_request
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     TemplateProviderSelection,
@@ -245,8 +244,6 @@ class TemplateEvaluator:
         try:
             model_provider = self.provider_factory(selection)
             resolved_model = model_provider.model
-            generation_request = build_code_generation_request(request)
-            prompt_version = generation_request.prompt_version
             application = TemplateApplication(tool_client=self.tool_client)
             result = application.author_template(
                 request,
@@ -254,6 +251,7 @@ class TemplateEvaluator:
                 provider=model_provider,
                 on_catalogue_resolved=record_catalogue,
             )
+            prompt_version = result.prompt_version or None
             if result.artifact is None:
                 raise AuthoringFailure(result)
             validated = result.artifact

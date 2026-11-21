@@ -7,11 +7,15 @@ from physics_helpers import const, distractor, net_force_spec, op, param
 from pydantic import ValidationError
 
 from edcraft_validator.application.template_workflow import TemplateApplication
+from edcraft_validator.domains.domain_modes import load_artifact
 from edcraft_validator.domains.physics.candidate_builder import build_physics_candidate
 from edcraft_validator.domains.physics.h2 import check_key, render_h2_stem
 from edcraft_validator.domains.physics.h2_authoring import H2CompactProposal
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES
-from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
+from edcraft_validator.domains.physics.physics_domain import (
+    LegacyPhysicsDomain,
+    PhysicsDomain,
+)
 from edcraft_validator.domains.physics.physics_schemas import (
     H2TemplateSpec,
     PhysicsTemplateContent,
@@ -131,13 +135,13 @@ def compact_wave(answer="f*w", count=6):
 def test_compact_recipe_errors_still_fail_authoring_selection(answer: str):
     request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
     with pytest.raises(DistractorPoolError):
-        PhysicsDomain().build_candidate(request, compact_wave(answer))
+        LegacyPhysicsDomain().build_candidate(request, compact_wave(answer))
 
 
 def test_compact_pool_count_still_equals_n_plus_three():
     request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
     with pytest.raises(DistractorPoolError, match="exactly 6"):
-        PhysicsDomain().build_candidate(request, compact_wave(count=5))
+        LegacyPhysicsDomain().build_candidate(request, compact_wave(count=5))
 
 
 def test_compact_pool_keeps_the_full_request_range():
@@ -154,12 +158,12 @@ def test_compact_pool_keeps_the_full_request_range():
             ],
         }
     )
-    candidate = PhysicsDomain().build_candidate(request, proposal)
+    candidate = LegacyPhysicsDomain().build_candidate(request, proposal)
     assert len(candidate.item.body.distractors) == 10
 
 
 def test_compact_authoring_runs_all_checks_and_completes_a_revision():
-    domain = PhysicsDomain()
+    domain = LegacyPhysicsDomain()
     request = PhysicsTemplateRequest(prompt="H2 9478 wave speed", difficulty="easy")
     generation = domain.generation_request(request)
     assert generation.prompt_version == H2_COMPACT_PROMPT_VERSION
@@ -186,3 +190,5 @@ def test_compact_authoring_runs_all_checks_and_completes_a_revision():
     assert len(result.artifact.template.item.body.distractors) == 3
     question = domain.generate_question(result.artifact, seed=1)
     assert question.choices[question.correct_index] == question.answer
+    saved = load_artifact(PhysicsDomain(), result.artifact.model_dump_json())
+    assert question == app.generate_question(saved, domain=PhysicsDomain(), seed=1)

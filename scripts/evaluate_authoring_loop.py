@@ -12,6 +12,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from edcraft_validator.application.template_workflow import TemplateApplication
+from edcraft_validator.domains.domain_modes import load_artifact
 from edcraft_validator.domains.domain_registry import create_domain
 from edcraft_validator.llm.llm_contracts import TemplateProviderSelection
 from edcraft_validator.llm.provider_registry import create_model_provider
@@ -126,11 +127,21 @@ def _corrupt_proposal(proposal):
     Chemistry proposals name the distractors directly on their item. Every
     recipe is replaced with a copy of the first.
     """
+    from edcraft_validator.domains.chemistry.authored_tasks import ChemistryTaskProposal
+
     if hasattr(proposal, "answer_expression"):
         return proposal.model_copy(
             update={"answer_expression": f"({proposal.answer_expression}) + 1"}
         )
     item = getattr(proposal, "item", None)
+    if isinstance(proposal, ChemistryTaskProposal):
+        pool = {
+            "balance_equation": "distractor_coefficients",
+            "parameterized_balance_equation": "distractor_coefficients",
+            "atom_count": "distractor_atoms_per_molecule",
+            "theoretical_yield": "distractors",
+        }.get(item.kind)
+        return _corrupt_chemistry_proposal(proposal, pool) if pool else proposal
     if item is not None and hasattr(item, "distractors") and hasattr(item, "target"):
         return _corrupt_chemistry_proposal(proposal)
     if item is not None and hasattr(item, "answer_recipe"):
@@ -180,19 +191,19 @@ def _increment_first_ratio_count(answer):
     return f"{answer[: match.start()]}{value}{answer[match.end() :]}"
 
 
-def _corrupt_chemistry_proposal(proposal):
+def _corrupt_chemistry_proposal(proposal, pool="distractors"):
     """Collapse the pool to one distinct recipe so fixed selection fails.
 
     A single distractor stays unchanged, because there is nothing to collide
     with and a chemistry item must keep at least one distractor.
     """
     item = proposal.item
-    distractors = list(item.distractors)
+    distractors = getattr(item, pool)
     if len(distractors) < 2:
         return proposal
     distractors = [distractors[0]] * len(distractors)
     return proposal.model_copy(
-        update={"item": item.model_copy(update={"distractors": distractors})}
+        update={"item": item.model_copy(update={pool: distractors})}
     )
 
 
@@ -200,10 +211,11 @@ def _corrupt_math_proposal(proposal):
     from edcraft_validator.domains.math.ir.schema import Expr
 
     item = getattr(proposal, "item", None)
-    if item is None or item.body.answer_recipe is None:
+    body = getattr(item, "body", None)
+    if body is None or body.answer_recipe is None:
         return proposal
 
-    recipe = item.body.answer_recipe
+    recipe = body.answer_recipe
 
     def plus_one(expr):
         return Expr(op="add", args=[expr, Expr(num="1")])
@@ -227,7 +239,7 @@ def _corrupt_math_proposal(proposal):
     else:
         return proposal
 
-    body = item.body.model_copy(update={"answer_recipe": recipe})
+    body = body.model_copy(update={"answer_recipe": recipe})
     return proposal.model_copy(update={"item": item.model_copy(update={"body": body})})
 
 
@@ -521,7 +533,12 @@ def _math_finding_cause(finding, details):
 
 def _chemistry_cause(code):
     """Chemistry findings carry stable codes, so the code decides the cause."""
-    if code in {"CHEM_DISTRACTOR_CORRECT", "CHEM_DISTRACTOR_DUPLICATE"}:
+    if code in {
+        "CHEM_DISTRACTOR_CORRECT",
+        "CHEM_DISTRACTOR_DUPLICATE",
+        "CHEM_AUTHORED_DISTRACTOR_EQUIVALENT",
+        "CHEM_AUTHORED_DISTRACTOR_DUPLICATE",
+    }:
         return "distractor_collision"
     return "schema"
 
@@ -1091,17 +1108,15 @@ def _drill_cases(domain_name):
 
 
 def _domain_versions(domain_name):
+    """Seed rubric metadata. The completed job records supply prompt versions."""
     if domain_name == "chemistry":
         from edcraft_validator.domains.chemistry.difficulty import (
             load_chemistry_difficulty_rubric,
         )
-        from edcraft_validator.domains.chemistry.prompt_builder import (
-            CHEMISTRY_TEMPLATE_PROMPT_VERSION,
-        )
 
         rubric = load_chemistry_difficulty_rubric()
         return {
-            "prompt_versions": [f"{CHEMISTRY_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "prompt_versions": [],
             "rubric_versions": [_rubric_record(rubric)],
         }
     if domain_name == "biology":
@@ -1110,26 +1125,20 @@ def _domain_versions(domain_name):
         from edcraft_validator.domains.math.difficulty import (
             load_math_difficulty_rubric,
         )
-        from edcraft_validator.domains.math.prompt_builder import (
-            MATH_TEMPLATE_PROMPT_VERSION,
-        )
 
         rubric = load_math_difficulty_rubric()
         return {
-            "prompt_versions": [f"{MATH_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "prompt_versions": [],
             "rubric_versions": [_rubric_record(rubric)],
         }
     if domain_name == "physics":
         from edcraft_validator.domains.physics.difficulty import (
-            load_physics_difficulty_rubric,
-        )
-        from edcraft_validator.domains.physics.prompt_builder import (
-            PHYSICS_TEMPLATE_PROMPT_VERSION,
+            load_h2_physics_difficulty_rubric,
         )
 
-        rubric = load_physics_difficulty_rubric()
+        rubric = load_h2_physics_difficulty_rubric()
         return {
-            "prompt_versions": [f"{PHYSICS_TEMPLATE_PROMPT_VERSION}+response-v1"],
+            "prompt_versions": [],
             "rubric_versions": [_rubric_record(rubric)],
         }
     return {"prompt_versions": [], "rubric_versions": []}
@@ -1151,21 +1160,11 @@ def _biology_versions():
         h2_biology_difficulty_rubric,
         load_biology_difficulty_rubric,
     )
-    from edcraft_validator.domains.biology.prompt_builder import (
-        BIOLOGY_TEMPLATE_PROMPT_VERSION,
-    )
 
     return {
-        "prompt_versions": [f"{BIOLOGY_TEMPLATE_PROMPT_VERSION}+response-v1"],
+        "prompt_versions": [],
         "rubric_versions": [
-            {
-                "rubric_id": rubric.rubric_id,
-                "version": rubric.version,
-                "sha256": rubric.sha256,
-                "assessment_conditions_version": (rubric.assessment_conditions_version),
-                "reasoning_prompt_version": rubric.reasoning_prompt_version,
-                "decision_prompt_version": rubric.decision_prompt_version,
-            }
+            _rubric_record(rubric)
             for rubric in (
                 load_biology_difficulty_rubric(),
                 h2_biology_difficulty_rubric(),
@@ -1395,9 +1394,7 @@ def main():
                         result.artifact.model_dump_json(indent=2) + "\n"
                     )
 
-                    loaded = domain.validated_model.model_validate_json(
-                        artifact_path.read_text()
-                    )
+                    loaded = load_artifact(domain, artifact_path.read_bytes())
                     app = TemplateApplication()
                     previews = []
                     for seed in PREVIEW_SEEDS:

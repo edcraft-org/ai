@@ -5,6 +5,7 @@ from authoring_helpers import RequestPendingTools
 from math_helpers import (
     MathTemplateJudge,
     factor_ir_template,
+    ir_candidate,
     ir_proposal,
     quadratic_ir_template,
 )
@@ -309,9 +310,9 @@ def test_too_few_distractors_requests_revision_and_blocks_the_template() -> None
     assert len(result.attempts) == 4
     assert result.failure.code == "TEMPLATE_CHECKS_FAILED"
     count = result.attempts[0].executions[0]
-    assert count.tool == "application_distractor_count"
-    assert count.evidence.findings[0].code == "TOO_FEW_DISTRACTORS"
-    assert count.evidence.details == {"requested": 4, "offered": 3}
+    assert count.tool == "application_distractor_selection"
+    assert count.evidence.findings[0].code == "DISTRACTOR_POOL_REJECTED"
+    assert "exactly 7" in count.evidence.findings[0].message
 
 
 def test_fidelity_binding_keeps_authored_text_for_anchors() -> None:
@@ -327,10 +328,7 @@ def test_fidelity_binding_keeps_authored_text_for_anchors() -> None:
     prose = template.model_copy(
         update={"body": body.model_copy(update={"text": prose_text})}
     )
-    candidate = MathDomain().build_candidate(
-        MathTemplateRequest(prompt="Quadratic.", difficulty="easy"),
-        ir_proposal(prose),
-    )
+    candidate = ir_candidate(prose)
 
     bindings = MathDomain().tool_bindings(None, candidate, "math_verify_text_fidelity")
 

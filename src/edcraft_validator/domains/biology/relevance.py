@@ -11,6 +11,8 @@ from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateCandidate,
     H2TemplateSpec,
 )
+from edcraft_validator.domains.biology.fit_schema import GoodnessOfFitTemplate
+from edcraft_validator.domains.biology.goodness_of_fit import fit_relevance_text
 from edcraft_validator.domains.biology.h2_cases import resolve_h2_cases
 
 
@@ -19,6 +21,8 @@ def template_relevance_text(candidate: BiologyTemplateCandidate) -> str:
     template = candidate.item
     if isinstance(template, H2TemplateSpec):
         return "\n".join(case.learner_context() for case in resolve_h2_cases(template))
+    if isinstance(template, GoodnessOfFitTemplate):
+        return fit_relevance_text(template)
     parameters = "; ".join(
         f"{parameter.name} in [{', '.join(parameter.values)}]"
         for parameter in template.parameters

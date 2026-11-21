@@ -29,7 +29,9 @@ from typing import Any, Literal
 from pydantic import ValidationError
 
 from edcraft_validator.application.fidelity import engine as fidelity_engine
-from edcraft_validator.domains.math.candidate_builder import build_math_candidate
+from edcraft_validator.domains.math.candidate_builder import (
+    candidate_with_selected_options,
+)
 from edcraft_validator.domains.math.fidelity import math_fidelity_plugin
 from edcraft_validator.domains.math.ir.instantiate import representative_item
 from edcraft_validator.domains.math.ir.schema import (
@@ -454,7 +456,7 @@ def _validated_artifact(
         difficulty="easy",
         num_distractors=len(template.body.distractors),
     )
-    candidate: MathTemplateCandidate = build_math_candidate(
+    candidate: MathTemplateCandidate = candidate_with_selected_options(
         request, MathTemplateContent(item=template)
     )
     summary = MathValidationSummary.model_validate(

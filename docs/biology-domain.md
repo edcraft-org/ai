@@ -1,11 +1,11 @@
-# Biology domain: exact monohybrid recipes, options and text fidelity
+# Biology authoring and independent checks
 
-This page describes the original `bio-mono/0.1` format for reusable
-autosomal monohybrid inheritance. See the [H2 Biology catalogue](biology-h2-catalogue.md)
-for the separate `bio-h2/1` format. The model authors the template, the declared parameter domain, the
-claimed examples and the distractor rules. A deterministic engine computes the
-gametes, the Punnett square, the genotype and phenotype distributions and the
-key. Nothing is solved by the model and no answer is inferred from prose.
+New Biology questions use an authored monohybrid cross (`bio-mono/0.1`) or
+plant-count goodness-of-fit problem (`bio-fit/0.1`). The model creates the
+parameter domain, proposes worked answers and supplies distractor recipes. The
+application renders the question from the typed inputs, derives the key
+independently and checks each proposed key or option against it. Saved
+[H2 Biology catalogue questions](biology-h2-catalogue.md) can still be replayed.
 
 Every template has a finite parameter domain. Validation checks that domain with
 the shared Hypothesis property checker. Explicit boundary examples run first, a
@@ -31,18 +31,25 @@ These constructs are refused with a named code rather than approximated:
 | A real organism, breed or human disease term | `REAL_ORGANISM_REFERENCE` |
 
 Dihybrid crosses, linkage, epistasis, lethal genotypes, penetrance, pedigrees,
-multi-generation crosses and inference of parents from offspring have no
-representation in the monohybrid schema. Some are available as canonical H2 cases.
+multi-generation crosses and inference of parents from offspring require other
+operations. Unsupported requests return a capability or format limitation.
+Teachers review relevance and demand separately from correctness.
 
-A technical pass covers the template alone. It means the template's answer and
-wrong choices are correct for its own cross on the checked inputs. When a
-request asks for something the domain cannot check, such as incomplete
-dominance or a dihybrid cross, the model may write a related monohybrid
-question that the domain can check, and that question passes if it is correct.
-The reviewer judges whether it still matches the request. The advisory
-relevance assessment can flag such cases but does not block approval. In both
-original pilot runs all four unsupported requests were reshaped this way, and
-relevance flagged every one (scores 0.03 to 0.47).
+## Chi-square goodness of fit
+
+A `bio-fit/0.1` item declares two to six labelled phenotype categories. Each has
+a finite axis of observed counts and a positive expected weight. At least one
+count must vary. The rendered stem presents the observed counts and the
+expected ratio or expected counts. For each variant, the application normalizes
+the weights to the observed sample size and requires every expected count to
+be at least five. It then computes the chi-square statistic with exact fractions
+and displays it to two decimal places. When the stem supplies a critical value,
+the decision uses the unrounded statistic and rejects if the value is exceeded.
+
+The application compares all claimed examples with its calculation. It checks
+the requested fixed subset of distractor recipes on each sampled input, using
+the displayed statistic and, where relevant, the decision to identify equivalent
+options. Boundary checks include the lowest and highest declared counts.
 
 ## Template contract (`bio-mono/0.1`)
 
@@ -66,7 +73,7 @@ distractors. Every record forbids extra fields and uses strict validation.
   `target` and an `offspring_count`. Ratio questions require a `ratio_kind` and
   no target, given or count. `target.kind` is `genotype` or `phenotype`, and
   `given.phenotype` is `dominant` or `recessive`.
-- `text.template`: learner-facing text with `{organism}`, `{trait}`,
+- `text.template`: stored learner-facing text with `{organism}`, `{trait}`,
   `{dominant_phenotype}`, `{recessive_phenotype}`, optional
   `{given_phenotype}` and every declared parameter name.
 - `answer_recipe`: `rule: "exact"` plus one to three claimed examples. Each
@@ -139,7 +146,8 @@ Three blocking tools decide approval:
    compares every claimed example with it by exact value.
 2. `biology_validate_options` computes every distractor for every checked variant
    and applies the range, key-collision and pairwise-distinctness rules.
-3. `biology_verify_text_fidelity` runs the deterministic anchors and the blind
+3. `biology_verify_text_fidelity` checks that new stems use the rendered
+   inputs. Historic monohybrid prose uses deterministic anchors and the blind
    parse-back on a staggered set of rendered variants.
 
 The property checker receives explicit boundary examples first, namely every
@@ -162,7 +170,10 @@ The property checker's call and time budget still limits each run.
 
 ## Text fidelity
 
-The anchors are deterministic and run on the authored template text.
+New crosses render the parents, phenotype mapping, target, condition and
+offspring count from the checked input. New counts render the table and task
+from the corresponding values. Archived monohybrid templates with authored
+prose use the following anchor and parse-back checks.
 
 - Every declared parameter must appear as a placeholder.
 - `{given_phenotype}` must appear exactly when the question declares a given

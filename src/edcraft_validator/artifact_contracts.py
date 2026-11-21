@@ -1,9 +1,21 @@
 """Validated artifacts and provenance shared by all domains."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class SourceReference(BaseModel):
+    """Identify a teacher-reviewed excerpt without copying its text into a template."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    role: Literal["lecture", "exam"]
+    document: str
+    pages: list[int]
+    teacher_reported_edit: bool
+    text_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class TemplateAuthoringProvenance(BaseModel):
@@ -18,6 +30,9 @@ class TemplateAuthoringProvenance(BaseModel):
     base_prompt_version: str = Field(min_length=1)
     generated_at: datetime
     generation_duration_ms: float = Field(ge=0)
+    sources: list[SourceReference] = Field(
+        default_factory=list, exclude_if=lambda refs: not refs
+    )
 
 
 class ValidatedTemplateArtifact(BaseModel):

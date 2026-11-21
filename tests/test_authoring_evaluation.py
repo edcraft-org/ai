@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from physics_helpers import TextKeyedBlindParser, distractor, mass_spec, op, param
+from physics_helpers import const, op, param
 from test_authoring_loop import (
     SEMANTIC,
     STRUCTURE,
@@ -22,16 +22,9 @@ from edcraft_validator.application.authoring_contracts import (
     GenerationAttempt,
 )
 from edcraft_validator.application.template_workflow import TemplateApplication
-from edcraft_validator.domains.physics.physics_schemas import (
-    PhysicsTemplateContent,
-    PhysicsTemplateSpec,
+from edcraft_validator.domains.physics.authored_tasks import (
+    TOOL as PHYSICS_AUTHORED_TOOL,
 )
-from edcraft_validator.domains.physics.physics_types import (
-    PHYSICS_ITEM_TOOL,
-    PHYSICS_OPTIONS_TOOL,
-    PHYSICS_TEXT_TOOL,
-)
-from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 from edcraft_validator.llm.llm_errors import GenerationError
 from edcraft_validator.llm.usage import TokenUsage
 from edcraft_validator.mcp.client import FastMcpToolClient
@@ -66,7 +59,7 @@ def test_biology_authoring_cases_load_and_select():
     assert {case["id"] for case in drill} == set(evaluation.BIOLOGY_DRILL_CASE_IDS)
 
     versions = evaluation._domain_versions("biology")
-    assert versions["prompt_versions"] == ["biology-template-v10+response-v1"]
+    assert versions["prompt_versions"] == []
     assert versions["rubric_versions"][0]["rubric_id"] == "biology"
 
 
@@ -383,25 +376,38 @@ class PhysicsAuthor:
         self.last_usage = TokenUsage(input_tokens=13, output_tokens=9)
         if request.schema_name == "template_revision":
             raise AssertionError("a valid physics proposal needs no revision")
+        # The first natural case asks for acceleration from one horizontal push.
+        key = op("div", param("F"), param("m"))
+        item = {
+            "kind": "quantitative",
+            "parameters": [
+                {"name": "F", "unit": "N", "values": ["8", "10", "12"]},
+                {"name": "m", "unit": "kg", "values": ["2"]},
+            ],
+            "steps": [
+                {"name": "a", "law": "newton_acceleration", "inputs": ["F", "m"]},
+            ],
+            "decimals": 0,
+            "proposed_answer": key,
+            "distractors": [
+                key,
+                op("mul", param("F"), param("m")),
+                op("neg", key),
+                param("F"),
+                op("add", key, const("1")),
+                op("sub", key, const("1")),
+            ],
+        }
         checks = (
-            PHYSICS_ITEM_TOOL,
-            PHYSICS_OPTIONS_TOOL,
-            PHYSICS_TEXT_TOOL,
+            PHYSICS_AUTHORED_TOOL,
             "assess_template_difficulty",
             "assess_template_relevance",
         )
-        item = mass_spec()
-        body = item["body"]
-        key = body["answer_recipe"]
-        body["distractors"] = [
-            distractor(key, "other", "Repeats the correct answer."),
-            *body["distractors"],
-            distractor(op("neg", key), "other", "Negates the mass."),
-            distractor(param("F"), "reported_net_force", "Reports the net force."),
-        ]
-        return PlannedGenerationResponse(
-            proposal=PhysicsTemplateContent.model_validate({"item": item}),
-            checks=[{"name": name, "arguments": {}} for name in checks],
+        return request.response_model.model_validate(
+            {
+                "proposal": {"item": item},
+                "checks": [{"name": name, "arguments": {}} for name in checks],
+            }
         )
 
     def close(self):
@@ -459,8 +465,8 @@ def test_physics_case_set_and_versions_are_wired_to_the_domain():
     assert {case["set"] for case in natural} == {"natural"}
 
     versions = evaluation._domain_versions("physics")
-    assert versions["prompt_versions"] == ["physics-template-v4+response-v1"]
-    assert versions["rubric_versions"][0]["version"] == "physics-1d-v0.1"
+    assert versions["prompt_versions"] == []
+    assert versions["rubric_versions"][0]["version"] == "physics-h2-9478-v0.1"
 
 
 def test_physics_correction_drill_is_refused(monkeypatch, tmp_path):
@@ -483,11 +489,9 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     provider = PhysicsAuthor()
 
     def application():
-        template = PhysicsTemplateSpec.model_validate(mass_spec())
         server = create_validation_server(
             difficulty_provider_factory=PhysicsJudge,
             decision_provider_factory=PhysicsRelevance,
-            fidelity_provider_factory=lambda: TextKeyedBlindParser(template),
         )
         return TemplateApplication(tool_client=FastMcpToolClient(server))
 
@@ -526,7 +530,7 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     assert record["status"] == record["outcome"] == "checked"
     assert record["attempts_used"] == 1
     assert record["failed_check_codes_by_attempt"] == [{"attempt": 1, "codes": []}]
-    assert record["difficulty"]["rubric_version"] == "physics-1d-v0.1"
+    assert record["difficulty"]["rubric_version"] == "physics-h2-9478-v0.1"
     assert record["difficulty"]["requested"] == "easy"
     assert record["difficulty"]["estimated"] == "easy"
     assert record["relevance"]["decision"] == "relevant"
@@ -546,8 +550,9 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     manifest = json.loads(output.with_suffix(".manifest.json").read_text())
     assert manifest["domain"] == "physics"
     assert manifest["cases_version"] == "physics-authoring-baseline-v1"
-    assert manifest["prompt_versions"] == ["physics-template-v4+response-v1"]
-    assert manifest["rubric_versions"][0]["version"] == "physics-1d-v0.1"
+    assert manifest["prompt_versions"] == [record["authoring_result"]["prompt_version"]]
+    assert manifest["prompt_versions"] == ["physics-authored-task-v1"]
+    assert manifest["rubric_versions"][0]["version"] == "physics-h2-9478-v0.1"
     assert manifest["cases"][0]["set"] == "natural"
 
 

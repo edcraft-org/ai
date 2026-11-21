@@ -146,9 +146,14 @@ class SafeExpression:
             for element in node.elts:
                 self._validate(element, depth=depth + 1)
             return
-        if isinstance(node, ast.Subscript) and not isinstance(node.slice, ast.Slice):
+        if isinstance(node, ast.Subscript):
             self._validate(node.value, depth=depth + 1)
-            self._validate(node.slice, depth=depth + 1)
+            if isinstance(node.slice, ast.Slice):
+                for bound in (node.slice.lower, node.slice.upper, node.slice.step):
+                    if bound is not None:
+                        self._validate(bound, depth=depth + 1)
+            else:
+                self._validate(node.slice, depth=depth + 1)
             return
         if (
             isinstance(node, ast.Call)
@@ -219,6 +224,18 @@ class SafeExpression:
             )
         if isinstance(node, ast.Subscript):
             value = self._bounded(self._evaluate(node.value, values))
+            if isinstance(node.slice, ast.Slice):
+                bounds = (node.slice.lower, node.slice.upper, node.slice.step)
+                return value[
+                    slice(
+                        *(
+                            self._bounded(self._evaluate(bound, values))
+                            if bound is not None
+                            else None
+                            for bound in bounds
+                        )
+                    )
+                ]
             index = self._bounded(self._evaluate(node.slice, values))
             return value[index]
         if isinstance(node, ast.Call):

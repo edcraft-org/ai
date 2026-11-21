@@ -213,7 +213,7 @@ def test_direct_template_tool_mismatch_is_advisory_and_reuse_stays_local():
         blinded_template_payload(result.artifact.template)
     )
     assert final_check.application_arguments["distractor_count"] == 3
-    assert len(result.attempts[0].candidate["distractors"]) == 5
+    assert len(result.attempts[0].candidate["distractors"]) == 6
     assert final_check.requested_arguments == {}
 
     instance = TemplateApplication().generate_question(

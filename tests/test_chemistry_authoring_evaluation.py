@@ -1,5 +1,6 @@
 """Chemistry authoring cases and corruption without any provider calls."""
 
+from edcraft_validator.domains.chemistry.authored_tasks import ChemistryTaskProposal
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
 )
@@ -67,7 +68,7 @@ def test_chemistry_domain_versions_report_prompt_and_rubric():
     versions = evaluation._domain_versions("chemistry")
     rubric = load_chemistry_difficulty_rubric()
 
-    assert versions["prompt_versions"] == ["chemistry-template-v11+response-v1"]
+    assert versions["prompt_versions"] == []
     assert versions["rubric_versions"] == [
         {
             "rubric_id": rubric.rubric_id,
@@ -103,6 +104,24 @@ def test_chemistry_corruption_leaves_a_single_distractor_unchanged():
     proposal = _proposal(DISTRACTORS[:1])
 
     assert evaluation._corrupt_proposal(proposal) is proposal
+
+
+def test_chemistry_drill_uses_the_authored_balance_recipe_pool():
+    proposal = ChemistryTaskProposal.model_validate(
+        {
+            "item": {
+                "kind": "balance_equation",
+                "reactants": ["H2", "O2"],
+                "products": ["H2O"],
+                "proposed_coefficients": [2, 1, 2],
+                "distractor_coefficients": [[1, 1, 1], [2, 2, 2], [4, 2, 4]],
+            }
+        }
+    )
+    changed = evaluation._corrupt_proposal(proposal)
+    assert changed.item.distractor_coefficients == [[1, 1, 1]] * 3
+    assert proposal.item.distractor_coefficients[-1] == [4, 2, 4]
+    assert changed.item.proposed_coefficients == proposal.item.proposed_coefficients
 
 
 def test_chemistry_finding_codes_are_classified():

@@ -2,6 +2,25 @@
 
 These instructions apply to the entire repository.
 
+## LLM authoring with independent domain checks
+
+- For new requests in biology, chemistry, physics, mathematics and computing,
+  the LLM authors a reusable question from the user's requirements. Choose
+  domain operations that can express the task. Selecting a prewritten question
+  family or looking up its reviewed answer does not satisfy an authoring request.
+- The application owns the required checks. Derive the expected answer from
+  the facts, operations and assumptions shown to the student. Keep the model's
+  proposed answer, its tests and relevance or difficulty judgements separate
+  from this independent evidence.
+- Use property-based testing and explicit boundary cases for variable inputs.
+  For a request for n distractors, ask the author for n + 3 recipes and select
+  a compatible set with answer-type comparators. Describe the tested range.
+- Apply the same checks to uploaded material. Keep reviewed lecture excerpts
+  and the optional exam style reference identifiable throughout the job.
+  Stop and name the missing independent check when a request cannot be verified.
+- Preserve seeded replay of previously saved and approved questions. Legacy
+  families may support replay and evaluation of historical results.
+
 ## Working approach
 
 - Understand the existing behavior and relevant tests before editing code.

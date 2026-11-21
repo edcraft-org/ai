@@ -20,7 +20,6 @@ from edcraft_validator.domains.domain_support import (
     seeded_index,
 )
 from edcraft_validator.domains.h2.catalogue import (
-    CATALOGUES,
     eligible_cases,
     family_digest,
     family_digests,
@@ -453,36 +452,58 @@ class H2Domain:
 
 
 class H2SyllabusModes:
-    """Add the H2 catalogue while retaining the subject's ordinary authoring format."""
+    """Route older checked artifacts to their original H2 renderer."""
 
     name: Subject
 
     def syllabus_prompts(self) -> dict[str, str]:
+        if self.name == "code":
+            return {
+                "Circular queues": (
+                    "H2 Computing. Trace a circular queue and find the front index "
+                    "after it wraps."
+                ),
+                "Stable merge": (
+                    "H2 Computing. Merge two sorted runs with equal keys and find "
+                    "the final order of their tags."
+                ),
+                "Python tracing": (
+                    "H2 Computing. Trace a Python function and ask for its "
+                    "return value."
+                ),
+            }
         return {
-            f"{family.number} · {family.topic}": (
-                f"H2 skill {family.number}. {family.scope}."
-            )
-            for family in CATALOGUES[self.name].values()
+            "Sample variance": (
+                "H2 Mathematics. Calculate unbiased sample variance from the sample "
+                "size, sum and sum of squares."
+            ),
+            "Differentiation": (
+                "H2 Mathematics. Find the exact derivative of a polynomial."
+            ),
         }
 
-    def for_authoring(self, request: TemplateRequest) -> H2Domain | Self:
-        syllabus_reference = re.search(
-            r"(?:^\s*(?:Singapore\s+)?H2\b|\b(?:an?|Singapore)\s+H2\s+(?=[a-z])|"
-            r"\bH2\s+(?:maths?|mathematics|computing|MCQs?|questions?|syllabus)\b)",
-            request.prompt,
-            flags=re.IGNORECASE,
-        )
-        # Uppercase H2 in a classroom request can precede any syllabus topic.
-        # Keep code identifiers and HTML heading tags on the ordinary path.
-        classroom = re.search(r"(?<![<\w])H2(?![>\w])", request.prompt) and re.search(
-            r"\b(class|classroom|students?|pupils?|teachers?|question|problem|"
-            r"examinations?|exams?|MCQs?|warm-up|challenge|mark|grade|score|learners?|statistics|syllabus)\b",
-            request.prompt,
-            re.IGNORECASE,
-        )
-        if syllabus_reference or classroom:
-            return H2Domain(self.name)
+    def for_authoring(self, request: TemplateRequest) -> Self:
+        """Only previously saved artifacts select the legacy H2 family format."""
         return self
 
     def for_saved_format(self, version: str | None) -> H2Domain | Self:
         return H2Domain(self.name) if version == FORMAT else self
+
+
+def is_h2_request(prompt: str) -> bool:
+    """Identify a classroom syllabus request without matching HTML headings."""
+    syllabus_reference = re.search(
+        r"(?:^\s*(?:Singapore\s+)?H2\b|\b(?:an?|Singapore)\s+H2\s+(?=[a-z])|"
+        r"\bH2\s+(?:maths?|mathematics|computing|MCQs?|questions?|syllabus)\b)",
+        prompt,
+        flags=re.IGNORECASE,
+    )
+    # Uppercase H2 in a classroom request can precede any syllabus topic.
+    # Keep code identifiers and HTML heading tags on the ordinary path.
+    classroom = re.search(r"(?<![<\w])H2(?![>\w])", prompt) and re.search(
+        r"\b(class|classroom|students?|pupils?|teachers?|question|problem|"
+        r"examinations?|exams?|MCQs?|warm-up|challenge|mark|grade|score|learners?|statistics|syllabus)\b",
+        prompt,
+        re.IGNORECASE,
+    )
+    return bool(syllabus_reference or classroom)

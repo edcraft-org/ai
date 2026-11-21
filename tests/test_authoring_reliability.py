@@ -97,7 +97,14 @@ def test_full_wire_revision_replaces_candidate_and_rechecks_every_field(
         "answer_expression": "x + y",
         "distractors": [
             {"expression": expr, "reason_template": "Makes an arithmetic error."}
-            for expr in ["x + y + 1", "x + y - 1", "x + y + 2"]
+            for expr in [
+                "x + y + 1",
+                "x + y - 1",
+                "x + y + 2",
+                "x + y - 2",
+                "x - y",
+                "x * y",
+            ]
         ],
     }
 
@@ -114,7 +121,7 @@ def test_full_wire_revision_replaces_candidate_and_rechecks_every_field(
                 return request.response_model.model_validate(replacement)
             payload = proposal().model_dump()
             if failure == "distractors":
-                payload["distractors"] = [payload["distractors"][0]] * 3
+                payload["distractors"] = [payload["distractors"][0]] * 6
             else:
                 payload["answer_expression"] = "a - b"
             return request.response_model.model_validate(
@@ -313,14 +320,14 @@ def test_permanent_http_author_failures_are_not_retried(status):
 
 def test_distractor_failure_exposes_counterexamples_without_extra_execution():
     repeated = proposal().model_copy(
-        update={"distractors": [proposal().distractors[0]] * 3}
+        update={"distractors": [proposal().distractors[0]] * 6}
     )
     executor = Executor()
     result, _ = run(Provider([repeated]), RecordingClient(executor))
     output = result.attempts[0].executions[0].evidence
 
     diagnostics = output.details["distractor_diagnostics"]
-    assert {row["recipe_id"] for row in diagnostics} == {"D1", "D2", "D3"}
+    assert {row["recipe_id"] for row in diagnostics} == {f"D{i}" for i in range(1, 7)}
     assert all(row["kind"] == "DISTRACTOR_EQUALS_ANSWER" for row in diagnostics)
     assert all(
         row["answer"] == row["inputs"]["a"] + row["inputs"]["b"] for row in diagnostics

@@ -136,14 +136,16 @@ select:
 3. `math_verify_answer_form` — required for `factor` and `expand` goals. The
    answer and every distractor have the shape the goal demands. The model may
    select it for other goals.
-4. `math_verify_text_fidelity` — required for prose text. Unknown placeholders,
-   missing anchors and paraphrase drift. Anchors are checked against the
-   authored text, and the blind parse-back reads one substituted variant.
+4. `math_verify_text_fidelity` checks saved or manually supplied prose using
+   anchors and blind reconstruction. New authored stems are rendered directly
+   from their checked inputs and operation.
 
-The application also compares the number of distractors with the request. Too
-few is reported to the author model as a failed check
-(`application_distractor_count`). Extra distractors are dropped when the
-candidate is built, so a generated question has exactly the requested number.
+The model supplies three reserve recipes in addition to the requested number
+of distractors. The application uses an isolated worker to choose one fixed
+subset of the required size. It checks that each selected recipe is wrong and
+distinct on the selection sample. The isolated property-based checks then
+verify the selected recipes and key. A missing pool or an incompatible set
+goes back for revision with the sampled failure.
 
 Finalisation packages the evidence these isolated checks returned. It does not
 run validation again in the application process.
@@ -157,6 +159,30 @@ Advisory checks never gate approval:
 Advisory `failed` or `unavailable` outcomes stay visible in review evidence and
 warnings; only technical failures, missing evidence, unsupported cases, or human
 rejection prevent a reusable artifact.
+
+## Singapore H2 Mathematics
+
+New math requests use the math IR. The model authors the operation, its inputs,
+the parameter domain, the answer recipe and the distractors. The application
+renders the symbolic stem from the operation and data it checks. For example,
+an integration-by-parts item displays the authored product. Each sampled
+product must have two factors that depend on the integration variable, and
+the engine differentiates each answer to check it against the integrand.
+For uploaded material, the lecture must contain a recognised cue for the
+operation in the checked problem. The optional exam guides question style.
+Teacher review covers the intended method, context and level.
+
+The `sample_variance` goal presents the count, sum and sum of squares of one
+sample. It can show totals for the original observations or for an affine
+coding of them. The application checks whether the totals are consistent,
+derives the unbiased variance estimate in the original units using exact
+arithmetic and compares every option to that result. Validation records the
+independently derived value for the checked parameter combinations.
+
+The H2 author can report a specific missing capability. Current limitations
+include custom prose, raw observations for the variance estimator, pooled or
+corrected sample totals, and mathematical goals outside the checked IR.
+Earlier H2 artifacts replay through their saved family format.
 
 ## Validation sampling
 

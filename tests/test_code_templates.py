@@ -244,7 +244,7 @@ def test_prompt_gives_the_model_control_of_question_and_entry_function() -> None
     assert "do not replace the call" in prompt
 
 
-def test_prompt_requests_only_the_needed_model_distractors() -> None:
+def test_prompt_requests_three_reserves_in_addition_to_the_needed_distractors() -> None:
     prompt = build_template_prompt(
         CodeTemplateRequest(
             prompt="Create an arithmetic question",
@@ -253,7 +253,7 @@ def test_prompt_requests_only_the_needed_model_distractors() -> None:
         )
     )
 
-    assert "at least 2 distractor candidates" in prompt
+    assert "exactly 5 distractor candidates" in prompt
 
 
 def test_prompt_requests_a_broad_parameter_domain_before_dropping_values() -> None:
@@ -269,7 +269,7 @@ def test_prompt_requests_a_broad_parameter_domain_before_dropping_values() -> No
     assert "stay well within the execution trace limit" in flat
     assert "nested loops need smaller maximum values" in flat
     assert "broad lists should add variety rather than size" in flat
-    assert "prefer choosing or adding other distractor candidates" in flat
+    assert "prefer replacing a distractor recipe first" in flat
     assert "Remove a value only when no distractor choice works" in flat
     assert "You may change finite parameter values" not in flat
 
@@ -326,7 +326,7 @@ def test_supported_candidate_counts_validate_and_are_selected(count: int) -> Non
     assert len(validated.template.distractors) == count
 
 
-@pytest.mark.parametrize("count", [0, 13])
+@pytest.mark.parametrize("count", [0, 14])
 def test_unsupported_candidate_counts_are_rejected(count: int) -> None:
     with pytest.raises(ValueError):
         template(

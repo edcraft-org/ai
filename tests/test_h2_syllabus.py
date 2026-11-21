@@ -3,6 +3,7 @@
 import pytest
 
 from edcraft_validator.domains.h2.catalogue import family_for
+from edcraft_validator.domains.h2.domain import H2Domain
 
 
 @pytest.mark.parametrize(
@@ -40,7 +41,7 @@ def test_worked_examples(subject, number, answer):
 @pytest.mark.parametrize(
     "subject,number,answer", [("math", "1.1", "7"), ("code", "1.2", "3")]
 )
-def test_author_check_reload_and_expand(subject, number, answer):
+def test_legacy_check_reload_and_expand(subject, number, answer):
     from edcraft_validator.application.template_workflow import TemplateApplication
     from edcraft_validator.domains.domain_modes import load_artifact
     from edcraft_validator.domains.domain_registry import create_domain
@@ -66,7 +67,7 @@ def test_author_check_reload_and_expand(subject, number, answer):
         tool_client=FastMcpToolClient(create_validation_server()),
         max_correction_attempts=0,
     )
-    result = app.author_template(request, domain=domain, provider=Provider())
+    result = app.author_template(request, domain=H2Domain(subject), provider=Provider())
     assert result.status == "checked", (result.reason, result.attempts, result.failure)
     saved = load_artifact(domain, result.artifact.model_dump_json())
     assert (
@@ -140,7 +141,7 @@ def test_declared_unsupported_objective_is_terminal():
             prompt="H2 Assess a student's oral presentation of a database design.",
             difficulty="medium",
         ),
-        domain=domain,
+        domain=H2Domain("code"),
         provider=author,
     )
     assert author.calls == 1
@@ -204,7 +205,7 @@ def test_reviewed_subset_qualifies_and_replays_only_its_two_requested_cases():
     )
     result = app.author_template(
         domain.request_model(prompt=f"H2 skill {family.number}.", difficulty="hard"),
-        domain=domain,
+        domain=H2Domain("math"),
         provider=SummaryCases(),
     )
     assert result.status == "checked", result.reason
@@ -285,10 +286,10 @@ def test_syllabus_reference_within_a_teacher_request():
             domain.request_model(prompt=prompt, difficulty="easy")
         )
 
-    assert isinstance(
+    assert not isinstance(
         route("Please make an H2 Computing question on stacks."), H2Domain
     )
-    assert isinstance(route("Create H2 MCQs about queues."), H2Domain)
+    assert not isinstance(route("Create H2 MCQs about queues."), H2Domain)
     assert route("Trace the value of a Python variable named h2.") is domain
 
 

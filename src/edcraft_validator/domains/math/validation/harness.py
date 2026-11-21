@@ -26,6 +26,7 @@ from edcraft_validator.domains.math.ir.instantiate import (
     declared_domain_size,
     display_sympy_value,
     fraction_text,
+    sample_parameter_combinations,
 )
 from edcraft_validator.domains.math.ir.schema import (
     AnswerRecipe,
@@ -45,6 +46,12 @@ from edcraft_validator.domains.math.validation.results import (
     CheckStatus,
     OptionCheck,
     ValidationReport,
+)
+from edcraft_validator.validation.distractor_pool import (
+    DistractorPoolError,
+    OptionValue,
+    UnusableOption,
+    select_fixed_subset,
 )
 from edcraft_validator.validation.property_checks import (
     PropertyCheckRun,
@@ -377,6 +384,44 @@ def _recipe_from_distractor(distractor: Distractor) -> AnswerRecipe:
     if distractor.components:
         return AnswerRecipe(kind="tuple", items=list(distractor.components))
     return AnswerRecipe(kind="set", items=list(distractor.items))
+
+
+def select_distractors(template: MathTemplateSpec, required: int) -> tuple[int, ...]:
+    """Select a fixed subset of independently graded options inside the worker."""
+    item = template.body
+    recipe = item.answer_recipe
+    if recipe is None:
+        raise DistractorPoolError(
+            "Supply a typed answer recipe for the requested task."
+        )
+    assignments = sample_parameter_combinations(template, limit=32).combinations
+
+    def row(params: dict[str, Fraction]):
+        try:
+            key = compile_answer_recipe(recipe, item.symbols, params)
+        except MathCompileError as exc:
+            raise DistractorPoolError(
+                f"The answer recipe does not compile: {exc}"
+            ) from exc
+        options = []
+        for index, distractor in enumerate(item.distractors):
+            checked, value = _distractor_option_check(item, distractor, params, index)
+            if checked.result.status != "passed":
+                options.append(UnusableOption(checked.result.reason))
+                continue
+            if item.goal.kind in FORM_SENSITIVE_GOALS:
+                form = check_form(item, _recipe_from_distractor(distractor), params)
+                if form.status != "pass":
+                    options.append(
+                        UnusableOption(form.reason or "the option has the wrong form")
+                    )
+                    continue
+            options.append(OptionValue(value, checked.value))
+        return OptionValue(key, display_sympy_value(key)), options
+
+    return select_fixed_subset(
+        map(row, assignments), required, equivalent=same_value, assignments=assignments
+    )
 
 
 def validate_template(

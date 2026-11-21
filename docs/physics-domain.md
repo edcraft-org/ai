@@ -1,4 +1,29 @@
-# Physics domain (pilot)
+# Physics domain
+
+New teacher requests use `physics-authored/1.0`. The model supplies named
+numeric givens, their value sets, and steps that connect those givens through
+supported physical laws. Steps can combine one-dimensional kinematics,
+Newton's second law, momentum, impulse, kinetic energy, power, Hooke's law,
+Ohm's law and steady-current power relationships. The application renders the
+givens and assumptions for each step. An earlier result appears as a named
+input when the next step needs it.
+
+The required check derives the key with exact rational arithmetic and checks
+units, physical input constraints, the proposed key, and distractor uniqueness
+at the displayed precision. The model supplies `n + 3` distractor recipes. The
+application selects a fixed usable set, checks sampled and boundary inputs,
+and rechecks the selected variant on every seeded expansion. Difficulty and
+relevance are advisory.
+
+Requests that require an unsupported physical model, graph or original drawing
+return a reason that identifies the missing independent check.
+A requested unit conversion needs a separate check. A spring-force magnitude
+cannot supply the signed resultant force required by a later calculation.
+A clear request for a supported quantity must match the final checked step.
+An uploaded lecture must name the selected quantity, rule or a recognised formula.
+The optional exam gives a style reference. The teacher reviews the full meaning.
+
+## Historical formats
 
 The Physics domain authors reusable multiple-choice templates for the original
 Newton's second law pilot and the revised Singapore H2 Physics 9478 syllabus.

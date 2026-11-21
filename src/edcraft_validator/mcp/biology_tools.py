@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from edcraft_validator.application.fidelity.contracts import FidelityReport
 from edcraft_validator.application.fidelity.engine import verify_text_fidelity
+from edcraft_validator.domains.biology.authored_cross import uses_checked_cross_wording
 from edcraft_validator.domains.biology.biology_schemas import (
     BiologyTemplateSpec,
     H2TemplateSpec,
@@ -31,6 +32,8 @@ from edcraft_validator.domains.biology.fidelity import (
     biology_fidelity_plugin,
     representative_variants,
 )
+from edcraft_validator.domains.biology.fit_schema import GoodnessOfFitTemplate
+from edcraft_validator.domains.biology.goodness_of_fit import check_fit_template
 from edcraft_validator.domains.biology.h2_authoring import check_h2_template
 from edcraft_validator.domains.biology.question_generator import render_text
 from edcraft_validator.llm.judge_configuration import (
@@ -78,11 +81,10 @@ def register_biology_tools(
             "openWorldHint": False,
         },
         description=(
-            "Check a biology template's cross or H2 catalogue case exactly. The engine "
-            "derives each variant's gametes, Punnett square, genotype and "
-            "phenotype distributions and key, then compares every claimed "
-            "example. It decides correctness only; options and text are separate "
-            "checks. Returns passed, failed, or an execution error."
+            "Independently check inheritance or plant-count goodness of fit. The "
+            "engine derives the key from the declared cross or counts for each "
+            "sampled variant and compares every claimed example. The check also "
+            "supports previously saved Biology catalogue artifacts."
         ),
     )
     async def biology_verify_cross(
@@ -123,13 +125,10 @@ def register_biology_tools(
             "openWorldHint": True,
         },
         description=(
-            "Run the independent NL-fidelity gate for a biology template. "
-            "Deterministic anchors reject literals, digits, zygosity words and "
-            "real organisms. Then a blind parse-back model reconstructs two "
-            "contrasting rendered variants (every parameter at its first value, "
-            "then at its last) without seeing the template, so a placeholder "
-            "used in the wrong role is caught. A mismatch quarantines the item "
-            "and judge failures are inconclusive. H2 cases use canonical text."
+            "Confirm that learner-facing text comes from the checked Biology "
+            "inputs. New authored questions use deterministic wording. Historical "
+            "free-text templates use anchors and blind parse-back across contrasting "
+            "variants, and historical catalogue cases use their saved wording."
         ),
     )
     async def biology_verify_text_fidelity(
@@ -178,6 +177,8 @@ def _run_report(
     try:
         if isinstance(template, H2TemplateSpec):
             report = check_h2_template(template, settings, aspect=aspect)
+        elif isinstance(template, GoodnessOfFitTemplate):
+            report = check_fit_template(template, settings, aspect=aspect)
         else:
             report = check_template(template, settings, aspect=aspect)
     except Exception as exc:  # noqa: BLE001 - the tool boundary reports failures
@@ -264,6 +265,19 @@ async def verify_text_fidelity_tool(
             findings=report.findings,
             details=_report_details(report, property_settings),
             duration_ms=_elapsed_ms(started),
+        )
+
+    if isinstance(template, GoodnessOfFitTemplate) or uses_checked_cross_wording(
+        template
+    ):
+        return ToolEvidence(
+            tool=BIOLOGY_FIDELITY_TOOL,
+            version=BIOLOGY_TOOL_VERSION,
+            status="passed",
+            details={
+                "method": "rendered_from_checked_biology_data",
+                "evidence_strength": "deterministic",
+            },
         )
 
     reports: list[tuple[dict[str, str], FidelityReport]] = []

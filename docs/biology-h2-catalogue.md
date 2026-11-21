@@ -1,26 +1,14 @@
-# Singapore H2 Biology catalogue
+# Historical Singapore H2 Biology catalogue
 
-Request Biology as the authoring domain and describe the H2 concept and skill.
-For example, ask for a practice family on offspring probabilities from
-independently assorting dihybrid crosses. The provider selects from a closed list of source-controlled case IDs.
-The offer identifies whether each case uses text, a schematic, a light
-photomicrograph or a transmission electron micrograph. Naming an image
-kind restricts the offer to cases with that kind. If the request names one
-side of a contrast covered by separate catalogue cases, the offer can narrow
-to cases that assess the named term directly. Review a seeded preview and
-approve the exact artifact before generating a batch.
-The review page shows each selected case's stem, saved answer choices,
-marked key, syllabus outcome and any figure, including single-case templates.
-Approval covers the full selection.
+The `bio-h2/1` catalogue format supports replay of previously checked and
+approved templates. The review page shows the saved stem, answer choices,
+key, syllabus outcome and any figure for each selected case. New Biology
+questions use independently checked authored inputs. [Current Biology authoring](biology-domain.md)
 
-The `bio-h2/1` proposal names between one and 32 case IDs from one topic and
-lists ordered distractor slots. Slot zero is the correct answer. Slots one
-through six resolve to wrong choices curated for each case. As in monohybrid
-authoring, the model proposes three extra recipes and the application chooses a
-fixed valid subset. The application adds the exact selected-content digest.
-The shared validation check names remain the same. A request that needs
-an unsupported response format can return an author-only scope decision.
-It stops for review without running validation checks or saving a template.
+A stored selection names between one and 32 case IDs from one topic and lists
+the approved distractor slots. Slot zero is the correct answer. Slots one
+through six resolve to wrong choices curated for each case. The artefact
+records the digest of the selected content.
 
 - Correctness resolves each chosen case. Exact calculations derive the
   independently assorting crosses, Hardy–Weinberg heterozygote frequencies and
@@ -114,6 +102,3 @@ is credited in the question and listed below.
 - Enveloped virus electron micrograph by CDC, Erskine L. Palmer and M. L.
   Martin, photo credit Frederick Murphy, public domain. Resized and converted
   to greyscale. [CDC PHIL 8430](https://wwwn.cdc.gov/phil/details.aspx?pid=8430)
-
-The [monohybrid format](biology-domain.md) remains available for custom crosses
-with multiple declared parameters and model-authored wording.

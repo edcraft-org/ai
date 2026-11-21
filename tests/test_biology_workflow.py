@@ -57,6 +57,7 @@ def test_biology_authoring_and_question_generation_round_trip(
             offered.extend(request.offered_tool_names)
             author_messages.append(request.messages[-1]["content"])
             content = proposal.model_dump(mode="json")
+            content["item"].pop("text")  # Rendered by the independent checker.
             if len(author_messages) == 1 and first_failure is not None:
                 pool = content["item"]["distractors"]
                 if first_failure == "short_pool":

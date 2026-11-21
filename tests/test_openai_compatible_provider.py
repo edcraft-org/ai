@@ -199,7 +199,7 @@ def test_generates_template_with_json_mode_by_default(
     messages = arguments["messages"]
     assert "property-based" in messages[0]["content"]
     assert "Create an arithmetic question" in messages[1]["content"]
-    assert "at least 3 distractor candidates" in messages[1]["content"]
+    assert "exactly 6 distractor candidates" in messages[1]["content"]
     assert "Use native JSON values" in messages[1]["content"]
     settings = provider.generation_settings()
     assert settings["response_format"] == "json_object"

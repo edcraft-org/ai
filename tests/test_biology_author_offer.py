@@ -1,6 +1,7 @@
-"""Exercise the Biology author wire format and request scope boundaries."""
+"""Exercise historical Biology catalogue matching and current scope boundaries."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 from authoring_helpers import RequestPendingTools
@@ -9,15 +10,30 @@ from pydantic import ValidationError
 
 from edcraft_validator.application.authoring_api import summarize_authoring
 from edcraft_validator.application.template_workflow import TemplateApplication
+from edcraft_validator.domains.biology.author_offer import (
+    biology_author_offer,
+    biology_author_proposal_type,
+)
 from edcraft_validator.domains.biology.biology_domain import BiologyDomain
 from edcraft_validator.domains.biology.biology_schemas import BiologyTemplateRequest
 from edcraft_validator.domains.biology.biology_types import BIOLOGY_CROSS_TOOL
+from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 from edcraft_validator.mcp.client import FastMcpToolClient
 from edcraft_validator.mcp.server import create_validation_server
 
 
 def request(prompt):
     return BiologyTemplateRequest(prompt=prompt, difficulty="medium", num_distractors=3)
+
+
+def historical_offer(request):
+    offer = biology_author_offer(request.prompt, request.difficulty)
+    schema = biology_author_proposal_type(
+        tuple(case.id for case in offer.cases), offer.allows_monohybrid
+    )
+    return SimpleNamespace(
+        offer=offer, response_model=PlannedGenerationResponse[schema]
+    )
 
 
 def proposal(item):
@@ -36,7 +52,7 @@ def h2_item(case):
 
 
 def test_offer_names_valid_enzymes_and_rejects_invented_ids() -> None:
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request("For H2, assess the effect of pure non-competitive inhibition on Vmax.")
     )
     schema = generation.response_model.model_json_schema()
@@ -62,7 +78,7 @@ def test_offer_names_valid_enzymes_and_rejects_invented_ids() -> None:
 def test_explicit_inhibitor_type_rules_out_the_opposite_case(
     inhibitor, matching, other
 ) -> None:
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request(f"Assess how {inhibitor} inhibition affects an enzyme's activity.")
     )
     generation.response_model.model_validate(proposal(h2_item(matching)))
@@ -75,7 +91,7 @@ def test_explicit_inhibitor_type_rules_out_the_opposite_case(
 
 
 def test_comparison_does_not_force_a_single_inhibitor_type() -> None:
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request("Contrast how competitive and noncompetitive inhibitors change rate.")
     )
     generation.response_model.model_validate(proposal(h2_item("cell.inhibition")))
@@ -85,14 +101,14 @@ def test_comparison_does_not_force_a_single_inhibitor_type() -> None:
 
 
 def test_visual_offer_distinguishes_tem_from_a_labelled_schematic() -> None:
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request(
             "Make an H2 MCQ with a transmission electron micrograph of mitochondria."
         )
     )
-    text = generation.messages[0]["content"]
-    assert "transmission electron micrograph" in text
-    assert "skill.visual.mito_tem" in text
+    assert {case.figure_kind for case in generation.offer.cases} == {
+        "transmission electron micrograph"
+    }
     generation.response_model.model_validate(proposal(h2_item("skill.visual.mito_tem")))
     with pytest.raises(ValidationError):
         generation.response_model.model_validate(
@@ -130,32 +146,28 @@ def test_explicit_production_has_a_terminal_response_without_checks(prompt) -> N
             )
 
     domain = BiologyDomain()
-    generation = domain.generation_request(request(prompt))
-    with pytest.raises(ValidationError):
-        generation.response_model.model_validate(proposal(h2_item("dihybrid.self")))
-
     author = Author()
     app = TemplateApplication(tool_client=FastMcpToolClient(create_validation_server()))
     result = app.author_template(request(prompt), domain=domain, provider=author)
     assert result.status == "needs_review"
     assert result.failure.code == "UNSUPPORTED_REQUEST"
     assert result.artifact is None
-    assert len(result.attempts) == author.requests == 1
-    assert result.attempts[0].executions == []
+    assert result.attempts == []
+    assert author.requests == 0
     public_result = summarize_authoring(result)
     assert public_result.error.code == "UNSUPPORTED_REQUEST"
     assert public_result.error.message == result.reason
 
 
 def test_interpreting_data_and_custom_monohybrid_can_still_be_offered() -> None:
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request("Create a custom one-gene monohybrid cross with reusable parameters.")
     )
     generation.response_model.model_validate(
         proposal(conditional_count_pool_template())
     )
 
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request("Write an MCQ on planning a practical that measures enzyme activity.")
     )
     schema = json.dumps(generation.response_model.model_json_schema())
@@ -163,7 +175,7 @@ def test_interpreting_data_and_custom_monohybrid_can_still_be_offered() -> None:
 
 
 def test_explicit_exclusions_do_not_require_those_formats() -> None:
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request(
             "Create a custom monohybrid question without an electron "
             "micrograph or essay."
@@ -173,7 +185,7 @@ def test_explicit_exclusions_do_not_require_those_formats() -> None:
         proposal(conditional_count_pool_template())
     )
 
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request("No multiple choice. Set an essay on coastal ecosystem change.")
     )
     with pytest.raises(ValidationError):
@@ -238,8 +250,7 @@ def test_explicit_exclusions_do_not_require_those_formats() -> None:
     ],
 )
 def test_structured_task_offer_excludes_nearby_cases(prompt, matching, nearby) -> None:
-    domain = BiologyDomain()
-    generation = domain.generation_request(request(prompt))
+    generation = historical_offer(request(prompt))
     generation.response_model.model_validate(proposal(h2_item(matching)))
     mixed = h2_item(matching) | {"cases": [matching, nearby]}
     with pytest.raises(ValidationError):
@@ -252,12 +263,11 @@ def test_hard_chi_square_with_supplied_counts_does_not_replace_the_givens() -> N
         "chi-squared from expected and observed offspring counts and use a "
         "supplied 5% critical value to choose the statistical decision."
     ).model_copy(update={"difficulty": "hard"})
-    generation = BiologyDomain().generation_request(req)
+    generation = historical_offer(req)
     generation.response_model.model_validate(
         proposal(h2_item("genetics.chi_statistic_below"))
     )
-    assert "Difficulty note" in generation.messages[0]["content"]
-    assert "derive expected counts" in generation.messages[0]["content"]
+    assert "derive expected counts" in generation.offer.difficulty_note
     with pytest.raises(ValidationError):
         generation.response_model.model_validate(
             proposal(h2_item("skill.genetic.chi_df"))
@@ -267,7 +277,6 @@ def test_hard_chi_square_with_supplied_counts_does_not_replace_the_givens() -> N
 def test_chi_square_hard_model_reasoning_and_easier_control_have_separate_offers() -> (
     None
 ):
-    domain = BiologyDomain()
     for difficulty, expected_ids, adjacent in (
         (
             "hard",
@@ -283,9 +292,7 @@ def test_chi_square_hard_model_reasoning_and_easier_control_have_separate_offers
         req = request(
             "Create a Biology MCQ using chi-square to test inheritance model fit."
         )
-        generation = domain.generation_request(
-            req.model_copy(update={"difficulty": difficulty})
-        )
+        generation = historical_offer(req.model_copy(update={"difficulty": difficulty}))
         item = h2_item(expected_ids[0]) | {"cases": expected_ids}
         generation.response_model.model_validate(proposal(item))
         with pytest.raises(ValidationError):
@@ -295,13 +302,13 @@ def test_chi_square_hard_model_reasoning_and_easier_control_have_separate_offers
 def test_scoped_offer_requests_clarification_when_constraints_cannot_be_matched() -> (
     None
 ):
-    generation = BiologyDomain().generation_request(
+    generation = historical_offer(
         request(
             "Compare photosynthetic and mitochondrial chemiosmosis from experimental "
             "results after selectively dissipating each proton gradient."
         )
     )
-    assert "experimental change" in generation.messages[0]["content"]
+    assert "experimental change" in generation.offer.scope_note
     with pytest.raises(ValidationError):
         generation.response_model.model_validate(
             proposal(h2_item("skill.energy.chemiosmosis_compare"))
@@ -318,7 +325,7 @@ def test_scoped_offer_requests_clarification_when_constraints_cannot_be_matched(
     ],
 )
 def test_chi_square_statistic_and_decision_requires_both_outputs(prompt) -> None:
-    generation = BiologyDomain().generation_request(request(prompt))
+    generation = historical_offer(request(prompt))
     for case in ("genetics.chi_statistic_below", "genetics.chi_statistic_above"):
         generation.response_model.model_validate(proposal(h2_item(case)))
     for adjacent in (
@@ -360,36 +367,26 @@ def test_explicit_statistic_from_observations_with_a_threshold():
     ],
 )
 def test_chi_square_needs_review_when_givens_or_output_have_no_case(prompt) -> None:
-    domain = BiologyDomain()
-    request_data = request(prompt)
-    generation = domain.generation_request(request_data)
-    example = generation.messages[0]["content"].split(
-        "Example complete JSON response:\n", 1
-    )[1]
-    domain_response = generation.response_model.model_validate_json(example)
-    assert domain_response.proposal.item.schema_version == "bio-unsupported/1"
-    with pytest.raises(ValueError, match="supplied data|two classes|statistic alone"):
-        domain.build_candidate(request_data, domain_response.proposal)
+    offer = historical_offer(request(prompt))
+    assert not offer.offer.cases
+    assert not offer.offer.allows_monohybrid
+    assert any(
+        reason in offer.offer.scope_note
+        for reason in ("supplied data", "two classes", "statistic alone")
+    )
     for case in ("genetics.chi_square", "genetics.chi_statistic_below"):
         with pytest.raises(ValidationError):
-            generation.response_model.model_validate(proposal(h2_item(case)))
+            offer.response_model.model_validate(proposal(h2_item(case)))
 
 
-def test_h2_system_examples_use_the_live_response_envelope() -> None:
-    req = request(
-        "Set a chi-square MCQ with supplied observed and expected counts. "
-        "Ask for a chi-square statistic and the test conclusion."
-    ).model_copy(update={"num_distractors": 4})
-    generation = BiologyDomain().generation_request(req)
-    system = generation.messages[0]["content"]
-    example = system.split("Example complete JSON response:\n", 1)[1].split("\n", 1)[0]
-    encoded = json.loads(example)
-    assert encoded.keys() == {"proposal", "checks"}
-    parsed = generation.response_model.model_validate(encoded)
-    assert parsed.proposal.item.cases == [
-        "genetics.chi_statistic_below",
-        "genetics.chi_statistic_above",
-    ]
-    assert parsed.proposal.item.distractors == [1, 2, 3, 4, 5, 6, 1]
+def test_current_cross_schema_uses_the_live_response_envelope() -> None:
+    generation = BiologyDomain().generation_request(
+        request("Set a multiple-choice question about an autosomal monohybrid cross.")
+    )
+    item = conditional_count_pool_template()
+    item.pop("text")
+    parsed = generation.response_model.model_validate(proposal(item))
+    assert parsed.proposal.item.schema_version == "bio-mono/0.1"
+    assert len(parsed.proposal.item.distractors) == 6
     with pytest.raises(ValidationError):
-        generation.response_model.model_validate(encoded["proposal"]["item"])
+        generation.response_model.model_validate(item)

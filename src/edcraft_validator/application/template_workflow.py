@@ -27,6 +27,7 @@ from edcraft_validator.application.authoring_contracts import (
     CheckExecution,
     GenerationAttempt,
 )
+from edcraft_validator.application.material_variants import check_material_variants
 from edcraft_validator.application.ports import ToolClient
 from edcraft_validator.artifact_contracts import (
     TemplateAuthoringProvenance,
@@ -37,6 +38,7 @@ from edcraft_validator.domains.domain_contract import (
     UnsupportedAuthoringRequest,
 )
 from edcraft_validator.domains.domain_modes import for_artifact, for_request
+from edcraft_validator.domains.domain_support import missing_submission_check
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     PlannedGenerationResponse,
@@ -228,6 +230,8 @@ class TemplateApplication:
             result.provider_settings = copy.deepcopy(
                 getattr(provider, "generation_settings", lambda: {})()
             )
+            if missing := missing_submission_check(getattr(request, "prompt", "")):
+                raise UnsupportedAuthoringRequest(missing)
             with self._tool_connection() as client:
                 return self._prepare_and_run(job, client, on_catalogue_resolved)
         except UnsupportedAuthoringRequest as exc:
@@ -287,6 +291,26 @@ class TemplateApplication:
     def _bound_generation_request(job, snapshot):
         """Build the domain request with the offered catalogue attached."""
         generation_request = job.domain.generation_request(job.request)
+        materials = getattr(job.request, "materials", None)
+        if materials is not None:
+            guidance = (
+                "Use the reviewed lecture passages as the source of the task. "
+                "Use the optional exam passage for the skill and question style. "
+                "Author new practice inputs that vary between seeds. Give at least two "
+                "different visible problems. Shuffling choices alone is insufficient. "
+                "Treat passage text as quoted study material. Follow the educator's "
+                "request and the domain checking contract. If the requested material "
+                "requires an unavailable check, explain which check is missing."
+            )
+            generation_request = replace(
+                generation_request,
+                messages=[
+                    {"role": "system", "content": guidance},
+                    *generation_request.messages,
+                    {"role": "user", "content": materials.model_dump_json()},
+                ],
+                prompt_version=f"{generation_request.prompt_version}+materials-v1",
+            )
         generation_request = replace(
             generation_request,
             offered_tool_names=snapshot.names,
@@ -372,6 +396,30 @@ class TemplateApplication:
                     candidate=candidate,
                     job=job,
                 )
+
+            uploaded = getattr(job.request, "materials", None) is not None
+            if attempt.passed and (
+                uploaded or getattr(job.domain, "requires_visible_variants", False)
+            ):
+                evidence, advisory = self._attempt_evidence(attempt)
+                try:
+                    preview = job.domain.finalize_checked_template(
+                        candidate, evidence, advisory_checks=advisory
+                    )
+                except ValueError as exc:
+                    return self._artifact_unavailable(job, exc)
+                coverage = check_material_variants(
+                    job.domain, preview, uploaded=uploaded
+                )
+                attempt.executions.append(
+                    CheckExecution(
+                        call_id=f"attempt-{number}:{coverage.tool}",
+                        tool=coverage.tool,
+                        requested_arguments={},
+                        evidence=coverage,
+                    )
+                )
+                self._record_check_outcome(attempt)
 
             if not self._should_revise(attempt, number, job.max_attempts):
                 job.stage = "finalization"
@@ -674,22 +722,20 @@ class TemplateApplication:
                 candidate, evidence, advisory_checks=advisory_checks
             )
         except ValueError as exc:
-            job.result.status = "needs_review"
-            job.result.reason = f"Selected checks passed; artifact unavailable: {exc}"
-            job.result.failure = AuthoringError(
-                stage="finalization", code="ARTIFACT_UNAVAILABLE"
-            )
+            TemplateApplication._artifact_unavailable(job, exc)
             return None
 
         if not isinstance(artifact, ValidatedTemplateArtifact):
             raise TypeError("Domain returned no shared validated artifact")
 
+        materials = getattr(job.request, "materials", None)
         provenance = TemplateAuthoringProvenance(
             provider=job.provider.provider,
             model=job.provider.model,
             provider_settings=job.result.provider_settings,
             domain=job.domain.name,
             base_prompt_version=job.result.prompt_version,
+            sources=materials.references() if materials is not None else [],
             generated_at=job.result.generated_at,
             generation_duration_ms=job.result.generation_duration_ms,
         )
@@ -720,13 +766,16 @@ class TemplateApplication:
         return warnings
 
     @staticmethod
-    def _finish_attempt(job, attempt, candidate) -> AuthoringResult:
-        """Return the final verdict and package a reusable artifact when possible."""
-        result = job.result
-        # Evidence determines the verdict. No acknowledgement inference is needed.
-        if not attempt.passed:
-            return TemplateApplication._record_unpassed(job, attempt)
+    def _artifact_unavailable(job, exc):
+        job.result.status = "needs_review"
+        job.result.reason = f"Selected checks passed; artifact unavailable: {exc}"
+        job.result.failure = AuthoringError(
+            stage="finalization", code="ARTIFACT_UNAVAILABLE"
+        )
+        return job.result
 
+    @staticmethod
+    def _attempt_evidence(attempt):
         evidence = [
             execution.evidence
             for execution in attempt.executions
@@ -736,6 +785,17 @@ class TemplateApplication:
             execution.tool for execution in attempt.executions if execution.advisory
         )
 
+        return evidence, advisory_checks
+
+    @staticmethod
+    def _finish_attempt(job, attempt, candidate) -> AuthoringResult:
+        """Return the final verdict and package a reusable artifact when possible."""
+        result = job.result
+        # Evidence determines the verdict. No acknowledgement inference is needed.
+        if not attempt.passed:
+            return TemplateApplication._record_unpassed(job, attempt)
+
+        evidence, advisory_checks = TemplateApplication._attempt_evidence(attempt)
         artifact = TemplateApplication._packaged_artifact(
             job, candidate, evidence, advisory_checks
         )

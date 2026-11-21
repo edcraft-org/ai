@@ -7,18 +7,22 @@ from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateRequest,
 )
 from edcraft_validator.domains.code.code_types import (
-    MAX_DISTRACTOR_CANDIDATES,
     MAX_DISTRACTORS,
     MIN_DISTRACTORS,
 )
-from edcraft_validator.domains.code.proposal_response import CodeProposalResponse
+from edcraft_validator.domains.code.h2_python import requests_strided_slice
+from edcraft_validator.domains.code.proposal_response import (
+    CodeProposalResponse,
+    UnsupportedComputingTask,
+)
 from edcraft_validator.domains.code.template_revision import author_difficulty_guidance
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CODE_TEMPLATE_PROMPT_VERSION = "code-template-v25-supported-subset"
+CODE_TEMPLATE_PROMPT_VERSION = "code-template-v27-checked-pool"
 
 
 def build_template_prompt(
@@ -43,7 +47,8 @@ entry_function is `calculate_expression`, write `What does
 calculate_expression({{a}}, {{b}}, {{c}}) return?`; do not replace the call with a
 description of the arithmetic expression.
 
-Return at least {request.num_distractors} distractor candidates that model real
+Return exactly {request.num_distractors + SURPLUS_RECIPES} distractor candidates
+for {request.num_distractors} usable distractors. Model real
 misconceptions and remain type-compatible, distinct from the answer, and mutually
 distinct across the declared domain. In reason_template,
 use only plain
@@ -57,8 +62,7 @@ variety rather than size. Keep
 the proposed misconceptions
 distinct across that domain. A value such as zero, one or equal operands can
 make a wrong operation yield the right answer. To avoid a collision, prefer
-choosing or adding other distractor candidates (up to
-{MAX_DISTRACTOR_CANDIDATES}) first. Remove a value only when no distractor
+replacing a distractor recipe first. Remove a value only when no distractor
 choice works.
 
 Recommend a nonempty fixed subset of the available MCP tools using their supplied
@@ -122,13 +126,6 @@ Rules:
   starting with `__`. Integer literals must not exceed 10,000 in absolute value.
   Define every helper you call at module level; a nested `def` is not callable
   under this subset, so prefer inlining the logic in the entry function.
-- If the author request names a construct outside this subset (for example a
-  generator, comprehension, `while` loop, exception, class, attribute, file read,
-  or `print`), do not use it. Translate the request into the nearest supported form
-  using `for`, `if`, assignment, and `return`, and word the question around that
-  supported behaviour. Do not mark an unsupported construct as a required feature.
-  A supported question that preserves the author's intent is better than a rejected
-  template that copies an unsupported construct literally.
 - Every parameter declares a kind and two to 32 distinct finite values. Supported
   kinds are integer (-100 through 100), boolean, string (non-empty short printable
   text), and
@@ -139,16 +136,14 @@ Rules:
   expressions use
   parameter names,
   numeric constants, arithmetic, comparisons, boolean operators, or a conditional
-  expression. String constants, list literals, indexing, and the one-argument functions
+  expression. String constants, list literals, indexing, slices, and functions
   len, sum, min, max, sorted, all, and any are also supported. Do not use methods or
   other function calls. Expressions use bare parameter names, for example `a + b`.
   Placeholder braces belong only in question_template and reason_template.
 - Answer and distractor recipes are closed-form expressions over the declared
   parameter names only. If the code accumulates in a local variable, derive the
-  closed form over the parameters; never answer with a local variable name or a
-  function call. For example, `total = 0; for i in range(1, n + 1): total += i`
-  has recipe `n * (n + 1) // 2`, and a nested loop over `n` and `m` runs `n * m`
-  times. If the request asks how many times code runs, prefer loop_iterations,
+  result from the inputs. The recipe has no access to the function's local
+  variables or the function itself. For a count of executions, use loop_iterations,
   loop_executions, branch_executions, or function_calls with a closed-form count.
 - question_template must name the entry function and use plain placeholders for every
   declared parameter. Its wording must match answer_target.
@@ -176,6 +171,26 @@ Rules:
   and runs checks directly; no native tool calls or acknowledgement are needed.
 """
 
+UNSUPPORTED_GUIDANCE = """\
+Retain the precise operation,
+representation and answer target required by the educator. If the requested
+task cannot be assessed as a supported Python execution trace, return
+{"unsupported": "Describe the specific missing checker and a supported scope."}
+as the proposal. Use the ordinary code check for the check-plan field.
+For example, a written program submission, query evaluation in a database,
+an unsupported Python construct explicitly requested, or a qualitative ethics
+judgement needs a different checker. Do not translate such an objective into
+an unrelated Python question. Use the full proposal only when the learner-facing
+code, inputs and target directly express the teacher's objective.
+"""
+
+H2_GUIDANCE = """\
+This is a Singapore H2 Computing request.
+Use the actual entry-function call in the question text, in argument order.
+Ask directly for the return value, loop iterations, loop executions,
+branch executions or function calls, matching the exact requested target.
+"""
+
 
 RESPONSE_GUIDANCE = """\
 Use native JSON values matching each parameter's `kind`: integers use JSON numbers;
@@ -192,11 +207,28 @@ as Python using the parameter values, while text templates are formatted as text
 
 def build_code_generation_request(
     request: CodeTemplateRequest,
-) -> StructuredGenerationRequest[PlannedGenerationResponse[CodeProposalResponse]]:
+    *,
+    h2: bool = False,
+) -> StructuredGenerationRequest:
     """Return the provider-independent code proposal contract."""
+    stride = requests_strided_slice(request)
+    stride_guidance = (
+        "\nUse a Python slice with an explicit non-unit step in the visible code. "
+        "Answer recipes can use indexing and slices such as sum(xs[1::2])."
+        if stride
+        else ""
+    )
     system_message = {
         "role": "system",
-        "content": CODE_TEMPLATE_SYSTEM_PROMPT + "\n" + author_difficulty_guidance(),
+        "content": (
+            CODE_TEMPLATE_SYSTEM_PROMPT
+            + "\n"
+            + UNSUPPORTED_GUIDANCE
+            + (H2_GUIDANCE if h2 else "")
+            + stride_guidance
+            + "\n"
+            + author_difficulty_guidance()
+        ),
     }
     user_prompt = build_template_prompt(request)
 
@@ -208,8 +240,15 @@ def build_code_generation_request(
                 "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}",
             },
         ],
-        response_model=PlannedGenerationResponse[CodeProposalResponse],
-        prompt_version=f"{CODE_TEMPLATE_PROMPT_VERSION}+response-v8-full-candidate",
+        response_model=PlannedGenerationResponse[
+            CodeProposalResponse | UnsupportedComputingTask
+        ],
+        prompt_version=(
+            "h2-computing-python-1"
+            if h2
+            else f"{CODE_TEMPLATE_PROMPT_VERSION}+response-v9-code-or-unsupported"
+            + ("+strided-slice" if stride else "")
+        ),
         schema_name="template_proposal_and_check_plan",
         check_argument_models=CODE_CHECK_ARGUMENT_MODELS,
     )

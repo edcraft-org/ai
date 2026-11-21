@@ -1,6 +1,8 @@
 """Shared valid math-domain fixtures for unit and workflow tests."""
 
-from edcraft_validator.domains.math.candidate_builder import build_math_candidate
+from edcraft_validator.domains.math.candidate_builder import (
+    candidate_with_selected_options,
+)
 from edcraft_validator.domains.math.math_schemas import (
     MathTemplateRequest,
     MathValidationSummary,
@@ -569,7 +571,16 @@ def factor_ir_template(*, factored_answer=True):
 def ir_proposal(template):
     from edcraft_validator.domains.math.math_schemas import MathTemplateContent
 
-    return MathTemplateContent(item=template)
+    return MathTemplateContent(item=with_option_reserves(template))
+
+
+def with_option_reserves(template, *, required=None):
+    """Supply an authored pool that keeps the fixture's original usable options."""
+    item = template.model_copy(deep=True)
+    options = item.body.distractors
+    size = (len(options) if required is None else required) + 3
+    item.body.distractors = (options * size)[:size]
+    return item
 
 
 def ir_candidate(template, *, difficulty="easy"):
@@ -578,7 +589,12 @@ def ir_candidate(template, *, difficulty="easy"):
         difficulty=difficulty,
         num_distractors=3,
     )
-    return build_math_candidate(request, ir_proposal(template))
+    from edcraft_validator.domains.math.math_schemas import MathTemplateContent
+
+    request = request.model_copy(
+        update={"num_distractors": len(template.body.distractors)}
+    )
+    return candidate_with_selected_options(request, MathTemplateContent(item=template))
 
 
 class MathTemplateJudge:

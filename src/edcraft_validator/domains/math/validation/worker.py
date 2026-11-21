@@ -11,6 +11,7 @@ from edcraft_validator.domains.math.ir.schema import MathItemSpec, MathTemplateS
 from edcraft_validator.domains.math.math_types import MAX_IR_VARIANTS
 from edcraft_validator.domains.math.validation.harness import (
     Aspect,
+    select_distractors,
     validate_item,
     validate_template,
 )
@@ -33,6 +34,9 @@ def main() -> int:
 
 def _run(payload: dict[str, Any]) -> dict[str, Any]:
     operation = payload.get("operation")
+    if operation == "select_distractors":
+        template = MathTemplateSpec.model_validate(payload["template"])
+        return {"selected": select_distractors(template, payload["required"])}
     aspect = payload.get("aspect", "correctness")
     if aspect not in get_args(Aspect):
         raise ValueError(f"unknown validation aspect {aspect!r}")

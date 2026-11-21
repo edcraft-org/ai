@@ -9,7 +9,7 @@ from edcraft_validator.application.template_difficulty import (
     build_template_decision_request,
 )
 from edcraft_validator.application.template_workflow import TemplateApplication
-from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
+from edcraft_validator.domains.chemistry.chemistry_domain import LegacyChemistryDomain
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
     ChemistryTemplateRequest,
@@ -58,7 +58,7 @@ def test_limiting_reactant_yield_checks_saves_and_generates():
             )
         ],
     }
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     request = ChemistryTemplateRequest(
         prompt="Calculate salt yield in mmol", difficulty="medium"
     )
@@ -81,7 +81,7 @@ def test_limiting_reactant_yield_checks_saves_and_generates():
 
 
 def test_concept_catalogue_variants_verify_and_forged_key_fails():
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     request = ChemistryTemplateRequest(
         prompt="Practise H2 chemical bonding", difficulty="medium"
     )
@@ -181,7 +181,7 @@ def test_concept_catalogue_variants_verify_and_forged_key_fails():
 
 
 def test_explicit_unsupported_format_cannot_form_candidate():
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     request = ChemistryTemplateRequest(prompt="Mark a drawing", difficulty="medium")
     proposal = ChemistryTemplateContent.model_validate(
         {
@@ -200,11 +200,11 @@ def test_explicit_unknown_h2_skill_cannot_route_to_another_valid_context():
         prompt="H2 skill 99.a-1 practise this exact skill", difficulty="medium"
     )
     with pytest.raises(ValueError, match="Unknown 9476 skill"):
-        ChemistryDomain().generation_request(request)
+        LegacyChemistryDomain().generation_request(request)
 
 
 def test_explicit_h2_skill_saves_and_regenerates_only_vetted_contexts():
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     request = ChemistryTemplateRequest(
         prompt="H2 skill 1.d-1. Use both vetted variants.", difficulty="medium"
     )
@@ -266,7 +266,7 @@ def test_explicit_h2_skill_saves_and_regenerates_only_vetted_contexts():
 
 
 def test_unspecified_h2_skill_practice_keeps_normal_catalogue_route():
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     request = ChemistryTemplateRequest(
         prompt="H2 skill practice in chemistry", difficulty="medium"
     )
@@ -279,7 +279,7 @@ def test_skill_search_previews_molar_mass_cases_and_real_family():
         prompt="Calculate molar mass from gas mass, volume, pressure and temperature.",
         difficulty="medium",
     )
-    messages = ChemistryDomain().generation_request(request).messages
+    messages = LegacyChemistryDomain().generation_request(request).messages
     assert "numeric answers in curated calculation contexts" in messages[0]["content"]
     offered = messages[-1]["content"]
     preview = offered.split("Syllabus skill index", 1)[0]
@@ -308,7 +308,7 @@ def ionisation_proposal(family, contexts):
 
 
 def test_skill_id_alias_is_canonicalised_only_for_new_proposals():
-    domain = ChemistryDomain()
+    domain = LegacyChemistryDomain()
     contexts = ["skill-1-j-1-a", "skill-1-j-1-b"]
     request = ChemistryTemplateRequest(
         prompt="H2 skill 1.j-1. Use both successive ionisation cases.",
@@ -359,7 +359,7 @@ def test_direct_practical_performance_has_no_mcq_proposal():
         difficulty="medium",
     )
     with pytest.raises(ValueError, match="needs assessment beyond this MCQ"):
-        ChemistryDomain().generation_request(request)
+        LegacyChemistryDomain().generation_request(request)
 
 
 @pytest.mark.parametrize(
@@ -394,7 +394,7 @@ def test_workflow_distinguishes_intentional_declines_from_invalid_requests(
     provider = CandidateProposalProvider(decline, checks=(CHEMISTRY_CONTENT_TOOL,))
     request = ChemistryTemplateRequest(prompt=prompt, difficulty="medium")
     report = TemplateApplication(max_correction_attempts=2).author_template(
-        request, domain=ChemistryDomain(), provider=provider
+        request, domain=LegacyChemistryDomain(), provider=provider
     )
     assert report.status == status
     assert report.failure is not None and report.failure.code == code
