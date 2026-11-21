@@ -212,8 +212,11 @@ def test_large_parameter_inputs_are_sampled_and_rounded_collisions_removed():
         }
 
 
-def test_physics_equation_symbols_do_not_trigger_a_unit_conversion():
+@pytest.mark.parametrize(
+    "notation", ["F = ma", "p = mv", "speed in ms−1", "speed in ms-1"]
+)
+def test_physics_equation_symbols_do_not_trigger_a_unit_conversion(notation):
     _, _, result = author(
-        force_and_motion(), "Use F = ma and find the final velocity of the body."
+        force_and_motion(), f"Use {notation} and find the final velocity of the body."
     )
     assert result.status == "checked", result.reason

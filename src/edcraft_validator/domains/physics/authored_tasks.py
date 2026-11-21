@@ -122,7 +122,7 @@ _UNIT_CONVERSION = (
     r"(?:milli|micro|nano)(?:amps?|amperes?|volts?|grams?)|"
     r"cm|mm|km|kgf|lbf|inches|feet|pounds)\b"
     r"|\b(?:\d+(?:\.\d+)?\s*|in\s+)"
-    r"(?-i:mA|mV|kN|kJ|kW|kΩ|mg|g|min|hr|ms)\b(?![\^⁻])"
+    r"(?-i:mA|mV|kN|kJ|kW|kΩ|mg|g|min|hr|ms)\b(?![\^⁻−-])"
 )
 
 _AUTHORING_PROMPT = """\

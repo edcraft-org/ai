@@ -103,8 +103,11 @@ _SOURCE_CUES = {
     "factor": r"\bfactori[sz](?:e|ing|ation)\b|\bfactoring\b",
     "simplify": r"\b(?:simplification|simplify|simplifying)\b",
     "solve": r"\b(?:solve|solving|roots of|simultaneous equations)\b",
-    "evaluate": r"\b(?:evaluat(?:e|ion|ing)|substitut(?:e|ion|ing))\b",
-    "limit": r"\b(?:limits?|tends to)\b",
+    "evaluate": (
+        r"\bevaluat(?:e|ion|ing)\b|"
+        r"\bsubstitut(?:e|ing) (?:the |a |given )?(?:values?|numbers?)\b"
+    ),
+    "limit": r"\blimits?\b(?!\s+of\s+integration)|\btends to\b",
     "eigenvalues": r"\beigenvalues?\b",
     "differentiation": r"\b(?:differentiat\w*|derivatives?|power rule|chain rule)\b",
     "integration": (

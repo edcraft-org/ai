@@ -124,6 +124,8 @@ def test_upload_can_revise_a_fixed_problem_and_save_variation_evidence():
             "To balance a chemical equation, conserve each element.",
             True,
         ),
+        ("math", "evaluate", "Integration by substitution. Let u = 2x + 1.", False),
+        ("math", "limit", "Change the limits of integration with the variable.", False),
         ("math", "sample variance", "Write a complex number in polar form.", False),
         (
             "math",

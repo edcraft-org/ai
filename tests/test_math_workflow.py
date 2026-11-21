@@ -89,6 +89,7 @@ def test_math_authoring_and_question_generation_round_trip() -> None:
     assert validated.validation.checking_mode == "property_based"
     assert validated.validation.examples_checked == 4
     assert {item.check for item in validated.validation.evidence} == {
+        "application_visible_variants",
         "assess_template_relevance",
         "assess_template_difficulty",
         "math_validate_options",
@@ -265,9 +266,10 @@ def test_application_adds_the_required_checks_the_model_omits() -> None:
         "math_verify_item_spec",
     ]
     # A solve goal with symbolic text needs neither the form nor fidelity check.
-    assert {item.check for item in result.artifact.validation.evidence} == set(
-        result.fixed_plan
-    )
+    assert {item.check for item in result.artifact.validation.evidence} == {
+        *result.fixed_plan,
+        "application_visible_variants",
+    }
 
 
 def test_factor_goal_requires_the_separate_form_check() -> None:
