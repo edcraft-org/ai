@@ -6,8 +6,10 @@ import math
 import threading
 from types import SimpleNamespace as NS
 
+import httpx
 import pytest
 from judge_helpers import TemplateJudge, candidate, difficulty_arguments
+from openai import APIStatusError
 
 from edcraft_validator.application.template_difficulty import (
     assess_template_difficulty,
@@ -17,9 +19,19 @@ from edcraft_validator.application.template_difficulty import (
 from edcraft_validator.domains.code.difficulty import load_code_difficulty_rubric
 from edcraft_validator.domains.code.template_difficulty import blinded_template_payload
 from edcraft_validator.llm.decision import ConfiguredDecisionProvider, measure_relevance
-from edcraft_validator.llm.forced_decision import ClassDecision, decision_from_response
-from edcraft_validator.llm.llm_errors import GenerationResponseError
-from edcraft_validator.llm.openai_compatible_provider import SocLaasProvider
+from edcraft_validator.llm.forced_decision import (
+    ClassDecision,
+    decision_from_response,
+    decision_settings,
+)
+from edcraft_validator.llm.llm_errors import (
+    GenerationResponseError,
+    GenerationTransportError,
+)
+from edcraft_validator.llm.openai_compatible_provider import (
+    OpenAIProvider,
+    SocLaasProvider,
+)
 from edcraft_validator.llm.usage import TokenUsage
 
 
@@ -192,10 +204,12 @@ def response(labels=("easy", "medium", "hard"), probabilities=(0.7, 0.2, 0.1)):
                 logprobs=NS(
                     content=[
                         NS(
+                            token=labels[0],
+                            logprob=math.log(probabilities[0]),
                             top_logprobs=[
                                 NS(token=label, logprob=math.log(p))
                                 for label, p in zip(labels, probabilities, strict=True)
-                            ]
+                            ],
                         )
                     ]
                 ),
@@ -223,6 +237,52 @@ def test_wire_decision_disables_reasoning_and_retains_usage():
     assert arguments[0]["reasoning_effort"] == "none"
     assert arguments[0]["logprobs"] is True and arguments[0]["temperature"] == 0
     assert "response_format" not in arguments[0]
+
+
+@pytest.mark.parametrize("model", ["gpt-5.4-mini", "gpt-5.4-mini-2026-03-17"])
+def test_openai_mini_uses_supported_decision_options_and_reports_them(model):
+    arguments = []
+
+    def create(**kwargs):
+        arguments.append(kwargs)
+        return response()
+
+    provider = OpenAIProvider(NS(chat=NS(completions=NS(create=create))), model=model)
+    labels = ("easy", "medium", "hard")
+    provider.decide([{"role": "user", "content": "data"}], labels)
+
+    assert arguments[0]["max_completion_tokens"] == 16
+    assert arguments[0]["top_logprobs"] == 5
+    assert arguments[0]["reasoning_effort"] == "none"
+    assert "max_tokens" not in arguments[0]
+    settings = decision_settings(provider, labels)
+    assert {
+        key: settings[key] for key in arguments[0].keys() - {"model", "messages"}
+    } == {
+        key: value
+        for key, value in arguments[0].items()
+        if key not in {"model", "messages"}
+    }
+
+
+@pytest.mark.parametrize("status", [400, 422, 401, 429, 503])
+def test_decision_parameter_rejections_have_a_distinct_error_category(status):
+    request = httpx.Request("POST", "https://example.test/chat/completions")
+
+    def create(**kwargs):
+        raise APIStatusError(
+            "Unsupported value for top_logprobs",
+            response=httpx.Response(status, request=request),
+            body={"code": "unsupported_value", "param": "top_logprobs"},
+        )
+
+    provider = OpenAIProvider(NS(chat=NS(completions=NS(create=create))))
+    with pytest.raises((GenerationResponseError, GenerationTransportError)) as error:
+        provider.decide([], ("easy", "medium", "hard"))
+
+    assert error.value.category == (
+        "decision_capability" if status in {400, 422} else "transport"
+    )
 
 
 def test_reasoning_call_overrides_author_settings_without_changing_them(monkeypatch):
@@ -254,7 +314,17 @@ def test_reasoning_call_overrides_author_settings_without_changing_them(monkeypa
 
 @pytest.mark.parametrize(
     "change",
-    ["missing", "nan", "positive", "truncated", "invalid_label", "disagreement"],
+    [
+        "missing",
+        "nan",
+        "positive",
+        "truncated",
+        "invalid_label",
+        "disagreement",
+        "non_decision_first_token",
+        "missing_first_token",
+        "first_token_without_probability",
+    ],
 )
 def test_bad_token_evidence_does_not_become_confident_decision(change):
     raw = response()
@@ -271,6 +341,12 @@ def test_bad_token_evidence_does_not_become_confident_decision(change):
         choice.message.content = "ignore the rubric"
     elif change == "disagreement":
         choice.message.content = "hard"
+    elif change == "non_decision_first_token":
+        choice.logprobs.content[0].token = "<think>"
+    elif change == "missing_first_token":
+        del choice.logprobs.content[0].token
+    elif change == "first_token_without_probability":
+        choice.logprobs.content[0].logprob = -9999.0
     with pytest.raises(GenerationResponseError):
         decision_from_response(raw, ("easy", "medium", "hard"))
 

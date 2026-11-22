@@ -21,5 +21,11 @@ class GenerationResponseError(GenerationError):
     category = "invalid_response"
 
 
+class DecisionCapabilityError(GenerationResponseError):
+    """The model could not supply verifiable forced-decision probabilities."""
+
+    category = "decision_capability"
+
+
 class GenerationSchemaError(GenerationError):
     category = "schema_validation"

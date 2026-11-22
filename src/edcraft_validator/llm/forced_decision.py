@@ -1,13 +1,17 @@
 """Forced label decisions with first-token probability evidence and no rationale."""
 
 import math
+import re
 from functools import partial
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from edcraft_validator.llm.judging import run_judge
 from edcraft_validator.llm.llm_contracts import supports_decisions
-from edcraft_validator.llm.llm_errors import GenerationResponseError
+from edcraft_validator.llm.llm_errors import (
+    DecisionCapabilityError,
+    GenerationResponseError,
+)
 from edcraft_validator.llm.usage import close_provider
 
 DECISION_REQUEST_OPTIONS = {
@@ -19,6 +23,16 @@ DECISION_REQUEST_OPTIONS = {
 }
 
 
+def decision_request_options(provider: str, model: str) -> dict:
+    options = DECISION_REQUEST_OPTIONS.copy()
+    if provider == "openai" and re.fullmatch(
+        r"gpt-5\.4-mini(?:-\d{4}-\d{2}-\d{2})?", model
+    ):
+        options["max_completion_tokens"] = options.pop("max_tokens")
+        options["top_logprobs"] = 5
+    return options
+
+
 def decision_settings(provider, labels):
     settings = provider.generation_settings()
     return {
@@ -27,7 +41,7 @@ def decision_settings(provider, labels):
             for key in ("timeout_seconds", "max_retries")
             if key in settings
         },
-        **DECISION_REQUEST_OPTIONS,
+        **decision_request_options(provider.provider, provider.model),
         "response_format": "text",
         "labels": list(labels),
     }
@@ -63,6 +77,12 @@ def decision_from_response(response, labels):
         if choice.finish_reason != "stop" or content not in labels:
             raise ValueError("Decision did not return exactly one allowed label")
         first = choice.logprobs.content[0]
+        if (
+            first.token.strip().lower().removesuffix(".") != content
+            or not math.isfinite(first.logprob)
+            or not -9999 < first.logprob <= 0
+        ):
+            raise ValueError("Emitted first token does not substantiate the label")
 
         masses = {label: [] for label in labels}
         for token in first.top_logprobs:
@@ -94,7 +114,7 @@ def decision_from_response(response, labels):
             served_model=getattr(response, "model", None),
         )
     except (AttributeError, IndexError, TypeError, ValueError) as exc:
-        raise GenerationResponseError("Invalid decision response or logprobs") from exc
+        raise DecisionCapabilityError("Invalid decision response or logprobs") from exc
 
 
 class DecisionAdapter:
