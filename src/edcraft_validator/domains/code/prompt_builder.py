@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Self
+
+from pydantic import model_validator
+
 from edcraft_validator.domains.code.check_plan import CODE_CHECK_ARGUMENT_MODELS
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateRequest,
@@ -11,6 +15,11 @@ from edcraft_validator.domains.code.code_types import (
     MIN_DISTRACTORS,
 )
 from edcraft_validator.domains.code.h2_python import requests_strided_slice
+from edcraft_validator.domains.code.h2_trace_contracts import (
+    TRACE_CHECK,
+    MergeProposal,
+    QueueProposal,
+)
 from edcraft_validator.domains.code.proposal_response import (
     CodeProposalResponse,
     UnsupportedComputingTask,
@@ -25,6 +34,30 @@ from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 CODE_TEMPLATE_PROMPT_VERSION = "code-template-v27-checked-pool"
 
 
+class ComputingAuthorResponse(
+    PlannedGenerationResponse[
+        CodeProposalResponse | QueueProposal | MergeProposal | UnsupportedComputingTask
+    ]
+):
+    @model_validator(mode="after")
+    def compatible_checks(self) -> Self:
+        if isinstance(self.proposal, UnsupportedComputingTask):
+            return self
+        trace = isinstance(self.proposal, (QueueProposal, MergeProposal))
+        for check in self.checks:
+            if check.name == TRACE_CHECK and not trace:
+                raise ValueError(
+                    "Choose the Python execution check for learner code. "
+                    "The simulator takes a queue or merge proposal."
+                )
+            if trace and check.name.startswith("code_") and check.name != TRACE_CHECK:
+                raise ValueError(
+                    "The queue and merge simulator accepts operation traces. "
+                    "Python checks require a Python proposal."
+                )
+        return self
+
+
 def build_template_prompt(
     request: CodeTemplateRequest,
 ) -> str:
@@ -37,7 +70,8 @@ Required usable distractors: {request.num_distractors}
 Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 Checks available for recommendation are in the supplied MCP catalogue.
 
-Choose the entry function, finite parameters, learner-facing question template, and
+For the Python execution checker only, choose the entry function, finite parameters,
+learner-facing question template, and
 one supported answer_target and an answer_expression recipe. The question_template
 must name the entry function and
 use every parameter exactly as a plain placeholder such as `{{n}}`. Its wording must
@@ -71,8 +105,8 @@ Supply each selected check's model-owned arguments using its planning schema.
 Use {{}} for checks without model-owned arguments. For code_require_features,
 provide a nonempty required list containing only explicitly requested features.
 The application freezes these arguments and supplies the current candidate and
-required distractor count. Select tools that obtain
-execution-derived answers and checked distractors necessary for a reusable template.
+required distractor count. Choose the tool that independently derives the answer
+for your proposed representation and checks its distractors.
 Also select the available template difficulty check to assess the requested level
 for the typical instance across the declared parameter distribution.
 Also select assess_template_relevance to compare the template with the original
@@ -174,9 +208,9 @@ Rules:
 UNSUPPORTED_GUIDANCE = """\
 Retain the precise operation,
 representation and answer target required by the educator. If the requested
-task cannot be assessed as a supported Python execution trace, return
+task cannot be assessed by any offered Computing checker, return
 {"unsupported": "Describe the specific missing checker and a supported scope."}
-as the proposal. Use the ordinary code check for the check-plan field.
+as the proposal. Select one of the offered checks for the unsupported proposal.
 For example, a written program submission, query evaluation in a database,
 an unsupported Python construct explicitly requested, or a qualitative ethics
 judgement needs a different checker. Do not translate such an objective into
@@ -221,7 +255,18 @@ def build_code_generation_request(
     system_message = {
         "role": "system",
         "content": (
-            CODE_TEMPLATE_SYSTEM_PROMPT
+            "Read the offered tool descriptions and choose the checker that models "
+            "what the learner will do. A syllabus label is optional. "
+            "For circular queue or stable merge operations, author the simulator's "
+            "queue or merge proposal with its initial data, finite parameters, "
+            "proposed_answer and distractor expressions. Queue state recipes use "
+            "[front, size, array]; FIFO recipes use occupied items. Merge records "
+            "have ascending keys and unique tags. Use checkpoint 0 and write_count "
+            "1 when unused. For questions about executing learner-visible Python, "
+            "use the Python proposal. Select the relevant advisory checks for both. "
+            "The following Python-specific instructions apply only if you select "
+            "Python execution.\n"
+            + CODE_TEMPLATE_SYSTEM_PROMPT
             + "\n"
             + UNSUPPORTED_GUIDANCE
             + (H2_GUIDANCE if h2 else "")
@@ -240,13 +285,10 @@ def build_code_generation_request(
                 "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}",
             },
         ],
-        response_model=PlannedGenerationResponse[
-            CodeProposalResponse | UnsupportedComputingTask
-        ],
+        response_model=ComputingAuthorResponse,
         prompt_version=(
-            "h2-computing-python-1"
-            if h2
-            else f"{CODE_TEMPLATE_PROMPT_VERSION}+response-v9-code-or-unsupported"
+            f"{CODE_TEMPLATE_PROMPT_VERSION}+computing-check-selection-v1"
+            + ("+h2" if h2 else "")
             + ("+strided-slice" if stride else "")
         ),
         schema_name="template_proposal_and_check_plan",

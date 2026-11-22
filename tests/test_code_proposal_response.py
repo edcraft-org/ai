@@ -7,10 +7,12 @@ from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateContent,
     CodeTemplateRequest,
 )
-from edcraft_validator.domains.code.prompt_builder import build_code_generation_request
+from edcraft_validator.domains.code.prompt_builder import (
+    ComputingAuthorResponse,
+    build_code_generation_request,
+)
 from edcraft_validator.domains.code.proposal_response import (
     CodeProposalResponse,
-    UnsupportedComputingTask,
 )
 from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 
@@ -37,13 +39,10 @@ def test_generation_request_uses_one_typed_response_contract() -> None:
         )
     )
 
-    assert (
-        request.response_model
-        == PlannedGenerationResponse[CodeProposalResponse | UnsupportedComputingTask]
-    )
-    assert (
-        request.prompt_version
-        == "code-template-v27-checked-pool+response-v9-code-or-unsupported"
+    assert request.response_model is ComputingAuthorResponse
+    assert request.prompt_version.endswith("+computing-check-selection-v1")
+    assert {"QueueProposal", "MergeProposal", "CodeProposalResponse"} <= set(
+        request.response_model.model_json_schema()["$defs"]
     )
     assert "Create a question about arithmetic" in request.messages[1]["content"]
     assert "Use native JSON values" in request.messages[1]["content"]

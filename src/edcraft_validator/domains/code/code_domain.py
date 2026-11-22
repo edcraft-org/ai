@@ -35,11 +35,14 @@ from edcraft_validator.domains.code.h2_python import (
     require_python_task,
     require_supported_python_task,
 )
-from edcraft_validator.domains.code.h2_trace_contracts import TRACE_FORMAT
+from edcraft_validator.domains.code.h2_trace_contracts import (
+    TRACE_FORMAT,
+    MergeProposal,
+    QueueProposal,
+)
 from edcraft_validator.domains.code.h2_trace_domain import (
     H2ComputingTraceDomain,
     register_h2_trace_check,
-    trace_kind,
 )
 from edcraft_validator.domains.code.prompt_builder import (
     build_code_generation_request,
@@ -53,7 +56,6 @@ from edcraft_validator.domains.code.template_difficulty import (
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewTemplateView,
-    TemplateRequest,
     build_review_view,
     require_checked,
     require_type,
@@ -101,12 +103,10 @@ class CodeDomain(H2SyllabusModes):
         {TEMPLATE_DIFFICULTY_CAPABILITY, TEMPLATE_RELEVANCE_CAPABILITY}
     )
 
-    def for_authoring(
-        self, request: TemplateRequest
-    ) -> CodeDomain | H2ComputingTraceDomain:
-        if request.materials is not None or is_h2_request(request.prompt):
-            if kind := trace_kind(request.prompt):
-                return H2ComputingTraceDomain(kind)
+    def for_proposal(self, proposal: BaseModel) -> CodeDomain | H2ComputingTraceDomain:
+        """Bind the authored representation to its independent verifier."""
+        if isinstance(proposal, (QueueProposal, MergeProposal)):
+            return H2ComputingTraceDomain(proposal.kind)
         return self
 
     def for_saved_format(

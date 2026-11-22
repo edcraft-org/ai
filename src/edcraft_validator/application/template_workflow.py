@@ -350,6 +350,9 @@ class TemplateApplication:
         generation_request = self._bound_generation_request(job, snapshot)
         response = self._generate_proposal(job, generation_request)
         response = response.model_copy(deep=True)
+        select_domain = getattr(job.domain, "for_proposal", None)
+        if select_domain is not None:
+            job.domain = select_domain(response.proposal)
         return generation_request, response, check_definitions(tools)
 
     def _prepare_and_run(self, job, client, observer):
@@ -589,7 +592,7 @@ class TemplateApplication:
         checked = _returnable_fields(attempt.candidate, type(response.proposal))
         latest = (
             response.proposal.model_dump(mode="json")
-            if generation_request.revise_from_authored_pool
+            if generation_request.revise_from_authored_pool or not checked
             else checked
         )
         return [
@@ -642,7 +645,7 @@ class TemplateApplication:
                                     "Revise the complete original recipe pool."
                                 ),
                             }
-                            if checked != latest
+                            if checked and checked != latest
                             else {}
                         ),
                         "failed_attempt": attempt.number,

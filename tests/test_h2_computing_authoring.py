@@ -590,3 +590,54 @@ def test_upload_can_author_a_queue_from_the_selected_topic_without_a_syllabus_pr
     )
 
     assert result.status == "checked", (result.reason, _failure_messages(result))
+
+
+@pytest.mark.parametrize("prefix", ["", "H2 Computing. "])
+def test_model_can_select_simulation_from_the_common_computing_catalogue(prefix):
+    _, _, result = _author(
+        prefix
+        + "Show two ordered runs of tagged records and ask for the order of the tags.",
+        _merge(),
+    )
+    assert result.status == "checked", result.reason
+    descriptions = {tool["name"]: tool["description"] for tool in result.tool_catalogue}
+    assert "queue" in descriptions["code_verify_authored_h2_trace"]
+    assert "Python" in descriptions["code_validate_answers_and_distractors"]
+    assert result.fixed_plan == ["code_verify_authored_h2_trace"]
+
+
+def test_trace_tool_rejects_a_python_proposal_instead_of_certifying_it():
+    _, _, result = _author(
+        "Trace a function returning a list slice.",
+        _strided_python(["def odd_sum(xs):", "    return sum(xs[1::2])"]),
+    )
+    assert result.artifact is None
+    assert "Python" in result.reason and "simulat" in result.reason
+
+
+def test_selected_simulator_revises_its_authored_data_under_the_same_plan():
+    import json
+
+    class RepairingAuthor(StubProvider):
+        def generate(self, request):
+            if request.schema_name == "template_revision":
+                feedback = json.loads(request.messages[-1]["content"])
+                assert feedback["latest_candidate"]["kind"] == "merge"
+                assert feedback["latest_candidate"]["left"] == self.proposal["left"]
+                return request.response_model.model_validate(_merge())
+            return super().generate(request)
+
+    domain = create_domain("code")
+    author = RepairingAuthor(
+        _merge() | {"proposed_answer": "['S']"}, "code_verify_authored_h2_trace"
+    )
+    app = TemplateApplication(tool_client=FastMcpToolClient(create_validation_server()))
+    request = domain.request_model(
+        prompt="Interleave two ordered runs of tagged records. Ask for the tag order.",
+        difficulty="medium",
+        num_distractors=2,
+    )
+    result = app.author_template(request, domain=domain, provider=author)
+    assert result.status == "checked", result.reason
+    assert len(result.attempts) == 2
+    assert result.fixed_plan == [author.tool]

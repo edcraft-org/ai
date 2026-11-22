@@ -63,6 +63,7 @@ def test_code_domain_resolves_real_tagged_mcp_definitions():
         "assess_template_relevance",
         "code_require_features",
         "code_validate_answers_and_distractors",
+        "code_verify_authored_h2_trace",
         "code_verify_template_structure",
     ]
     assert all(tool["description"] for tool in tools)

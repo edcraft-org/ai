@@ -12,6 +12,7 @@ from pydantic import TypeAdapter
 
 from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.domains.code.h2_trace_contracts import (
+    TRACE_CHECK,
     CheckedTrace,
     MergeCheckpoint,
     MergeProposal,
@@ -71,7 +72,6 @@ from edcraft_validator.validation.property_checks import (
 from edcraft_validator.validation.property_summary import property_details
 from edcraft_validator.validation.validation_contracts import ValidationFailure
 
-TRACE_CHECK = "code_verify_authored_h2_trace"
 CHECK_VERSION = "1.0.0"
 CHECK_SCOPE = "code-h2-trace"
 _TRACE_SOURCE_CUES = {
@@ -84,19 +84,6 @@ _TRACE_SOURCE_CUES = {
         r"|\bmerg\w*\b[^.!?]{0,70}\bsorted (?:runs|lists|arrays|sequences)\b"
     ),
 }
-
-
-def trace_kind(prompt: str) -> TraceKind | None:
-    if re.search(
-        r"\bcircular (?:array )?(?:queue|buffer)s?\b|\b1\.3\.circular-queue"
-        r"|\bqueue\b[^.!?]{0,65}\b(?:wrap(?:s)?(?:[- ]?around)?|FIFO)\b",
-        prompt,
-        re.I,
-    ):
-        return "queue"
-    if re.search(r"\b(?:merge(?:s|d|[- ]sort|[- ]trace)?|merging)\b", prompt, re.I):
-        return "merge"
-    return None
 
 
 def _demand(prompt: str, pattern: str) -> bool:
@@ -538,10 +525,12 @@ def register_h2_trace_check(server: FastMCP) -> None:
     server.tool(
         name=TRACE_CHECK,
         version=CHECK_VERSION,
-        tags={f"domain:{CHECK_SCOPE}"},
+        tags={"domain:code", f"domain:{CHECK_SCOPE}"},
         description=(
-            "Independently simulate sampled instances of the authored queue "
-            "or merge trace and check the answer claims and typed options."
+            "Simulate circular FIFO queue operations on a bounded array or the stable "
+            "merge of two sorted runs. Select this for questions about the state, "
+            "order, or result of those operations. Author a queue or merge proposal. "
+            "The simulator independently derives the answer and checks distractors."
         ),
     )(verify_trace)
 
