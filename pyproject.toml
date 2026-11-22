@@ -69,6 +69,7 @@ files = [
     "src/edcraft_validator/application/authoring_api.py",
     "src/edcraft_validator/validation/check_contracts.py",
     "src/edcraft_validator/llm/judge_configuration.py",
+    "src/edcraft_validator/worker",
 ]
 
 [tool.pydantic-mypy]

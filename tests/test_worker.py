@@ -260,6 +260,29 @@ def test_context_size_is_bounded(protocol):
         client.close()
 
 
+def test_context_retries_transport_and_server_errors(protocol):
+    environment, context = protocol
+    attempts = iter((None, 503, 200))
+    delays = []
+
+    def handle(request):
+        response = next(attempts)
+        if response is None:
+            raise httpx.ReadError("Response dropped")
+        return httpx.Response(response, json=context)
+
+    client = WorkerClient(
+        worker.load_environment(environment),
+        transport=httpx.MockTransport(handle),
+        sleep=delays.append,
+    )
+    try:
+        assert client.fetch_context() == context
+        assert delays == [1, 2]
+    finally:
+        client.close()
+
+
 def test_worker_runs_independent_material_checks_and_retains_source_evidence(protocol):
     from test_physics_authored_tasks import ScriptedPhysicsAuthor, force_and_motion
 

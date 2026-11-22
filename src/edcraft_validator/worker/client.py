@@ -43,6 +43,18 @@ class WorkerClient:
         self._client.close()
 
     def fetch_context(self) -> dict[str, Any]:
+        for delay in RETRY_DELAYS:
+            try:
+                return self._fetch_context()
+            except httpx.HTTPStatusError as exc:
+                if not self._retryable(exc.response.status_code):
+                    raise
+            except httpx.TransportError:
+                pass
+            self._sleep(delay)
+        return self._fetch_context()
+
+    def _fetch_context(self) -> dict[str, Any]:
         with self._client.stream(
             "GET", self.settings.context_url, headers={"Cache-Control": "no-store"}
         ) as response:
@@ -83,11 +95,15 @@ class WorkerClient:
     ) -> bool:
         status = self._send(url, payload, timeout=timeout)
         for delay in retries:
-            if status is not None and status != 429 and status < 500:
+            if not self._retryable(status):
                 break
             self._sleep(delay)
             status = self._send(url, payload, timeout=timeout)
         return status is not None and 200 <= status < 300
+
+    @staticmethod
+    def _retryable(status: int | None) -> bool:
+        return status is None or status == 429 or status >= 500
 
     def _send(self, url: str, payload: dict[str, Any], *, timeout: float) -> int | None:
         try:

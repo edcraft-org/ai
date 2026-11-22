@@ -63,9 +63,11 @@ class WorkerContext(BaseModel):
 
 def load_environment(environ: Mapping[str, str]) -> WorkerEnvironment:
     names = ("CONTEXT_URL", "PROGRESS_URL", "CALLBACK_URL", "ERROR_URL")
-    urls = [environ[f"EDCRAFT_{name}"] for name in names]
+    context_url, progress_url, callback_url, error_url = (
+        environ[f"EDCRAFT_{name}"] for name in names
+    )
     origins = set()
-    for url in urls:
+    for url in (context_url, progress_url, callback_url, error_url):
         parts = urlsplit(url)
         if (
             parts.scheme not in {"http", "https"}
@@ -88,11 +90,14 @@ def load_environment(environ: Mapping[str, str]) -> WorkerEnvironment:
     ):
         raise ValueError("Invalid worker origin, token or library revision")
     return WorkerEnvironment(
-        *urls,
-        revision,
-        UUID(environ["EDCRAFT_JOB_ID"]),
-        UUID(environ["NOMAD_ALLOC_ID"]),
-        token,
+        context_url=context_url,
+        progress_url=progress_url,
+        callback_url=callback_url,
+        error_url=error_url,
+        library_revision=revision,
+        job_id=UUID(environ["EDCRAFT_JOB_ID"]),
+        allocation_id=UUID(environ["NOMAD_ALLOC_ID"]),
+        token=token,
     )
 
 
