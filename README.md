@@ -129,6 +129,19 @@ Changing an existing family requires preserving its earlier version for replay.
 The general authoring flow's typed worker boundary
 and progress events remain described in [development](docs/development.md).
 
+Build the Nomad worker from the same Git revision as the backend's validator
+wheel. Use a clean checkout so the build context matches the revision.
+
+```sh
+docker build --build-arg EDCRAFT_SOURCE_REVISION="$(git rev-parse HEAD)" \
+  -t edcraft-authoring-worker .
+```
+
+The worker runs as a non-root user. It gets the authoring command, reviewed
+materials and job-scoped model credentials from the authenticated backend
+context. It sends progress and a final report to the backend within the job
+deadline.
+
 ```bash
 uv run ruff check .
 uv run ruff format --check .
