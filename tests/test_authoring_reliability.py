@@ -333,3 +333,37 @@ def test_distractor_failure_exposes_counterexamples_without_extra_execution():
         row["answer"] == row["inputs"]["a"] + row["inputs"]["b"] for row in diagnostics
     )
     assert len(executor.calls) == 4  # Once per attempt, not again for diagnostics.
+
+
+@pytest.mark.parametrize("always_invalid", [False, True])
+def test_structured_schema_feedback_has_one_repair_and_preserves_checks(always_invalid):
+    class Malformed(Provider):
+        def __init__(self):
+            super().__init__()
+            self.requests = []
+
+        def generate(self, request):
+            self.requests.append(request)
+            if len(self.requests) == 1 or always_invalid:
+                try:
+                    request.response_model.model_validate({"private_example": "hidden"})
+                except ValidationError as exc:
+                    raise GenerationSchemaError(
+                        "Model reply failed validation"
+                    ) from exc
+            return super().generate(request)
+
+    provider = Malformed()
+    result, client = run(provider)
+    first, repair = provider.requests
+    assert repair.messages[:-1] == first.messages
+    feedback = json.loads(repair.messages[-1]["content"])
+    assert "proposal" in feedback["response_fields"]
+    assert any(e["path"] == ["checks"] for e in feedback["format_errors"])
+    assert "hidden" not in repair.messages[-1]["content"]
+    assert repair.response_model is first.response_model
+    assert repair.tool_catalogue == first.tool_catalogue
+    assert result.model_calls[0].error == "schema_validation"
+    assert len(result.model_calls) == 2
+    assert result.status == ("error" if always_invalid else "checked")
+    assert bool(client.dispatches) is not always_invalid

@@ -235,6 +235,9 @@ def test_openai_receives_check_purposes_without_internal_mcp_schemas(
     )
 
     messages = client.chat.completions.arguments["messages"]
+    assert (
+        "vary at least one learner-visible input or operation" in messages[1]["content"]
+    )
     context = json.loads(messages[1]["content"].split("\n", 1)[1])
     assert context[0]["name"] == tool["name"]
     assert context[0]["description"] == tool["description"]

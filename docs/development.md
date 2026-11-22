@@ -5,6 +5,14 @@ prompts, candidate construction and deterministic expansion. Provider adapters o
 model communication. MCP adapters expose checking services and translate tool
 metadata. CLI/server/worker boundaries construct dependencies and settings.
 
+For each initial author response or revision, the workflow allows one extra
+model call when the provider reports a structured schema validation error or
+a retryable transport failure. A schema correction includes field paths and
+constraint messages alongside the original request and response contract.
+Both calls appear in the usage record. A second failure ends that author call.
+Once the response parses, the usual independent checks still determine whether
+the application can save a reusable question.
+
 ## Code ownership
 
 | Responsibility | Location |

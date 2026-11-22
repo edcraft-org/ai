@@ -100,14 +100,42 @@ def _returnable_fields(candidate, proposal_model):
 
 
 def _generate_author(provider, request):
-    """One bounded transport retry for author calls, never for judge assessments."""
+    """Allow one follow-up for transport or a provider's structured validation error."""
     try:
         return provider.generate(request)
+    except GenerationSchemaError as exc:
+        validation = exc.__cause__
+        if not isinstance(validation, ValidationError):
+            raise
+        errors = validation.errors(
+            include_input=False, include_url=False, include_context=False
+        )
+        feedback = {
+            "instruction": (
+                "The previous response did not match the response schema. Return one "
+                "complete replacement for the original task. For alternatives in the "
+                "schema, fix only the branch that expresses your task. Preserve the "
+                "requested answer form. If its independent check is missing, use "
+                "the schema's unsupported response and give a brief reason."
+            ),
+            "response_fields": list(request.response_model.model_fields),
+            "format_errors": [
+                {"path": e["loc"], "type": e["type"], "message": e["msg"][:240]}
+                for e in errors[:48]
+            ],
+        }
+        request = replace(
+            request,
+            messages=[
+                *request.messages,
+                {"role": "user", "content": json.dumps(feedback)},
+            ],
+        )
     except GenerationTransportError as exc:
         status = getattr(exc.__cause__, "status_code", None)
         if status is not None and status not in {408, 409, 429} and status < 500:
             raise
-        return provider.generate(request)
+    return provider.generate(request)
 
 
 @dataclass
