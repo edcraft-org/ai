@@ -236,7 +236,7 @@ def test_prompt_gives_the_model_control_of_question_and_entry_function() -> None
         CodeTemplateRequest(prompt="Create an arithmetic question", difficulty="easy")
     )
 
-    assert "Choose the entry function" in prompt
+    assert "For the Python execution checker only, choose the entry function" in prompt
     assert "learner-facing question template" in prompt
     assert "one supported answer_target" in prompt
     assert "exact entry_function identifier" in prompt
@@ -381,7 +381,8 @@ def test_prompt_selects_checks_from_supplied_catalogue() -> None:
     )
 
     assert "supplied MCP catalogue" in prompt
-    assert "execution-derived answers and checked distractors" in prompt
+    assert "tool that independently derives the answer" in prompt
+    assert "for your proposed representation and checks its distractors" in prompt
     assert "do not invent names" in prompt
 
 
