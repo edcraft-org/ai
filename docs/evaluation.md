@@ -241,6 +241,8 @@ experiment is not accuracy evidence for this new combination. Freeze and evaluat
 the deployed model, rubric, prompt and thresholds together before making new claims.
 Do not change rubric semantics during a structural refactor.
 
+For a structured difficulty fallback on SoCLaaS `x-test-2`, EdCraft sends low reasoning effort. Other models use the configured effort.
+
 Relevance uses the same configured judge model with reasoning disabled. The default
 cutoff (0.9223792980579683) was fitted on 92 development pairs for `x-test-3`.
 Decision scores are normalized yes/no token mass, not calibrated probabilities.

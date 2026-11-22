@@ -76,6 +76,33 @@ async def test_template_tool_gets_full_domain_without_correctness_execution():
     assert judge.requests[0].reasoning_effort == "medium"
 
 
+@pytest.mark.parametrize(
+    ("provider", "model", "effort"),
+    [
+        ("soclaas", "x-test-2", "low"),
+        ("soclaas", "x-test-3", "medium"),
+        ("openai", "x-test-2", "medium"),
+    ],
+)
+async def test_fallback_effort_follows_the_selected_difficulty_model(
+    provider, model, effort
+):
+    judge = TemplateJudge()
+    judge.provider, judge.model = provider, model
+    server = create_validation_server(difficulty_provider_factory=lambda: judge)
+    async with Client(server) as client:
+        result = await client.call_tool(
+            TEMPLATE_DIFFICULTY_CHECK, difficulty_arguments(candidate())
+        )
+    assert judge.requests[0].reasoning_effort == effort
+    assert (
+        result.structured_content["details"]["judge"]["provider_settings"][
+            "reasoning_effort"
+        ]
+        == effort
+    )
+
+
 def serialise_request(request):
     return {
         "messages": request.messages,

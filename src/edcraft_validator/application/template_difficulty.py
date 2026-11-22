@@ -225,9 +225,13 @@ async def assess_template_difficulty(
         )
 
     remaining = judge_timeout_seconds - (time.perf_counter() - started)
-    reasoning_request = replace(
-        reasoning_request, reasoning_effort=selected.reasoning_effort
-    )
+    # A per-job model may differ from the server settings. SoCLaaS x-test-2
+    # rejects medium effort on structured rubric requests.
+    target = providers.first or selected
+    effort = selected.reasoning_effort
+    if (target.provider, target.model) == ("soclaas", "x-test-2"):
+        effort = "low"
+    reasoning_request = replace(reasoning_request, reasoning_effort=effort)
     judge = (
         failed_judge(reasoning_request, "JUDGE_TIMEOUT", 0)
         if remaining <= 0
