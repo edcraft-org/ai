@@ -1,6 +1,7 @@
 """Validated judge settings loaded once by a CLI, server or worker boundary."""
 
 import os
+from collections import ChainMap
 from collections.abc import Mapping
 from typing import Literal
 
@@ -49,6 +50,12 @@ def load_judge_settings(environ: Mapping[str, str] | None = None) -> JudgeSettin
             ),
         }
     )
+
+
+def judge_settings_for(provider: str, model: str) -> JudgeSettings:
+    """Apply deployment thresholds and effort to the already selected job role."""
+    selection = {"EDCRAFT_JUDGE_PROVIDER": provider, "EDCRAFT_JUDGE_MODEL": model}
+    return load_judge_settings(ChainMap(selection, os.environ))
 
 
 def configured_judge_provider(settings: JudgeSettings | None = None) -> ModelProvider:

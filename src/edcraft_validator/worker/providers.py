@@ -23,7 +23,7 @@ from pydantic import (
 )
 
 from edcraft_validator.llm.decision import ConfiguredDecisionProvider
-from edcraft_validator.llm.judge_configuration import JudgeSettings, load_judge_settings
+from edcraft_validator.llm.judge_configuration import JudgeSettings, judge_settings_for
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     StructuredGenerationRequest,
@@ -127,12 +127,6 @@ class ManagedProvider:
     def close(self) -> None:
         self._client.close()
 
-
-def judge_settings_for(provider: str, model: str) -> JudgeSettings:
-    """Keep server thresholds and reasoning effort while replacing the model."""
-    return load_judge_settings().model_copy(
-        update={"provider": provider, "model": model}
-    )
 
 
 class _ProviderTransport(httpx.HTTPTransport):
