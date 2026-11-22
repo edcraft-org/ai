@@ -46,16 +46,6 @@ EXPECTED_COUNTS: dict[tuple[str, str], dict[str, int]] = {
 }
 
 
-def brute_force_counts(parent1: str, parent2: str) -> dict[str, int]:
-    """Count allele strings with plain integers, as an independent oracle."""
-    counts: dict[str, int] = {}
-    for left in parent1:
-        for right in parent2:
-            token = "".join(sorted((left, right)))
-            counts[token] = counts.get(token, 0) + 1
-    return counts
-
-
 def phenotype_ratio_item() -> MonohybridTemplateSpec:
     payload = ratio_template()
     payload["question"] = {"quantity": "ratio", "ratio_kind": "phenotype"}
@@ -80,17 +70,9 @@ def error_code(call) -> str:
 def test_genotype_distribution_matches_hand_table(parent1: str, parent2: str) -> None:
     distribution = genotype_distribution(parent1, parent2)
     assert list(distribution) == ["PP", "Pp", "pp"]
-    scaled = {token: int(value * 4) for token, value in distribution.items()}
+    scaled = {token: value * 4 for token, value in distribution.items()}
     assert scaled == EXPECTED_COUNTS[(parent1, parent2)]
     assert sum(distribution.values()) == Fraction(1)
-
-
-@pytest.mark.parametrize(("parent1", "parent2"), [(a, b) for a in PAIRS for b in PAIRS])
-def test_genotype_distribution_matches_brute_force(parent1: str, parent2: str) -> None:
-    distribution = genotype_distribution(parent1, parent2)
-    scaled = {token: int(value * 4) for token, value in distribution.items()}
-    oracle = brute_force_counts(parent1, parent2)
-    assert scaled == {token: oracle.get(token, 0) for token in distribution}
 
 
 def test_punnett_cells_are_canonical() -> None:

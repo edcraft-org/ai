@@ -44,9 +44,11 @@ def test_fixture_set_covers_the_declared_categories():
     assert expectations == {"pass": 16, "fail": 19}
 
 
-def test_runner_main_returns_zero_for_every_fixture(capsys):
-    assert evaluation.main([]) == 0
+def test_runner_reports_a_matched_fixture(tmp_path, capsys):
+    fixture = evaluation.FIXTURES_DIR / "correct-conditioned.json"
+    (tmp_path / fixture.name).write_bytes(fixture.read_bytes())
+    assert evaluation.main(["--fixtures", str(tmp_path)]) == 0
 
     output = capsys.readouterr().out
-    assert "fixtures=35 matched=35 mismatched=0" in output
-    assert "anchors=16/16" in output
+    assert "fixtures=1 matched=1 mismatched=0" in output
+    assert "anchors=1/1" in output

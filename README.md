@@ -157,6 +157,17 @@ uv run mypy
 uv run pytest
 ```
 
+For day-to-day changes, run the essential validator tests from this directory:
+
+```bash
+uv run pytest -q @tests/essential.txt
+```
+
+This exercises all five subjects, required and advisory checks, distractor
+selection, sampled inputs, revision, uploaded materials and saved-question
+replay. Also run the tests for the feature you changed. CI runs the full suite,
+including the mathematical answer corpus and the historical reference datasets.
+
 Default tests use scripted providers. Live tests are opt-in; run the OpenAI
 workflow smoke before a PR. See [evaluation](docs/evaluation.md) for commands.
 

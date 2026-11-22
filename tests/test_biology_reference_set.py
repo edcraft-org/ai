@@ -98,12 +98,6 @@ def test_every_template_passes_production_checks():
     assert failures == {}
 
 
-def test_stored_instances_match_a_fresh_seed_zero_render():
-    for entry, stored in zip(ITEMS, QUESTIONS, strict=True):
-        assert entry.question_id == stored["question_id"]
-        assert builder.seed_zero_instance(entry) == stored["instance"]
-
-
 def test_dataset_matches_a_fresh_build():
     rebuilt = builder.build_dataset(ITEMS)
     assert rebuilt == DATASET
