@@ -32,6 +32,8 @@ def register_difficulty_tools(
     server: FastMCP,
     *,
     provider_factory: JudgeProviderFactory,
+    fallback_provider_factory: JudgeProviderFactory | None = None,
+    enforce_decision_compatibility: bool = False,
     judge_timeout_seconds: float,
     settings: JudgeSettings | None = None,
 ) -> None:
@@ -58,14 +60,15 @@ def register_difficulty_tools(
             "unchanged requested level and the exact checked subject identity. Use "
             "no model-owned arguments. The configured model estimates the typical "
             "instance across the declared parameter distribution. A forced "
-            "decision is accepted at token confidence >=0.70. Otherwise the same "
-            "model reasons about the template using the rubric's structured shape. "
+            "decision is accepted at token confidence >=0.70. Low confidence uses "
+            "the same model to reason about the template using the structured rubric. "
             "Difficulty mismatches are advisory. They never request author "
             "revision or block a technically checked artifact. Rubric levels are "
             "provisional conventions and reasoning confidence is not calibrated "
             "accuracy. Missing essential information and model errors are "
             "unavailable advisory evidence. Reports parameter-dependent variation. "
-            "One decision and at most one reasoning call, with no check retries. "
+            "An incompatible forced decision can use one host-configured fallback "
+            "model. At most one structured reasoning call follows. "
             "Does not verify correctness or execute the template. May incur cost."
         ),
     )
@@ -85,6 +88,8 @@ def register_difficulty_tools(
             requested_difficulty=requested_difficulty,
             subject_sha256=subject_sha256,
             provider_factory=provider_factory,
+            fallback_provider_factory=fallback_provider_factory,
+            enforce_decision_compatibility=enforce_decision_compatibility,
             judge_timeout_seconds=judge_timeout_seconds,
             settings=settings,
         )

@@ -8,6 +8,7 @@ from types import SimpleNamespace as NS
 
 import httpx
 import pytest
+from fastmcp import Client
 from judge_helpers import TemplateJudge, candidate, difficulty_arguments
 from openai import APIStatusError
 
@@ -33,6 +34,11 @@ from edcraft_validator.llm.openai_compatible_provider import (
     SocLaasProvider,
 )
 from edcraft_validator.llm.usage import TokenUsage
+from edcraft_validator.mcp.server import create_validation_server
+from edcraft_validator.validation.check_names import (
+    TEMPLATE_DIFFICULTY_CHECK,
+    TEMPLATE_RELEVANCE_CHECK,
+)
 
 
 def classification(label="easy", confidence=0.7):
@@ -285,6 +291,22 @@ def test_decision_parameter_rejections_have_a_distinct_error_category(status):
     )
 
 
+def test_unstructured_decision_parameter_rejection_is_a_capability_failure():
+    request = httpx.Request("POST", "https://example.test/chat/completions")
+
+    def create(**kwargs):
+        raise APIStatusError(
+            "This model doesn't support logprobs",
+            response=httpx.Response(400, request=request),
+            body=None,
+        )
+
+    provider = OpenAIProvider(NS(chat=NS(completions=NS(create=create))))
+    with pytest.raises(GenerationResponseError) as error:
+        provider.decide([], ("easy", "medium", "hard"))
+    assert error.value.category == "decision_capability"
+
+
 def test_reasoning_call_overrides_author_settings_without_changing_them(monkeypatch):
     from dataclasses import replace
 
@@ -349,6 +371,142 @@ def test_bad_token_evidence_does_not_become_confident_decision(change):
         choice.logprobs.content[0].logprob = -9999.0
     with pytest.raises(GenerationResponseError):
         decision_from_response(raw, ("easy", "medium", "hard"))
+
+
+@pytest.mark.parametrize("fallback_usable", [True, False])
+async def test_mcp_real_decisions_switch_once_when_first_token_is_unusable(
+    monkeypatch, fallback_usable
+):
+    from edcraft_validator.llm import judge_configuration
+
+    calls = []
+
+    def create_provider(selection):
+        def create(**kwargs):
+            calls.append((selection.model, kwargs))
+            binary = "relevance classifier" in kwargs["messages"][0]["content"]
+            raw = response(("no", "yes"), (0.95, 0.05)) if binary else response()
+            raw.model = f"served-{selection.model}"
+            if selection.model == "primary" or not fallback_usable:
+                raw.choices[0].logprobs.content[0].token = "<think>"
+            return raw
+
+        return SocLaasProvider(
+            NS(chat=NS(completions=NS(create=create))), model=selection.model
+        )
+
+    from edcraft_validator.llm.judge_configuration import JudgeSettings
+
+    primary = JudgeSettings(model="primary")
+    fallback = JudgeSettings(model="x-test-2")
+    monkeypatch.setattr(judge_configuration, "create_model_provider", create_provider)
+    server = create_validation_server(
+        judge_settings=primary,
+        difficulty_fallback_provider_factory=lambda: (
+            judge_configuration.configured_judge_provider(fallback)
+        ),
+        relevance_fallback_provider_factory=lambda: ConfiguredDecisionProvider(
+            fallback
+        ),
+        enforce_decision_compatibility=True,
+    )
+
+    async with Client(server) as client:
+        difficulty = (
+            await client.call_tool(TEMPLATE_DIFFICULTY_CHECK, difficulty_arguments())
+        ).structured_content
+        relevance = (
+            await client.call_tool(
+                TEMPLATE_RELEVANCE_CHECK,
+                {
+                    "author_request": "Ask about addition",
+                    "question_text": "2 + 3?",
+                    "subject_sha256": "a" * 64,
+                },
+            )
+        ).structured_content
+
+    assert [model for model, _ in calls] == ["primary", "x-test-2"] * 2
+    assert all(kwargs["logprobs"] is True for _, kwargs in calls)
+    assert calls[0][1]["messages"] == calls[1][1]["messages"]
+    assert calls[2][1]["messages"] == calls[3][1]["messages"]
+    assert difficulty["status"] == ("passed" if fallback_usable else "error")
+    assert relevance["status"] == ("failed" if fallback_usable else "error")
+    assert difficulty["details"]["fallback_reason"] == "JUDGE_DECISION_CAPABILITY"
+    assert relevance["details"]["fallback_reason"] == "RELEVANCE_DECISION_CAPABILITY"
+    for result in (difficulty, relevance):
+        assert result["details"]["effective_model"] == (
+            "served-x-test-2" if fallback_usable else None
+        )
+        assert result["details"]["usage"]["model_call_count"] == 2
+    if fallback_usable:
+        assert relevance["details"]["relevance_outcome"]["relevant"] is False
+    else:
+        assert (
+            difficulty["details"]["difficulty_outcome"]["estimated_difficulty"] is None
+        )
+        assert relevance["details"]["relevance_outcome"]["relevant"] is None
+
+
+async def test_incompatible_difficulty_with_no_distinct_alternate_is_unavailable():
+    from edcraft_validator.llm.llm_errors import DecisionCapabilityError
+
+    judge = Judge(DecisionCapabilityError("missing first token"))
+    result = await assess_template_difficulty(
+        **difficulty_arguments(),
+        provider_factory=lambda: judge,
+        enforce_decision_compatibility=True,
+    )
+    assert result.status == "error"
+    assert (
+        result.details["difficulty_outcome"]["error_code"]
+        == "JUDGE_DECISION_CAPABILITY"
+    )
+    assert result.details["fallback_reason"] is None
+    assert len(judge.decisions) == 1 and not judge.requests
+
+
+@pytest.mark.parametrize("transport_failure", [False, True])
+async def test_difficulty_without_an_eligible_alternate_uses_existing_or_error_path(
+    transport_failure,
+):
+    judge = Judge(
+        GenerationTransportError("connection failed")
+        if transport_failure
+        else classification(confidence=0.699)
+    )
+
+    def forbidden():
+        pytest.fail("Only incompatible decision evidence may switch providers")
+
+    result = await assess_template_difficulty(
+        **difficulty_arguments(),
+        provider_factory=lambda: judge,
+        fallback_provider_factory=forbidden,
+        enforce_decision_compatibility=True,
+    )
+
+    assert result.status == ("error" if transport_failure else "passed")
+    assert len(judge.requests) == (0 if transport_failure else 1)
+    assert result.details["fallback_reason"] is None
+
+
+async def test_relevance_keeps_a_valid_negative_without_using_alternate():
+    from tests.test_code_relevance import Decisions
+
+    def forbidden():
+        pytest.fail("A valid negative decision must stay with the primary model")
+
+    report = await measure_relevance(
+        "objective",
+        "question",
+        provider_factory=lambda: Decisions(0.0),
+        fallback_provider_factory=forbidden,
+    )
+
+    assert report.status == "assessed"
+    assert report.relevant is False
+    assert report.fallback_reason is None
 
 
 async def test_relevance_uses_shared_configured_model_and_its_cutoff(monkeypatch):

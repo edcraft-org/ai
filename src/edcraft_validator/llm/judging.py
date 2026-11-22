@@ -14,7 +14,7 @@ from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     StructuredGenerationRequest,
 )
-from edcraft_validator.llm.llm_errors import GenerationError
+from edcraft_validator.llm.llm_errors import DecisionCapabilityError, GenerationError
 from edcraft_validator.llm.usage import (
     MeasuredProvider,
     ModelCallRecord,
@@ -79,8 +79,10 @@ async def run_judge[AssessmentT: BaseModel](
         if request.reasoning_effort is not None:
             report.provider_settings["reasoning_effort"] = request.reasoning_effort
         measured = MeasuredProvider(provider)
-    except Exception:
+    except Exception as exc:
         report.error_code = "JUDGE_CONFIGURATION_ERROR"
+        if isinstance(exc, DecisionCapabilityError):
+            report.error_code = f"JUDGE_{exc.category.upper()}"
         report.duration_ms = (time.perf_counter() - started) * 1000
         close_provider(provider)
         return report

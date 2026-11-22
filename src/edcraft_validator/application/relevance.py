@@ -13,6 +13,7 @@ async def assess_relevance(
     request: RelevanceInput,
     *,
     decision_provider_factory: DecisionProviderFactory,
+    fallback_provider_factory: DecisionProviderFactory | None = None,
     relevance_timeout_seconds: float = 35,
 ) -> RelevanceReport:
     request = RelevanceInput.model_validate(request.model_dump())
@@ -22,6 +23,7 @@ async def assess_relevance(
         request.author_request,
         request.question_text,
         provider_factory=decision_provider_factory,
+        fallback_provider_factory=fallback_provider_factory,
         timeout_seconds=relevance_timeout_seconds,
     )
 

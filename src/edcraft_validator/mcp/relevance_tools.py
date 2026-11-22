@@ -21,6 +21,7 @@ def register_relevance_tools(
     server: FastMCP,
     *,
     decision_provider_factory: DecisionProviderFactory,
+    fallback_provider_factory: DecisionProviderFactory | None = None,
     relevance_timeout_seconds: float,
 ) -> None:
     @server.tool(
@@ -41,9 +42,10 @@ def register_relevance_tools(
             "yes/no score and pilot-derived threshold. The score is not a "
             "calibrated probability. No embedding API, code "
             "execution or difficulty judge is used. Consumes no other assessment "
-            "reports. Errors have no relevance decision. Inputs are sent to the "
-            "configured "
-            "model endpoint and may incur cost. Pilot chemistry "
+            "reports. Errors have no relevance decision. The host may use one "
+            "configured fallback endpoint if the selected model cannot provide "
+            "usable token probabilities. Inputs sent to model endpoints may "
+            "incur cost. Pilot chemistry "
             "results do not establish accuracy in every domain."
         ),
     )
@@ -51,6 +53,7 @@ def register_relevance_tools(
         return await assess_relevance(
             request,
             decision_provider_factory=decision_provider_factory,
+            fallback_provider_factory=fallback_provider_factory,
             relevance_timeout_seconds=relevance_timeout_seconds,
         )
 
@@ -76,8 +79,9 @@ def register_relevance_tools(
             "semantic relevance classifier, so every domain is judged by the same "
             "policy and threshold. A negative decision is advisory evidence for "
             "educator review and never blocks a technically checked artifact. "
-            "Errors are reported as unavailable advisory evidence. Inputs are sent "
-            "to the configured model endpoint and may incur cost."
+            "Errors are reported as unavailable advisory evidence. The host may "
+            "use one configured fallback endpoint when a model cannot provide "
+            "usable token probabilities. Model calls may incur cost."
         ),
     )
     async def shared_template_relevance(
@@ -90,5 +94,6 @@ def register_relevance_tools(
             author_request=author_request,
             question_text=question_text,
             decision_provider_factory=decision_provider_factory,
+            fallback_provider_factory=fallback_provider_factory,
             relevance_timeout_seconds=relevance_timeout_seconds,
         )

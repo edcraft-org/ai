@@ -381,6 +381,27 @@ def test_provider_uses_provider_specific_configuration(monkeypatch) -> None:
     assert _base_url("soclaas") == "https://soclaas.example/v1"
 
 
+@pytest.mark.parametrize("base_url", [None, "", " "])
+def test_owned_soclaas_client_requires_explicit_endpoint(monkeypatch, base_url) -> None:
+    monkeypatch.setenv("SOCLAAS_API_KEY", "soclaas-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://openai.example/v1")
+    if base_url is None:
+        monkeypatch.delenv("SOCLAAS_BASE_URL", raising=False)
+    else:
+        monkeypatch.setenv("SOCLAAS_BASE_URL", base_url)
+
+    def forbidden_client(**kwargs):
+        pytest.fail("SoCLaaS must not create a client without its own endpoint")
+
+    monkeypatch.setattr(
+        "edcraft_validator.llm.openai_compatible_provider.OpenAI", forbidden_client
+    )
+    with pytest.raises(
+        OpenAIGenerationError, match="SOCLAAS_BASE_URL is not configured"
+    ):
+        SocLaasProvider()
+
+
 def test_provider_configuration_strips_surrounding_whitespace(monkeypatch) -> None:
     monkeypatch.setenv("OPENAI_API_KEY", "  openai-key\n")
     monkeypatch.setenv("OPENAI_BASE_URL", " https://openai.example/v1/ \n")

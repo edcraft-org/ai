@@ -40,9 +40,12 @@ def create_validation_server(
     code_execution_tool: PythonExecutionTool | None = None,
     code_execution_timeout_seconds: float = 2.0,
     difficulty_provider_factory: JudgeProviderFactory | None = None,
+    difficulty_fallback_provider_factory: JudgeProviderFactory | None = None,
     difficulty_judge_timeout_seconds: float = DEFAULT_JUDGE_TIMEOUT_SECONDS,
     decision_provider_factory: DecisionProviderFactory | None = None,
+    relevance_fallback_provider_factory: DecisionProviderFactory | None = None,
     relevance_timeout_seconds: float = 35.0,
+    enforce_decision_compatibility: bool = False,
     fidelity_provider_factory: JudgeProviderFactory | None = None,
     fidelity_judge_timeout_seconds: float = 60.0,
     template_property_settings: PropertyCheckSettings | None = None,
@@ -88,12 +91,15 @@ def create_validation_server(
         server,
         decision_provider_factory=decision_provider_factory
         or partial(ConfiguredDecisionProvider, selected),
+        fallback_provider_factory=relevance_fallback_provider_factory,
         relevance_timeout_seconds=relevance_timeout_seconds,
     )
 
     register_difficulty_tools(
         server,
         provider_factory=dependencies.difficulty_provider_factory,
+        fallback_provider_factory=difficulty_fallback_provider_factory,
+        enforce_decision_compatibility=enforce_decision_compatibility,
         judge_timeout_seconds=dependencies.difficulty_judge_timeout_seconds,
         settings=dependencies.judge_settings,
     )

@@ -4,14 +4,11 @@ import math
 import re
 from functools import partial
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from edcraft_validator.llm.judging import run_judge
 from edcraft_validator.llm.llm_contracts import supports_decisions
-from edcraft_validator.llm.llm_errors import (
-    DecisionCapabilityError,
-    GenerationResponseError,
-)
+from edcraft_validator.llm.llm_errors import DecisionCapabilityError
 from edcraft_validator.llm.usage import close_provider
 
 DECISION_REQUEST_OPTIONS = {
@@ -124,7 +121,9 @@ class DecisionAdapter:
         self.delegate = provider_factory()
 
         if not supports_decisions(self.delegate):
-            raise ValueError("Provider does not support token-probability decisions")
+            raise DecisionCapabilityError(
+                "Provider does not support token-probability decisions"
+            )
         self.provider, self.model = self.delegate.provider, self.delegate.model
         self.labels = labels
 
@@ -139,13 +138,19 @@ class DecisionAdapter:
         close_provider(self.delegate)
 
     def generate(self, request):
-        result = ClassDecision.model_validate(
-            self.delegate.decide(request.messages, self.labels).model_dump()
+        return validate_class_decision(
+            self.delegate.decide(request.messages, self.labels), self.labels
         )
 
-        if set(result.distribution) != set(self.labels):
-            raise GenerationResponseError("Decision labels do not match request")
-        return result
+
+def validate_class_decision(result, labels) -> ClassDecision:
+    try:
+        decision = ClassDecision.model_validate(result.model_dump())
+    except (AttributeError, ValidationError) as exc:
+        raise DecisionCapabilityError("Invalid class decision") from exc
+    if set(decision.distribution) != set(labels):
+        raise DecisionCapabilityError("Decision labels do not match request")
+    return decision
 
 
 async def run_decision(request, *, labels, provider_factory, timeout_seconds):
@@ -157,7 +162,7 @@ async def run_decision(request, *, labels, provider_factory, timeout_seconds):
 
 
 class JudgeProviderSession:
-    """Fresh fallback transport; structured-only injected providers stay compatible."""
+    """Fresh structured transport while keeping structured-only providers compatible."""
 
     def __init__(self, factory):
         self.factory = factory
@@ -173,3 +178,7 @@ class JudgeProviderSession:
         if supports_decisions(provider):
             return self.factory()
         return provider
+
+    def close_unused_decision_provider(self):
+        if self.first is not None and not supports_decisions(self.first):
+            close_provider(self.first)

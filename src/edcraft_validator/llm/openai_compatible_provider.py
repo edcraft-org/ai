@@ -44,9 +44,12 @@ class OpenAICompatibleProvider:
             if api_key is None:
                 variable = _variable(provider, "API_KEY")
                 raise OpenAIGenerationError(f"{variable} is not configured")
+            base_url = _base_url(provider)
+            if provider == "soclaas" and not base_url:
+                raise OpenAIGenerationError("SOCLAAS_BASE_URL is not configured")
             client = OpenAI(
                 api_key=api_key,
-                base_url=_base_url(provider),
+                base_url=base_url,
                 timeout=_timeout_seconds(provider),
                 max_retries=_max_retries(provider),
             )
@@ -232,13 +235,14 @@ _DECISION_PARAMETERS = re.compile(
     r"\b(?:temperature|max_tokens|max_completion_tokens|reasoning_effort|"
     r"logprobs|top_logprobs)\b"
 )
-_UNSUPPORTED_PARAMETER_CODES = {
+_UNSUPPORTED_PARAMETER_CODES = (
     "unsupported_parameter",
     "unsupported_value",
     "unknown_parameter",
-}
+)
 _UNSUPPORTED_PARAMETER_MESSAGES = re.compile(
-    r"\b(?:unsupported|not supported|(?:does|do) not support|unknown|unrecognized|"
+    r"\b(?:unsupported|not supported|(?:does|do)(?: not|n't) support|"
+    r"unknown|unrecognized|"
     r"only (?:the default|supports?)|not available|not allowed|must be|at most|"
     r"less than or equal)\b"
 )
@@ -249,9 +253,13 @@ def _rejects_decision_parameters(error: APIStatusError) -> bool:
         return False
     # Standard OpenAI clients expose `code` and `param`. Compatible endpoints
     # may instead supply plain error text or a parameter validation message.
-    if error.code in _UNSUPPORTED_PARAMETER_CODES and (
-        not error.param or _DECISION_PARAMETERS.fullmatch(error.param)
+    if (
+        isinstance(error.param, str)
+        and error.param
+        and not _DECISION_PARAMETERS.fullmatch(error.param)
     ):
+        return False
+    if error.code in _UNSUPPORTED_PARAMETER_CODES:
         return True
     message = error.message.lower()
     return bool(

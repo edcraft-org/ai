@@ -42,6 +42,14 @@ Forced decisions need token log probabilities and a model that supports disablin
 reasoning. The relevance cutoff was fitted for `x-test-3`; check/recalibrate it when
 changing models. Inputs go to the configured endpoint. Confidence is uncalibrated.
 
+Worker jobs can supply one alternate model for forced difficulty and relevance
+decisions. The worker tries it when the selected model rejects decision settings
+or returns unusable first-token evidence. A valid low-confidence difficulty
+decision uses the same model's structured rubric. A valid negative relevance
+decision stays advisory. If no model produces usable decision evidence, the
+affected check is unavailable. Reports record the effective model and the reason
+for a provider fallback.
+
 ## Author, review and reuse
 
 ```bash
