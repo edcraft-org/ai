@@ -38,6 +38,67 @@ def _isolate_fidelity_cache() -> None:
 
 
 @pytest.mark.parametrize(
+    ("revisions", "fix_inputs", "expected_status", "expected_calls"),
+    [
+        (3, True, "checked", 2),
+        (3, False, "needs_review", 2),
+        (0, True, "needs_review", 1),
+    ],
+)
+def test_fixed_inputs_get_one_revision_within_the_job_budget(
+    revisions, fix_inputs, expected_status, expected_calls
+):
+    calls = []
+
+    class Author:
+        provider = "scripted"
+        model = "scripted"
+
+        def generate(self, request):
+            calls.append(request)
+            item = conditional_count_pool_template()
+            item.pop("text")
+            if len(calls) == 1 or not fix_inputs:
+                item["parameters"][-1]["values"] = ["90"]
+            proposal = {"item": item}
+            if len(calls) == 1:
+                return request.response_model.model_validate(
+                    {
+                        "proposal": proposal,
+                        "checks": [{"name": BIOLOGY_CROSS_TOOL, "arguments": {}}],
+                    }
+                )
+            return request.response_model.model_validate(proposal)
+
+    request = BiologyTemplateRequest(
+        prompt="Use Pp × Pp for a monohybrid conditional expected-count question.",
+        difficulty="easy",
+    )
+    result = TemplateApplication(max_correction_attempts=revisions).author_template(
+        request, domain=BiologyDomain(), provider=Author()
+    )
+    assert result.status == expected_status, result.reason
+    assert len(calls) == len(result.attempts) == expected_calls
+    first = result.attempts[0].executions[0].evidence.findings[0]
+    assert first.code == "FIXED_INPUTS"
+    if expected_calls == 2:
+        feedback = json.loads(calls[1].messages[-1]["content"])
+        assert feedback["author_request"]["prompt"] == request.prompt
+        assert first.message in str(feedback["check_results"])
+    if fix_inputs and revisions:
+        assert result.artifact is not None
+        assert {entry.tool for entry in result.attempts[-1].executions} >= {
+            BIOLOGY_CROSS_TOOL,
+            BIOLOGY_OPTIONS_TOOL,
+            BIOLOGY_FIDELITY_TOOL,
+        }
+    else:
+        assert result.artifact is None
+        assert result.failure.code == "FIXED_INPUTS"
+        assert result.reason == first.message
+
+
+@pytest.mark.parametrize(
     "first_failure", [None, "short_pool", "collisions", "wrong_claim"]
 )
 def test_biology_authoring_and_question_generation_round_trip(

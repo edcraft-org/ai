@@ -25,6 +25,17 @@ class UnsupportedAuthoringRequest(ValueError):
     """The requested response format or learning objective is outside the domain."""
 
 
+class FixedInputsError(ValueError):
+    """The candidate declares only one input combination for a reusable task."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "All inputs are fixed, so every seed gives the same problem. "
+            "Vary a learner-visible input that the teacher left open and preserve "
+            "the conditions the teacher specified."
+        )
+
+
 class DomainModule(Protocol):
     """Domain-specific behavior used by the generic application workflow."""
 

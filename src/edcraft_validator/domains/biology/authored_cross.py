@@ -6,7 +6,10 @@ from edcraft_validator.domains.biology.biology_schemas import (
     MonohybridTemplateSpec,
 )
 from edcraft_validator.domains.biology.h2_task_scope import requested
-from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
+from edcraft_validator.domains.domain_contract import (
+    FixedInputsError,
+    UnsupportedAuthoringRequest,
+)
 from edcraft_validator.domains.domain_support import TemplateRequest
 from edcraft_validator.domains.operation_intent import require_lecture_support
 
@@ -140,10 +143,7 @@ def require_cross_output(prompt: str, item: AuthoredCross) -> None:
     if conditional and question.given is None:
         raise UnsupportedAuthoringRequest("Include the requested offspring condition.")
     if not any(len(axis.values) > 1 for axis in item.parameters):
-        raise UnsupportedAuthoringRequest(
-            "Vary a visible parent genotype, target or offspring count to produce "
-            "more than one reusable question."
-        )
+        raise FixedInputsError()
 
 
 def cross_wording(item: AuthoredCross) -> str:

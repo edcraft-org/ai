@@ -13,6 +13,14 @@ Both calls appear in the usage record. A second failure ends that author call.
 Once the response parses, the usual independent checks still determine whether
 the application can save a reusable question.
 
+A domain that proves a parsed proposal has only one possible input combination
+can raise `FixedInputsError` while building the candidate. The shared workflow
+records the finding and, if the job has a correction available, asks once for
+a replacement that varies an input the teacher left open. The replacement goes
+through candidate construction and all required checks. A repeated fixed-input
+finding stops the job with its explanation. The Biology inheritance checker
+uses this path when every declared parameter has a single value.
+
 ## Code ownership
 
 | Responsibility | Location |

@@ -35,6 +35,7 @@ from edcraft_validator.artifact_contracts import (
 )
 from edcraft_validator.domains.domain_contract import (
     DomainModule,
+    FixedInputsError,
     UnsupportedAuthoringRequest,
 )
 from edcraft_validator.domains.domain_modes import for_artifact, for_request
@@ -360,6 +361,7 @@ class TemplateApplication:
             job, client, observer
         )
 
+        fixed_inputs_revision_used = False
         for number in range(1, job.max_attempts + 1):
             job.stage = "template_building"
             try:
@@ -371,7 +373,7 @@ class TemplateApplication:
                     self._build_attempt(number, response.proposal, ())
                 )
                 raise
-            except DistractorPoolError as exc:
+            except (DistractorPoolError, FixedInputsError) as exc:
                 # The proposal is valid structured output. Preserve its original
                 # recipes for a full replacement under the author's frozen plan.
                 candidate = response.proposal
@@ -380,7 +382,16 @@ class TemplateApplication:
                 job.result.check_plan = list(response.checks)
                 attempt = self._build_attempt(number, candidate, names)
                 job.result.attempts.append(attempt)
-                tool = "application_distractor_selection"
+                if isinstance(exc, FixedInputsError):
+                    tool = "application_fixed_inputs"
+                    finding = ToolFinding(code="FIXED_INPUTS", message=str(exc))
+                else:
+                    tool = "application_distractor_selection"
+                    finding = ToolFinding(
+                        code="DISTRACTOR_POOL_REJECTED",
+                        message=str(exc),
+                        field="distractors",
+                    )
                 attempt.executions.append(
                     CheckExecution(
                         call_id=f"attempt-{number}:{tool}",
@@ -390,16 +401,19 @@ class TemplateApplication:
                             tool=tool,
                             version="1.0.0",
                             status="failed",
-                            findings=[
-                                ToolFinding(
-                                    code="DISTRACTOR_POOL_REJECTED",
-                                    message=str(exc),
-                                    field="distractors",
-                                )
-                            ],
+                            findings=[finding],
                         ),
                     )
                 )
+                if isinstance(exc, FixedInputsError):
+                    if fixed_inputs_revision_used or number == job.max_attempts:
+                        job.result.failure = AuthoringError(
+                            stage="template_building", code=finding.code
+                        )
+                        job.result.status = "needs_review"
+                        job.result.reason = finding.message
+                        return job.result
+                    fixed_inputs_revision_used = True
             else:
                 attempt = self._build_attempt(number, candidate, names)
                 job.result.attempts.append(attempt)
