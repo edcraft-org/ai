@@ -160,6 +160,14 @@ def test_failure_runs_whole_plan_then_corrects_with_same_catalogue_and_fresh_evi
         if x.evidence
     )  # Finalization does not execute again.
     assert not any(m["role"] == "tool" for m in provider.generations[1])
+    revision_messages = provider.generations[1]
+    assert all(
+        "Available validation checks follow" not in m["content"]
+        for m in revision_messages
+    )
+    assert json.loads(revision_messages[-1]["content"])["response_fields"] == list(
+        type(proposal()).model_fields
+    )
     revision = json.loads(provider.generations[1][-1]["content"])
 
     assert revision["fixed_plan"] == list(provider.plan)

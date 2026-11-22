@@ -43,8 +43,9 @@ Ask for one antiderivative. The checker checks each proposed function by
 differentiating it. A constant offset alone never makes a distractor wrong.
 
 If a required task, method, given or output lacks a checked representation,
-return item=null and an actionable limitation describing the missing capability.
-Otherwise return the item and limitation=null. Do not offer a different task.
+put item=null and an actionable limitation inside the proposal.
+For a supported task, include only the item inside the proposal and omit limitation.
+Do not offer a different task.
 """
 
 _PARTS = r"\b(?:integration|integrate|integrating) by parts\b|\bparts-antiderivative\b"

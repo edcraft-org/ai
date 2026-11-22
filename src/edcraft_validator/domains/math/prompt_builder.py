@@ -18,16 +18,16 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-MATH_TEMPLATE_PROMPT_VERSION = "math-template-v12"
+MATH_TEMPLATE_PROMPT_VERSION = "math-template-v13"
 
 MATH_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable mathematics multiple-choice template and recommend its
-fixed validation checks in the same structured response. Do not generate one
+fixed validation checks in the initial response. Do not generate one
 concrete question. The local application derives identity, difficulty and
 question type; you author the reusable task and its wrong choices.
 
-Return one generic item family in the `item` field. If the requested action,
-data, method or output has no checked representation, return item=null with
+The proposal contains one generic item family in its `item` field. If the requested
+action, data, method or output has no checked representation, return item=null with
 an actionable limitation. Preserve the requested task in either response.
 
 ITEM FAMILY (`item`)
@@ -106,7 +106,7 @@ ITEM FAMILY (`item`)
   and an optional `reason`. Every distractor must be demonstrably wrong and
   distinct from every other option for every sampled combination.
 
-CHECK PLAN
+INITIAL CHECK PLAN (first response only)
 - Select a nonempty fixed subset of the available MCP tools using their supplied
   descriptions. Use each tool name at most once and do not invent names. Supply
   each selected check's model-owned arguments using its planning schema; use {}

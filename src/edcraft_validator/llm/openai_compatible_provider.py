@@ -127,6 +127,7 @@ class OpenAICompatibleProvider:
                         "role": "user",
                         "content": (
                             "Satisfy the request and any check feedback above. "
+                            f"Top-level fields: {', '.join(wire_model.model_fields)}. "
                             "Return only one JSON object matching this response "
                             "schema. Preserve string contents, including line breaks "
                             "and indentation, using valid JSON escaping.\n"

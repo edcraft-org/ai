@@ -69,6 +69,8 @@ def generation_messages(request: StructuredGenerationRequest) -> list[dict[str, 
         "content": (
             "Available validation checks follow as JSON. "
             "Select checks by their names and descriptions. "
+            "For the initial proposal-and-check-plan response, put only proposal and "
+            "checks at the root. Nest every authored field inside proposal. "
             "Return the response matching the supplied schema with each selected "
             "check's model-owned arguments. Use {} when its arguments schema is empty. "
             "The application freezes names and arguments, supplies the current "

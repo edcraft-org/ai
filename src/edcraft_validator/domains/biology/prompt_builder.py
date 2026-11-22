@@ -16,14 +16,12 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-authored-v2"
+BIOLOGY_TEMPLATE_PROMPT_VERSION = "biology-authored-v3"
 
 BIOLOGY_SCOPE_PROMPT = """\
-Return one JSON object with exactly two top-level fields, `proposal` and
-`checks`. Put the item object at `proposal.item`. Its `schema_version` and
-other fields belong inside `item`. Put the nonempty array of check objects at
-`checks`. First decide whether the learner action, format and content fit a
-verified Biology question.
+Put the schema_version and cross fields inside the authored item.
+First decide whether the learner action, format and content fit a verified
+Biology question.
 A multiple-choice question can assess interpretation of provided text, data
 and figures. It cannot assess an original essay, independently produced drawing
 or direct performance in a laboratory. Supporting material for a teacher does
@@ -32,8 +30,8 @@ not change what the learner must do.
 Choose the verified monohybrid cross or chi-square plant-count operation below.
 If neither operation can assess the requested objective, return an item with
 schema_version "bio-unsupported/1"
-and a brief reason. Keep one offered check in the response envelope. It will
-not execute for an unsupported item. Never replace an unsupported objective
+and a brief reason. During initial planning, select one offered check for an
+unsupported item. Never replace an unsupported objective
 or image kind with a nearby topic or different task to make it fit.
 """
 
@@ -78,7 +76,8 @@ ITEM FAMILY (`item`)
   Every declared parameter must be referenced at least once.
 - `item.answer_recipe.rule` is exactly "exact". Supply one to three
   `claimed_examples`, each with a complete declared parameter mapping and the
-  exact answer the template should compute. The checker recomputes every
+  exact answer the template should compute. Include every parameter name, even
+  a target phenotype fixed to one value. The checker recomputes every
   example from the cross, so a wrong claim fails the template.
 - `item.distractors` lists candidate wrong choices in order of pedagogical
   plausibility. Supply exactly the candidate recipe count in the request. The
@@ -139,7 +138,7 @@ UNSUPPORTED FEATURES FOR THE MONOHYBRID SCHEMA
   crosses, or inference of parents from offspring. Each has a named failure code.
 - The model writes declarative data only. Never include executable code.
 
-CHECK PLAN
+INITIAL CHECK PLAN (first response only)
 - Select a nonempty fixed subset of the available MCP tools using their supplied
   descriptions. Use each tool name at most once and do not invent names. Supply
   each selected check's model-owned arguments using its planning schema; use {}

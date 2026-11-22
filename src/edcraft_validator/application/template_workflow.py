@@ -50,10 +50,7 @@ from edcraft_validator.llm.llm_errors import (
     GenerationSchemaError,
     GenerationTransportError,
 )
-from edcraft_validator.llm.tool_context import (
-    constrained_check_plan,
-    generation_messages,
-)
+from edcraft_validator.llm.tool_context import constrained_check_plan
 from edcraft_validator.llm.usage import MeasuredProvider, summarize_usage
 from edcraft_validator.mcp.catalogue import (
     ToolCatalogue,
@@ -567,7 +564,8 @@ class TemplateApplication:
             if generation_request.revise_from_authored_pool
             else checked
         )
-        return generation_messages(generation_request) + [
+        return [
+            *generation_request.messages,
             {
                 "role": "user",
                 "content": json.dumps(
@@ -602,6 +600,7 @@ class TemplateApplication:
                             "Do not return checks; the application owns "
                             "the check plan."
                         ),
+                        "response_fields": list(type(response.proposal).model_fields),
                         "revision_policy": REVISION_POLICY,
                         "author_request": author_request,
                         "latest_candidate": latest,

@@ -180,6 +180,7 @@ def test_generates_template_with_json_mode_by_default(
     response_format = arguments["response_format"]
     assert response_format == {"type": "json_object"}
     instruction = arguments["messages"][-1]["content"]
+    assert "Top-level fields: checks, proposal." in instruction
     assert "line breaks and indentation" in instruction
     schema = json.loads(instruction.split("\n", 1)[1])
     assert set(schema["required"]) == set(schema["properties"])
