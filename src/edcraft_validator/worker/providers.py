@@ -13,7 +13,14 @@ from typing import Any, Literal
 
 import httpx
 from openai import OpenAI
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, SecretStr
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    FiniteFloat,
+    SecretStr,
+    model_validator,
+)
 
 from edcraft_validator.llm.decision import ConfiguredDecisionProvider
 from edcraft_validator.llm.judge_configuration import JudgeSettings, load_judge_settings
@@ -44,7 +51,7 @@ class ProviderPlan(BaseModel):
 
     provider: ProviderName
     model: str = Field(min_length=1)
-    api_key: SecretStr = Field(min_length=1, repr=False)
+    api_key: SecretStr | None = Field(default=None, min_length=1, repr=False)
     base_url: str | None = None
     timeout_seconds: FiniteFloat | None = Field(default=None, gt=0)
 
@@ -63,6 +70,12 @@ class WorkerPlan(BaseModel):
     author: ProviderPlan
     difficulty: ProviderPlan
     relevance: ProviderPlan
+
+    @model_validator(mode="after")
+    def require_author_credentials(self) -> WorkerPlan:
+        if self.author.api_key is None:
+            raise ValueError("Author credentials are unavailable")
+        return self
 
 
 class SelectedModelDecisionProvider(ConfiguredDecisionProvider):
@@ -207,6 +220,8 @@ def build_provider(
     client_factory: Callable[..., Any] = OpenAI,
 ) -> ManagedProvider:
     """Build one role's provider from the credentials supplied in the context."""
+    if plan.api_key is None:
+        raise ValueError("Model credentials are unavailable")
     endpoint, addresses = _provider_endpoint(plan)
     http_client = httpx.Client(
         transport=_ProviderTransport(endpoint, addresses),

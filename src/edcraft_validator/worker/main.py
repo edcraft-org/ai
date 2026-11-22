@@ -111,14 +111,31 @@ class _SecretFilter(logging.Filter):
             value = value.replace(secret, "***")
         return value
 
-    def payload(self, value: Any) -> Any:
+    def _contains_secret(self, value: Any) -> bool:
         if isinstance(value, str):
-            return self.text(value)
+            return any(secret in value for secret in self.secrets)
         if isinstance(value, list):
-            return [self.payload(item) for item in value]
+            return any(self._contains_secret(item) for item in value)
         if isinstance(value, dict):
-            return {self.text(key): self.payload(item) for key, item in value.items()}
-        return value
+            return any(
+                self._contains_secret(key) or self._contains_secret(item)
+                for key, item in value.items()
+            )
+        return False
+
+    def report_payload(self, result: AuthoringResult) -> dict[str, Any]:
+        report = result.model_dump(mode="json")
+        for diagnostic in ("reason", "feedback_error"):
+            if report[diagnostic] is not None:
+                report[diagnostic] = self.text(report[diagnostic])
+        for attempt in report["attempts"]:
+            for execution in attempt["executions"]:
+                if execution["error"] is not None:
+                    execution["error"] = self.text(execution["error"])
+        # Changing a candidate, artifact or input would invalidate its evidence.
+        if self._contains_secret(report):
+            raise ValueError("Credential in authoring report data")
+        return report
 
     def filter(self, record: logging.LogRecord) -> bool:
         record.msg = self.text(record.getMessage())
@@ -194,7 +211,8 @@ def _run(
             context.plan.difficulty,
             context.plan.relevance,
         ):
-            redaction.secrets.add(role.api_key.get_secret_value())
+            if role.api_key is not None:
+                redaction.secrets.add(role.api_key.get_secret_value())
         arm_timeout(context.timeout_seconds)
     except Exception:
         logger.warning("job=%s Worker could not read or verify its context", job_id)
@@ -222,7 +240,7 @@ def _run(
         if client.deliver_result(
             {
                 "library_revision": settings.library_revision,
-                "report": redaction.payload(result.model_dump(mode="json")),
+                "report": redaction.report_payload(result),
             },
         ):
             logger.info(

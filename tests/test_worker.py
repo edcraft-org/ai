@@ -18,9 +18,8 @@ from edcraft_validator.application.authoring_api import (
 from edcraft_validator.application.authoring_contracts import (
     AuthoringProgress,
     AuthoringResult,
+    GenerationAttempt,
 )
-from edcraft_validator.mcp.client import FastMcpToolClient
-from edcraft_validator.mcp.server import create_validation_server
 from edcraft_validator.worker import main as worker
 from edcraft_validator.worker.client import CONTEXT_LIMIT_BYTES, WorkerClient
 from edcraft_validator.worker.main import main
@@ -218,6 +217,28 @@ def test_report_does_not_return_credentials_from_model_errors(protocol):
     )
 
 
+def test_worker_rejects_credential_in_generated_evidence(protocol):
+    def run(command, **kwargs):
+        result = report(command)
+        result.attempts = [
+            GenerationAttempt(
+                number=1,
+                candidate={"proposed_answer": MODEL_KEY},
+                pending=[],
+            )
+        ]
+        return result
+
+    exit_code, requests = run_worker(protocol, run)
+
+    assert exit_code == 1
+    assert [req.url.path.rsplit("/", 1)[-1] for req in requests] == [
+        "context",
+        "error",
+    ]
+    assert MODEL_KEY.encode() not in requests[-1].content
+
+
 @pytest.mark.parametrize(
     "field,value",
     [
@@ -229,6 +250,14 @@ def test_report_does_not_return_credentials_from_model_errors(protocol):
 def test_context_mismatch_does_not_start_authoring(protocol, field, value):
     _, context = protocol
     context[field] = value
+    exit_code, requests = run_worker(protocol, lambda *_: pytest.fail("runner started"))
+    assert exit_code == 1
+    assert requests[-1].url.path.endswith("/error")
+
+
+def test_worker_requires_author_credentials(protocol):
+    _, context = protocol
+    context["plan"]["author"] = context["plan"]["author"] | {"api_key": None}
     exit_code, requests = run_worker(protocol, lambda *_: pytest.fail("runner started"))
     assert exit_code == 1
     assert requests[-1].url.path.endswith("/error")
@@ -287,6 +316,8 @@ def test_worker_runs_independent_material_checks_and_retains_source_evidence(pro
     from test_physics_authored_tasks import ScriptedPhysicsAuthor, force_and_motion
 
     environment, context = protocol
+    for advisory in ("difficulty", "relevance"):
+        context["plan"][advisory] = context["plan"][advisory] | {"api_key": None}
     context["command"]["domain"] = "physics"
     context["command"]["request"] = {
         "prompt": "Ask for final velocity given force, mass, initial speed and time.",
@@ -310,18 +341,10 @@ def test_worker_runs_independent_material_checks_and_retains_source_evidence(pro
             return httpx.Response(200, json=context)
         return httpx.Response(204)
 
-    def advisory_unavailable():
-        raise RuntimeError("Scripted test has no advisory model")
-
-    server = create_validation_server(
-        difficulty_provider_factory=advisory_unavailable,
-        decision_provider_factory=advisory_unavailable,
-    )
     result = main(
         [],
         environ=environment,
         runner=run_authoring_job_sync,
-        tool_client_factory=lambda **_: FastMcpToolClient(server),
         provider_factory=lambda _: ScriptedPhysicsAuthor(force_and_motion()),
         client_factory=lambda settings: WorkerClient(
             settings, transport=httpx.MockTransport(handle)
