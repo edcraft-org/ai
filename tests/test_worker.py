@@ -132,6 +132,28 @@ def run_worker(
     )
 
 
+def test_worker_accepts_an_optional_decision_fallback(protocol):
+    _, context = protocol
+    context["plan"]["decision_fallback"] = {
+        "provider": "soclaas",
+        "model": "x-test-2",
+        "api_key": "fallback-secret",
+    }
+    options = {}
+    worker.execute_job(
+        worker.WorkerContext.model_validate(context),
+        on_progress=lambda _: None,
+        runner=lambda command, **_: AuthoringJobRecord(
+            response=AuthoringJobResponse(job_id=command.job_id, state="completed"),
+            report=report(command),
+        ),
+        tool_client_factory=lambda **kwargs: options.update(kwargs),
+        provider_factory=lambda _: None,
+    )
+    assert options["decision_fallback"].model == "x-test-2"
+    assert options["relevance"].model == "test-model"
+
+
 def test_worker_delivers_reviewed_material_and_public_progress(protocol):
     def run(command, *, on_progress, **kwargs):
         assert command.request["materials"] == MATERIALS

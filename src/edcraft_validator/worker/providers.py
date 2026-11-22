@@ -22,19 +22,17 @@ from pydantic import (
     model_validator,
 )
 
-from edcraft_validator.llm.decision import ConfiguredDecisionProvider
-from edcraft_validator.llm.judge_configuration import JudgeSettings, judge_settings_for
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     StructuredGenerationRequest,
-    supports_decisions,
 )
+from edcraft_validator.llm.llm_errors import DecisionCapabilityError
 from edcraft_validator.llm.openai_compatible_provider import (
     OpenAIProvider,
     SocLaasProvider,
 )
 from edcraft_validator.mcp.client import FastMcpToolClient
-from edcraft_validator.mcp.server import create_validation_server
+from edcraft_validator.mcp.job_judges import job_judge_client
 
 DEFAULT_TIMEOUT_SECONDS = {
     "soclaas": 600.0,
@@ -70,26 +68,13 @@ class WorkerPlan(BaseModel):
     author: ProviderPlan
     difficulty: ProviderPlan
     relevance: ProviderPlan
+    decision_fallback: ProviderPlan | None = None
 
     @model_validator(mode="after")
     def require_author_credentials(self) -> WorkerPlan:
         if self.author.api_key is None:
             raise ValueError("Author credentials are unavailable")
         return self
-
-
-class SelectedModelDecisionProvider(ConfiguredDecisionProvider):
-    """Relevance classifier that reuses the model selected for the check."""
-
-    def __init__(self, settings: JudgeSettings, provider: ModelProvider) -> None:
-        if not supports_decisions(provider):
-            raise ValueError("Provider does not support token-probability decisions")
-        self.settings = settings
-        self.delegate = provider
-        self.provider = provider.provider
-        self.model = provider.model
-        self.threshold = settings.relevance_threshold
-        self.served_model = None
 
 
 class ManagedProvider:
@@ -117,7 +102,9 @@ class ManagedProvider:
     def decide(self, messages: list[dict[str, Any]], labels: tuple[str, ...]) -> Any:
         decide = getattr(self._delegate, "decide", None)
         if not callable(decide):
-            raise ValueError("Provider does not support token-probability decisions")
+            raise DecisionCapabilityError(
+                "Provider does not support token-probability decisions"
+            )
         return decide(messages, labels)
 
     @property
@@ -126,7 +113,6 @@ class ManagedProvider:
 
     def close(self) -> None:
         self._client.close()
-
 
 
 class _ProviderTransport(httpx.HTTPTransport):
@@ -256,17 +242,14 @@ def build_model_tool_client(
     *,
     difficulty: ProviderPlan,
     relevance: ProviderPlan,
+    decision_fallback: ProviderPlan | None = None,
 ) -> FastMcpToolClient:
     """Build validation tools with separately selected advisory models."""
-    difficulty_settings = judge_settings_for(difficulty.provider, difficulty.model)
-    relevance_settings = judge_settings_for(relevance.provider, relevance.model)
-    return FastMcpToolClient(
-        create_validation_server(
-            judge_settings=difficulty_settings,
-            difficulty_provider_factory=lambda: build_provider(difficulty),
-            fidelity_provider_factory=lambda: build_provider(relevance),
-            decision_provider_factory=lambda: SelectedModelDecisionProvider(
-                relevance_settings, build_provider(relevance)
-            ),
-        )
+    return job_judge_client(
+        difficulty=difficulty,
+        relevance=relevance,
+        decision_fallback=decision_fallback,
+        open_provider=build_provider,
+        model_name=lambda role: (role.provider, role.model),
+        use_relevance_for_fidelity=True,
     )

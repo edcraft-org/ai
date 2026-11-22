@@ -183,6 +183,7 @@ def execute_job(
     tool_client = tool_client_factory(
         difficulty=plan.difficulty,
         relevance=plan.relevance,
+        decision_fallback=plan.decision_fallback,
     )
     return runner(
         context.command,
@@ -210,8 +211,9 @@ def _run(
             context.plan.author,
             context.plan.difficulty,
             context.plan.relevance,
+            context.plan.decision_fallback,
         ):
-            if role.api_key is not None:
+            if role is not None and role.api_key is not None:
                 redaction.secrets.add(role.api_key.get_secret_value())
         arm_timeout(context.timeout_seconds)
     except Exception:
