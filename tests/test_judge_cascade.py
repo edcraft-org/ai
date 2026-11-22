@@ -373,6 +373,15 @@ def test_bad_token_evidence_does_not_become_confident_decision(change):
         decision_from_response(raw, ("easy", "medium", "hard"))
 
 
+def test_emitted_label_can_share_the_highest_label_mass():
+    raw = response(("no", "yes"), (0.5, 0.5))
+
+    decision = decision_from_response(raw, ("yes", "no"))
+
+    assert decision.label == "no"
+    assert decision.confidence == 0.5
+
+
 @pytest.mark.parametrize("fallback_usable", [True, False])
 async def test_mcp_real_decisions_switch_once_when_first_token_is_unusable(
     monkeypatch, fallback_usable

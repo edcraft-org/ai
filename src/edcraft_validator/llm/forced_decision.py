@@ -59,7 +59,7 @@ class ClassDecision(BaseModel):
             or any(not 0 <= p <= 1 for p in self.distribution.values())
             or not math.isclose(sum(self.distribution.values()), 1, abs_tol=1e-8)
             or self.label not in self.distribution
-            or self.label != max(self.distribution, key=self.distribution.get)
+            or self.distribution[self.label] != max(self.distribution.values())
             or not math.isclose(self.confidence, self.distribution[self.label])
         ):
             raise ValueError("Invalid decision distribution")
@@ -100,13 +100,12 @@ def decision_from_response(response, labels):
         }
         total = sum(weights.values())
         distribution = {label: weight / total for label, weight in weights.items()}
-        label = max(distribution, key=distribution.get)
-        if content != label:
+        if distribution[content] != max(distribution.values()):
             raise ValueError("Returned label disagrees with token probabilities")
 
         return ClassDecision(
-            label=label,
-            confidence=distribution[label],
+            label=content,
+            confidence=distribution[content],
             distribution=distribution,
             served_model=getattr(response, "model", None),
         )
