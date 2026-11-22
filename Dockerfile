@@ -23,6 +23,11 @@ RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.12-slim
 
+# The isolated-process watchdog uses ps to identify and monitor child processes.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends procps \
+    && rm -rf /var/lib/apt/lists/*
+
 ARG EDCRAFT_SOURCE_REVISION
 LABEL org.opencontainers.image.revision=$EDCRAFT_SOURCE_REVISION
 WORKDIR /app
@@ -42,6 +47,8 @@ USER worker
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1
+
+RUN ps -o rss= -o lstart= -p "$$" >/dev/null
 
 ENTRYPOINT ["/usr/local/bin/tini", "-g", "--"]
 CMD ["python", "-m", "edcraft_validator.worker"]
