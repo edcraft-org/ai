@@ -53,6 +53,9 @@ def test_generation_request_uses_one_typed_response_contract() -> None:
     assert "booleans use JSON booleans" in request.messages[1]["content"]
 
     schema = request.response_model.model_json_schema()
+    queue_array = schema["$defs"]["QueueInitial"]["properties"]["array"]
+    assert "1 to 12 integers" in queue_array["description"]
+    assert "bare parameter names" in queue_array["description"]
     response_schema = schema["$defs"]["CodeProposalResponse"]
     parameter_items = response_schema["properties"]["parameters"]["items"]
     assert len(parameter_items["anyOf"]) == 4

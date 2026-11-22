@@ -19,7 +19,10 @@ QueueTarget = Literal[
 MergeTarget = Literal["tag_order", "key_order", "checkpoint", "tie_rule"]
 Value = Annotated[int, Field(ge=-1000, le=1000)]
 Expression = Annotated[str, Field(min_length=1, max_length=500)]
-ValueExpression = Value | Expression
+ValueExpression = Annotated[
+    Value | Expression,
+    Field(description="An integer or an expression using bare parameter names."),
+]
 Register = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,15}$")]
 Tag = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{0,11}$")]
 
@@ -102,7 +105,13 @@ class QueueBranch(ClosedModel):
 class QueueInitial(ClosedModel):
     front: ValueExpression
     size: ValueExpression
-    array: Expression
+    array: Expression = Field(
+        description=(
+            "Expression evaluating to a list of 1 to 12 integers. Use bare "
+            "parameter names in expressions. Every physical slot holds an integer, "
+            "including unused slots; size determines how many slots are occupied."
+        )
+    )
 
 
 class QueueProposal(TraceBlueprint):
