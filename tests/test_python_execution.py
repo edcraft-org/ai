@@ -1,5 +1,7 @@
 from typing import Any
 
+import pytest
+
 from edcraft_validator.tools import python_execution
 from edcraft_validator.tools.isolated_process import DEFAULT_MEMORY_LIMIT_BYTES
 from edcraft_validator.tools.python_execution import LocalPythonTool
@@ -226,6 +228,41 @@ def test_wrong_result_count_is_reported(monkeypatch) -> None:
         "INVALID_TOOL_OUTPUT",
         "INVALID_TOOL_OUTPUT",
     ]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"ok": True},
+        {"ok": True, "results": [None]},
+        {"ok": True, "results": [{"ok": True, "trace_summary": {}}]},
+    ],
+)
+def test_incomplete_worker_response_cannot_verify_an_input(monkeypatch, response):
+    monkeypatch.setattr(python_execution, "run_json_worker", lambda *a, **kw: response)
+
+    result = LocalPythonTool().execute_batch(
+        "def main():\n    return 1", "main", [{}], timeout_seconds=2
+    )[0]
+
+    assert not result.ok
+    assert result.error_code == "INVALID_TOOL_OUTPUT"
+
+
+def test_independent_workers_use_the_same_hash_order(monkeypatch) -> None:
+    code = (
+        "def main():\n"
+        '    return list({"ash", "birch", "cedar", "elm", "fir", "oak", "spruce"})'
+    )
+    tool = LocalPythonTool()
+    runs = []
+    for ambient_seed in ("123", "random", "234", "456"):
+        monkeypatch.setenv("PYTHONHASHSEED", ambient_seed)
+        execution = tool.execute_batch(code, "main", [{}], timeout_seconds=2)[0]
+        assert execution.ok
+        runs.append(tuple(execution.answer))
+
+    assert len(set(runs)) == 1
 
 
 def test_untrusted_stderr_text_does_not_change_the_real_worker_error_code() -> None:

@@ -10,9 +10,7 @@ from edcraft_validator.domains.code.proposal_response import CodeParameterRespon
 from edcraft_validator.domains.h2.schemas import ClosedModel
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
-TRACE_CHECK = "code_verify_authored_h2_trace"
 TRACE_FORMAT = "h2-computing-trace/1.0"
-TraceKind = Literal["queue", "merge"]
 QueueTarget = Literal[
     "state", "front_index", "rear_item", "next_removed", "fifo", "outcomes"
 ]

@@ -112,9 +112,17 @@ The standalone `validate` command has been retired; individual MCP checks remain
 independently callable for research and diagnostics.
 
 Save the complete returned artifact. The old exhaustive artifact format is
-unsupported. The same artifact and seed reproduce the same draft without model,
-MCP or per-instance Python execution calls. Expansion uses bounded local recipe
-checks and may reject a seed if usable options cannot be produced.
+unsupported. New Computing questions show a Python program. To check a generated
+question, Step Tracer runs that program with the displayed inputs. EdCraft compares
+the requested result (such as the return value or loop count) with the proposed
+answer. Previously saved queue and stable-merge templates retain their seeded replay.
+
+For mathematics, the maths engine solves the concrete problem and grades the
+displayed choices, including any required answer form. Both domains still test the
+template during authoring. At preview and generation, a variant that fails its
+correctness or distinct-choice check can be retried with another deterministic
+draw from the same seed. If no checked variant is produced within the limit,
+generation fails. These checks run locally without a model call.
 
 ## Task-specific H2 Physics
 

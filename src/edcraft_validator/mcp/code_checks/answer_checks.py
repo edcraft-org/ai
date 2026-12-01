@@ -7,8 +7,9 @@ from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateCandidate,
     TemplateValidationError,
 )
-from edcraft_validator.domains.code.code_types import AnswerTarget, ParameterValue
+from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.domains.code.question_values import (
+    execution_answer,
     require_json_value,
     validate_supported_answer,
 )
@@ -17,7 +18,6 @@ from edcraft_validator.mcp.code_checks.validation_context import (
     CodeValidationContext,
     DistractorCandidate,
 )
-from edcraft_validator.tools.python_execution import ExecutionResult
 from edcraft_validator.value_comparison import same_value_shape
 
 
@@ -50,7 +50,7 @@ def check_canonical_answers(context: CodeValidationContext) -> None:
     """Derive canonical answers without changing the supplied proposal or recipes."""
     answers = []
     for inputs, execution in zip(context.inputs_cases, context.executions, strict=True):
-        actual_answer = _execution_answer(execution, context.template.answer_target)
+        actual_answer = execution_answer(execution, context.template.answer_target)
         require_json_value(actual_answer, "executor answer")
         validate_supported_answer(inputs, actual_answer)
         answers.append(copy.deepcopy(actual_answer))
@@ -111,14 +111,3 @@ def _parse_expression(
             code=exc.code,
             field=field,
         ) from exc
-
-
-def _execution_answer(execution: ExecutionResult, target: AnswerTarget) -> Any:
-    if target == "return_value":
-        return execution.answer
-    summary = execution.trace_summary
-    if not isinstance(summary, dict) or target not in summary:
-        raise TemplateValidationError(
-            f"execution did not provide answer target {target!r}"
-        )
-    return summary[target]

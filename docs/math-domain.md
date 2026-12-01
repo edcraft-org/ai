@@ -209,32 +209,25 @@ Exhausting the execution-call or wall-clock budget is also a failure
 (`PROPERTY_CHECK_BUDGET_EXCEEDED`) and records no partial pass. The summary records
 the shared property-check coverage (`checking_mode`, `examples_checked`,
 `execution_calls`, the checking budgets, `whole_domain`, `declared_domain_size`
-and `seed`). Generation samples the same declared domain
-independently, so a generated question may use a variant that validation did
-not check. Each emitted variant is rendered from the approved recipes.
+and `seed`). Generation samples the same declared domain independently and checks
+the exact parameter assignment before emitting a question.
 
 ## Generation
 
-`generate_math_question(validated, seed)` is deterministic and performs no model,
-MCP, or network call. Each generated question also carries LaTeX for the
-equation, choices, answer and prompt segments, so the frontend can typeset it
-with KaTeX. It samples the declared domain for the requested seed, so
-questions may use variants that validation did not check. For the selected
-combination it compiles the answer recipe and every distractor recipe, renders
-them, and rejects unusable option combinations:
+`generate_math_question(validated, seed)` uses the same deterministic parameter
+and choice order for previews and generated questions. For each attempted
+assignment, the engine must grade the authored key correct and every
+distractor incorrect. The form registry also checks simplify, expand and
+factor keys and applies the required form to expand and factor distractors.
+The generator requires at least one distractor and distinct choices by value
+and display text.
 
-- duplicate choices, by value or by display text;
-- a choice that repeats the key;
-- a template that declares no distractors.
-
-A rejected combination is skipped and the next parameter combination is tried,
-and a template with no usable combination produces no question.
-
-Generation does not re-grade. The authoring-time checks are the evidence that
-the answer is correct and in the required form, so the approved recipes are
-trusted in the same way the code domain trusts the recipe it is given. The engine
-and the form registry are asked only while a template is being approved, never
-again at expansion time.
+One isolated worker checks up to 100 parameter assignments in seeded order
+under the math worker's 20-second deadline. A failed assignment is skipped.
+The generator returns an error when it exhausts the sample or the deadline.
+It uses local computation with no model, MCP or network calls. Each successful
+question carries LaTeX for the equation, choices, answer and prompt segments
+for frontend typesetting.
 
 ## Unsupported cases
 

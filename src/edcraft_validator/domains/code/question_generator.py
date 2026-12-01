@@ -1,12 +1,9 @@
-"""Deterministically expand a finalised code template into a question.
-
-Generation evaluates and renders the approved recipes without model calls or
-per-instance execution, retrying unusable options a fixed number of times.
-"""
+"""Expand and verify each seeded Python draft with isolated execution."""
 
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any
 
 from edcraft_validator.domains.code.code_schemas import (
@@ -19,18 +16,46 @@ from edcraft_validator.domains.code.code_schemas import (
 from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.domains.code.question_values import (
     _validate_distractors,
+    execution_answer,
+    require_json_value,
     validate_supported_answer,
 )
 from edcraft_validator.domains.code.safe_expressions import SafeExpression
 from edcraft_validator.domains.code.text_rendering import render_template
 from edcraft_validator.domains.domain_support import seeded_index
+from edcraft_validator.tools.python_analysis import analyze_python_subset
+from edcraft_validator.tools.python_execution import (
+    ExecutionResult,
+    LocalPythonTool,
+    PythonExecutionTool,
+)
+from edcraft_validator.value_comparison import equivalent
+
+MAX_GENERATION_ATTEMPTS = 32
+_INPUT_EXECUTION_ERRORS = {
+    "EXECUTION_FAILED",
+    "TRACE_LIMIT_EXCEEDED",
+    "UNSUPPORTED_RESULT",
+}
 
 
 def generate_code_question(
-    validated: ValidatedCodeTemplate, seed: int
+    validated: ValidatedCodeTemplate,
+    seed: int,
+    *,
+    execution_tool: PythonExecutionTool | None = None,
+    timeout_seconds: float = 2.0,
 ) -> CodeQuestionInstance:
-    """Expand a validated template without AI calls or per-instance code execution."""
+    """Expand a validated template without model calls and check the exact input."""
     template = validated.template
+    if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+        raise ValueError("execution timeout must be finite and positive")
+    analysis = analyze_python_subset(template.code, template.entry_function)
+    if not analysis.is_valid:
+        raise TemplateValidationError(
+            "; ".join(analysis.errors), code="UNSUPPORTED_CODE", field="code"
+        )
+
     names = tuple(p.name for p in template.parameters)
     answer_recipe = SafeExpression(template.answer_expression, names)
     distractor_recipes = [
@@ -38,7 +63,12 @@ def generate_code_question(
     ]
 
     inputs, answer, distractors, question_text = _first_usable_draft(
-        template, answer_recipe, distractor_recipes, seed
+        template,
+        answer_recipe,
+        distractor_recipes,
+        seed,
+        execution_tool=LocalPythonTool() if execution_tool is None else execution_tool,
+        timeout_seconds=timeout_seconds,
     )
     question = GeneratedQuestion(
         code=template.code,
@@ -66,24 +96,115 @@ def _first_usable_draft(
     answer_recipe: SafeExpression,
     distractor_recipes: list[SafeExpression],
     seed: int,
+    *,
+    execution_tool: PythonExecutionTool,
+    timeout_seconds: float,
 ) -> tuple[dict[str, ParameterValue], Any, list[Any], str]:
-    """Resample parameter values until the recipe checks accept a draft."""
-    # Only recipe and rendering checks run here. A failed variant is resampled
-    # a fixed number of times, and no invented option is substituted.
-    for attempt in range(32):
+    """Resample invalid inputs in seed order until a draft passes both checks."""
+    last_rejection: TemplateValidationError | None = None
+    for attempt in range(MAX_GENERATION_ATTEMPTS):
         inputs = _seeded_inputs(template, seed, attempt)
         try:
             answer, distractors, question_text = _accepted_values(
                 inputs, answer_recipe, distractor_recipes, template
             )
-            return inputs, answer, distractors, question_text
-        except TemplateValidationError:
+        except TemplateValidationError as exc:
+            last_rejection = exc
             continue
 
+        execution = _execute_draft(template, inputs, execution_tool, timeout_seconds)
+        if not execution.ok:
+            failure_code = execution.error_code or "EXECUTOR_PROTOCOL_ERROR"
+            failure = TemplateValidationError(
+                f"Python execution could not verify this draft ({failure_code})",
+                code=failure_code,
+                field="code",
+                inputs=inputs,
+            )
+            if failure_code not in _INPUT_EXECUTION_ERRORS:
+                raise failure
+            last_rejection = failure
+            continue
+
+        canonical = execution_answer(execution, template.answer_target)
+        require_json_value(canonical, "execution answer")
+        try:
+            _check_canonical_values(inputs, canonical, answer, distractors)
+        except TemplateValidationError as exc:
+            last_rejection = exc
+            continue
+        return inputs, answer, distractors, question_text
+
+    detail = f" Last rejection: {last_rejection}" if last_rejection else ""
     raise TemplateValidationError(
-        "Could not produce a usable draft within 32 recipe attempts",
+        f"Could not produce a checked draft within {MAX_GENERATION_ATTEMPTS} attempts."
+        f"{detail}",
         code="GENERATION_ATTEMPTS_EXHAUSTED",
-    )
+        inputs=last_rejection.inputs if last_rejection is not None else None,
+    ) from last_rejection
+
+
+def _execute_draft(
+    template: CodeTemplateCandidate,
+    inputs: dict[str, ParameterValue],
+    execution_tool: PythonExecutionTool,
+    timeout_seconds: float,
+) -> ExecutionResult:
+    try:
+        results = execution_tool.execute_batch(
+            template.code,
+            template.entry_function,
+            [inputs],
+            timeout_seconds=timeout_seconds,
+        )
+    except TimeoutError as exc:
+        raise TemplateValidationError(
+            "Python execution timed out while checking this draft",
+            code="EXECUTION_TIMEOUT",
+            field="code",
+            inputs=inputs,
+        ) from exc
+    except (OSError, RuntimeError) as exc:
+        raise TemplateValidationError(
+            "The Python execution worker failed while checking this draft",
+            code="TOOL_FAILURE",
+            field="code",
+            inputs=inputs,
+        ) from exc
+    if (
+        not isinstance(results, list)
+        or len(results) != 1
+        or not isinstance(results[0], ExecutionResult)
+        or type(results[0].ok) is not bool
+    ):
+        raise TemplateValidationError(
+            "The executor did not return one valid result",
+            code="EXECUTOR_PROTOCOL_ERROR",
+            field="code",
+            inputs=inputs,
+        )
+    return results[0]
+
+
+def _check_canonical_values(
+    inputs: dict[str, ParameterValue],
+    canonical: Any,
+    proposed: Any,
+    distractors: list[Any],
+) -> None:
+    validate_supported_answer(inputs, canonical)
+    try:
+        matches = equivalent(proposed, canonical)
+    except OverflowError:
+        matches = False
+    if not matches:
+        raise TemplateValidationError(
+            "The answer recipe disagrees with execution for the seeded inputs",
+            code="PROPOSED_ANSWER_MISMATCH",
+            field="answer_expression",
+            inputs=inputs,
+        )
+    _validate_distractors(inputs, canonical, distractors)
 
 
 def _seeded_inputs(

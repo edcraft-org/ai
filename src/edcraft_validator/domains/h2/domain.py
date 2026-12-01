@@ -459,14 +459,6 @@ class H2SyllabusModes:
     def syllabus_prompts(self) -> dict[str, str]:
         if self.name == "code":
             return {
-                "Circular queues": (
-                    "H2 Computing. Trace a circular queue and find the front index "
-                    "after it wraps."
-                ),
-                "Stable merge": (
-                    "H2 Computing. Merge two sorted runs with equal keys and find "
-                    "the final order of their tags."
-                ),
                 "Python tracing": (
                     "H2 Computing. Trace a Python function and ask for its "
                     "return value."

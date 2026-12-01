@@ -5,8 +5,10 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from edcraft_validator.domains.code.code_schemas import TemplateValidationError
 from edcraft_validator.domains.code.difficulty import CodeDifficultyQuestion, Record
 from edcraft_validator.domains.code.features import extract_code_features
+from edcraft_validator.domains.code.question_values import execution_answer
 from edcraft_validator.domains.code.relevance import CodeQuestionRequest
 from edcraft_validator.tools.python_analysis import analyze_python_subset
 from edcraft_validator.tools.python_execution import PythonExecutionTool
@@ -87,15 +89,10 @@ def check_concrete_correctness(
         return TechnicalCheck(
             **identity, findings=[execution.error_code or "EXECUTION_FAILED"]
         )
-    if question.answer_target == "return_value":
-        answer = execution.answer
-    elif (
-        isinstance(execution.trace_summary, dict)
-        and question.answer_target in execution.trace_summary
-    ):
-        answer = execution.trace_summary[question.answer_target]
-    else:
-        return TechnicalCheck(**identity, findings=["ANSWER_TARGET_UNAVAILABLE"])
+    try:
+        answer = execution_answer(execution, question.answer_target)
+    except TemplateValidationError as exc:
+        return TechnicalCheck(**identity, findings=[exc.code])
 
     try:
         json.dumps(answer, allow_nan=False)

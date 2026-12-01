@@ -103,6 +103,16 @@ def _contains(prompt: str, pattern: str) -> bool:
 
 
 def require_supported_python_task(prompt: str) -> None:
+    if re.search(
+        r"\b(?:without (?:showing|providing|using|displaying)|do not (?:show|include)) "
+        r"(?:any |the )?(?:python )?code(?:\s+to (?:the )?students)?[.!?,;:]*(?:$|\n)",
+        prompt,
+        re.I,
+    ):
+        raise UnsupportedAuthoringRequest(
+            "Computing requires student-visible Python. A code-free operation trace "
+            "needs a separate checker. Ask for a Python program to trace."
+        )
     for pattern, construct in _UNSUPPORTED:
         if _contains(prompt, pattern):
             raise UnsupportedAuthoringRequest(

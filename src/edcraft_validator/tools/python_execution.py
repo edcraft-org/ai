@@ -74,16 +74,16 @@ class LocalPythonTool:
         if isinstance(response, ExecutionResult):
             return [replace(response) for _ in inputs]
 
-        results = response.get("results")
-        if response.get("ok") is not True or not isinstance(results, list):
+        if response.get("ok") is False:
             failure = _to_result(response)
             return [replace(failure) for _ in inputs]
+
+        results = response.get("results")
+        if response.get("ok") is not True or not isinstance(results, list):
+            failure = _invalid_output("Python tool returned an invalid result batch")
+            return [replace(failure) for _ in inputs]
         if len(results) != len(inputs):
-            failure = ExecutionResult(
-                ok=False,
-                error_code="INVALID_TOOL_OUTPUT",
-                error_message="Python tool returned the wrong result count",
-            )
+            failure = _invalid_output("Python tool returned the wrong result count")
             return [replace(failure) for _ in inputs]
 
         return [_to_result(result) for result in results]
@@ -160,12 +160,25 @@ def _tool_failure(exc: RuntimeError) -> ExecutionResult:
     )
 
 
-def _to_result(result: dict[str, Any]) -> ExecutionResult:
-    ok = result.get("ok") is True
+def _invalid_output(message: str) -> ExecutionResult:
     return ExecutionResult(
-        ok=ok,
-        answer=result.get("answer"),
-        trace_summary=result.get("trace_summary"),
-        error_code=result.get("error_code") if not ok else None,
-        error_message=result.get("error_message") if not ok else None,
+        ok=False,
+        error_code="INVALID_TOOL_OUTPUT",
+        error_message=message,
     )
+
+
+def _to_result(result: object) -> ExecutionResult:
+    if not isinstance(result, dict) or type(result.get("ok")) is not bool:
+        return _invalid_output("Python tool returned an invalid case result")
+
+    if result["ok"]:
+        summary = result.get("trace_summary")
+        if "answer" not in result or not isinstance(summary, dict):
+            return _invalid_output("Python tool returned an incomplete case result")
+        return ExecutionResult(ok=True, answer=result["answer"], trace_summary=summary)
+
+    code, message = result.get("error_code"), result.get("error_message")
+    if not isinstance(code, str) or not code or not isinstance(message, str):
+        return _invalid_output("Python tool returned an invalid case error")
+    return ExecutionResult(ok=False, error_code=code, error_message=message)

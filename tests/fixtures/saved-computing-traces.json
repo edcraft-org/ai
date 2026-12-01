@@ -1,0 +1,294 @@
+[
+  {
+    "artifact": {
+      "artifact_id": "0de7b931834848239e269e573daf4878",
+      "format_version": "h2-computing-trace/1.0",
+      "template": {
+        "template_id": "code.medium.6fd611e727e3",
+        "difficulty": "medium",
+        "required": 3,
+        "item": {
+          "parameters": [
+            {
+              "name": "f",
+              "kind": "integer",
+              "values": [
+                4,
+                5
+              ]
+            },
+            {
+              "name": "p",
+              "kind": "integer",
+              "values": [
+                10,
+                20
+              ]
+            }
+          ],
+          "proposed_answer": "0 if f == 4 else 2",
+          "distractors": [
+            {
+              "expression": "((f + 1) % 6)",
+              "reason": "Usable distractor: ignores the if_peek branch and advances the front by only one initial dequeue."
+            },
+            {
+              "expression": "1 if f == 4 else 3",
+              "reason": "Usable distractor: off-by-one on the true branch and over-dequeues the false branch."
+            },
+            {
+              "expression": "1 if f == 4 else 0",
+              "reason": "Usable distractor: mishandles the false branch by dequeuing too few slots after the branch decision."
+            },
+            {
+              "expression": "3 if f == 4 else 4",
+              "reason": "Reserve distractor: treats the enqueue as moving the front near the rear's next slot."
+            },
+            {
+              "expression": "(f + 2)",
+              "reason": "Reserve distractor: forgets modulo wrap-around when advancing the front."
+            },
+            {
+              "expression": "2 if f == 4 else 0",
+              "reason": "Reserve distractor: reverses the true and false branch outcomes."
+            }
+          ],
+          "kind": "queue",
+          "target": "front_index",
+          "initial": {
+            "front": "f",
+            "size": 3,
+            "array": "[p, p + 1, p + 2, p + 3, p + 4, p + 5]"
+          },
+          "program": [
+            {
+              "operation": "dequeue",
+              "save_as": null
+            },
+            {
+              "operation": "dequeue",
+              "save_as": null
+            },
+            {
+              "operation": "if_peek",
+              "comparison": "==",
+              "against": "p",
+              "then_do": [
+                {
+                  "operation": "enqueue",
+                  "value": "p + 6"
+                }
+              ],
+              "else_do": [
+                {
+                  "operation": "dequeue",
+                  "save_as": null
+                }
+              ]
+            }
+          ]
+        },
+        "requirements": {
+          "wrap": true,
+          "front_wrap": true,
+          "rear_wrap": false,
+          "write_wrap": false,
+          "remove_after_wrap": false,
+          "reinsert_removed": false,
+          "reinsert_at_rear": false,
+          "branching": false,
+          "rejected_full": false,
+          "ties": 0,
+          "writes": null,
+          "checkpoint": null
+        }
+      },
+      "selected_slots": [
+        0,
+        1,
+        3
+      ],
+      "validation": {
+        "checking_mode": "property_based",
+        "examples_checked": 4,
+        "execution_calls": 4,
+        "max_examples": 32,
+        "max_execution_calls": 64,
+        "timeout_seconds": 5.0,
+        "seed": 9569,
+        "whole_domain": false,
+        "declared_domain_size": 4,
+        "evidence": [
+          {
+            "check": "code_verify_authored_h2_trace",
+            "status": "passed",
+            "issues": [],
+            "details": {},
+            "duration_ms": 0.0
+          }
+        ],
+        "validator_version": "mcp-code-h2-trace-v1"
+      }
+    },
+    "question": {
+      "template_id": "code.medium.6fd611e727e3",
+      "artifact_id": "0de7b931834848239e269e573daf4878",
+      "topic": "Circular queue",
+      "family": "authored-queue",
+      "seed": 107,
+      "parameters": {
+        "f": 4,
+        "p": 10
+      },
+      "question": "A circular queue has capacity 6. It starts with this array in index order: [10, 11, 12, 13, 14, 15]\nThe initial front index is 4 and size is 3.\nIndices start at 0; size counts occupied slots. Peek() reads the front item. The rear is the last occupied slot. Dequeue() returns the front item, advances front by one modulo the array length, and reduces size without clearing the cell. Enqueue() uses the next write index, (front + size) modulo the array length, then increases size. An enqueue on a full queue or a dequeue on an empty queue is rejected and leaves the queue unchanged.\nDequeue()\nDequeue()\nIF Peek() == 10 THEN Enqueue(16) ELSE Dequeue()\nWhat is the final front index after these operations?",
+      "choices": [
+        "5",
+        "0",
+        "3",
+        "1"
+      ],
+      "answer": "0",
+      "correct_index": 1,
+      "requires_manual_review": true
+    }
+  },
+  {
+    "artifact": {
+      "artifact_id": "d860f4f1101b46c6b926f7276fbb991e",
+      "format_version": "h2-computing-trace/1.0",
+      "template": {
+        "template_id": "code.medium.8e2a646ae21b",
+        "difficulty": "medium",
+        "required": 3,
+        "item": {
+          "parameters": [
+            {
+              "name": "a",
+              "kind": "integer",
+              "values": [
+                0,
+                1,
+                2
+              ]
+            }
+          ],
+          "proposed_answer": "['L1', 'R1', 'R2', 'R3', 'L2'] if a == 0 else ['R1', 'L1', 'R2', 'R3', 'L2']",
+          "distractors": [
+            {
+              "expression": "['R1', 'R2', 'L1', 'R3', 'L2'] + [] * a",
+              "reason": "Usable distractor: reverses the tie rule by taking the right run first on equal keys."
+            },
+            {
+              "expression": "['L1', 'L2', 'R1', 'R2', 'R3'] + [] * a",
+              "reason": "Usable distractor: concatenates the left run before the right run instead of merging."
+            },
+            {
+              "expression": "['R1', 'R2', 'R3', 'L1', 'L2'] + [] * a",
+              "reason": "Usable distractor: concatenates the right run before the left run instead of merging."
+            },
+            {
+              "expression": "['L2', 'L1', 'R1', 'R2', 'R3'] + [] * a",
+              "reason": "Reserve distractor: treats the larger left key as if it were the smallest."
+            },
+            {
+              "expression": "['R1', 'L1', 'R2', 'L2', 'R3'] + [] * a",
+              "reason": "Reserve distractor: places L2 before R3 even though R3 has the smaller key."
+            },
+            {
+              "expression": "['L1', 'R1', 'L2', 'R2', 'R3'] + [] * a",
+              "reason": "Reserve distractor: moves L2 too early, ignoring the remaining right-run keys."
+            }
+          ],
+          "kind": "merge",
+          "target": "tag_order",
+          "left": [
+            {
+              "key": "a + 1",
+              "tag": "L1"
+            },
+            {
+              "key": 5,
+              "tag": "L2"
+            }
+          ],
+          "right": [
+            {
+              "key": 1,
+              "tag": "R1"
+            },
+            {
+              "key": "a + 1",
+              "tag": "R2"
+            },
+            {
+              "key": 4,
+              "tag": "R3"
+            }
+          ],
+          "checkpoint": 0,
+          "write_count": 1
+        },
+        "requirements": {
+          "wrap": false,
+          "front_wrap": false,
+          "rear_wrap": false,
+          "write_wrap": false,
+          "remove_after_wrap": false,
+          "reinsert_removed": false,
+          "reinsert_at_rear": false,
+          "branching": false,
+          "rejected_full": false,
+          "ties": 1,
+          "writes": null,
+          "checkpoint": null
+        }
+      },
+      "selected_slots": [
+        0,
+        1,
+        2
+      ],
+      "validation": {
+        "checking_mode": "property_based",
+        "examples_checked": 3,
+        "execution_calls": 3,
+        "max_examples": 32,
+        "max_execution_calls": 64,
+        "timeout_seconds": 5.0,
+        "seed": 9569,
+        "whole_domain": false,
+        "declared_domain_size": 3,
+        "evidence": [
+          {
+            "check": "code_verify_authored_h2_trace",
+            "status": "passed",
+            "issues": [],
+            "details": {},
+            "duration_ms": 0.0
+          }
+        ],
+        "validator_version": "mcp-code-h2-trace-v1"
+      }
+    },
+    "question": {
+      "template_id": "code.medium.8e2a646ae21b",
+      "artifact_id": "d860f4f1101b46c6b926f7276fbb991e",
+      "topic": "Stable merge",
+      "family": "authored-merge",
+      "seed": 107,
+      "parameters": {
+        "a": 1
+      },
+      "question": "Merge these two ascending runs by key. The left run precedes the right run in the original input. Compare the first unused records, preserving original order among equal keys by taking from the left run on a tie. When a run is exhausted, append the other run's remaining records in order.\nLeft run (key, tag): [(2, 'L1'), (5, 'L2')]\nRight run (key, tag): [(1, 'R1'), (2, 'R2'), (4, 'R3')]\nWhat is the complete order of tags written to the merged run?",
+      "choices": [
+        "L1, L2, R1, R2, R3",
+        "R1, R2, R3, L1, L2",
+        "R1, L1, R2, R3, L2",
+        "R1, R2, L1, R3, L2"
+      ],
+      "answer": "R1, L1, R2, R3, L2",
+      "correct_index": 2,
+      "requires_manual_review": true
+    }
+  }
+]

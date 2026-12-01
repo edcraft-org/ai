@@ -148,7 +148,7 @@ class TrustedBatchExecutor:
         return results
 
 
-def test_samples_recipes_then_generates_without_executor() -> None:
+def test_samples_recipes_then_checks_the_seeded_inputs() -> None:
     executor = ArithmeticExecutor()
     validated = validate_code(template(), execution_tool=executor)
     summary = validated.validation
@@ -160,14 +160,122 @@ def test_samples_recipes_then_generates_without_executor() -> None:
     assert summary.execution_calls <= summary.max_execution_calls
 
     before = len(executor.calls)
-    first = generate_code_question(validated, seed=42)
-    assert first == generate_code_question(validated, seed=42)
-    assert len(executor.calls) == before
+    first = generate_code_question(validated, seed=42, execution_tool=executor)
+    assert first == generate_code_question(validated, seed=42, execution_tool=executor)
+    assert executor.calls[before:] == [first.parameters, first.parameters]
+    assert first.parameters == {"a": 2, "b": 8, "c": 3}
     assert first.requires_manual_review
     assert (
         first.question.proposed_answer
         == first.parameters["a"] + first.parameters["b"] - first.parameters["c"]
     )
+
+
+@pytest.mark.parametrize("first_result", ["a + b", "1 // (a - 2)"])
+def test_generation_retries_a_seeded_input_that_fails_exact_checks(
+    first_result,
+) -> None:
+    candidate = template(
+        code=(
+            "def calculate(a, b, c):\n"
+            "    if a == 2 and b == 8 and c == 3:\n"
+            f"        return {first_result}\n"
+            "    return a + b - c"
+        ),
+    )
+    # Model a stored template whose prior check did not catch this disagreement.
+    validated = validate_code(candidate, execution_tool=ArithmeticExecutor())
+
+    instance = generate_code_question(validated, seed=42)
+
+    assert instance.parameters == {"a": 4, "b": 5, "c": 1}
+    assert instance.question.proposed_answer == 8
+    assert instance == generate_code_question(validated, seed=42)
+
+
+def test_generation_checks_distractors_against_the_execution_answer() -> None:
+    candidate = template(
+        code=(
+            "def calculate(a, b, c):\n"
+            "    if a == 2 and b == 8 and c == 3:\n"
+            "        return 1000.0000008\n"
+            "    return 1000"
+        ),
+        answer_expression="1000",
+        distractors=[
+            {"expression": "1000.0000016", "reason_template": "Adds 0.0000016."},
+            {"expression": "1001", "reason_template": "Adds one."},
+            {"expression": "999", "reason_template": "Subtracts one."},
+        ],
+    )
+
+    class RecipeOnlyExecutor(ArithmeticExecutor):
+        def execute_batch(self, code, entry_function, inputs, *, timeout_seconds):
+            return [ExecutionResult(ok=True, answer=1000) for _ in inputs]
+
+    # The first execution answer is within tolerance of the proposed answer
+    # and of the first distractor. The option must still be rejected.
+    validated = validate_code(candidate, execution_tool=RecipeOnlyExecutor())
+
+    instance = generate_code_question(validated, seed=42)
+
+    assert instance.parameters == {"a": 4, "b": 5, "c": 1}
+
+
+@pytest.mark.parametrize(
+    ("results", "code"),
+    [
+        ([], "EXECUTOR_PROTOCOL_ERROR"),
+        ([ExecutionResult(ok=False, error_code="TOOL_FAILURE")], "TOOL_FAILURE"),
+        (
+            [ExecutionResult(ok=False, error_code="EXECUTION_TIMEOUT")],
+            "EXECUTION_TIMEOUT",
+        ),
+        (
+            [ExecutionResult(ok=False, error_code="RESOURCE_LIMIT_EXCEEDED")],
+            "RESOURCE_LIMIT_EXCEEDED",
+        ),
+        (
+            [ExecutionResult(ok=True, trace_summary={"loop_iterations": "0"})],
+            "ANSWER_TARGET_UNAVAILABLE",
+        ),
+    ],
+)
+def test_generation_fails_closed_when_execution_cannot_be_verified(results, code):
+    class UnavailableExecutor(ArithmeticExecutor):
+        def execute_batch(self, code, entry_function, inputs, *, timeout_seconds):
+            self.calls.extend(inputs)
+            return results
+
+    validated = validate_code(template(), execution_tool=ArithmeticExecutor())
+    validated.template.answer_target = "loop_iterations"
+    executor = UnavailableExecutor()
+
+    with pytest.raises(ValidationFailure) as failure:
+        generate_code_question(validated, seed=42, execution_tool=executor)
+
+    assert failure.value.code == code
+    assert executor.calls == [{"a": 2, "b": 8, "c": 3}]
+
+
+def test_generation_stops_after_a_bounded_number_of_incorrect_attempts() -> None:
+    class WrongAnswerExecutor(ArithmeticExecutor):
+        def execute_batch(self, code, entry_function, inputs, *, timeout_seconds):
+            actual = super().execute_batch(
+                code, entry_function, inputs, timeout_seconds=timeout_seconds
+            )
+            return [
+                ExecutionResult(ok=True, answer=result.answer + 1) for result in actual
+            ]
+
+    validated = validate_code(template(), execution_tool=ArithmeticExecutor())
+    executor = WrongAnswerExecutor()
+
+    with pytest.raises(ValidationFailure) as failure:
+        generate_code_question(validated, seed=42, execution_tool=executor)
+
+    assert failure.value.code == "GENERATION_ATTEMPTS_EXHAUSTED"
+    assert len(executor.calls) == 32
 
 
 def test_supports_loop_iteration_questions() -> None:
@@ -236,7 +344,7 @@ def test_prompt_gives_the_model_control_of_question_and_entry_function() -> None
         CodeTemplateRequest(prompt="Create an arithmetic question", difficulty="easy")
     )
 
-    assert "For the Python execution checker only, choose the entry function" in prompt
+    assert "Choose the entry function" in prompt
     assert "learner-facing question template" in prompt
     assert "one supported answer_target" in prompt
     assert "exact entry_function identifier" in prompt

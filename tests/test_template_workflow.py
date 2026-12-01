@@ -157,7 +157,6 @@ def test_template_application_authors_once_then_generates_locally() -> None:
         "assess_template_relevance",
         "code_require_features",
         "code_validate_answers_and_distractors",
-        "code_verify_authored_h2_trace",
         "code_verify_template_structure",
     )
     assert "tool_catalogue" not in validated.authoring.model_dump()

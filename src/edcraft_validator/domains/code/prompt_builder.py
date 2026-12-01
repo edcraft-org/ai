@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Self
-
-from pydantic import model_validator
-
 from edcraft_validator.domains.code.check_plan import CODE_CHECK_ARGUMENT_MODELS
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateRequest,
@@ -15,11 +11,6 @@ from edcraft_validator.domains.code.code_types import (
     MIN_DISTRACTORS,
 )
 from edcraft_validator.domains.code.h2_python import requests_strided_slice
-from edcraft_validator.domains.code.h2_trace_contracts import (
-    TRACE_CHECK,
-    MergeProposal,
-    QueueProposal,
-)
 from edcraft_validator.domains.code.proposal_response import (
     CodeProposalResponse,
     UnsupportedComputingTask,
@@ -31,31 +22,13 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-CODE_TEMPLATE_PROMPT_VERSION = "code-template-v27-checked-pool"
+CODE_TEMPLATE_PROMPT_VERSION = "code-template-v28-python-tracing"
 
 
 class ComputingAuthorResponse(
-    PlannedGenerationResponse[
-        CodeProposalResponse | QueueProposal | MergeProposal | UnsupportedComputingTask
-    ]
+    PlannedGenerationResponse[CodeProposalResponse | UnsupportedComputingTask]
 ):
-    @model_validator(mode="after")
-    def compatible_checks(self) -> Self:
-        if isinstance(self.proposal, UnsupportedComputingTask):
-            return self
-        trace = isinstance(self.proposal, (QueueProposal, MergeProposal))
-        for check in self.checks:
-            if check.name == TRACE_CHECK and not trace:
-                raise ValueError(
-                    "Choose the Python execution check for learner code. "
-                    "The simulator takes a queue or merge proposal."
-                )
-            if trace and check.name.startswith("code_") and check.name != TRACE_CHECK:
-                raise ValueError(
-                    "The queue and merge simulator accepts operation traces. "
-                    "Python checks require a Python proposal."
-                )
-        return self
+    """New Computing questions must show executable Python to the student."""
 
 
 def build_template_prompt(
@@ -70,7 +43,7 @@ Required usable distractors: {request.num_distractors}
 Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 Checks available for recommendation are in the supplied MCP catalogue.
 
-For the Python execution checker only, choose the entry function, finite parameters,
+Choose the entry function, finite parameters,
 learner-facing question template, and
 one supported answer_target and an answer_expression recipe. The question_template
 must name the entry function and
@@ -126,9 +99,9 @@ fixed validation checks in the same structured response. Do not generate one con
 question. The local application derives identity, difficulty, version, and question
 type; you author the question template, code, entry function, answer target,
 finite parameters, an answer_expression recipe, and distractors. The application
-compares the recipe with isolated execution on sampled inputs. Generation evaluates
-the recipe for new inputs without executing every generated question; drafts are
-manually reviewed. Supply a general recipe, not one concrete answer.
+compares the recipe with isolated execution on sampled inputs. For every generated
+question, EdCraft executes the program with the displayed inputs and compares the
+selected target with the answer recipe. Supply a general recipe.
 
 Declare bounded typed parameter values. The application checks every combination
 of a small declared domain and uses property-based sampling with boundary
@@ -160,6 +133,7 @@ Rules:
   starting with `__`. Integer literals must not exceed 10,000 in absolute value.
   Define every helper you call at module level; a nested `def` is not callable
   under this subset, so prefer inlining the logic in the entry function.
+  Choose results that do not depend on the iteration order of sets.
 - Every parameter declares a kind and two to 32 distinct finite values. Supported
   kinds are integer (-100 through 100), boolean, string (non-empty short printable
   text), and
@@ -212,6 +186,7 @@ task cannot be assessed by any offered Computing checker, return
 {"unsupported": "Describe the specific missing checker and a supported scope."}
 as the proposal. Select one of the offered checks for the unsupported proposal.
 For example, a written program submission, query evaluation in a database,
+an operation trace explicitly requested without learner-visible Python,
 an unsupported Python construct explicitly requested, or a qualitative ethics
 judgement needs a different checker. Do not translate such an objective into
 an unrelated Python question. Use the full proposal only when the learner-facing
@@ -255,18 +230,7 @@ def build_code_generation_request(
     system_message = {
         "role": "system",
         "content": (
-            "Read the offered tool descriptions and choose the checker that models "
-            "what the learner will do. A syllabus label is optional. "
-            "For circular queue or stable merge operations, author the simulator's "
-            "queue or merge proposal with its initial data, finite parameters, "
-            "proposed_answer and distractor expressions. Queue state recipes use "
-            "[front, size, array]; FIFO recipes use occupied items. Merge records "
-            "have ascending keys and unique tags. Use checkpoint 0 and write_count "
-            "1 when unused. For questions about executing learner-visible Python, "
-            "use the Python proposal. Select the relevant advisory checks for both. "
-            "The following Python-specific instructions apply only if you select "
-            "Python execution.\n"
-            + CODE_TEMPLATE_SYSTEM_PROMPT
+            CODE_TEMPLATE_SYSTEM_PROMPT
             + "\n"
             + UNSUPPORTED_GUIDANCE
             + (H2_GUIDANCE if h2 else "")
@@ -287,7 +251,7 @@ def build_code_generation_request(
         ],
         response_model=ComputingAuthorResponse,
         prompt_version=(
-            f"{CODE_TEMPLATE_PROMPT_VERSION}+computing-check-selection-v1"
+            CODE_TEMPLATE_PROMPT_VERSION
             + ("+h2" if h2 else "")
             + ("+strided-slice" if stride else "")
         ),

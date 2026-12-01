@@ -104,7 +104,6 @@ def test_evaluation_records_outputs_failures_and_grouped_metrics(tmp_path) -> No
         "assess_template_relevance",
         "code_require_features",
         "code_validate_answers_and_distractors",
-        "code_verify_authored_h2_trace",
         "code_verify_template_structure",
     ]
     assert report.summary.attempts == 2
@@ -226,7 +225,6 @@ def test_evaluation_retains_catalogue_when_model_generation_fails() -> None:
         "assess_template_relevance",
         "code_require_features",
         "code_validate_answers_and_distractors",
-        "code_verify_authored_h2_trace",
         "code_verify_template_structure",
     ]
 

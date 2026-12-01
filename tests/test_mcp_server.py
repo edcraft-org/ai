@@ -103,7 +103,6 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
 
     assert [tool.name for tool in tools] == [
         "h2_verify_syllabus_family",
-        "code_verify_authored_h2_trace",
         "code_verify_template_structure",
         "code_validate_answers_and_distractors",
         "code_require_features",
@@ -134,8 +133,6 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
     for tool in (tool for tool in tools if tool.name.startswith("code_")):
         assert tool.description
         scopes = {"domain:code"}
-        if tool.name == "code_verify_authored_h2_trace":
-            scopes.add("domain:code-h2-trace")
         assert set(tool.model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"]) == scopes
         assert tool.input_schema["additionalProperties"] is False
         assert tool.output_schema["properties"]["status"]["enum"] == [
