@@ -220,10 +220,10 @@ def load_h2_physics_difficulty_rubric() -> DifficultyRubric:
         assessment_conditions_version=conditions,
         scope=H2_PHYSICS_SCOPE,
         reasoning_procedure=H2_PHYSICS_REASONING,
-        reference=text.split("## Dimensions", 1)[1],
+        reference=text,
         dimensions_model=H2PhysicsDifficultyDimensions,
-        reasoning_prompt_version="physics-h2-difficulty-reasoning-v1",
-        decision_prompt_version="physics-h2-difficulty-decision-v1",
+        reasoning_prompt_version="physics-h2-difficulty-reasoning-v2",
+        decision_prompt_version="physics-h2-difficulty-decision-v2",
         reasoning_schema_name="physics_h2_difficulty_assessment",
         decision_schema_name="physics_h2_difficulty_decision",
     )

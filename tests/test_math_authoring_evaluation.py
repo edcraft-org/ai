@@ -183,6 +183,7 @@ def test_math_natural_prompt_records_assessments_coverage_and_replay(
     assert record["difficulty"]["estimated"] == "easy"
     assert record["difficulty"]["decision"] == "matches"
     assert record["difficulty"]["assessment_path"] == "decision"
+    assert record["difficulty"]["rubric_version"] == "math-h2-v2"
     assert record["relevance"]["score"] == 0.99
     assert record["relevance"]["threshold"] == 0.9
     assert record["relevance"]["decision"] == "relevant"
@@ -215,7 +216,7 @@ def test_math_natural_prompt_records_assessments_coverage_and_replay(
     assert manifest["resolved_model"] == "scripted-math"
     assert manifest["provider_settings"]["max_retries"] == 0
     assert manifest["prompt_versions"] == [record["authoring_result"]["prompt_version"]]
-    assert manifest["rubric_versions"][0]["version"] == "math-ir-v0.1"
+    assert manifest["rubric_versions"][0]["version"] == "math-h2-v2"
     assert manifest["cases"][0]["set"] == "natural"
 
 
@@ -248,7 +249,7 @@ def test_math_unsupported_prompt_records_a_terminal_limitation(monkeypatch, tmp_
     manifest = json.loads(output.with_suffix(".manifest.json").read_text())
     assert manifest["case_set"] == "unsupported"
     assert manifest["cases"][0]["set"] == "unsupported"
-    assert manifest["rubric_versions"][0]["version"] == "math-ir-v0.1"
+    assert manifest["rubric_versions"][0]["version"] == "math-h2-v2"
 
 
 def test_code_domain_remains_the_default_with_existing_cases(monkeypatch, tmp_path):

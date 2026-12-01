@@ -92,8 +92,7 @@ different assessment formats. A request the author cannot match ends in
 Needs review with a scope explanation. Where a skill has one curated scenario, seeds
 change the presentation, with the context and observations held fixed. The
 numeric families also vary the values. Difficulty and relevance remain
-advisory. H2 questions use the provisional [H2 Physics difficulty rubric](physics-h2-difficulty-rubric.md).
-The one-dimensional pilot keeps its original rubric.
+advisory. New assessments use the [Physics difficulty rubric](physics-h2-difficulty-rubric.md).
 
 ## Legacy scope
 
@@ -203,13 +202,11 @@ call is made.
 
 ## Difficulty and relevance
 
-The shared advisory checker selects the provisional rubric for the template's
-variant. The one-dimensional pilot uses
-[physics-difficulty-rubric.md](physics-difficulty-rubric.md) (`physics-1d-v0.1`).
-Numeric and statement-set H2 questions use
-[physics-h2-difficulty-rubric.md](physics-h2-difficulty-rubric.md)
-(`physics-h2-9478-v0.1`). The H2 judge receives the rendered question, choices
-and any visual stimulus without the requested difficulty or solution.
+The advisory checker uses the [Physics difficulty rubric](physics-h2-difficulty-rubric.md)
+(version `physics-h2-9478-v0.2`) across question types. It rates the physical
+model, interpretation of the information, reasoning and discrimination among the
+choices. The numeric and statement-set routes supply a rendered question, choices
+and any visual stimulus, with the requested difficulty withheld.
 
 ## Limits
 

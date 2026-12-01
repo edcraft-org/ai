@@ -466,7 +466,7 @@ def test_physics_case_set_and_versions_are_wired_to_the_domain():
 
     versions = evaluation._domain_versions("physics")
     assert versions["prompt_versions"] == []
-    assert versions["rubric_versions"][0]["version"] == "physics-h2-9478-v0.1"
+    assert versions["rubric_versions"][0]["version"] == "physics-h2-9478-v0.2"
 
 
 def test_physics_correction_drill_is_refused(monkeypatch, tmp_path):
@@ -530,7 +530,7 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     assert record["status"] == record["outcome"] == "checked"
     assert record["attempts_used"] == 1
     assert record["failed_check_codes_by_attempt"] == [{"attempt": 1, "codes": []}]
-    assert record["difficulty"]["rubric_version"] == "physics-h2-9478-v0.1"
+    assert record["difficulty"]["rubric_version"] == "physics-h2-9478-v0.2"
     assert record["difficulty"]["requested"] == "easy"
     assert record["difficulty"]["estimated"] == "easy"
     assert record["relevance"]["decision"] == "relevant"
@@ -552,7 +552,7 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     assert manifest["cases_version"] == "physics-authoring-baseline-v1"
     assert manifest["prompt_versions"] == [record["authoring_result"]["prompt_version"]]
     assert manifest["prompt_versions"] == ["physics-authored-task-v1"]
-    assert manifest["rubric_versions"][0]["version"] == "physics-h2-9478-v0.1"
+    assert manifest["rubric_versions"][0]["version"] == "physics-h2-9478-v0.2"
     assert manifest["cases"][0]["set"] == "natural"
 
 

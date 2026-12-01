@@ -5,7 +5,7 @@ from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateContent,
 )
 from edcraft_validator.domains.chemistry.difficulty import (
-    load_chemistry_difficulty_rubric,
+    h2_chemistry_difficulty_rubric,
 )
 from scripts import evaluate_authoring_loop as evaluation
 from tests.chemistry_helpers import build_chemistry_spec
@@ -66,7 +66,7 @@ def test_chemistry_drill_cases_keep_declared_order_and_version():
 
 def test_chemistry_domain_versions_report_prompt_and_rubric():
     versions = evaluation._domain_versions("chemistry")
-    rubric = load_chemistry_difficulty_rubric()
+    rubric = h2_chemistry_difficulty_rubric()
 
     assert versions["prompt_versions"] == []
     assert versions["rubric_versions"] == [

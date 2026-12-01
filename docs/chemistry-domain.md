@@ -349,18 +349,11 @@ A template with no usable combination produces no question.
 
 ## Rubric
 
-The chemistry difficulty rubric is `chem-balance-v0.1` with assessment conditions
-`paper-no-calculator-v0.1`. It is provisional, uncalibrated and advisory. It
-rates four dimensions as low, moderate or high:
-
-- system size
-- balancing procedure
-- formula structure
-- answer discrimination
-
-The dimensions organise the explanation and are not summed into a score. The
-rubric asks for the typical demand across the declared family, not only the
-easiest or hardest expansion.
+The [Chemistry difficulty rubric](chemistry-difficulty.md) (version
+`chemistry-h2-v2`) assesses the chemical concepts, reasoning steps, evidence
+interpretation and choices. The learner has access to the usual calculator and
+data booklet subject to any restrictions in the question. For templates, the
+reviewer assesses the typical variant and records material variation.
 
 The reference set in [`reference_sets/chemistry_templates`](../reference_sets/chemistry_templates/README.md)
 contains 30 seed-0 questions built deterministically by

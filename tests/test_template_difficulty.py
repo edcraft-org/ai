@@ -16,6 +16,7 @@ from judge_helpers import (
 from pydantic import ValidationError
 from test_authoring_loop import SEMANTIC, STRUCTURE, Executor, Provider
 
+from edcraft_validator.application.difficulty_rubrics import difficulty_rubric
 from edcraft_validator.application.template_difficulty import (
     assess_template_difficulty,
     build_template_decision_request,
@@ -37,6 +38,26 @@ from edcraft_validator.mcp.client import FastMcpToolClient
 from edcraft_validator.mcp.server import create_validation_server
 from edcraft_validator.validation.check_contracts import ToolFinding
 from edcraft_validator.validation.check_names import TEMPLATE_DIFFICULTY_CHECK
+
+
+@pytest.mark.parametrize(
+    ("rubric_id", "document"),
+    [
+        ("math-h2", "mathematics-difficulty.md"),
+        ("physics-h2", "physics-h2-difficulty-rubric.md"),
+        ("chemistry-h2", "chemistry-difficulty.md"),
+    ],
+)
+def test_both_judge_prompts_include_the_reviewers_complete_rubric(rubric_id, document):
+    create_validation_server()
+    rubric = difficulty_rubric(rubric_id)
+    guide = (Path(__file__).resolve().parents[1] / "docs" / document).read_text()
+    decision = build_template_decision_request(rubric=rubric, question_payload="item")
+    reasoning = build_template_difficulty_request(
+        rubric=rubric, question_payload="item", distractor_count=3
+    )
+    for request in (decision, reasoning):
+        assert guide in request.messages[0]["content"]
 
 
 async def test_template_tool_gets_full_domain_without_correctness_execution():

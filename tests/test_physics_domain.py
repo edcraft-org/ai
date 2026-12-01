@@ -158,7 +158,7 @@ def test_difficulty_binding_is_blinded_and_physics_scoped() -> None:
         make_request(), candidate, TEMPLATE_DIFFICULTY_CHECK
     )
 
-    assert bindings["rubric_id"] == "physics"
+    assert bindings["rubric_id"] == "physics-h2"
     assert bindings["distractor_count"] == 4
     assert bindings["requested_difficulty"] == "easy"
     assert bindings["subject_sha256"] == template_sha256(candidate)

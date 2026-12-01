@@ -85,7 +85,7 @@ def test_h2_rubric_is_registered_for_the_shared_advisory_cascade() -> None:
     create_validation_server()
     rubric = difficulty_rubric(H2_PHYSICS_DIFFICULTY_RUBRIC_ID)
     assert rubric == load_h2_physics_difficulty_rubric()
-    assert rubric.version == "physics-h2-9478-v0.1"
+    assert rubric.version == "physics-h2-9478-v0.2"
     assert rubric.assessment_conditions_version == "calculator-untimed-v0.1"
     assert tuple(rubric.dimensions_model.model_fields) == (
         "physical_model",

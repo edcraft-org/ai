@@ -1,11 +1,11 @@
-# Provisional Singapore H2 Physics difficulty rubric
+# Physics difficulty rubric
 
-Rubric version: `physics-h2-9478-v0.1`.
+Rubric version: `physics-h2-9478-v0.2`.
 Assessment conditions version: `calculator-untimed-v0.1`.
 
 Assess the demand of a multiple-choice question for a student who has been taught
 the relevant 9478 content and can use a scientific calculator without a time
-limit. Consider the actual options and any displayed stimulus. The scale is
+limit unless the question restricts its use. Consider the actual options and any displayed stimulus. The scale is
 provisional and uncalibrated. The rating is advisory.
 
 ## Dimensions
@@ -14,21 +14,25 @@ provisional and uncalibrated. The rating is advisory.
 | --- | --- | --- | --- |
 | Physical model | Recognise a definition or use a relation with an explicit setup. | Choose the applicable principle or comparison and establish its assumptions. | Coordinate multiple regimes, physical models or constraints. |
 | Representation interpretation | Read quantities directly or recognise a familiar symbol. | Infer a sign, relation, slope, phase or connection from a representation or reconcile one conversion. | Integrate several readings or representations with nontrivial signs, scales or geometry. |
-| Reasoning chain | Recall or substitute in one routine step. | Infer one intermediate result or apply one concept to a concrete context. | Link several dependent inferences, with the result of one required for the next. |
+| Reasoning chain | Recall or substitute in one routine step. | Infer one intermediate result or apply one concept to a concrete context. | Use an intermediate result to choose the next physical model, condition or interpretation, or discover an unfamiliar physical connection. |
 | Answer discrimination | One recognised fact or simple check distinguishes the key. | An actual application or interpretation is needed to distinguish plausible alternatives. | Plausible alternatives differ on linked steps and require most of the reasoning to resolve. |
 
 ## Levels
 
 | Level | Anchor description |
 | --- | --- |
-| easy | Direct recognition or a single routine substitution using explicit inputs. |
-| medium | Apply a principle in context or interpret a representation, with a meaningful inference or short calculation. |
-| hard | Coordinate multiple dependent inferences, or integrate evidence and conditions across parts of a problem, with plausible alternatives demanding sustained reasoning. |
+| Easy | The question makes the physical relation apparent and supplies the inputs. Direct recognition, reading a value or a routine substitution settles the answer. |
+| Medium | The student must select a principle, interpret a sign or graph, or infer an intermediate quantity. Once that decision is made, a familiar procedure settles the answer. |
+| Hard | An initial physical inference determines a further choice of model, regime, direction or constraint, or the student must discover an unfamiliar connection between physical clues. Explain what makes that choice necessary. |
 
-Choose the closest anchor to the actual route that distinguishes the options.
-Do not sum dimension ratings. Raw numerical size, topic name and statement
-count do not determine difficulty. Look for shortcuts through weak options.
-Report substantial differences among variants when the payload includes them.
+Rate the simplest sound route a prepared student could reasonably recognise.
+Credit supplied hints and results available from earlier parts. Calculating input
+power, accounting for a stated loss and finding output current can still be Medium
+when recognising the energy transfer settles the method. A shortcut settles an
+MCQ only if it identifies one answer. When two bands seem plausible, name the
+feature that decides between them. The dimensions guide judgement without a
+numerical sum. For a template, describe the typical variant and flag material
+variation across inputs.
 
 ## Worked anchors
 

@@ -1111,10 +1111,10 @@ def _domain_versions(domain_name):
     """Seed rubric metadata. The completed job records supply prompt versions."""
     if domain_name == "chemistry":
         from edcraft_validator.domains.chemistry.difficulty import (
-            load_chemistry_difficulty_rubric,
+            h2_chemistry_difficulty_rubric,
         )
 
-        rubric = load_chemistry_difficulty_rubric()
+        rubric = h2_chemistry_difficulty_rubric()
         return {
             "prompt_versions": [],
             "rubric_versions": [_rubric_record(rubric)],
@@ -1122,11 +1122,9 @@ def _domain_versions(domain_name):
     if domain_name == "biology":
         return _biology_versions()
     if domain_name == "math":
-        from edcraft_validator.domains.math.difficulty import (
-            load_math_difficulty_rubric,
-        )
+        from edcraft_validator.domains.h2.difficulty import h2_difficulty_rubric
 
-        rubric = load_math_difficulty_rubric()
+        rubric = h2_difficulty_rubric("math")
         return {
             "prompt_versions": [],
             "rubric_versions": [_rubric_record(rubric)],

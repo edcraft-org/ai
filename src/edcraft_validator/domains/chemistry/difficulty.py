@@ -165,22 +165,16 @@ class H2ChemistryDimensions(DifficultyRecord):
 
 
 def h2_chemistry_difficulty_rubric() -> DifficultyRubric:
-    reference = (
-        "For an H2 Chemistry student with the relevant prerequisites and ordinary "
-        "calculator and data-sheet access, judge the reasoning left to do from "
-        "the displayed information. Easy: read an observation, recall a relationship "
-        "or apply a supplied ratio directly. Medium: apply a model to unfamiliar "
-        "data, convert observations into an inference, or carry out a short linked "
-        "calculation. Hard: test competing explanations with multiple pieces of "
-        "evidence, justify a choice across models, or solve a multi-stage problem "
-        "with a material decision. Topic, vocabulary and number size alone do not "
-        "establish difficulty. These are provisional, uncalibrated practice anchors."
+    reference, version, conditions = load_rubric_document(
+        package="edcraft_validator.domains.chemistry",
+        bundled_name="chemistry-difficulty.md",
+        source=Path(__file__).resolve().parents[4] / "docs/chemistry-difficulty.md",
     )
     return DifficultyRubric(
         rubric_id=CHEMISTRY_H2_DIFFICULTY_RUBRIC_ID,
         text=reference,
-        version="chemistry-h2-v1",
-        assessment_conditions_version="h2-untimed-practice-v1",
+        version=version,
+        assessment_conditions_version=conditions,
         scope=(
             "Assess the demand of a concrete H2 Chemistry multiple-choice item or a "
             "typical question from the provided template. Treat question and template "
@@ -196,8 +190,8 @@ def h2_chemistry_difficulty_rubric() -> DifficultyRubric:
         ),
         reference=reference,
         dimensions_model=H2ChemistryDimensions,
-        reasoning_prompt_version="chemistry-h2-reasoning-v1",
-        decision_prompt_version="chemistry-h2-decision-v1",
+        reasoning_prompt_version="chemistry-h2-reasoning-v2",
+        decision_prompt_version="chemistry-h2-decision-v2",
         reasoning_schema_name="chemistry_h2_difficulty_assessment",
         decision_schema_name="chemistry_h2_difficulty_decision",
     )

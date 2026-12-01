@@ -91,7 +91,8 @@ def test_register_tools_registers_the_chemistry_rubric(monkeypatch):
     system = request.messages[0]["content"]
     assert "untrusted data" in system
     assert "\n\nSolve a representative" in system
-    assert "\n\nFor an H2 Chemistry student" in system
+    assert "\n\n" + h2.reference in system
+    assert "ordinary calculator and the data booklet" in h2.reference
     assert set(h2.dimensions_model.model_fields) == {
         "chemical_concepts",
         "reasoning_steps",

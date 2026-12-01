@@ -24,7 +24,6 @@ from edcraft_validator.domains.domain_support import (
 from edcraft_validator.domains.h2.difficulty import h2_difficulty_rubric
 from edcraft_validator.domains.h2.domain import (
     H2SyllabusModes,
-    is_h2_request,
     requires_student_submission,
 )
 from edcraft_validator.domains.math.candidate_builder import (
@@ -32,7 +31,6 @@ from edcraft_validator.domains.math.candidate_builder import (
     template_sha256,
 )
 from edcraft_validator.domains.math.difficulty import (
-    MATH_DIFFICULTY_RUBRIC_ID,
     blinded_math_template_payload,
     load_math_difficulty_rubric,
 )
@@ -154,11 +152,8 @@ class MathDomain(H2SyllabusModes):
                 "subject_sha256": template_sha256(typed_candidate),
             }
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
-            typed_request = require_type(request, MathTemplateRequest)
             return {
-                "rubric_id": "math-h2"
-                if is_h2_request(typed_request.prompt)
-                else MATH_DIFFICULTY_RUBRIC_ID,
+                "rubric_id": "math-h2",
                 "question_payload": blinded_math_template_payload(typed_candidate),
                 "distractor_count": len(template.body.distractors),
                 "requested_difficulty": typed_candidate.difficulty,

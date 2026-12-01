@@ -152,8 +152,8 @@ run validation again in the application process.
 
 Advisory checks never gate approval:
 
-5. `assess_template_difficulty` — the shared provisional difficulty cascade, using
-   the `math` rubric (document version `math-ir-v0.1`).
+5. `assess_template_difficulty` — the shared advisory check uses the
+   [Mathematics difficulty rubric](mathematics-difficulty.md) (version `math-h2-v2`).
 6. `assess_template_relevance` — the shared semantic relevance classifier.
 
 Advisory `failed` or `unavailable` outcomes stay visible in review evidence and

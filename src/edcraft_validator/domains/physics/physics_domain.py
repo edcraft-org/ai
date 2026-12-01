@@ -36,7 +36,6 @@ from edcraft_validator.domains.physics.candidate_builder import (
 )
 from edcraft_validator.domains.physics.difficulty import (
     H2_PHYSICS_DIFFICULTY_RUBRIC_ID,
-    PHYSICS_DIFFICULTY_RUBRIC_ID,
     blinded_physics_template_payload,
     load_h2_physics_difficulty_rubric,
     load_physics_difficulty_rubric,
@@ -262,13 +261,7 @@ class LegacyPhysicsDomain:
             }
         if tool_name == TEMPLATE_DIFFICULTY_CHECK:
             return {
-                "rubric_id": (
-                    H2_PHYSICS_DIFFICULTY_RUBRIC_ID
-                    if isinstance(
-                        template, (H2TemplateSpec, H2StatementSpec, H2TaskSpec)
-                    )
-                    else PHYSICS_DIFFICULTY_RUBRIC_ID
-                ),
+                "rubric_id": H2_PHYSICS_DIFFICULTY_RUBRIC_ID,
                 "question_payload": blinded_physics_template_payload(typed_candidate),
                 "distractor_count": len(template.body.distractors),
                 "requested_difficulty": typed_candidate.difficulty,
