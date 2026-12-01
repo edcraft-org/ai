@@ -9,6 +9,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 import sympy
+from pydantic import ValidationError
 
 from edcraft_validator.domains.domain_support import seeded_index
 from edcraft_validator.domains.math.ir.compile import MathCompileError
@@ -37,8 +38,10 @@ from edcraft_validator.domains.math.validation.distinct import same_value
 from edcraft_validator.domains.math.validation.harness import validate_item
 from edcraft_validator.domains.math.validation.isolation import (
     ValidationTimeout,
-    ValidationWorkerError,
     run_isolated,
+)
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
 )
 
 
@@ -63,14 +66,25 @@ def generate_math_question(
                 "seed": seed,
             }
         )
-        return MathQuestionInstance.model_validate(response["question"])
     except ValidationTimeout as exc:
-        raise ValueError(
+        raise GenerationWorkerUnavailable(
             "Could not produce a checked question within the time budget"
         ) from exc
-    except (ValidationWorkerError, OSError, KeyError) as exc:
-        raise ValueError(
-            "Could not produce a usable question from this template"
+    except (OSError, RuntimeError, UnicodeError) as exc:
+        raise GenerationWorkerUnavailable(
+            "The math generation worker could not complete the check"
+        ) from exc
+
+    if response == {"status": "exhausted"}:
+        raise ValueError("Could not produce a usable question from this template")
+    question = (
+        response.get("question") if response.get("status") == "generated" else None
+    )
+    try:
+        return MathQuestionInstance.model_validate(question)
+    except ValidationError as exc:
+        raise GenerationWorkerUnavailable(
+            "The math generation worker returned an invalid result"
         ) from exc
 
 
@@ -80,14 +94,14 @@ def generate_ir_question_in_worker(
     template_id: str,
     artifact_id: str | None,
     seed: int,
-) -> MathQuestionInstance:
+) -> MathQuestionInstance | None:
     """Check and render the first usable assignment in the existing seeded order."""
     if template.body.answer_recipe is None:
-        raise ValueError("the template declares no answer recipe")
+        return None
     sample = sample_parameter_combinations(template, limit=MAX_IR_VARIANTS, seed=seed)
     combinations = sample.combinations
     if not combinations:
-        raise ValueError("validated template has an empty parameter domain")
+        return None
 
     start = seeded_index(template_id, seed, "parameter-combination", len(combinations))
 
@@ -98,7 +112,7 @@ def generate_ir_question_in_worker(
         except (MathCompileError, UnusableVariant):
             continue
 
-    raise ValueError("Could not produce a usable question from this template")
+    return None
 
 
 def _build_ir_instance(
@@ -115,6 +129,13 @@ def _build_ir_instance(
         raise UnusableVariant("the template declares no answer recipe")
     if not body.distractors:
         raise UnusableVariant("the template declares no distractors")
+    try:
+        parameters = {name: fraction_text(value) for name, value in values.items()}
+    except ValueError as exc:
+        # Exact fractions may exceed Python's decimal integer display limit.
+        raise UnusableVariant(
+            "an exact parameter value is too large to display"
+        ) from exc
     if not validate_item(body, params=values).passed:
         raise UnusableVariant("the answer or distractors failed correctness checks")
     if (
@@ -151,12 +172,14 @@ def _build_ir_instance(
     )
     choices_latex = list(distractor_choices_latex)
     choices_latex.insert(correct_index, answer_latex)
+    if len(set(choices_latex)) != len(choices_latex):
+        raise UnusableVariant("distractor choices are not distinct when typeset")
 
     return MathQuestionInstance(
         template_id=template_id,
         artifact_id=artifact_id,
         seed=seed,
-        parameters={name: fraction_text(value) for name, value in values.items()},
+        parameters=parameters,
         equation=render_goal_display(body, values),
         question=render_item_text(body, values),
         choices=choices,

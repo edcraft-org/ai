@@ -115,7 +115,7 @@ Save the complete returned artifact. The old exhaustive artifact format is
 unsupported. New Computing questions show a Python program. To check a generated
 question, Step Tracer runs that program with the displayed inputs. EdCraft compares
 the requested result (such as the return value or loop count) with the proposed
-answer. Previously saved queue and stable-merge templates retain their seeded replay.
+answer and displays the execution result. Previously saved queue and stable-merge templates retain their seeded replay.
 
 For mathematics, the maths engine solves the concrete problem and grades the
 displayed choices, including any required answer form. Both domains still test the

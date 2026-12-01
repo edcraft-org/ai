@@ -8,11 +8,19 @@ def equivalent(left: Any, right: Any, *, tolerance: float = 1e-9) -> bool:
         return type(left) is type(right) and left == right
 
     if isinstance(left, (int, float)) and isinstance(right, (int, float)):
-        if not (math.isfinite(float(left)) and math.isfinite(float(right))):
+        if (isinstance(left, int) or left.is_integer()) and (
+            isinstance(right, int) or right.is_integer()
+        ):
+            return left == right
+        try:
+            return (
+                math.isfinite(left)
+                and math.isfinite(right)
+                and math.isclose(left, right, rel_tol=tolerance, abs_tol=tolerance)
+            )
+        except OverflowError:
+            # An arbitrary-precision integer may exceed the range of floats.
             return False
-        return math.isclose(
-            float(left), float(right), rel_tol=tolerance, abs_tol=tolerance
-        )
 
     if isinstance(left, list) and isinstance(right, list):
         return len(left) == len(right) and all(

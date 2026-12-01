@@ -8,7 +8,10 @@ from pydantic import Field
 from edcraft_validator.domains.code.code_schemas import TemplateValidationError
 from edcraft_validator.domains.code.difficulty import CodeDifficultyQuestion, Record
 from edcraft_validator.domains.code.features import extract_code_features
-from edcraft_validator.domains.code.question_values import execution_answer
+from edcraft_validator.domains.code.question_values import (
+    execution_answer,
+    same_python_answer,
+)
 from edcraft_validator.domains.code.relevance import CodeQuestionRequest
 from edcraft_validator.tools.python_analysis import analyze_python_subset
 from edcraft_validator.tools.python_execution import PythonExecutionTool
@@ -103,7 +106,7 @@ def check_concrete_correctness(
     )
 
     findings = []
-    if not equivalent(designated, answer):
+    if not same_python_answer(designated, answer):
         findings.append("CANONICAL_ANSWER_MISMATCH")
     for index, option in enumerate(question.options):
         if option.id != question.correct_option and equivalent(option.value, answer):

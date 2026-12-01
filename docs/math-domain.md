@@ -219,12 +219,13 @@ and choice order for previews and generated questions. For each attempted
 assignment, the engine must grade the authored key correct and every
 distractor incorrect. The form registry also checks simplify, expand and
 factor keys and applies the required form to expand and factor distractors.
-The generator requires at least one distractor and distinct choices by value
-and display text.
+The generator requires at least one distractor and checks that choices are
+distinct by value, plain text and LaTeX.
 
 One isolated worker checks up to 100 parameter assignments in seeded order
 under the math worker's 20-second deadline. A failed assignment is skipped.
-The generator returns an error when it exhausts the sample or the deadline.
+The generator reports sample exhaustion after rejecting every tried assignment.
+A worker timeout or failure is reported as a separate availability error.
 It uses local computation with no model, MCP or network calls. Each successful
 question carries LaTeX for the equation, choices, answer and prompt segments
 for frontend typesetting.

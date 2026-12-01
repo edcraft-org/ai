@@ -65,6 +65,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.mcp.code_tools import register_code_validation_tools
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
+from edcraft_validator.tools.python_execution import PythonExecutionTool
 from edcraft_validator.validation.check_contracts import ToolEvidence
 from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_CAPABILITY,
@@ -94,6 +95,15 @@ class CodeDomain(H2SyllabusModes):
     capabilities = frozenset(
         {TEMPLATE_DIFFICULTY_CAPABILITY, TEMPLATE_RELEVANCE_CAPABILITY}
     )
+
+    def __init__(
+        self,
+        *,
+        execution_tool: PythonExecutionTool | None = None,
+        timeout_seconds: float = 2.0,
+    ) -> None:
+        self.execution_tool = execution_tool
+        self.timeout_seconds = timeout_seconds
 
     def for_saved_format(
         self, version: str | None
@@ -225,7 +235,10 @@ class CodeDomain(H2SyllabusModes):
         self, validated: BaseModel, *, seed: int
     ) -> CodeQuestionInstance:
         return generate_code_question(
-            require_type(validated, ValidatedCodeTemplate), seed
+            require_type(validated, ValidatedCodeTemplate),
+            seed,
+            execution_tool=self.execution_tool,
+            timeout_seconds=self.timeout_seconds,
         )
 
 

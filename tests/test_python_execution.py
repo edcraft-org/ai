@@ -79,6 +79,25 @@ def test_runs_batch_in_one_worker(monkeypatch) -> None:
     assert [result.answer for result in results] == [4, 9]
 
 
+def test_batch_deadline_caps_the_worker_startup_allowance(monkeypatch) -> None:
+    def fake_run(payload, **kwargs):
+        assert kwargs["timeout_seconds"] == 0.5
+        return successful_response()
+
+    monkeypatch.setattr(python_execution, "monotonic", lambda: 10.0, raising=False)
+    monkeypatch.setattr(python_execution, "run_json_worker", fake_run)
+    tool = LocalPythonTool(deadline=10.5)
+
+    result = tool.execute_batch(
+        "def square(x):\n    return x * x",
+        "square",
+        [{"x": 4}],
+        timeout_seconds=0.5,
+    )[0]
+
+    assert result.ok
+
+
 def test_empty_batch_does_not_start_a_worker(monkeypatch) -> None:
     def forbidden_worker(*args: Any, **kwargs: Any) -> dict[str, Any]:
         raise AssertionError("an empty batch must not start a worker")

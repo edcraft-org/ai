@@ -31,6 +31,7 @@ from edcraft_validator.domains.math.ir.schema import (
     Goal,
     MathTemplateSpec,
     ParameterSpec,
+    SymbolSpec,
     TextSpec,
 )
 from edcraft_validator.domains.math.math_schemas import (
@@ -42,8 +43,14 @@ from edcraft_validator.domains.math.question_generator import (
     generate_math_question,
 )
 from edcraft_validator.domains.math.validation.harness import validate_template
-from edcraft_validator.domains.math.validation.isolation import ValidationTimeout
-from edcraft_validator.validation.validation_contracts import ValidationEvidence
+from edcraft_validator.domains.math.validation.isolation import (
+    ValidationTimeout,
+    ValidationWorkerError,
+)
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
+    ValidationEvidence,
+)
 
 
 def validated(
@@ -155,8 +162,9 @@ def test_generator_refuses_distractors_that_copy_the_key() -> None:
         )
     )
 
-    with pytest.raises(ValueError, match="Could not produce"):
+    with pytest.raises(ValueError, match="Could not produce") as exhausted:
         generate_math_question(artifact, 0)
+    assert not isinstance(exhausted.value, GenerationWorkerUnavailable)
 
 
 def test_generator_refuses_templates_without_distractors() -> None:
@@ -170,6 +178,20 @@ def test_generator_refuses_templates_without_distractors() -> None:
 
     with pytest.raises(ValueError, match="Could not produce"):
         generate_math_question(artifact, 0)
+
+
+def test_generator_refuses_distinct_symbols_that_typeset_identically() -> None:
+    template = arithmetic_ir_template()
+    names = ("x1", "x_1")
+    template.body.symbols.extend(SymbolSpec(name=name) for name in names)
+    template.body.distractors = [
+        Distractor(value=ir_sym(name), misconception="SYMBOL_OPTION") for name in names
+    ]
+    artifact = validated(template)
+
+    with pytest.raises(ValueError, match="Could not produce") as exhausted:
+        generate_math_question(artifact, 0)
+    assert not isinstance(exhausted.value, GenerationWorkerUnavailable)
 
 
 def _expand_template(recipe, *, distractors=None):
@@ -307,6 +329,26 @@ def test_generator_retries_a_seed_whose_first_assignment_has_a_wrong_key() -> No
     assert question == generate_math_question(artifact, seed)
 
 
+def test_generator_retries_an_exact_value_that_exceeds_decimal_rendering() -> None:
+    template = arithmetic_ir_template()
+    template.parameters = [
+        ParameterSpec(name="a", values=["12", "1e5000", "15"]),
+        ParameterSpec(name="b", values=["14"]),
+    ]
+    artifact = validated(template, max_variants=1)
+    seed = next(
+        seed
+        for seed in range(100)
+        if seeded_index(artifact.template.template_id, seed, "parameter-combination", 3)
+        == 1
+    )
+
+    question = generate_math_question(artifact, seed)
+
+    assert question.parameters == {"a": "15", "b": "14"}
+    assert question.answer == "29"
+
+
 def test_generator_refuses_to_render_when_the_worker_times_out(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -316,8 +358,31 @@ def test_generator_refuses_to_render_when_the_worker_times_out(
     monkeypatch.setattr(question_generator, "run_isolated", timed_out)
     artifact = unchecked_artifact(arithmetic_ir_template())
 
-    with pytest.raises(ValueError, match="within the time budget"):
+    with pytest.raises(GenerationWorkerUnavailable, match="within the time budget"):
         generate_math_question(artifact, 0)
+
+
+@pytest.mark.parametrize("error", [OSError, ValidationWorkerError])
+def test_generator_reports_a_worker_failure_as_unavailable(
+    monkeypatch: pytest.MonkeyPatch, error: type[Exception]
+) -> None:
+    def failed_worker(payload: dict[str, object]) -> dict:
+        raise error("math worker could not run")
+
+    monkeypatch.setattr(question_generator, "run_isolated", failed_worker)
+
+    with pytest.raises(GenerationWorkerUnavailable):
+        generate_math_question(unchecked_artifact(arithmetic_ir_template()), 0)
+
+
+@pytest.mark.parametrize("response", [{}, {"status": "generated", "question": {}}])
+def test_generator_reports_a_malformed_worker_reply_as_unavailable(
+    monkeypatch: pytest.MonkeyPatch, response: dict[str, object]
+) -> None:
+    monkeypatch.setattr(question_generator, "run_isolated", lambda payload: response)
+
+    with pytest.raises(GenerationWorkerUnavailable):
+        generate_math_question(unchecked_artifact(arithmetic_ir_template()), 0)
 
 
 def test_single_root_solve_renders_choices_without_braces() -> None:

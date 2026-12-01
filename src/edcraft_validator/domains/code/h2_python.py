@@ -105,7 +105,9 @@ def _contains(prompt: str, pattern: str) -> bool:
 def require_supported_python_task(prompt: str) -> None:
     if re.search(
         r"\b(?:without (?:showing|providing|using|displaying)|do not (?:show|include)) "
-        r"(?:any |the )?(?:python )?code(?:\s+to (?:the )?students)?[.!?,;:]*(?:$|\n)",
+        r"(?:any |the )?(?:python )?code(?=\s*(?:[.,!?;:]|$)| to (?:the )?students\b)"
+        r"|\bcode[- ]free\b"
+        r"|(?:^|[.!?]\s+)no (?:python )?code\s*[.!?]?(?:$|\n)",
         prompt,
         re.I,
     ):

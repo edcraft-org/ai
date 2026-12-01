@@ -5,6 +5,9 @@ from pydantic import ValidationError
 
 from edcraft_validator.application.material_variants import check_material_variants
 from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
+)
 
 
 def test_material_sources_preserve_page_and_role_and_reject_empty_passages():
@@ -32,6 +35,15 @@ def test_upload_option_shuffle_alone_does_not_establish_new_practice():
     evidence = check_material_variants(Domain(), object())
     assert evidence.status == "failed"
     assert evidence.findings[0].code == "MATERIAL_VARIANTS_REQUIRED"
+
+
+def test_worker_outage_during_variation_check_stops_authoring():
+    class Domain:
+        def generate_question(self, artifact, *, seed):
+            raise GenerationWorkerUnavailable("Checker is offline")
+
+    with pytest.raises(GenerationWorkerUnavailable, match="offline"):
+        check_material_variants(Domain(), object())
 
 
 def test_upload_accepts_python_variation_in_displayed_function_inputs():

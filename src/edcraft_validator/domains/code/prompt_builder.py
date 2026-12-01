@@ -101,7 +101,8 @@ type; you author the question template, code, entry function, answer target,
 finite parameters, an answer_expression recipe, and distractors. The application
 compares the recipe with isolated execution on sampled inputs. For every generated
 question, EdCraft executes the program with the displayed inputs and compares the
-selected target with the answer recipe. Supply a general recipe.
+selected target with the recipe and distractors. Match the Python result type.
+The executed result supplies the displayed answer. Supply a general recipe.
 
 Declare bounded typed parameter values. The application checks every combination
 of a small declared domain and uses property-based sampling with boundary

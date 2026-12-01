@@ -45,7 +45,9 @@ def _run(payload: dict[str, Any]) -> dict[str, Any]:
             artifact_id=payload["artifact_id"],
             seed=payload["seed"],
         )
-        return {"question": question.model_dump(mode="json")}
+        if question is None:
+            return {"status": "exhausted"}
+        return {"status": "generated", "question": question.model_dump(mode="json")}
     if operation == "select_distractors":
         template = MathTemplateSpec.model_validate(payload["template"])
         return {"selected": select_distractors(template, payload["required"])}

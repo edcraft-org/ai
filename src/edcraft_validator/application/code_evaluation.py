@@ -176,7 +176,9 @@ class TemplateEvaluator:
             )
         )
 
-        self.domain = CodeDomain()
+        self.domain = CodeDomain(
+            execution_tool=execution_tool, timeout_seconds=timeout_seconds
+        )
 
     def evaluate(
         self,

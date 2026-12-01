@@ -189,6 +189,15 @@ def test_distinct_options_and_missing_trace_evidence_never_pass():
     assert result.status == "error"
 
 
+def test_concrete_python_check_requires_the_execution_result_type():
+    result = check_concrete_correctness(
+        question(), Executor(ExecutionResult(ok=True, answer=10.0)), 1
+    )
+
+    assert result.status == "failed"
+    assert result.findings == ["CANONICAL_ANSWER_MISMATCH"]
+
+
 @pytest.mark.parametrize(
     "target",
     ["loop_iterations", "loop_executions", "function_calls", "branch_executions"],

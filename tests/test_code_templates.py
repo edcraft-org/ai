@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from code_validation_helpers import validate_code
 
+from edcraft_validator.domains.code import question_generator
 from edcraft_validator.domains.code.candidate_builder import build_code_candidate
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateCandidate,
@@ -25,9 +26,12 @@ from edcraft_validator.domains.code.prompt_builder import build_template_prompt
 from edcraft_validator.domains.code.question_generator import generate_code_question
 from edcraft_validator.domains.code.safe_expressions import SafeExpression
 from edcraft_validator.mcp.code_tools import verify_template_structure
-from edcraft_validator.tools.python_execution import ExecutionResult
+from edcraft_validator.tools.python_execution import ExecutionResult, LocalPythonTool
 from edcraft_validator.tools.python_worker import execute_request
-from edcraft_validator.validation.validation_contracts import ValidationFailure
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
+    ValidationFailure,
+)
 
 TEMPLATE_DIR = Path(__file__).parents[1] / "examples" / "templates"
 TEMPLATE_PATHS = sorted(TEMPLATE_DIR.glob("*.json"))
@@ -199,9 +203,9 @@ def test_generation_checks_distractors_against_the_execution_answer() -> None:
             "def calculate(a, b, c):\n"
             "    if a == 2 and b == 8 and c == 3:\n"
             "        return 1000.0000008\n"
-            "    return 1000"
+            "    return 1000.0"
         ),
-        answer_expression="1000",
+        answer_expression="1000.0",
         distractors=[
             {"expression": "1000.0000016", "reason_template": "Adds 0.0000016."},
             {"expression": "1001", "reason_template": "Adds one."},
@@ -211,7 +215,7 @@ def test_generation_checks_distractors_against_the_execution_answer() -> None:
 
     class RecipeOnlyExecutor(ArithmeticExecutor):
         def execute_batch(self, code, entry_function, inputs, *, timeout_seconds):
-            return [ExecutionResult(ok=True, answer=1000) for _ in inputs]
+            return [ExecutionResult(ok=True, answer=1000.0) for _ in inputs]
 
     # The first execution answer is within tolerance of the proposed answer
     # and of the first distractor. The option must still be rejected.
@@ -220,6 +224,34 @@ def test_generation_checks_distractors_against_the_execution_answer() -> None:
     instance = generate_code_question(validated, seed=42)
 
     assert instance.parameters == {"a": 4, "b": 5, "c": 1}
+
+
+def test_generation_renders_the_execution_answer_when_float_recipe_is_close() -> None:
+    candidate = template(
+        code="def calculate(a, b, c):\n    return a + b - c + 0.0000000008",
+        answer_expression="(a + b - c) / 1",
+    )
+    validated = validate_code(candidate, execution_tool=LocalPythonTool())
+
+    draft = generate_code_question(validated, seed=42)
+
+    assert draft.question.proposed_answer == 7.0000000008
+
+
+def test_generation_rejects_an_integer_recipe_for_a_float_result() -> None:
+    candidate = template(
+        code=(
+            "def calculate(a, b, c):\n"
+            "    if a == 2 and b == 8 and c == 3:\n"
+            "        return (a + b - c) / 1\n"
+            "    return a + b - c"
+        ),
+    )
+    validated = validate_code(candidate, execution_tool=ArithmeticExecutor())
+
+    draft = generate_code_question(validated, seed=42)
+
+    assert draft.parameters == {"a": 4, "b": 5, "c": 1}
 
 
 @pytest.mark.parametrize(
@@ -251,7 +283,7 @@ def test_generation_fails_closed_when_execution_cannot_be_verified(results, code
     validated.template.answer_target = "loop_iterations"
     executor = UnavailableExecutor()
 
-    with pytest.raises(ValidationFailure) as failure:
+    with pytest.raises(GenerationWorkerUnavailable) as failure:
         generate_code_question(validated, seed=42, execution_tool=executor)
 
     assert failure.value.code == code
@@ -275,7 +307,34 @@ def test_generation_stops_after_a_bounded_number_of_incorrect_attempts() -> None
         generate_code_question(validated, seed=42, execution_tool=executor)
 
     assert failure.value.code == "GENERATION_ATTEMPTS_EXHAUSTED"
-    assert len(executor.calls) == 32
+    assert 0 < len(executor.calls) <= 8
+    assert len({tuple(inputs.values()) for inputs in executor.calls}) == len(
+        executor.calls
+    )
+
+
+def test_generation_carries_one_budget_across_rejected_inputs(monkeypatch) -> None:
+    now = 0.0
+
+    class SlowWrongAnswerExecutor(ArithmeticExecutor):
+        def execute_batch(self, code, entry_function, inputs, *, timeout_seconds):
+            nonlocal now
+            now += 0.6
+            assert timeout_seconds == pytest.approx(1.0 if not self.calls else 0.4)
+            self.calls.extend(inputs)
+            return [ExecutionResult(ok=True, answer=999)]
+
+    validated = validate_code(template(), execution_tool=ArithmeticExecutor())
+    executor = SlowWrongAnswerExecutor()
+    monkeypatch.setattr(question_generator, "monotonic", lambda: now, raising=False)
+
+    with pytest.raises(GenerationWorkerUnavailable) as failure:
+        generate_code_question(
+            validated, seed=42, execution_tool=executor, generation_timeout_seconds=1
+        )
+
+    assert failure.value.code == "GENERATION_TIMEOUT"
+    assert len(executor.calls) == 2
 
 
 def test_supports_loop_iteration_questions() -> None:

@@ -1,6 +1,7 @@
 """Local adapter for executing a batch with the Python tracing tool."""
 
 from dataclasses import dataclass, replace
+from time import monotonic
 from typing import Any, Protocol
 
 from edcraft_validator.tools.isolated_process import (
@@ -51,6 +52,10 @@ class PythonExecutionTool(Protocol):
 class LocalPythonTool:
     """Run the packaged tracing worker in a local Python subprocess."""
 
+    def __init__(self, *, deadline: float | None = None) -> None:
+        """Accept an absolute monotonic deadline for a series of calls."""
+        self._deadline = deadline
+
     def execute_batch(
         self,
         code: str,
@@ -62,6 +67,12 @@ class LocalPythonTool:
         if not inputs:
             return []
 
+        host_timeout = timeout_seconds * len(inputs) + 1
+        if self._deadline is not None:
+            host_timeout = min(host_timeout, self._deadline - monotonic())
+            if host_timeout <= 0:
+                return [_timeout_result() for _ in inputs]
+
         response = self._invoke(
             {
                 "code": code,
@@ -69,7 +80,7 @@ class LocalPythonTool:
                 "cases": [{"inputs": value} for value in inputs],
                 "timeout_seconds": timeout_seconds,
             },
-            host_timeout=timeout_seconds * len(inputs) + 1,
+            host_timeout=host_timeout,
         )
         if isinstance(response, ExecutionResult):
             return [replace(response) for _ in inputs]
@@ -106,15 +117,19 @@ class LocalPythonTool:
                 memory_bytes=DEFAULT_MEMORY_LIMIT_BYTES,
             )
         except TimeoutError:
-            return ExecutionResult(
-                ok=False,
-                error_code="EXECUTION_TIMEOUT",
-                error_message="Python tool exceeded its execution timeout",
-            )
+            return _timeout_result()
         except RuntimeError as exc:
             return _worker_failure(exc)
 
         return response
+
+
+def _timeout_result() -> ExecutionResult:
+    return ExecutionResult(
+        ok=False,
+        error_code="EXECUTION_TIMEOUT",
+        error_message="Python tool exceeded its execution timeout",
+    )
 
 
 def _worker_failure(exc: RuntimeError) -> ExecutionResult:

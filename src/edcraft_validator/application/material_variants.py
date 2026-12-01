@@ -3,6 +3,9 @@
 import json
 
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
+)
 
 
 def check_material_variants(domain, artifact, *, uploaded=True) -> ToolEvidence:
@@ -14,6 +17,8 @@ def check_material_variants(domain, artifact, *, uploaded=True) -> ToolEvidence:
         seeds.append(seed)
         try:
             question = domain.generate_question(artifact, seed=seed)
+        except GenerationWorkerUnavailable:
+            raise
         except ValueError:
             failure = f"Seed {seed} could not generate a checked practice question."
             break

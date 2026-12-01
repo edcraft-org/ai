@@ -264,9 +264,19 @@ def test_saved_queue_and_merge_questions_replay_the_recorded_previews():
         assert preview.model_dump(mode="json") == expected
 
 
-def test_explicit_hand_trace_without_code_explains_the_missing_checker():
-    _, _, result = _author(
+@pytest.mark.parametrize(
+    "prompt",
+    [
         "Trace these queue operations by hand without showing Python code.",
+        "Without showing any code, ask students for the final queue.",
+        "Trace a queue without showing code to students, using five operations.",
+        "Write a code-free queue trace.",
+        "Ask for the final state. No code.",
+    ],
+)
+def test_explicit_hand_trace_without_code_explains_the_missing_checker(prompt):
+    _, _, result = _author(
+        prompt,
         _strided_python(["def odd_sum(xs):", "    return sum(xs[1::2])"]),
     )
     assert result.artifact is None
