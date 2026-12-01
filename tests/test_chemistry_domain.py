@@ -135,7 +135,7 @@ def test_tool_bindings_are_json_serialisable_for_required_and_advisory_checks():
         domain.tool_bindings(request_value, candidate_value, TEMPLATE_DIFFICULTY_CHECK)[
             "rubric_id"
         ]
-        == "chemistry"
+        == "chemistry-h2"
     )
 
 
