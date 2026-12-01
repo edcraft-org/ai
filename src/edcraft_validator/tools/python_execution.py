@@ -191,7 +191,14 @@ def _to_result(result: object) -> ExecutionResult:
         summary = result.get("trace_summary")
         if "answer" not in result or not isinstance(summary, dict):
             return _invalid_output("Python tool returned an incomplete case result")
-        return ExecutionResult(ok=True, answer=result["answer"], trace_summary=summary)
+        answer = result["answer"]
+        if summary.get("return_type") == "tuple":
+            # JSON transports tuples as arrays. Keep the return target distinct
+            # from a Python list while preserving the other trace targets.
+            if not isinstance(answer, list):
+                return _invalid_output("Python tuple was not encoded as an array")
+            answer = tuple(answer)
+        return ExecutionResult(ok=True, answer=answer, trace_summary=summary)
 
     code, message = result.get("error_code"), result.get("error_message")
     if not isinstance(code, str) or not code or not isinstance(message, str):

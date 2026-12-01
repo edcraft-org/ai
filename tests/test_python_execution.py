@@ -299,3 +299,12 @@ def test_untrusted_stderr_text_does_not_change_the_real_worker_error_code() -> N
     assert not result.ok
     assert result.error_code not in {"RESOURCE_LIMIT_EXCEEDED", "INVALID_TOOL_OUTPUT"}
     assert result.error_code == "TOOL_FAILURE"
+
+
+def test_tuple_return_keeps_its_type_across_worker_transport() -> None:
+    (result,) = LocalPythonTool().execute_batch(
+        "def pair(x):\n    return (x, x + 1)", "pair", [{"x": 4}], timeout_seconds=2
+    )
+    assert result.ok
+    assert result.answer == (4, 5)
+    assert result.trace_summary["function_calls"] == 1
