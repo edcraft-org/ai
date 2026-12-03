@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from edcraft_validator.domains.h2.domain import is_h2_request
-from edcraft_validator.domains.math.h2_authoring import H2_MATH_GUIDANCE
+from edcraft_validator.domains.math.h2_authoring import (
+    H2_MATH_GUIDANCE,
+    chain_operation_guidance,
+)
 from edcraft_validator.domains.math.math_schemas import (
     MathTemplateContent,
     MathTemplateRequest,
@@ -18,7 +21,7 @@ from edcraft_validator.llm.llm_contracts import (
 )
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-MATH_TEMPLATE_PROMPT_VERSION = "math-template-v13"
+MATH_TEMPLATE_PROMPT_VERSION = "math-template-v15"
 
 MATH_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable mathematics multiple-choice template and recommend its
@@ -49,7 +52,7 @@ ITEM FAMILY (`item`)
   self-contained expression such as a polynomial to differentiate, use
   `givens: []` if no additional fact is needed. `goal.kind` is one of
   evaluate, solve, simplify, factor, expand,
-  derivative, integral, determinant. The deterministic engine grades exactly
+  derivative, integral, determinant, operation_chain. The engine grades
   these goal kinds and any additional operation listed below for your request.
   Limit and eigenvalues are not graded yet, so templates that use them are
   rejected.
@@ -113,8 +116,8 @@ INITIAL CHECK PLAN (first response only)
   for checks without model-owned arguments.
 - The application always runs math_verify_item_spec and math_validate_options.
   It runs math_verify_answer_form for factor, expand and simplify goals,
-  including when it adds the check to your plan. A simplify answer must differ
-  from the expression the question shows.
+  and for chains ending in factor or expand. For a single simplify goal the
+  answer must differ from the expression the question shows.
 - Select assess_template_difficulty and assess_template_relevance. They are
   advisory evidence for educator review and never block a technically checked
   template. The difficulty rubric is provisional and uncalibrated.
@@ -149,7 +152,9 @@ Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
     ]
     if is_h2_request(request.prompt):
         messages[0]["content"] += "\nAuthor for a Singapore H2 Mathematics learner.\n"
-    messages[0]["content"] += "\n" + H2_MATH_GUIDANCE
+    messages[0]["content"] += (
+        "\n" + H2_MATH_GUIDANCE + "\n" + chain_operation_guidance()
+    )
 
     return StructuredGenerationRequest(
         messages=messages,

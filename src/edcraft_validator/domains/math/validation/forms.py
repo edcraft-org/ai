@@ -26,7 +26,7 @@ from sympy.parsing.sympy_parser import (
     standard_transformations,
 )
 
-from edcraft_validator.domains.math.ir.compile import build_symbols
+from edcraft_validator.domains.math.ir.compile import build_symbols, compile_expr
 from edcraft_validator.domains.math.ir.instantiate import (
     render_expr,
     render_goal_display,
@@ -34,10 +34,14 @@ from edcraft_validator.domains.math.ir.instantiate import (
 from edcraft_validator.domains.math.ir.schema import (
     AnswerKind,
     AnswerRecipe,
+    Expr,
     GoalKind,
     MathItemSpec,
 )
-from edcraft_validator.domains.math.validation.answers import compile_answer_recipe
+from edcraft_validator.domains.math.validation.answers import (
+    compile_answer_recipe,
+    compile_reference_option,
+)
 
 FormStatus = Literal["pass", "fail", "unsupported"]
 
@@ -66,12 +70,87 @@ def check_form(
     params: Mapping[str, Fraction] | None = None,
 ) -> FormResult:
     """Check the answer's form for the item's goal; malformed answers fail."""
+    rule: FormRule | None
     if answer.kind in {"interval", "boolean"}:
         return FormResult("unsupported", f"no form rule for {answer.kind} answers")
-    rule = _FORM_RULES.get(item.goal.kind)
+    if item.goal.kind == "operation_chain":
+        target = item.goal.target_step
+        if target is None:
+            return FormResult("unsupported", "the operation chain has no final target")
+        if target.op in ("factor", "expand"):
+            if answer.kind != "expression" or len(answer.items) != 1:
+                return FormResult("fail", "the target requires one expression recipe")
+            authored = _authored_chain_form(item, answer.items[0], params, target.op)
+            if authored.status != "pass":
+                return authored
+            return _FORM_RULES[target.op](item, answer, params)
+        if item.goal.target_kind == "scalar":
+            try:
+                compile_reference_option(item, answer, params)
+            except ValueError as exc:
+                return FormResult("fail", str(exc))
+            return FormResult("pass")
+        if item.goal.target_kind == "set":
+            rule = _solution_set_form
+        elif answer.kind == "expression":
+            rule = _expression_form
+        else:
+            return FormResult(
+                "fail", "the expression target requires an expression recipe"
+            )
+    else:
+        rule = _FORM_RULES.get(item.goal.kind)
     if rule is None:
         return FormResult("unsupported", f"no form rule for {item.goal.kind!r} goals")
     return rule(item, answer, params)
+
+
+def requires_reference_form(item: MathItemSpec) -> bool:
+    """Identify a chain target whose expression form is part of the claim."""
+    target = item.goal.target_step
+    return target is not None and target.op in {"factor", "expand"}
+
+
+def _contains_symbol(node: Expr) -> bool:
+    return node.sym is not None or any(_contains_symbol(child) for child in node.args)
+
+
+def _authored_chain_form(
+    item: MathItemSpec,
+    root: Expr,
+    params: Mapping[str, Fraction] | None,
+    operation: Literal["expand", "factor"],
+) -> FormResult:
+    """Inspect structures SymPy's evaluated compilation may have erased."""
+    symbols = build_symbols(item.symbols)
+
+    def rational_constants(node: Expr) -> bool:
+        if not _contains_symbol(node):
+            return compile_expr(node, symbols, params).is_Rational is True
+        return all(rational_constants(child) for child in node.args)
+
+    if operation == "factor" and not rational_constants(root):
+        return FormResult(
+            "fail", "factored answers require rational coefficients and scale"
+        )
+
+    def check(node: Expr, grouped: bool = False) -> bool:
+        additive = node.op in {"add", "sub"}
+        if additive and _contains_symbol(node):
+            if operation == "expand" and grouped:
+                return False
+            if operation == "factor" and not compile_expr(node, symbols, params).is_Add:
+                return False
+        return all(check(child, grouped or not additive) for child in node.args)
+
+    if check(root):
+        return FormResult("pass")
+    return FormResult(
+        "fail",
+        "answer still contains a grouped sum"
+        if operation == "expand"
+        else "answer still writes a factor as an uncombined sum",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -191,9 +270,19 @@ def _factored_form(
     )
     if failure is not None:
         return failure
+    assert compiled is not None
+    root = answer.items[0]
+    if item.goal.kind == "operation_chain" and compiled.is_Add and root.op == "mul":
+        # A leading scale can distribute into a sum during ordinary compilation.
+        symbols = build_symbols(item.symbols)
+        compiled = sympy.Mul(
+            *(compile_expr(part, symbols, params) for part in root.args),
+            evaluate=False,
+        )
     poly, failure = _declared_poly(compiled, item)
     if failure is not None:
         return failure
+    assert poly is not None
 
     # A sum is already factored only when it is irreducible and no common
     # numeric factor remains.  A linear sum with a rational coefficient, such
@@ -211,6 +300,8 @@ def _factored_form(
     for factor in sympy.Mul.make_args(compiled):
         base, exponent = factor.as_base_exp()
         if base.is_number:
+            if item.goal.kind == "operation_chain" and base.is_Rational is not True:
+                return FormResult("fail", "factored answers require a rational scale")
             continue
         if exponent.is_Integer is not True or exponent < 1:
             return FormResult("fail", f"factor {factor} is not a polynomial")
@@ -218,6 +309,10 @@ def _factored_form(
             base_poly = sympy.Poly(base, *poly.gens)
         except (sympy.PolynomialError, TypeError, ValueError) as exc:
             return FormResult("fail", f"factor {base} is not a polynomial: {exc}")
+        if item.goal.kind == "operation_chain" and any(
+            coefficient.is_Rational is not True for coefficient in base_poly.coeffs()
+        ):
+            return FormResult("fail", f"factor {base} requires rational coefficients")
         if base_poly.total_degree() >= 2 and base_poly.is_irreducible is not True:
             return FormResult("fail", f"factor {base} is reducible")
         if not _has_primitive_content(base_poly):
@@ -254,6 +349,7 @@ def _operator_free_form(
         )
         if failure is not None:
             return failure
+        assert compiled is not None
         if compiled.has(unevaluated):
             return FormResult("fail", f"answer contains an unevaluated {description}")
         return FormResult("pass")
@@ -299,6 +395,7 @@ def _determinant_form(
     if failure is not None:
         return failure
 
+    assert compiled is not None
     if not compiled.is_number:
         return FormResult("fail", "determinant answers must be a numeric scalar")
     if compiled.is_finite is not True:

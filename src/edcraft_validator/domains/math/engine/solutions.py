@@ -165,6 +165,24 @@ def _ensure_representable_number(value: object) -> None:
             )
 
 
+def solve_equality(
+    equation: sympy.Rel | sympy.logic.boolalg.Boolean,
+    variable: sympy.Symbol,
+    domain: sympy.Set,
+) -> sympy.Set:
+    """Derive the complete representable solution to an equation on a domain."""
+    try:
+        solution = sympy.solveset(equation, variable, domain=domain)
+    except (EngineUnknown, EngineUnsupported):
+        raise
+    except Exception as exc:
+        raise EngineUnsupported(
+            "the deterministic solver could not settle this relation"
+        ) from exc
+    _ensure_set_supported(solution)
+    return solution
+
+
 def _solve_relation(
     kind: str,
     lhs: sympy.Expr,
@@ -210,7 +228,7 @@ def _solve_relation(
                         "an inequality exclusion could not be evaluated"
                     ) from exc
         elif kind == "eq":
-            solution = sympy.solveset(relation, variable, domain=_DOMAINS[domain])
+            solution = solve_equality(relation, variable, _DOMAINS[domain])
         else:
             solution = solve_univariate_inequality(
                 relation, variable, relational=False, domain=_DOMAINS[domain]
@@ -515,7 +533,8 @@ def _simplify_set(value: sympy.Set) -> sympy.Set:
     return value
 
 
-def _sets_equal(expected: sympy.Set, candidate: sympy.Set) -> bool:
+def solution_sets_equal(expected: sympy.Set, candidate: sympy.Set) -> bool:
+    """Compare solution sets exactly, or raise if equality is undecidable."""
     expected_finite = expected.is_finite_set
     candidate_finite = candidate.is_finite_set
 
@@ -600,7 +619,7 @@ def _check_univariate(ctx: EngineContext) -> CorrectnessResult:
     try:
         candidate = _candidate_set(ctx, variable, spec, problem.domain, conditions)
         effective = _intersect(candidate, base)
-        matches = _sets_equal(expected, effective)
+        matches = solution_sets_equal(expected, effective)
     except _CandidateIncorrect:
         return _incorrect_result(ctx, expected, "a candidate value is not admissible")
 

@@ -13,20 +13,29 @@ def _operations(text: str, cues: Mapping[str, str]) -> set[str]:
 
 def require_operation_intent(
     request: TemplateRequest,
-    operation: str,
+    operation: str | frozenset[str],
     *,
     request_cues: Mapping[str, str],
     source_cues: Mapping[str, str],
 ) -> None:
     """Check one recognisable target, leaving ambiguous wording for review."""
-    _require_match(_operations(request.prompt, request_cues), operation, "The request")
-    require_lecture_support(request, operation, source_cues)
+    names = {operation} if isinstance(operation, str) else operation
+    cues = _operations(request.prompt, request_cues)
+    if len(cues) == 1 and names.isdisjoint(cues):
+        expected = next(iter(cues))
+        actual = ", ".join(sorted(names))
+        raise UnsupportedAuthoringRequest(
+            f"The request points to {expected}. The authored task uses {actual}. "
+            f"Request an item that checks {expected}."
+        )
+    for name in sorted(names):
+        require_lecture_support(request, name, source_cues)
 
 
 def require_lecture_support(
     request: TemplateRequest, operation: str, source_cues: Mapping[str, str]
 ) -> None:
-    """Require some positive evidence in the lecture. A style example cannot supply it."""
+    """Require positive evidence in the lecture passages for this operation."""
     if request.materials is None:
         return
     lecture = set().union(
@@ -43,12 +52,3 @@ def require_lecture_support(
         f"The reviewed lecture material does not identify {operation}.{hint} "
         "Select a passage that teaches the requested operation."
     )
-
-
-def _require_match(cues: set[str], operation: str, source: str) -> None:
-    if len(cues) == 1 and operation not in cues:
-        expected = next(iter(cues))
-        raise UnsupportedAuthoringRequest(
-            f"{source} points to {expected}. The authored task uses {operation}. "
-            f"Request an item that checks {expected}."
-        )

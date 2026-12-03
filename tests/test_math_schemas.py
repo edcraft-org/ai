@@ -189,6 +189,7 @@ def test_generation_request_uses_math_response_contract() -> None:
         "Create an easy quadratic equation question" in (request.messages[1]["content"])
     )
     assert "`item.topic`" in system_prompt
+    assert "operation_chain" in system_prompt and "solve_real_zeros" in system_prompt
     assert "answer_recipe" in system_prompt
     assert "bounded integer literal" in system_prompt
     assert "never both" in system_prompt

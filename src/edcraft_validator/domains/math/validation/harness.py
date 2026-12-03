@@ -12,13 +12,23 @@ examples and exhaustive coverage of small domains.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from fractions import Fraction
 from typing import Any, Literal
 
+import sympy
 from hypothesis import assume
 from hypothesis.errors import Unsatisfiable
 from pydantic import BaseModel, ConfigDict
 
+from edcraft_validator.domains.math.engine.contracts import EngineUnknown
+from edcraft_validator.domains.math.engine.reference import (
+    MathReferenceProblem,
+    MathReferenceResult,
+    compute,
+)
+from edcraft_validator.domains.math.engine.scalar import reference_expressions_equal
+from edcraft_validator.domains.math.engine.solutions import solution_sets_equal
 from edcraft_validator.domains.math.engine_adapter import AdapterGap, grade
 from edcraft_validator.domains.math.ir.compile import MathCompileError
 from edcraft_validator.domains.math.ir.instantiate import (
@@ -38,9 +48,16 @@ from edcraft_validator.domains.math.math_types import (
     FORM_SENSITIVE_GOALS,
     MAX_IR_VARIANTS,
 )
-from edcraft_validator.domains.math.validation.answers import compile_answer_recipe
+from edcraft_validator.domains.math.validation.answers import (
+    compile_answer_recipe,
+    compile_reference_option,
+    render_reference_form_option,
+)
 from edcraft_validator.domains.math.validation.distinct import same_value
-from edcraft_validator.domains.math.validation.forms import check_form
+from edcraft_validator.domains.math.validation.forms import (
+    check_form,
+    requires_reference_form,
+)
 from edcraft_validator.domains.math.validation.results import (
     CheckResult,
     CheckStatus,
@@ -96,6 +113,7 @@ def validate_item(
     *,
     params: dict[str, Fraction] | None = None,
     aspect: Aspect = "correctness",
+    reference: MathReferenceResult | None = None,
 ) -> HarnessReport:
     """Check one aspect of an authored item: its correctness or its form."""
     recipe = spec.answer_recipe
@@ -103,6 +121,9 @@ def validate_item(
         return _failed_harness_report(
             "the item declares no answer_recipe; nothing to grade"
         )
+    if aspect == "correctness" and spec.goal.kind == "operation_chain":
+        return _check_chain_correctness(spec, recipe, params, reference)
+
     try:
         declared = compile_answer_recipe(recipe, spec.symbols, params)
     except MathCompileError as exc:
@@ -121,6 +142,84 @@ def validate_item(
     findings.extend(option_findings)
 
     return _item_report(declared, checks, options, findings)
+
+
+def _check_chain_correctness(
+    spec: MathItemSpec,
+    recipe: AnswerRecipe,
+    params: dict[str, Fraction] | None,
+    reference: MathReferenceResult | None,
+) -> HarnessReport:
+    try:
+        if reference is None:
+            reference = compute(MathReferenceProblem.from_item(spec), params or {})
+    except ValueError as exc:
+        return _failed_harness_report(
+            f"the operation chain could not be verified: {exc}"
+        )
+    try:
+        declared = compile_reference_option(spec, recipe, params)
+    except ValueError as exc:
+        return _failed_harness_report(f"answer recipe does not compile: {exc}")
+
+    checks = [_reference_correctness(spec, reference, declared)]
+    options, duplicates = _check_recipe_distractors(spec, params, reference=reference)
+    if requires_reference_form(spec):
+        checks.append(_recipe_form(spec, recipe, params))
+        options.extend(_check_distractor_forms(spec, params))
+    findings = [
+        *_failed_check_findings(checks),
+        *duplicates,
+        *_failed_option_findings(options),
+    ]
+    return _item_report(reference.answer, checks, options, findings)
+
+
+def _reference_correctness(
+    spec: MathItemSpec, reference: MathReferenceResult, supplied: sympy.Expr | sympy.Set
+) -> CheckResult:
+    try:
+        matches = _reference_values_equal(spec, reference.answer, supplied)
+        outcome = "correct" if matches else "incorrect"
+        mismatch = (
+            "the answer set is incomplete or differs"
+            if spec.goal.target_kind == "set"
+            else "the answer differs from the checked result"
+        )
+        reason = "" if matches else mismatch
+    except EngineUnknown as exc:
+        outcome, reason = "unknown", str(exc)
+    return CheckResult(
+        check="engine_correctness",
+        status="passed" if outcome == "correct" else "failed",
+        reason=reason,
+        evidence={
+            "outcome": outcome,
+            "expected": "correct",
+            "method": "operation_chain",
+            "details": {"expected": display_sympy_value(reference.answer)},
+        },
+    )
+
+
+def _reference_values_equal(
+    spec: MathItemSpec, left: sympy.Expr | sympy.Set, right: sympy.Expr | sympy.Set
+) -> bool:
+    if isinstance(left, sympy.Set) and isinstance(right, sympy.Set):
+        return solution_sets_equal(left, right)
+    if isinstance(left, sympy.Expr) and isinstance(right, sympy.Expr):
+        return reference_expressions_equal(left, right, spec.symbols[0])
+    raise EngineUnknown("the options have incompatible answer types")
+
+
+def _reference_values_may_coincide(
+    spec: MathItemSpec, left: sympy.Expr | sympy.Set, right: sympy.Expr | sympy.Set
+) -> bool:
+    try:
+        return _reference_values_equal(spec, left, right)
+    except EngineUnknown:
+        # Only provably distinct pairs can appear in the same question.
+        return True
 
 
 def _item_report(
@@ -232,22 +331,33 @@ def _recipe_form(
 def _check_recipe_distractors(
     spec: MathItemSpec,
     params: dict[str, Fraction] | None,
+    *,
+    reference: MathReferenceResult | None = None,
 ) -> tuple[list[OptionCheck], list[str]]:
     """Every authored distractor must be demonstrably wrong, per variant."""
-    checks, compiled = _grade_distractors(spec, params)
-    findings = _mark_duplicate_options(checks, compiled)
+    checks, compiled = _grade_distractors(spec, params, reference=reference)
+    equivalent = (
+        (lambda left, right: _reference_values_may_coincide(spec, left, right))
+        if reference is not None
+        else same_value
+    )
+    findings = _mark_duplicate_options(checks, compiled, equivalent)
     return checks, findings
 
 
 def _grade_distractors(
     spec: MathItemSpec,
     params: dict[str, Fraction] | None,
+    *,
+    reference: MathReferenceResult | None = None,
 ) -> tuple[list[OptionCheck], list[tuple[int, object]]]:
     """Grade every distractor and keep the values that compiled."""
     checks: list[OptionCheck] = []
     compiled: list[tuple[int, object]] = []
     for index, distractor in enumerate(spec.distractors):
-        check, value = _distractor_option_check(spec, distractor, params, index)
+        check, value = _distractor_option_check(
+            spec, distractor, params, index, reference=reference
+        )
         checks.append(check)
         if value is not None:
             compiled.append((index, value))
@@ -259,19 +369,32 @@ def _distractor_option_check(
     distractor: Distractor,
     params: dict[str, Fraction] | None,
     index: int,
+    *,
+    reference: MathReferenceResult | None = None,
 ) -> tuple[OptionCheck, object | None]:
     """Compile one distractor, then ask the engine to rule it out."""
     try:
-        value = compile_distractor_value(spec, distractor, params)
-    except MathCompileError:
-        return _uncompiled_distractor_check(index, distractor), None
-
-    grading = _engine_correctness(spec, distractor, params)
+        if reference is None:
+            value = compile_distractor_value(spec, distractor, params)
+            grading = _engine_correctness(spec, distractor, params)
+            display = display_sympy_value(value)
+        else:
+            option = compile_reference_option(spec, distractor, params)
+            value = option
+            grading = _reference_correctness(spec, reference, option)
+            display = (
+                render_reference_form_option(spec, distractor, params)[0]
+                if requires_reference_form(spec)
+                else display_sympy_value(value)
+            )
+    except ValueError as exc:
+        detail = str(exc) if reference is not None else ""
+        return _uncompiled_distractor_check(index, distractor, detail), None
     status, reason = _distractor_verdict(grading)
     return (
         OptionCheck(
             index=index,
-            value=display_sympy_value(value),
+            value=display,
             misconception=distractor.misconception,
             result=CheckResult(
                 check="distractor",
@@ -284,7 +407,9 @@ def _distractor_option_check(
     )
 
 
-def _uncompiled_distractor_check(index: int, distractor: Distractor) -> OptionCheck:
+def _uncompiled_distractor_check(
+    index: int, distractor: Distractor, detail: str = ""
+) -> OptionCheck:
     """Fail a distractor whose authored value does not compile."""
     return OptionCheck(
         index=index,
@@ -293,7 +418,9 @@ def _uncompiled_distractor_check(index: int, distractor: Distractor) -> OptionCh
         result=CheckResult(
             check="distractor",
             status="failed",
-            reason="distractor value does not compile",
+            reason=f"distractor value does not compile: {detail}"
+            if detail
+            else "distractor value does not compile",
         ),
     )
 
@@ -315,6 +442,7 @@ def _distractor_verdict(grading: CheckResult) -> tuple[CheckStatus, str]:
 def _mark_duplicate_options(
     checks: list[OptionCheck],
     compiled: list[tuple[int, object]],
+    equivalent: Callable[[Any, Any], bool],
 ) -> list[str]:
     """Fail both options of every equivalent pair."""
     by_index = {check.index: check for check in checks}
@@ -326,7 +454,7 @@ def _mark_duplicate_options(
             left_check = by_index[left_index]
             right_check = by_index[right_index]
             if not (
-                same_value(left_value, right_value)
+                equivalent(left_value, right_value)
                 or left_check.value == right_check.value
             ):
                 continue
@@ -352,7 +480,7 @@ def _check_distractor_forms(
     For every other goal an equivalent distractor is indistinguishable from
     the key, so a form rule on options would reject sound misconceptions.
     """
-    if spec.goal.kind not in FORM_SENSITIVE_GOALS:
+    if spec.goal.kind not in FORM_SENSITIVE_GOALS and not requires_reference_form(spec):
         return []
 
     checks: list[OptionCheck] = []
@@ -395,21 +523,55 @@ def select_distractors(template: MathTemplateSpec, required: int) -> tuple[int, 
             "Supply a typed answer recipe for the requested task."
         )
     assignments = sample_parameter_combinations(template, limit=32).combinations
+    problem = (
+        MathReferenceProblem.from_item(item)
+        if item.goal.kind == "operation_chain"
+        else None
+    )
+    sensitive_form = item.goal.kind in FORM_SENSITIVE_GOALS or requires_reference_form(
+        item
+    )
 
-    def row(params: dict[str, Fraction]):
+    def row(
+        params: dict[str, Fraction],
+    ) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
         try:
-            key = compile_answer_recipe(recipe, item.symbols, params)
-        except MathCompileError as exc:
+            reference = compute(problem, params) if problem is not None else None
+        except ValueError as exc:
+            raise DistractorPoolError(
+                f"The operation chain could not be verified at {params}: {exc}"
+            ) from exc
+        try:
+            if reference is not None:
+                option = compile_reference_option(item, recipe, params)
+                key = reference.answer
+            else:
+                key = compile_answer_recipe(recipe, item.symbols, params)
+        except ValueError as exc:
             raise DistractorPoolError(
                 f"The answer recipe does not compile: {exc}"
             ) from exc
-        options = []
+        if reference is not None:
+            grading = _reference_correctness(item, reference, option)
+            if grading.status != "passed":
+                raise DistractorPoolError(
+                    f"The answer failed checking at {params}: {grading.reason}"
+                )
+            if sensitive_form:
+                form = check_form(item, recipe, params)
+                if form.status != "pass":
+                    raise DistractorPoolError(
+                        form.reason or "the answer has the wrong form"
+                    )
+        options: list[OptionValue | UnusableOption] = []
         for index, distractor in enumerate(item.distractors):
-            checked, value = _distractor_option_check(item, distractor, params, index)
+            checked, value = _distractor_option_check(
+                item, distractor, params, index, reference=reference
+            )
             if checked.result.status != "passed":
                 options.append(UnusableOption(checked.result.reason))
                 continue
-            if item.goal.kind in FORM_SENSITIVE_GOALS:
+            if sensitive_form:
                 form = check_form(item, _recipe_from_distractor(distractor), params)
                 if form.status != "pass":
                     options.append(
@@ -417,10 +579,20 @@ def select_distractors(template: MathTemplateSpec, required: int) -> tuple[int, 
                     )
                     continue
             options.append(OptionValue(value, checked.value))
-        return OptionValue(key, display_sympy_value(key)), options
+        display = (
+            render_reference_form_option(item, recipe, params)[0]
+            if reference is not None and sensitive_form
+            else display_sympy_value(key)
+        )
+        return OptionValue(key, display), options
 
+    equivalent = (
+        (lambda left, right: _reference_values_may_coincide(item, left, right))
+        if problem is not None
+        else same_value
+    )
     return select_fixed_subset(
-        map(row, assignments), required, equivalent=same_value, assignments=assignments
+        map(row, assignments), required, equivalent=equivalent, assignments=assignments
     )
 
 

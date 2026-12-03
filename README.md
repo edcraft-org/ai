@@ -1,7 +1,7 @@
 # EdCraft AI Question Templates
 
 EdCraft authors reusable multiple-choice templates for Computing, Mathematics,
-Physics, Biology, and Chemistry. It checks variants through each subject's
+Physics and Chemistry. It checks variants through each subject's
 validation tools, then expands saved templates locally using seeds.
 Checks are sampled evidence, not a correctness proof. Generated questions require
 human review. Model assessments provide evidence; they do not imply human approval.
@@ -171,9 +171,10 @@ For day-to-day changes, run the essential validator tests from this directory:
 uv run pytest -q @tests/essential.txt
 ```
 
-This exercises all five subjects, required and advisory checks, distractor
-selection, sampled inputs, revision, uploaded materials and saved-question
-replay. Also run the tests for the feature you changed. CI runs the full suite,
+This exercises the four active domains, required and
+advisory checks, distractor selection, sampled inputs, revision, uploaded
+materials and saved-question replay. Also run the tests for the feature you
+changed. CI runs the full suite,
 including the mathematical answer corpus and the historical reference datasets.
 
 Default tests use scripted providers. Live tests are opt-in; run the OpenAI
@@ -181,7 +182,6 @@ workflow smoke before a PR. See [evaluation](docs/evaluation.md) for commands.
 
 - [Mathematics domain](docs/math-domain.md): supported linear-equation templates, exact checks and unsupported cases.
 - [Physics domain](docs/physics-domain.md)
-- [Biology domain](docs/biology-domain.md)
 - [Chemistry domain](docs/chemistry-domain.md)
 - [Mathematics correctness engine](docs/math-correctness-engine.md): additive deterministic checking for concrete answers, sampled template qualification and scope limits.
 - [Development](docs/development.md): responsibilities, contracts and extension points.

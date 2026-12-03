@@ -44,7 +44,7 @@ def test_domain_registry_exposes_code_without_changing_the_application() -> None
     assert domain.template_language == "python"
 
 
-@pytest.mark.parametrize("name", ("code", "math", "biology", "chemistry", "physics"))
+@pytest.mark.parametrize("name", ("code", "math", "chemistry", "physics"))
 def test_registry_resolves_each_builtin_subject(name: str) -> None:
     assert name in available_domains()
     assert create_domain(name).name == name
@@ -84,9 +84,11 @@ def test_domain_registry_rejects_invalid_or_duplicate_registrations() -> None:
         domain_registry.unregister_domain("missing-test-domain")
 
 
-def test_domain_registry_rejects_unknown_domain() -> None:
+@pytest.mark.parametrize("name", ("unregistered-test-domain", "biology"))
+def test_domain_registry_rejects_unknown_domain(name: str) -> None:
+    assert name not in available_domains()
     with pytest.raises(ValueError, match="Unsupported domain"):
-        create_domain("unregistered-test-domain")
+        create_domain(name)
 
 
 def test_domain_factory_key_error_is_not_reported_as_unknown_domain(

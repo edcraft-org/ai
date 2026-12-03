@@ -22,16 +22,19 @@ from edcraft_validator.domains.code.code_types import (
 )
 from edcraft_validator.domains.code.features import extract_code_features
 from edcraft_validator.domains.code.question_values import same_python_answer
+from edcraft_validator.domains.code.reference import (
+    PythonExecutionEngine,
+    PythonProgram,
+)
 from edcraft_validator.mcp.code_checks.answer_checks import (
-    check_canonical_answers,
     check_expressions,
     check_proposed_answers,
+    check_reference_answers,
 )
 from edcraft_validator.mcp.code_checks.distractor_checks import (
     check_distractors,
     check_proposed_distractor_selection,
 )
-from edcraft_validator.mcp.code_checks.execution_check import ExecutionCheck
 from edcraft_validator.mcp.code_checks.property_checks import boundary_examples
 from edcraft_validator.mcp.code_checks.structure_checks import (
     check_rendering,
@@ -338,6 +341,9 @@ def validate_answers_and_distractors(
     run = PropertyCheckRun(config)
     baseline_inputs = boundary_examples(candidate)[0]
     baseline = context.proposed_answer.evaluate(baseline_inputs)
+    program = PythonProgram(
+        candidate.code, candidate.entry_function, candidate.answer_target
+    )
 
     def check_case(inputs, budget):
         single = CodeValidationContext(candidate, num_distractors=required_distractors)
@@ -356,11 +362,13 @@ def validate_answers_and_distractors(
         else:
             check_proposed_answers(single)
         budget.reserve_execution()
-        ExecutionCheck(
+        engine = PythonExecutionEngine(
             execution_tool, min(timeout_seconds, budget.remaining_seconds)
-        ).run(single)
-        check_canonical_answers(single)
-        proposed, actual = single.proposed_answers[0], single.canonical_answers[0]
+        )
+        check_reference_answers(
+            single, engine.compute_batch(program, single.inputs_cases)
+        )
+        proposed, actual = single.proposed_answers[0], single.reference_answers[0]
         if not same_python_answer(proposed, actual):
             raise ValidationFailure(
                 "The answer recipe disagrees with sampled execution",
@@ -391,7 +399,7 @@ def validate_answers_and_distractors(
         cover_small_domain=True,
     )
     context.inputs_cases = [row[0] for row in rows]
-    context.canonical_answers = [row[1] for row in rows]
+    context.reference_answers = [row[1] for row in rows]
     context.eligible_indices = list(range(len(rows)))
 
     for c in context.candidates:

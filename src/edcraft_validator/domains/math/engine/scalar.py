@@ -34,7 +34,9 @@ from edcraft_validator.domains.math.engine.scalar_domains import (
     provably_zero,
     sympy_domain,
 )
+from edcraft_validator.domains.math.engine.scalar_sampling import SymbolContext
 from edcraft_validator.domains.math.engine.validation import MAX_OUTPUT_TERMS
+from edcraft_validator.domains.math.ir.schema import SymbolSpec
 
 _EQUIVALENCE_OPERATIONS = frozenset(
     {"evaluate", "simplify", "expand", "factor", "complete-square"}
@@ -163,6 +165,21 @@ def _check_equivalence(ctx: EngineContext, branch: _Expressions) -> _Verdict | N
     )
 
 
+def differentiate_expression(
+    expression: sympy.Expr, variable: sympy.Symbol, order: int = 1
+) -> sympy.Expr:
+    """Derive an explicit derivative for use by domain-aware checks."""
+    try:
+        expected = sympy.diff(expression, variable, order)
+    except (TypeError, ValueError) as exc:
+        raise EngineUnsupported(f"could not differentiate expression: {exc}") from exc
+    if expected.has(sympy.Derivative, sympy.Integral):
+        raise EngineUnsupported("the derivative is not an explicit expression")
+    if expected.has(sympy.nan, sympy.zoo, sympy.oo, -sympy.oo):
+        raise EngineUnsupported("the derivative is not finite on its domain")
+    return expected
+
+
 def _check_differentiate(ctx: EngineContext, branch: _Expressions) -> _Verdict | None:
     variable = _problem_variable(ctx)
     if variable is None:
@@ -179,14 +196,9 @@ def _check_differentiate(ctx: EngineContext, branch: _Expressions) -> _Verdict |
             "could not establish that the problem's real domain is non-empty",
             "scalar.differentiate.domain",
         )
-    try:
-        expected = sympy.diff(branch.source, variable, ctx.request.problem.order)
-    except (TypeError, ValueError) as exc:
-        raise EngineUnsupported(f"could not differentiate expression: {exc}") from exc
-    if expected.has(sympy.Derivative, sympy.Integral):
-        raise EngineUnsupported("the derivative is not an explicit expression")
-    if expected.has(sympy.nan, sympy.zoo, sympy.oo, -sympy.oo):
-        raise EngineUnsupported("the derivative is not finite on its domain")
+    expected = differentiate_expression(
+        branch.source, variable, ctx.request.problem.order
+    )
     if expected.has(sympy.sign):
         # A symbolic derivative such as sign(x) assigns a value at a cusp even
         # though abs(x) is not differentiable there. Do not infer the original
@@ -409,7 +421,7 @@ def _check_definite_integral(
 
 
 def _compare_expressions(
-    ctx: EngineContext,
+    ctx: SymbolContext,
     expected: sympy.Expr,
     candidate: sympy.Expr,
     domain: Domain,
@@ -446,6 +458,41 @@ def _compare_expressions(
         "could not prove exact equality and found no exact counterexample",
         method,
     )
+
+
+def require_reference_expression_domain(
+    candidate: sympy.Expr, conditions: tuple[Condition, ...], variable: SymbolSpec
+) -> None:
+    """Verify an option is defined everywhere a real-polynomial chain applies."""
+    _require_bounded_expansion(candidate, "answer expression")
+    symbol = sympy.Symbol(variable.name, real=True)
+    specs = (variable,)
+    declared = domain_from_conditions(specs, symbol, (), symbol)
+    candidate_domain = domain_from_conditions(specs, candidate, conditions, symbol)
+    coverage = domain_covered(declared, candidate_domain, specs)
+    if coverage is False:
+        raise EngineUnsupported(
+            "the option is undefined on part of the declared domain"
+        )
+    if coverage is None:
+        raise EngineUnknown(
+            "could not verify that the option covers the declared domain"
+        )
+
+
+def reference_expressions_equal(
+    expected: sympy.Expr, candidate: sympy.Expr, variable: SymbolSpec
+) -> bool:
+    """Compare two values already checked on the declared chain domain."""
+    symbol = sympy.Symbol(variable.name, real=True)
+    specs = (variable,)
+    domain = domain_from_conditions(specs, expected, (), symbol)
+    verdict = _compare_expressions(
+        specs, expected, candidate, domain, "scalar.chain", "", ""
+    )
+    if verdict.outcome == "unknown":
+        raise EngineUnknown(verdict.reason)
+    return verdict.outcome == "correct"
 
 
 def _expanded_terms(value: sympy.Expr) -> int:

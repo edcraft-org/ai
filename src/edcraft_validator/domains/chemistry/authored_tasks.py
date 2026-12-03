@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import dataclass
 from fractions import Fraction
 from typing import Annotated, Any, Literal
 
@@ -12,7 +13,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domain_types import MAX_DISTRACTORS, Difficulty
-from edcraft_validator.domains.chemistry.balance import BalanceError, balance_equation
+from edcraft_validator.domains.chemistry.balance import BalanceError
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryQuestionInstance,
     StructuredEquation,
@@ -26,18 +27,27 @@ from edcraft_validator.domains.chemistry.chemistry_types import (
 from edcraft_validator.domains.chemistry.difficulty import (
     CHEMISTRY_H2_DIFFICULTY_RUBRIC_ID,
 )
-from edcraft_validator.domains.chemistry.elements import ELEMENT_SYMBOLS
 from edcraft_validator.domains.chemistry.formula import (
     FormulaError,
     canonical_formula,
-    parse_formula,
 )
 from edcraft_validator.domains.chemistry.options import (
     format_equation,
     structured_equation,
 )
+from edcraft_validator.domains.chemistry.reference import (
+    AtomCountProblem,
+    AtomCountSteps,
+    ChemistryReference,
+    ReactionSkeleton,
+    YieldProblem,
+    YieldReference,
+    YieldSteps,
+    compute,
+)
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
+    CalculationReview,
     ReviewCasePreview,
     ReviewTemplateView,
     TemplateRequest,
@@ -55,6 +65,7 @@ from edcraft_validator.llm.llm_contracts import (
     StructuredGenerationRequest,
 )
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
+from edcraft_validator.text_templates import render_text_template
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
 from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_CAPABILITY,
@@ -83,7 +94,7 @@ from edcraft_validator.validation.validation_contracts import ValidationFailure
 TOOL = "chemistry_verify_authored_task"
 TOOL_SCOPE = "chemistry-authored"
 VERSION: Literal["chemistry-authored/1.0"] = "chemistry-authored/1.0"
-CHECK_VERSION = "1.1.0"
+CHECK_VERSION = "1.2.0"
 MAX_GENERATION_TRIES = 32
 MAX_RECIPES = MAX_DISTRACTORS + SURPLUS_RECIPES
 Formula = Annotated[str, Field(min_length=1, max_length=MAX_FORMULA_LENGTH)]
@@ -119,9 +130,22 @@ _SOURCE_CUES = _REQUEST_CUES | {
 }
 
 _AUTHORING_PROMPT = """\
-Author a reusable chemistry MCQ from explicit data you supply. The application
-renders the givens and target and independently checks the proposed answer and
-each distractor. Do not select a prewritten reaction or question family.
+Author a reusable chemistry MCQ from explicit data you supply. Write the student
+question in item.question_template, using ordinary language and named placeholders
+for the data EdCraft inserts.
+EdCraft independently checks the structured calculation and each distractor.
+A teacher reviews whether your wording matches it. Ask for the target without
+giving away the answer, limiting reactant or solution steps. Use these fields:
+- Balancing: {equation} inserts the unbalanced skeleton. Ask for the smallest
+  positive whole-number balance for the displayed species.
+- Atom counting: {molecule_count} inserts the number of formula units; {formula}
+  their formula; {element} the symbol of the element to count.
+- Yield: {equation} inserts the checked balanced equation. {first_amount} and
+  {second_amount} each include amount, unit AND reactant formula. {product} is
+  the requested product formula. State completion and absence of side reactions.
+  The app appends the required unit and precision. Do not repeat them as an
+  instruction or hardcode givens. Each listed placeholder is required.
+Do not select a prewritten reaction or question family.
 
 New templates must produce at least two visibly different problems across seeds.
 For a general balancing request use parameterized_balance_equation. A single fixed
@@ -130,8 +154,7 @@ and requires that exact same balancing task, explain this limit.
 
 For balance_equation, provide the neutral reactant and product formulas in order
 without charges or state symbols, a proposed coefficient vector, and one vector per
-candidate distractor. The stem presents a formal skeleton and asks for the smallest
-positive whole-number coefficients. It makes no claim that the reaction occurs.
+candidate distractor. Present a formal skeleton without claiming it occurs.
 
 For parameterized_balance_equation, supply formula constructions and a repeat
 count axis to make distinct skeletons from a single rule. Each formula is a list
@@ -167,7 +190,14 @@ class _Record(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
 
-class BalanceTask(_Record):
+class _StoredTask(_Record):
+    # Omit missing wording from older saved templates to preserve their digest.
+    question_template: str | None = Field(
+        default=None, min_length=1, max_length=4000, exclude_if=lambda v: v is None
+    )
+
+
+class BalanceTask(_StoredTask):
     kind: Literal["balance_equation"]
     reactants: list[Formula] = Field(min_length=1, max_length=MAX_SPECIES - 1)
     products: list[Formula] = Field(min_length=1, max_length=MAX_SPECIES - 1)
@@ -213,7 +243,7 @@ CoefficientRecipes = Annotated[
 ]
 
 
-class ParameterizedBalanceTask(_Record):
+class ParameterizedBalanceTask(_StoredTask):
     kind: Literal["parameterized_balance_equation"]
     reactants: list[ConstructedFormula] = Field(
         min_length=1, max_length=MAX_SPECIES - 1
@@ -228,7 +258,7 @@ class ParameterizedBalanceTask(_Record):
     )
 
 
-class AtomCountTask(_Record):
+class AtomCountTask(_StoredTask):
     kind: Literal["atom_count"]
     formula: Formula
     element: str = Field(pattern=r"^[A-Z][a-z]?$")
@@ -260,7 +290,7 @@ class YieldRecipe(_Record):
         return extent[self.extent] * Fraction(self.multiplier) + Fraction(self.offset)
 
 
-class YieldTask(_Record):
+class YieldTask(_StoredTask):
     kind: Literal["theoretical_yield"]
     reactants: list[Formula] = Field(min_length=2, max_length=2)
     products: list[Formula] = Field(min_length=1, max_length=MAX_SPECIES - 2)
@@ -285,12 +315,29 @@ Task = Annotated[
 ]
 
 
+# The author must return wording for every supported operation.
+class AuthoredBalanceTask(BalanceTask):
+    question_template: str = Field(min_length=1, max_length=4000)
+
+
+class AuthoredParameterizedBalanceTask(ParameterizedBalanceTask):
+    question_template: str = Field(min_length=1, max_length=4000)
+
+
+class AuthoredAtomCountTask(AtomCountTask):
+    question_template: str = Field(min_length=1, max_length=4000)
+
+
+class AuthoredYieldTask(YieldTask):
+    question_template: str = Field(min_length=1, max_length=4000)
+
+
 class ChemistryTaskProposal(_Record):
     item: Annotated[
-        BalanceTask
-        | ParameterizedBalanceTask
-        | AtomCountTask
-        | YieldTask
+        AuthoredBalanceTask
+        | AuthoredParameterizedBalanceTask
+        | AuthoredAtomCountTask
+        | AuthoredYieldTask
         | UnsupportedTask,
         Field(discriminator="kind"),
     ]
@@ -309,6 +356,22 @@ class ValidatedChemistryTask(ValidatedTemplateArtifact):
     format_version: Literal["chemistry-authored/1.0"] = VERSION
     template: ChemistryTaskCandidate
     validation: PropertyCheckSummary
+
+    @property
+    def requires_wording_review(self) -> bool:
+        return self.template.item.question_template is not None
+
+
+class _NoUsableVariant(ValueError):
+    """No independently checked variant could be generated for this seed."""
+
+
+@dataclass(frozen=True)
+class _CheckedAnswers:
+    answer: str
+    choices: list[str]
+    structured: list[StructuredEquation] | None
+    reference: ChemistryReference
 
 
 class ChemistryTaskDomain:
@@ -349,7 +412,7 @@ class ChemistryTaskDomain:
                 },
             ],
             response_model=PlannedGenerationResponse[ChemistryTaskProposal],
-            prompt_version="chemistry-authored-task-v1",
+            prompt_version="chemistry-authored-task-v2",
             schema_name="template_proposal_and_check_plan",
             revise_from_authored_pool=True,
         )
@@ -380,7 +443,8 @@ class ChemistryTaskDomain:
         candidate = require_type(candidate, ChemistryTaskCandidate)
         request = require_type(request, TemplateRequest)
         if tool_name in {TEMPLATE_RELEVANCE_CHECK, TEMPLATE_DIFFICULTY_CHECK}:
-            inputs, _, choices, _, _ = _seeded_variant(candidate, seed=31)
+            inputs, checked, _ = _seeded_variant(candidate, seed=31)
+            choices = checked.choices
             question = _question(candidate.item, inputs)
             digest = content_sha256(candidate)
             if tool_name == TEMPLATE_DIFFICULTY_CHECK:
@@ -462,10 +526,25 @@ class ChemistryTaskDomain:
     ) -> ReviewTemplateView | None:
         view = build_review_view(artifact, language=self.template_language)
         if view is not None and isinstance(artifact, ValidatedChemistryTask):
-            preview = self.generate_question(artifact, seed=0)
+            if artifact.requires_wording_review and view.limits is not None:
+                for record in artifact.validation.evidence:
+                    if record.check == TOOL:
+                        view.limits["validator_version"] = record.details[
+                            "tool_version"
+                        ]
+                        break
+            try:
+                preview = self.preview_question(artifact, seed=0)
+            except _NoUsableVariant:
+                view.warnings.append(
+                    "The initial seed did not produce a checked question. "
+                    "Preview another seed to review the wording."
+                )
+                return view
             view.case_previews = [
                 ReviewCasePreview(
                     case_id=preview.reaction_id,
+                    calculation_review=preview.calculation_review,
                     question=preview.question,
                     answer=preview.answer,
                     choices=preview.choices,
@@ -477,12 +556,20 @@ class ChemistryTaskDomain:
     def generate_question(
         self, validated: BaseModel, *, seed: int
     ) -> ChemistryQuestionInstance:
+        return self._render_variant(validated, seed=seed, teacher_preview=False)
+
+    def preview_question(
+        self, validated: BaseModel, *, seed: int
+    ) -> ChemistryQuestionInstance:
+        return self._render_variant(validated, seed=seed, teacher_preview=True)
+
+    def _render_variant(
+        self, validated: BaseModel, *, seed: int, teacher_preview: bool
+    ) -> ChemistryQuestionInstance:
         artifact = require_type(validated, ValidatedChemistryTask)
         template_id = artifact.template.template_id
         item = artifact.template.item
-        inputs, key, choices, correct_index, structured = _seeded_variant(
-            artifact.template, seed
-        )
+        inputs, checked, correct_index = _seeded_variant(artifact.template, seed)
         return ChemistryQuestionInstance(
             template_id=template_id,
             artifact_id=artifact.artifact_id,
@@ -490,10 +577,16 @@ class ChemistryTaskDomain:
             parameters={name: str(value) for name, value in inputs.items()},
             reaction_id=item.kind,
             question=_question(item, inputs),
-            choices=choices,
+            choices=checked.choices,
             correct_index=correct_index,
-            answer=key,
-            choices_structured=structured,
+            answer=checked.answer,
+            choices_structured=checked.structured,
+            authored_wording=True if artifact.requires_wording_review else None,
+            calculation_review=(
+                _calculation_review(item, inputs, checked)
+                if teacher_preview and artifact.requires_wording_review
+                else None
+            ),
         )
 
 
@@ -506,7 +599,8 @@ def register_authored_chemistry_tool(server: FastMCP) -> None:
         description=(
             "Independently derive an authored chemistry answer from the displayed "
             "formulas and givens using atom conservation, exact composition or "
-            "limiting extent. Compare the proposed key and each distractor."
+            "limiting extent. Compare the proposed key and each distractor. "
+            "A teacher reviews the wording."
         ),
     )
     async def verify_authored_task(
@@ -517,7 +611,7 @@ def register_authored_chemistry_tool(server: FastMCP) -> None:
 
 def _seeded_variant(
     candidate: ChemistryTaskCandidate, seed: int
-) -> tuple[Assignment, str, list[str], int, list[StructuredEquation] | None]:
+) -> tuple[Assignment, _CheckedAnswers, int]:
     item, template_id = candidate.item, candidate.template_id
     axes = _axes(item)
     for attempt in range(MAX_GENERATION_TRIES if axes else 1):
@@ -528,15 +622,15 @@ def _seeded_variant(
             for name, values in axes.items()
         }
         try:
-            key, choices, structured = _evaluate(item, inputs)
+            checked = _check_correctness(item, inputs)
         except (BalanceError, FormulaError, ValidationFailure):
             continue
-        index = seeded_index(template_id, seed, "correct-index", len(choices) + 1)
-        choices.insert(index, key)
-        if structured is not None:
-            structured.insert(index, structured.pop(0))
-        return inputs, key, choices, index, structured
-    raise ValueError(
+        index = seeded_index(template_id, seed, "correct-index", len(checked.choices))
+        checked.choices.insert(index, checked.choices.pop(0))
+        if checked.structured is not None:
+            checked.structured.insert(index, checked.structured.pop(0))
+        return inputs, checked, index
+    raise _NoUsableVariant(
         "No independently valid Chemistry question was found for this seed."
     )
 
@@ -577,7 +671,7 @@ def _select_distractors(item: Task, requested: int) -> Task:
     def row(
         inputs: Assignment,
     ) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
-        key, _, wrong = _answer_values(item, inputs)
+        key, _, wrong, _ = _answer_values(item, inputs)
         return key, wrong
 
     try:
@@ -612,6 +706,27 @@ def _check_parameters(item: Task, axes: dict[str, list[int | str]]) -> None:
 
 
 def _question(item: Task, inputs: Assignment) -> str:
+    if item.question_template is not None:
+        values = _wording_values(item, inputs)
+        try:
+            question = render_text_template(
+                item.question_template, values, require_all=True
+            )
+        except ValueError as exc:
+            raise ValidationFailure(
+                f"Invalid question wording. Use these placeholders: "
+                f"{', '.join(values)}. {exc}",
+                code="CHEM_AUTHORED_WORDING",
+            ) from exc
+        if isinstance(item, YieldTask):
+            places = "place" if item.decimals == 1 else "places"
+            question += (
+                f"\nGive your answer in {item.unit} to "
+                f"{item.decimals} decimal {places}."
+            )
+        return question
+
+    # Preserve the wording used by saved artifacts that predate authored stems.
     if isinstance(item, BalanceTask | ParameterizedBalanceTask):
         reactants, products = _reaction(item, inputs)
         skeleton = format_equation(
@@ -642,6 +757,93 @@ def _question(item: Task, inputs: Assignment) -> str:
     if count == 1:
         return f"How many {item.element} atoms are in one formula unit of {formula}?"
     return f"How many {item.element} atoms are in {count} formula units of {formula}?"
+
+
+def _wording_values(item: Task, inputs: Assignment) -> dict[str, str]:
+    if isinstance(item, AtomCountTask):
+        return {
+            "formula": canonical_formula(item.formula),
+            "element": item.element,
+            "molecule_count": str(inputs["molecule_count"]),
+        }
+    reactants, products = _reaction(item, inputs)
+    if isinstance(item, YieldTask):
+        first, second = map(canonical_formula, reactants)
+        return {
+            "equation": format_equation(
+                reactants, products, item.proposed_balanced_coefficients
+            ),
+            "first_amount": f"{inputs['first_amount']} {item.unit} of {first}",
+            "second_amount": f"{inputs['second_amount']} {item.unit} of {second}",
+            "product": canonical_formula(products[item.product_index - 1]),
+        }
+    return {
+        "equation": format_equation(
+            reactants, products, [1] * (len(reactants) + len(products))
+        )
+    }
+
+
+def _calculation_review(
+    item: Task, inputs: Assignment, checked: _CheckedAnswers
+) -> CalculationReview:
+    """Explain the specific variant that just passed the independent comparison."""
+    values = _wording_values(item, inputs)
+    answer = checked.answer
+    steps = checked.reference.steps
+    if isinstance(item, AtomCountTask):
+        assert isinstance(steps, AtomCountSteps)
+        per_unit = steps.atoms_per_unit
+        count = values["molecule_count"]
+        return CalculationReview(
+            target=f"Number of {item.element} atoms",
+            givens=[
+                f"Formula: {values['formula']}",
+                f"Number of formula units: {count}",
+            ],
+            assumptions=["Each formula unit has the displayed composition."],
+            steps=[
+                f"Each formula unit contains {per_unit} atoms of {item.element}.",
+                f"{count} × {per_unit} = {answer} atoms.",
+            ],
+            answer=answer,
+        )
+    if isinstance(item, YieldTask):
+        assert isinstance(steps, YieldSteps)
+        coefficients = steps.coefficients
+        first, second = steps.reactant_extents
+        product_coefficient = steps.product_coefficient
+        extent = min(first, second)
+        return CalculationReview(
+            target=f"Theoretical amount of {values['product']} in {item.unit}",
+            givens=[
+                values["equation"],
+                values["first_amount"],
+                values["second_amount"],
+            ],
+            assumptions=["The reaction goes to completion with no side reactions."],
+            steps=[
+                f"Extent allowed by {item.reactants[0]}: {inputs['first_amount']} "
+                f"÷ {coefficients[0]} = {first} {item.unit}.",
+                f"Extent allowed by {item.reactants[1]}: {inputs['second_amount']} "
+                f"÷ {coefficients[1]} = {second} {item.unit}.",
+                f"Use the minimum extent ({extent} {item.unit}). Multiplying by the "
+                f"product coefficient gives {extent} × {product_coefficient} = "
+                f"{checked.reference.answer} {item.unit} before rounding.",
+            ],
+            answer=answer,
+        )
+    return CalculationReview(
+        target="Balanced equation with the smallest positive whole-number coefficients",
+        givens=[values["equation"]],
+        assumptions=["Keep the displayed reactants and products."],
+        steps=[
+            "EdCraft counts each element on both sides and solves for the unique "
+            "smallest positive whole-number balance.",
+            f"Balanced equation: {answer}",
+        ],
+        answer=answer,
+    )
 
 
 def _verify_task(
@@ -683,7 +885,7 @@ def _verify_task(
                     f"Author exactly {requested_distractors} distractors.",
                     code="CHEM_AUTHORED_DISTRACTOR_COUNT",
                 )
-            _evaluate(item, inputs)
+            _check_correctness(item, inputs)
             _question(item, inputs)
         except (BalanceError, FormulaError) as exc:
             raise ValidationFailure(
@@ -723,28 +925,36 @@ def _verify_task(
 def _answer_values(
     item: Task, inputs: Assignment
 ) -> tuple[
-    OptionValue, int | tuple[int, ...] | Fraction, list[OptionValue | UnusableOption]
+    OptionValue,
+    int | tuple[int, ...] | Fraction,
+    list[OptionValue | UnusableOption],
+    ChemistryReference,
 ]:
     if isinstance(item, AtomCountTask):
-        if item.element not in ELEMENT_SYMBOLS:
-            raise ValidationFailure(
-                f"Unknown element symbol {item.element!r}.",
-                code="CHEM_FORMULA_UNKNOWN_ELEMENT",
-            )
+        atom_reference = compute(AtomCountProblem(item.formula, item.element), inputs)
         count = int(inputs["molecule_count"])
-        canonical = parse_formula(item.formula).get(item.element, 0) * count
+        canonical = atom_reference.answer
         proposed = item.proposed_atoms_per_molecule * count
         options = [answer * count for answer in item.distractor_atoms_per_molecule]
         return (
             OptionValue(canonical, str(canonical)),
             proposed,
             [OptionValue(n, str(n)) for n in options],
+            atom_reference,
         )
 
     reactants, products = _reaction(item, inputs)
-    canonical_vector = balance_equation(reactants, products).coefficients
+    skeleton = ReactionSkeleton(tuple(reactants), tuple(products))
     if isinstance(item, YieldTask):
-        return _yield_values(item, inputs, canonical_vector)
+        problem = YieldProblem(
+            skeleton, tuple(item.proposed_balanced_coefficients), item.product_index
+        )
+        yield_reference = compute(problem, inputs)
+        key, proposed_yield, wrong_yields = _yield_values(item, inputs, yield_reference)
+        return key, proposed_yield, wrong_yields, yield_reference
+
+    balance_reference = compute(skeleton, {})
+    canonical_vector = balance_reference.answer
 
     def equation(
         recipe: list[int] | list[IntegerRecipe],
@@ -766,7 +976,12 @@ def _answer_values(
         format_equation(reactants, products, canonical_vector),
     )
     wrong = [equation(recipe) for recipe in item.distractor_coefficients]
-    return key, _expand_coefficients(item.proposed_coefficients, inputs), wrong
+    return (
+        key,
+        _expand_coefficients(item.proposed_coefficients, inputs),
+        wrong,
+        balance_reference,
+    )
 
 
 def _reaction(
@@ -804,27 +1019,9 @@ def _expand_coefficients(
 
 
 def _yield_values(
-    item: YieldTask, inputs: Assignment, coefficients: tuple[int, ...]
+    item: YieldTask, inputs: Assignment, reference: YieldReference
 ) -> tuple[OptionValue, Fraction, list[OptionValue | UnusableOption]]:
-    if tuple(item.proposed_balanced_coefficients) != coefficients:
-        raise ValidationFailure(
-            f"The displayed balanced coefficients must be {coefficients}.",
-            code="CHEM_AUTHORED_EQUATION_MISMATCH",
-        )
-    if item.product_index > len(item.products):
-        raise ValidationFailure(
-            "The product index is out of bounds.", code="CHEM_AUTHORED_PRODUCT_INDEX"
-        )
     a, b = (Fraction(inputs[name]) for name in ("first_amount", "second_amount"))
-    if a <= 0 or b <= 0:
-        raise ValidationFailure(
-            "Both starting amounts must be positive.",
-            code="CHEM_AUTHORED_AMOUNT_DOMAIN",
-        )
-    canonical = (
-        min(a / coefficients[0], b / coefficients[1])
-        * coefficients[1 + item.product_index]
-    )
 
     def option(value: Fraction) -> OptionValue:
         scale = 10**item.decimals
@@ -838,17 +1035,16 @@ def _yield_values(
     wrong: list[OptionValue | UnusableOption] = [
         option(recipe.evaluate(a, b)) for recipe in item.distractors
     ]
-    return option(canonical), item.proposed_answer.evaluate(a, b), wrong
+    return option(reference.answer), item.proposed_answer.evaluate(a, b), wrong
 
 
-def _evaluate(
-    item: Task, inputs: Assignment
-) -> tuple[str, list[str], list[StructuredEquation] | None]:
-    key, proposed, distractors = _answer_values(item, inputs)
-    if proposed != key.semantic:
+def _check_correctness(item: Task, inputs: Assignment) -> _CheckedAnswers:
+    """Check the author's answer and distractors against the reference answer."""
+    key, proposed, distractors, reference = _answer_values(item, inputs)
+    if proposed != reference.answer:
         raise ValidationFailure(
             f"The proposed answer {proposed} differs from the independently "
-            f"derived {key.semantic}.",
+            f"derived {reference.answer}.",
             code="CHEM_AUTHORED_KEY_MISMATCH",
         )
     options = [key]
@@ -877,4 +1073,6 @@ def _evaluate(
             structured_equation(reactants, products, option.semantic)
             for option in options
         ]
-    return key.display, [option.display for option in options[1:]], structured
+    return _CheckedAnswers(
+        key.display, [option.display for option in options], structured, reference
+    )

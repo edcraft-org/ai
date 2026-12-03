@@ -18,17 +18,20 @@ from edcraft_validator.domains.code.code_schemas import (
 from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.domains.code.question_values import (
     _validate_distractors,
-    execution_answer,
     require_json_value,
     same_python_answer,
     validate_supported_answer,
 )
+from edcraft_validator.domains.code.reference import (
+    PythonExecutionEngine,
+    PythonProgram,
+    PythonTraceFailure,
+    require_supported_program,
+)
 from edcraft_validator.domains.code.safe_expressions import SafeExpression
 from edcraft_validator.domains.code.text_rendering import render_template
 from edcraft_validator.domains.domain_support import seeded_index
-from edcraft_validator.tools.python_analysis import analyze_python_subset
 from edcraft_validator.tools.python_execution import (
-    ExecutionResult,
     LocalPythonTool,
     PythonExecutionTool,
 )
@@ -60,11 +63,7 @@ def generate_code_question(
     if not math.isfinite(generation_timeout_seconds) or generation_timeout_seconds <= 0:
         raise ValueError("generation timeout must be finite and positive")
     deadline = monotonic() + generation_timeout_seconds
-    analysis = analyze_python_subset(template.code, template.entry_function)
-    if not analysis.is_valid:
-        raise TemplateValidationError(
-            "; ".join(analysis.errors), code="UNSUPPORTED_CODE", field="code"
-        )
+    require_supported_program(template.code, template.entry_function)
 
     names = tuple(p.name for p in template.parameters)
     answer_recipe = SafeExpression(template.answer_expression, names)
@@ -119,6 +118,9 @@ def _first_usable_draft(
     deadline: float,
 ) -> tuple[dict[str, ParameterValue], Any, list[Any], str]:
     """Resample invalid inputs in seed order until a draft passes both checks."""
+    program = PythonProgram(
+        template.code, template.entry_function, template.answer_target
+    )
     last_rejection: TemplateValidationError | None = None
     seen_inputs: set[str] = set()
     for attempt in range(MAX_GENERATION_ATTEMPTS):
@@ -132,14 +134,14 @@ def _first_usable_draft(
             answer, distractors, question_text = _accepted_values(
                 inputs, answer_recipe, distractor_recipes, template
             )
-            canonical = _execute_draft(
-                template, inputs, execution_tool, timeout_seconds, deadline
+            reference = _compute_reference_answer(
+                program, inputs, execution_tool, timeout_seconds, deadline
             )
-            _check_canonical_values(inputs, canonical, answer, distractors)
+            _check_correctness(inputs, reference, answer, distractors)
         except TemplateValidationError as exc:
             last_rejection = exc
             continue
-        return inputs, canonical, distractors, question_text
+        return inputs, reference, distractors, question_text
 
     detail = f" Last rejection: {last_rejection}" if last_rejection else ""
     raise TemplateValidationError(
@@ -161,21 +163,17 @@ def _remaining_seconds(deadline: float) -> float:
     return remaining
 
 
-def _execute_draft(
-    template: CodeTemplateCandidate,
+def _compute_reference_answer(
+    program: PythonProgram,
     inputs: dict[str, ParameterValue],
     execution_tool: PythonExecutionTool,
     timeout_seconds: float,
     deadline: float,
 ) -> Any:
     case_timeout = min(timeout_seconds, _remaining_seconds(deadline))
+    engine = PythonExecutionEngine(execution_tool, case_timeout)
     try:
-        results = execution_tool.execute_batch(
-            template.code,
-            template.entry_function,
-            [inputs],
-            timeout_seconds=case_timeout,
-        )
+        answer = engine.compute(program, inputs).answer
     except TimeoutError as exc:
         raise GenerationWorkerUnavailable(
             "Python execution timed out while checking this draft",
@@ -190,51 +188,34 @@ def _execute_draft(
             field="code",
             context={"failing_inputs": inputs},
         ) from exc
-    _remaining_seconds(deadline)
-    if (
-        not isinstance(results, list)
-        or len(results) != 1
-        or not isinstance(results[0], ExecutionResult)
-        or type(results[0].ok) is not bool
-    ):
-        raise GenerationWorkerUnavailable(
-            "The executor did not return one valid result",
-            code="EXECUTOR_PROTOCOL_ERROR",
-            field="code",
-            context={"failing_inputs": inputs},
-        )
-    execution = results[0]
-    if not execution.ok:
-        failure_code = execution.error_code
-        if not isinstance(failure_code, str) or not failure_code:
-            failure_code = "EXECUTOR_PROTOCOL_ERROR"
+    except PythonTraceFailure as exc:
+        _remaining_seconds(deadline)
+        failure_code = exc.worker_code or "EXECUTOR_PROTOCOL_ERROR"
         if failure_code in _INPUT_EXECUTION_ERRORS:
             raise TemplateValidationError(
                 f"Python execution could not verify this draft ({failure_code})",
                 code=failure_code,
                 field="code",
                 inputs=inputs,
-            )
+            ) from exc
         raise GenerationWorkerUnavailable(
             "Python execution could not verify this draft",
             code=failure_code,
             field="code",
             context={"failing_inputs": inputs},
-        )
-    return _canonical_answer(execution, template, inputs)
-
-
-def _canonical_answer(
-    execution: ExecutionResult,
-    template: CodeTemplateCandidate,
-    inputs: dict[str, ParameterValue],
-) -> Any:
-    try:
-        answer = execution_answer(execution, template.answer_target)
-    except TemplateValidationError as exc:
-        raise GenerationWorkerUnavailable(
-            str(exc), code=exc.code, field=exc.field, context={"failing_inputs": inputs}
         ) from exc
+    except TemplateValidationError as exc:
+        _remaining_seconds(deadline)
+        message = (
+            "The executor did not return one valid result"
+            if exc.code == "EXECUTOR_PROTOCOL_ERROR"
+            else str(exc)
+        )
+        raise GenerationWorkerUnavailable(
+            message, code=exc.code, field=exc.field, context={"failing_inputs": inputs}
+        ) from exc
+
+    _remaining_seconds(deadline)
     try:
         require_json_value(answer, "execution answer")
     except TemplateValidationError as exc:
@@ -247,21 +228,21 @@ def _canonical_answer(
     return answer
 
 
-def _check_canonical_values(
+def _check_correctness(
     inputs: dict[str, ParameterValue],
-    canonical: Any,
+    reference: Any,
     proposed: Any,
     distractors: list[Any],
 ) -> None:
-    validate_supported_answer(inputs, canonical)
-    if not same_python_answer(proposed, canonical):
+    validate_supported_answer(inputs, reference)
+    if not same_python_answer(proposed, reference):
         raise TemplateValidationError(
             "The answer recipe disagrees with execution for the seeded inputs",
             code="PROPOSED_ANSWER_MISMATCH",
             field="answer_expression",
             inputs=inputs,
         )
-    _validate_distractors(inputs, canonical, distractors)
+    _validate_distractors(inputs, reference, distractors)
 
 
 def _seeded_inputs(

@@ -7,7 +7,6 @@ out-of-tree domains can be added without changing shared orchestration.
 import re
 from collections.abc import Callable
 
-from edcraft_validator.domains.biology.biology_domain import BiologyDomain
 from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.code.code_domain import CodeDomain
 from edcraft_validator.domains.domain_contract import DomainModule
@@ -21,7 +20,6 @@ _DOMAIN_FACTORIES: dict[str, DomainFactory] = {
     "code": CodeDomain,
     "math": MathDomain,
     "physics": PhysicsDomain,
-    "biology": BiologyDomain,
     "chemistry": ChemistryDomain,
 }
 
@@ -54,6 +52,7 @@ def unregister_domain(name: str) -> None:
 
 
 def create_domain(name: str) -> DomainModule:
+    """Resolve a registered domain handler."""
     try:
         factory = _DOMAIN_FACTORIES[name]
     except KeyError as exc:

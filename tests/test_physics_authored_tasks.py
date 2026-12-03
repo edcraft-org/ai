@@ -1,10 +1,16 @@
 from copy import deepcopy
 
 import pytest
+from pydantic import ValidationError
 
 from edcraft_validator.application.template_workflow import TemplateApplication
 from edcraft_validator.domains.domain_modes import load_artifact
-from edcraft_validator.domains.physics.authored_tasks import PhysicsTaskDomain
+from edcraft_validator.domains.domain_support import content_sha256
+from edcraft_validator.domains.physics.authored_tasks import (
+    PhysicsTaskCandidate,
+    PhysicsTaskDomain,
+    PhysicsTaskProposal,
+)
 from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
 
 
@@ -54,6 +60,10 @@ def force_and_motion():
     proposed = {"op": "add", "args": [{"param": "u"}, dv]}
     return {
         "kind": "quantitative",
+        "question_template": (
+            "A cart of mass {m} starts at {u}. A constant net force of {F} acts "
+            "along its path for {t}. What is its final velocity?"
+        ),
         "parameters": [
             {"name": "F", "unit": "N", "values": ["4", "6"]},
             {"name": "m", "unit": "kg", "values": ["2"]},
@@ -88,7 +98,27 @@ def test_authors_and_composes_newton_and_kinematics_operations():
     assert question.answer == f"{2 + force * duration // 2} m/s"
     assert f"{force} N" in question.question
     assert f"{duration} s" in question.question
-    assert "Step 1" in question.question
+    assert question.question.startswith("A cart of mass 2 kg starts at 2 m/s.")
+    assert "Step 1" not in question.question
+    assert "calculation_review" not in question.model_dump(mode="json")
+    preview = PhysicsTaskDomain().preview_question(saved, seed=20)
+    assert preview.question == question.question
+    assert preview.choices == question.choices
+    review = preview.calculation_review
+    assert review.target == "signed final velocity (m/s)"
+    assert review.answer == question.answer
+    assert len(review.givens) == 4
+    assert "signed net force" in " ".join(review.givens)
+    assert any("constant acceleration" in condition for condition in review.assumptions)
+    assert len(review.steps) == 2
+    assert f"{2 + force * duration // 2} m/s" in review.steps[-1]
+    review_view = domain.review_view(saved)
+    assert review_view.limits["validator_version"] == "1.2.0"
+    case = review_view.case_previews[0]
+    assert (
+        case.calculation_review
+        == PhysicsTaskDomain().preview_question(saved, seed=0).calculation_review
+    )
     assert app.generate_question(saved, domain=domain, seed=20) == question
     assert saved.validation.whole_domain is False
     assert saved.validation.examples_checked == 4
@@ -123,6 +153,7 @@ def test_spring_force_magnitude_cannot_supply_a_signed_resultant():
     item = force_and_motion()
     item["parameters"][0]["unit"] = "N/m"
     item["parameters"].append({"name": "x", "unit": "m", "values": ["1"]})
+    item["question_template"] += " The extension is {x}."
     item["steps"][0]["inputs"][0] = "spring"
     item["steps"].insert(
         0, {"name": "spring", "law": "spring_force", "inputs": ["F", "x"]}
@@ -220,3 +251,83 @@ def test_physics_equation_symbols_do_not_trigger_a_unit_conversion(notation):
         force_and_motion(), f"Use {notation} and find the final velocity of the body."
     )
     assert result.status == "checked", result.reason
+
+
+@pytest.mark.parametrize("change", ["unknown", "missing", "invalid"])
+def test_wording_placeholders_must_match_the_declared_givens(change):
+    item = force_and_motion()
+    replacement = {"unknown": "{unknown}", "missing": "a moment", "invalid": "{t:.1f}"}
+    item["question_template"] = item["question_template"].replace(
+        "{t}", replacement[change]
+    )
+    _, _, result = author(item)
+    assert result.artifact is None
+    assert "placeholder" in str(result).lower()
+
+
+def test_changing_only_the_wording_invalidates_the_check_evidence():
+    _, _, result = author(force_and_motion())
+    artifact = result.artifact
+    evidence = result.attempts[0].executions[0].evidence
+    candidate = artifact.template.model_copy(deep=True)
+    candidate.item.question_template += " Explain your reasoning."
+    with pytest.raises(ValueError, match="different Physics draft"):
+        PhysicsTaskDomain().finalize_checked_template(
+            candidate, [evidence], advisory_checks=frozenset()
+        )
+
+
+def test_unavailable_initial_seed_keeps_the_artifact_reviewable(monkeypatch):
+    _, domain, result = author(force_and_motion())
+    artifact = result.artifact
+    assert artifact is not None
+    monkeypatch.setattr(
+        "edcraft_validator.domains.physics.authored_tasks.MAX_GENERATION_TRIES", 0
+    )
+    view = domain.review_view(artifact)
+    assert view is not None and not view.case_previews
+    assert view.candidate["item"]["question_template"]
+    assert any("another seed" in warning for warning in view.warnings)
+
+
+def test_saved_wordless_candidate_keeps_its_digest_but_cannot_be_newly_authored():
+    item = force_and_motion()
+    del item["question_template"]
+    item["distractors"] = item["distractors"][:2]
+    saved = PhysicsTaskCandidate(
+        template_id="saved-cart", difficulty="medium", item=item
+    )
+    # Fingerprint from the pre-wording validator for this saved candidate.
+    assert content_sha256(saved) == (
+        "dc28441858fcce225d2290a2681c4d1d1c16ad445cbfec8acc9bfb26e1a55ced"
+    )
+    with pytest.raises(ValidationError, match="question_template"):
+        PhysicsTaskProposal.model_validate({"item": item})
+
+
+def test_reference_computation_has_no_access_to_the_authored_options():
+    from fractions import Fraction
+
+    from edcraft_validator.domains.execution_engine import ExecutionEngine
+    from edcraft_validator.domains.physics import reference as physics
+    from edcraft_validator.domains.physics.reference import (
+        PhysicsProblem,
+        PhysicsQuantity,
+        Step,
+    )
+
+    engine: ExecutionEngine[
+        PhysicsProblem, dict[str, Fraction], PhysicsQuantity, dict[str, Fraction]
+    ] = physics
+
+    problem = PhysicsProblem(
+        {"V": "V", "R": "Ω"},
+        (
+            Step(name="I", law="ohmic_current", inputs=["V", "R"]),
+            Step(name="P", law="resistive_power", inputs=["I", "R"]),
+        ),
+    )
+    reference = engine.compute(problem, {"V": Fraction(18), "R": Fraction(6)})
+    assert reference.answer.value == Fraction(54)
+    assert reference.answer.unit == "W"
+    assert reference.steps["I"] == Fraction(3)

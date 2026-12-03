@@ -41,26 +41,12 @@ def record(result):
     }
 
 
-def test_biology_authoring_cases_load_and_select():
-    version, natural = evaluation._cases_for("biology", "natural")
-    assert version == evaluation.BIOLOGY_CASES_VERSION
-    assert natural and all(case["set"] == "natural" for case in natural)
-
-    _, unsupported = evaluation._cases_for("biology", "unsupported")
-    assert {case["id"] for case in unsupported} >= {
-        "incomplete-dominance",
-        "sex-linked-inheritance",
-        "dihybrid-cross",
-        "human-genetic-disease",
-    }
-
-    drill_version, drill = evaluation._drill_cases("biology")
-    assert drill_version == evaluation.BIOLOGY_DRILL_CASES_VERSION
-    assert {case["id"] for case in drill} == set(evaluation.BIOLOGY_DRILL_CASE_IDS)
-
-    versions = evaluation._domain_versions("biology")
-    assert versions["prompt_versions"] == []
-    assert versions["rubric_versions"][0]["rubric_id"] == "biology"
+def test_removed_biology_domain_has_no_evaluation_cases():
+    assert "biology" not in evaluation.DOMAIN_CHOICES
+    with pytest.raises(ValueError, match="No evaluation cases"):
+        evaluation._cases_for("biology", "all")
+    with pytest.raises(ValueError, match="No correction drill cases"):
+        evaluation._drill_cases("biology")
 
 
 def test_summary_separates_jobs_attempts_corrections_and_missing_usage():
@@ -380,6 +366,10 @@ class PhysicsAuthor:
         key = op("div", param("F"), param("m"))
         item = {
             "kind": "quantitative",
+            "question_template": (
+                "A cart of mass {m} experiences a net force of {F}. "
+                "What is its acceleration?"
+            ),
             "parameters": [
                 {"name": "F", "unit": "N", "values": ["8", "10", "12"]},
                 {"name": "m", "unit": "kg", "values": ["2"]},
@@ -551,45 +541,6 @@ def test_physics_authoring_job_records_manifest_and_replay(monkeypatch, tmp_path
     assert manifest["domain"] == "physics"
     assert manifest["cases_version"] == "physics-authoring-baseline-v1"
     assert manifest["prompt_versions"] == [record["authoring_result"]["prompt_version"]]
-    assert manifest["prompt_versions"] == ["physics-authored-task-v1"]
+    assert manifest["prompt_versions"] == ["physics-authored-task-v2"]
     assert manifest["rubric_versions"][0]["version"] == "physics-h2-9478-v0.2"
     assert manifest["cases"][0]["set"] == "natural"
-
-
-def test_biology_failed_first_attempts_and_codes_are_classified():
-    record = {
-        "status": "checked",
-        "duration_ms": 1.0,
-        "authoring_result": {
-            "status": "checked",
-            "attempts": [
-                {
-                    "number": 1,
-                    "complete": False,
-                    "passed": False,
-                    "executions": [
-                        {
-                            "tool": "biology_verify_cross",
-                            "error": None,
-                            "evidence": {
-                                "tool": "biology_verify_cross",
-                                "status": "failed",
-                                "findings": [
-                                    {"code": "CLAIMED_ANSWER_MISMATCH", "message": "x"}
-                                ],
-                                "details": {},
-                            },
-                        }
-                    ],
-                },
-                {"number": 2, "complete": True, "passed": True, "executions": []},
-            ],
-        },
-    }
-    summary = evaluation.summarize_records([record], 1, domain="biology", drill=True)
-    assert summary["correction_eligible_jobs"] == 1
-    assert summary["corrected_jobs"] == 1
-    drill = summary["correction_drill"]
-    assert drill["corrected_jobs"] == 1
-    assert drill["failure_causes"] == {"wrong_answer": 1}
-    assert summary["failure_causes"] == {"wrong_answer": 1}

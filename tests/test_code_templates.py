@@ -226,6 +226,40 @@ def test_generation_checks_distractors_against_the_execution_answer() -> None:
     assert instance.parameters == {"a": 4, "b": 5, "c": 1}
 
 
+@pytest.fixture
+def whole_float_template() -> CodeTemplateCandidate:
+    expression = "1000.0 ** 3 if a + b - c == 7 else 100.0 ** 4 + a + b - c"
+    return template(
+        code=f"def calculate(a, b, c):\n    return {expression}",
+        answer_expression=expression,
+    )
+
+
+def test_sampling_rejects_whole_float_distractor_within_answer_tolerance(
+    whole_float_template: CodeTemplateCandidate,
+) -> None:
+    whole_float_template.distractors[0].expression = "1000.0 ** 3 - 1"
+
+    with pytest.raises(TemplateValidationError) as failure:
+        validate_code(whole_float_template, execution_tool=TrustedBatchExecutor())
+
+    assert failure.value.code == "DISTRACTOR_SELECTION_FAILED"
+
+
+def test_generation_retries_a_whole_float_distractor_within_answer_tolerance(
+    whole_float_template: CodeTemplateCandidate,
+) -> None:
+    validated = validate_code(
+        whole_float_template, execution_tool=TrustedBatchExecutor()
+    )
+    # A saved template may have been checked before this collision was detected.
+    validated.template.distractors[0].expression = "1000.0 ** 3 - 1"
+
+    instance = generate_code_question(validated, seed=42)
+
+    assert instance.parameters == {"a": 4, "b": 5, "c": 1}
+
+
 def test_generation_renders_the_execution_answer_when_float_recipe_is_close() -> None:
     candidate = template(
         code="def calculate(a, b, c):\n    return a + b - c + 0.0000000008",
@@ -258,6 +292,7 @@ def test_generation_rejects_an_integer_recipe_for_a_float_result() -> None:
     ("results", "code"),
     [
         ([], "EXECUTOR_PROTOCOL_ERROR"),
+        ([ExecutionResult(ok=False)], "EXECUTOR_PROTOCOL_ERROR"),
         ([ExecutionResult(ok=False, error_code="TOOL_FAILURE")], "TOOL_FAILURE"),
         (
             [ExecutionResult(ok=False, error_code="EXECUTION_TIMEOUT")],
@@ -271,6 +306,7 @@ def test_generation_rejects_an_integer_recipe_for_a_float_result() -> None:
             [ExecutionResult(ok=True, trace_summary={"loop_iterations": "0"})],
             "ANSWER_TARGET_UNAVAILABLE",
         ),
+        ([ExecutionResult(ok=True, trace_summary={})], "ANSWER_TARGET_UNAVAILABLE"),
     ],
 )
 def test_generation_fails_closed_when_execution_cannot_be_verified(results, code):

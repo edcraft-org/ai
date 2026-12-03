@@ -12,13 +12,13 @@ from edcraft_validator.domains.code.question_values import (
     _validate_distractor_type,
     _validate_distractor_value,
     _validate_distractors,
+    python_options_collide,
 )
 from edcraft_validator.domains.code.text_rendering import render_template
 from edcraft_validator.mcp.code_checks.validation_context import (
     CodeValidationContext,
     DistractorCandidate,
 )
-from edcraft_validator.value_comparison import equivalent
 
 
 def eligible_case_indices(candidates, answers):
@@ -26,9 +26,11 @@ def eligible_case_indices(candidates, answers):
     result = []
     for index, answer in enumerate(answers):
         values = [candidate.values[index] for candidate in candidates]
-        if any(equivalent(value, answer) for value in values):
+        if any(python_options_collide(value, answer) for value in values):
             continue
-        if any(equivalent(a, b) for a, b in itertools.combinations(values, 2)):
+        if any(
+            python_options_collide(a, b) for a, b in itertools.combinations(values, 2)
+        ):
             continue
         result.append(index)
 
@@ -48,7 +50,7 @@ def check_proposed_distractor_selection(
             _select_distractors(
                 context.template,
                 context.inputs_cases,
-                context.canonical_answers,
+                context.reference_answers,
                 context.candidates,
                 num_distractors=count,
             )
@@ -76,7 +78,7 @@ def _failure_diagnostics(context: CodeValidationContext) -> list[dict[str, Any]]
             continue
         values = []
         for inputs, answer in zip(
-            context.inputs_cases, context.canonical_answers, strict=True
+            context.inputs_cases, context.reference_answers, strict=True
         ):
             try:
                 value = candidate.expression.evaluate(inputs)
@@ -108,7 +110,7 @@ def _failure_diagnostics(context: CodeValidationContext) -> list[dict[str, Any]]
         for inputs, left, right in zip(
             context.inputs_cases, first, second, strict=True
         ):
-            if equivalent(left, right):
+            if python_options_collide(left, right):
                 rows.append(
                     {
                         "recipe_id": second_id,
@@ -136,7 +138,7 @@ def check_distractors(context: CodeValidationContext) -> None:
 
     for case_index in context.eligible_indices:
         inputs = context.inputs_cases[case_index]
-        expected_answer = context.canonical_answers[case_index]
+        expected_answer = context.reference_answers[case_index]
         generated = [
             candidate.values[case_index]
             for candidate in context.candidates

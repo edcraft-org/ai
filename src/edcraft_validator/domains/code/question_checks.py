@@ -9,13 +9,16 @@ from edcraft_validator.domains.code.code_schemas import TemplateValidationError
 from edcraft_validator.domains.code.difficulty import CodeDifficultyQuestion, Record
 from edcraft_validator.domains.code.features import extract_code_features
 from edcraft_validator.domains.code.question_values import (
-    execution_answer,
+    python_options_collide,
     same_python_answer,
 )
+from edcraft_validator.domains.code.reference import (
+    PythonExecutionEngine,
+    PythonProgram,
+    PythonTraceFailure,
+)
 from edcraft_validator.domains.code.relevance import CodeQuestionRequest
-from edcraft_validator.tools.python_analysis import analyze_python_subset
 from edcraft_validator.tools.python_execution import PythonExecutionTool
-from edcraft_validator.value_comparison import equivalent
 
 
 class TechnicalCheck(Record):
@@ -74,27 +77,17 @@ def check_concrete_correctness(
     """Derive the answer and check distinct wrong options without a model call."""
     identity = {"question_sha256": question.sha256}
 
-    if not analyze_python_subset(question.code, question.entry_function).is_valid:
-        return TechnicalCheck(
-            **identity, status="failed", findings=["UNSUPPORTED_CODE"]
-        )
-
-    executions = execution_tool.execute_batch(
-        question.code,
-        question.entry_function,
-        [question.inputs],
-        timeout_seconds=timeout_seconds,
+    program = PythonProgram(
+        question.code, question.entry_function, question.answer_target
     )
-    if len(executions) != 1:
-        return TechnicalCheck(**identity, findings=["EXECUTOR_PROTOCOL_ERROR"])
-    execution = executions[0]
-    if not execution.ok:
-        return TechnicalCheck(
-            **identity, findings=[execution.error_code or "EXECUTION_FAILED"]
-        )
+    engine = PythonExecutionEngine(execution_tool, timeout_seconds)
     try:
-        answer = execution_answer(execution, question.answer_target)
+        answer = engine.compute(program, question.inputs).answer
+    except PythonTraceFailure as exc:
+        return TechnicalCheck(**identity, findings=[exc.code])
     except TemplateValidationError as exc:
+        if exc.code == "UNSUPPORTED_CODE":
+            return TechnicalCheck(**identity, status="failed", findings=[exc.code])
         return TechnicalCheck(**identity, findings=[exc.code])
 
     try:
@@ -109,9 +102,14 @@ def check_concrete_correctness(
     if not same_python_answer(designated, answer):
         findings.append("CANONICAL_ANSWER_MISMATCH")
     for index, option in enumerate(question.options):
-        if option.id != question.correct_option and equivalent(option.value, answer):
+        if option.id != question.correct_option and python_options_collide(
+            option.value, answer
+        ):
             findings.append(f"DISTRACTOR_EQUALS_ANSWER:{option.id}")
-        if any(equivalent(option.value, o.value) for o in question.options[:index]):
+        if any(
+            python_options_collide(option.value, o.value)
+            for o in question.options[:index]
+        ):
             findings.append(f"DUPLICATE_OPTION:{option.id}")
     return TechnicalCheck(
         **identity,

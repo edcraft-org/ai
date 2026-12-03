@@ -111,6 +111,7 @@ def test_chemistry_drill_uses_the_authored_balance_recipe_pool():
         {
             "item": {
                 "kind": "balance_equation",
+                "question_template": "Balance {equation} in lowest terms.",
                 "reactants": ["H2", "O2"],
                 "products": ["H2O"],
                 "proposed_coefficients": [2, 1, 2],

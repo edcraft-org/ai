@@ -195,13 +195,14 @@ answers, choices and explanations.
 
 ```python
 class QuestionFamily(Protocol):
-    id: str                      # e.g. "linear.both_sides"
-    topic: str                   # e.g. "algebra.linear"
+    id: str  # e.g. "linear.both_sides"
+    topic: str  # e.g. "algebra.linear"
     parameters: tuple[str, ...]
+
     def validate(self, candidate) -> None: ...
     def solve(self, values) -> Fraction: ...
     def distractors(self, values, tags) -> list[Fraction]: ...
-    def render(self, values) -> tuple[str, str]: ...   # equation, question
+    def render(self, values) -> tuple[str, str]: ...  # equation, question
     def dimensions(self, candidate) -> DifficultyDimensions: ...
 ```
 

@@ -20,7 +20,7 @@ from pydantic import (
 )
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
-from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.domains.domain_support import CalculationReview, TemplateRequest
 from edcraft_validator.domains.physics.authored_laws import AuthoredUnit
 from edcraft_validator.domains.physics.h2_catalog import FAMILIES, H2Unit
 from edcraft_validator.domains.physics.h2_statement_data import (
@@ -650,6 +650,9 @@ class PhysicsQuestionInstance(BaseModel):
     unit: Unit | H2Unit | AuthoredUnit | Literal[""]
     assumptions: list[str]
     stimulus: Stimulus | None = None
+    calculation_review: CalculationReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     requires_manual_review: Literal[True] = True
 
     @model_serializer(mode="wrap")

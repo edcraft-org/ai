@@ -15,11 +15,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from biology_helpers import TextKeyedBlindParser as BiologyBlindParser
-from biology_helpers import (
-    biology_candidate,
-    conditional_count_template,
-)
 from chemistry_helpers import build_chemistry_spec
 from fastmcp import FastMCP
 from math_helpers import ir_candidate, quadratic_ir_template
@@ -28,12 +23,6 @@ from physics_helpers import acceleration_from_forces_spec
 
 from edcraft_validator.application.difficulty_rubrics import difficulty_rubric
 from edcraft_validator.application.fidelity.engine import default_cache
-from edcraft_validator.domains.biology.biology_schemas import BiologyTemplateRequest
-from edcraft_validator.domains.biology.biology_types import (
-    BIOLOGY_CROSS_TOOL,
-    BIOLOGY_FIDELITY_TOOL,
-    BIOLOGY_OPTIONS_TOOL,
-)
 from edcraft_validator.domains.chemistry.chemistry_schemas import (
     ChemistryTemplateCandidate,
     ChemistryTemplateRequest,
@@ -60,7 +49,6 @@ from edcraft_validator.llm.judge_configuration import (
     configured_judge_provider,
 )
 from edcraft_validator.llm.judging import DEFAULT_JUDGE_TIMEOUT_SECONDS
-from edcraft_validator.mcp.biology_tools import register_biology_tools
 from edcraft_validator.mcp.catalogue import resolve_domain_tools
 from edcraft_validator.mcp.client import FastMcpToolClient
 from edcraft_validator.mcp.physics_tools import register_physics_tools
@@ -175,18 +163,6 @@ def _physics_candidate() -> PhysicsTemplateCandidate:
     )
 
 
-def _biology_request() -> BiologyTemplateRequest:
-    return BiologyTemplateRequest(
-        prompt="Author a monohybrid genetics multiple-choice template.",
-        difficulty="easy",
-        num_distractors=3,
-    )
-
-
-def _biology_candidate():
-    return biology_candidate(conditional_count_template())
-
-
 def _chemistry_request() -> ChemistryTemplateRequest:
     return ChemistryTemplateRequest(
         prompt="Author a chemistry balancing template.",
@@ -268,40 +244,6 @@ def _physics_evidence() -> list[ToolEvidence]:
     return [*exact, fidelity]
 
 
-def _biology_evidence() -> list[ToolEvidence]:
-    """Run the exact checks on the real server and fake only the blind parse."""
-    default_cache().clear()
-    case = _case("biology")
-    domain = create_domain("biology")
-    request, candidate = case.request(), case.candidate()
-    item = candidate.item
-
-    with FastMcpToolClient(_validation_server()) as client:
-        exact = [
-            ToolEvidence.model_validate(
-                client.call_tool(name, domain.tool_bindings(request, candidate, name))
-            )
-            for name in (BIOLOGY_CROSS_TOOL, BIOLOGY_OPTIONS_TOOL)
-        ]
-
-    fidelity_server = FastMCP(name="biology fidelity conformance")
-    provider = BiologyBlindParser(item)
-    register_biology_tools(
-        fidelity_server,
-        property_settings=None,
-        fidelity_provider_factory=lambda: provider,
-        fidelity_timeout_seconds=10.0,
-    )
-    with FastMcpToolClient(fidelity_server) as client:
-        fidelity = ToolEvidence.model_validate(
-            client.call_tool(
-                BIOLOGY_FIDELITY_TOOL,
-                domain.tool_bindings(request, candidate, BIOLOGY_FIDELITY_TOOL),
-            )
-        )
-    return [*exact, fidelity]
-
-
 def _chemistry_evidence() -> list[ToolEvidence]:
     return _passing_evidence("chemistry")
 
@@ -324,12 +266,6 @@ DOMAIN_CASES: dict[str, DomainCase] = {
         candidate=_physics_candidate,
         required_evidence=_physics_evidence,
         distractors=lambda candidate: candidate.item.body.distractors,
-    ),
-    "biology": DomainCase(
-        request=_biology_request,
-        candidate=_biology_candidate,
-        required_evidence=_biology_evidence,
-        distractors=lambda candidate: candidate.item.distractors,
     ),
     "chemistry": DomainCase(
         request=_chemistry_request,

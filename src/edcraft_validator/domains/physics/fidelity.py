@@ -327,11 +327,11 @@ def representative_variants(item: PhysicsTemplateSpec) -> list[dict[str, str]]:
 
     Every additional variant costs a judge call, so this pilot reads three at
     most: the lowest, middle and highest value of each parameter, staggered by
-    parameter position across the three rounds (as biology staggers its
-    variants) so a repeated or swapped role is read off the diagonal. Those
-    samples always include both extremes, where a rendered value or direction is
-    easiest to misstate, and a middle value, where a role swap can hide. Short
-    value lists repeat a sample and are deduplicated.
+    parameter position across the three rounds so a repeated or swapped role
+    is read off the diagonal. Those samples always include both extremes, where
+    a rendered value or direction is easiest to misstate, and a middle value,
+    where a role swap can hide. Short value lists repeat a sample and are
+    deduplicated.
     """
     axes = {
         parameter.name: sorted(parameter.values, key=parse_decimal)

@@ -18,9 +18,16 @@ from math_helpers import (
     linear_ir_template,
     quadratic_ir_template,
 )
+from pydantic import ValidationError
 
 from edcraft_validator.domains.domain_support import seeded_index
 from edcraft_validator.domains.math import question_generator
+from edcraft_validator.domains.math.engine.contracts import EngineUnsupported
+from edcraft_validator.domains.math.engine.reference import (
+    DegenerateMathReference,
+    MathReferenceProblem,
+    MathReferenceResult,
+)
 from edcraft_validator.domains.math.ir.instantiate import (
     fraction_text,
     render_goal_display_latex,
@@ -34,7 +41,9 @@ from edcraft_validator.domains.math.ir.schema import (
     SymbolSpec,
     TextSpec,
 )
+from edcraft_validator.domains.math.math_domain import MathDomain
 from edcraft_validator.domains.math.math_schemas import (
+    MathQuestionInstance,
     MathValidationSummary,
     ValidatedMathTemplate,
 )
@@ -47,6 +56,7 @@ from edcraft_validator.domains.math.validation.isolation import (
     ValidationTimeout,
     ValidationWorkerError,
 )
+from edcraft_validator.domains.math.validation.worker import _run as run_worker
 from edcraft_validator.validation.validation_contracts import (
     GenerationWorkerUnavailable,
     ValidationEvidence,
@@ -233,7 +243,7 @@ def _expand_template(recipe, *, distractors=None):
     )
 
 
-def test_generator_emits_an_expand_answer_from_the_approved_recipe():
+def test_generator_emits_an_expand_answer_from_the_approved_recipe() -> None:
     expanded = AnswerRecipe(
         kind="expression",
         items=[
@@ -251,6 +261,7 @@ def test_generator_emits_an_expand_answer_from_the_approved_recipe():
 
     assert instance.answer == "x^2 + 3*x + 2"
     assert instance.choices[instance.correct_index] == instance.answer
+    assert set(instance.choices) == {"x^2 + 3*x + 2", "x^2 + 2"}
 
 
 def test_generator_refuses_an_equivalent_answer_with_the_wrong_form() -> None:
@@ -415,26 +426,6 @@ def test_multi_root_solve_renders_scalar_distractors_as_sets() -> None:
             assert "," not in choice
 
 
-def test_expand_goal_renders_choices_exactly_as_before() -> None:
-    expanded = AnswerRecipe(
-        kind="expression",
-        items=[
-            ir_add(
-                ir_pow(ir_sym("x"), ir_num(2)),
-                ir_add(
-                    ir_mul(ir_add(ir_param("k"), ir_num(2)), ir_sym("x")),
-                    ir_mul(ir_param("k"), ir_num(2)),
-                ),
-            )
-        ],
-    )
-
-    instance = generate_math_question(unchecked_artifact(_expand_template(expanded)), 1)
-
-    assert instance.answer == "x^2 + 3*x + 2"
-    assert set(instance.choices) == {"x^2 + 3*x + 2", "x^2 + 2"}
-
-
 def test_generated_instance_carries_latex_fields() -> None:
     artifact = validated(quadratic_ir_template())
 
@@ -454,6 +445,150 @@ def test_generated_instance_carries_latex_fields() -> None:
     )
     assert "Solve" in text
     assert any(segment.kind == "math" for segment in instance.question_segments)
+
+
+def test_legacy_teacher_preview_matches_the_classroom_question() -> None:
+    artifact = validated(quadratic_ir_template())
+    domain = MathDomain()
+
+    preview = domain.preview_question(artifact, seed=3).model_dump(mode="json")
+    classroom = domain.generate_question(artifact, seed=3).model_dump(mode="json")
+
+    assert preview == classroom
+    assert "calculation_review" not in classroom
+
+
+def _horizontal_tangent_template() -> MathTemplateSpec:
+    x = ir_sym("x")
+    a = ir_param("a")
+    cubic = ir_sub(ir_pow(x, ir_num(3)), ir_mul(ir_num(3), a, ir_pow(x, ir_num(2))))
+    return MathTemplateSpec.model_validate(
+        {
+            "topic": "horizontal_tangents",
+            "parameters": [{"name": "a", "values": ["1", "2"]}],
+            "body": {
+                "topic": "horizontal_tangents",
+                "symbols": [{"name": "x", "domain": "real"}],
+                "givens": [
+                    {
+                        "id": "domain_x",
+                        "kind": "domain",
+                        "symbol": "x",
+                        "domain": "real",
+                    }
+                ],
+                "goal": {
+                    "kind": "operation_chain",
+                    "expr": cubic.model_dump(mode="json"),
+                    "symbol": "x",
+                    "domain": "real",
+                    "steps": [
+                        {"id": "derivative", "op": "differentiate", "input": "expr"},
+                        {
+                            "id": "roots",
+                            "op": "solve_real_zeros",
+                            "input": "derivative",
+                        },
+                    ],
+                    "target": "roots",
+                },
+                "text": {
+                    "mode": "symbolic",
+                    "template": "Find all real x where {expr} has horizontal tangents.",
+                },
+                "answer_recipe": {
+                    "kind": "set",
+                    "items": [
+                        {"num": "0"},
+                        ir_mul(ir_num(2), a).model_dump(mode="json"),
+                    ],
+                },
+                "distractors": [
+                    {"items": [{"num": "0"}], "misconception": "MISSING_ROOT"},
+                    {
+                        "items": [{"num": "0"}, {"param": "a"}],
+                        "misconception": "WRONG_ROOT",
+                    },
+                ],
+            },
+        }
+    )
+
+
+def test_chain_preview_and_classroom_use_the_same_answer() -> None:
+    artifact = validated(_horizontal_tangent_template())
+    domain = MathDomain()
+    template_id = artifact.template.template_id
+    seeds = [
+        next(
+            seed
+            for seed in range(100)
+            if seeded_index(template_id, seed, "parameter-combination", 2) == index
+        )
+        for index in range(2)
+    ]
+
+    for coefficient, seed in enumerate(seeds, start=1):
+        preview = domain.preview_question(artifact, seed=seed).model_dump(mode="json")
+        classroom = domain.generate_question(artifact, seed=seed).model_dump(
+            mode="json"
+        )
+        assert "calculation_review" not in classroom
+        with pytest.raises(ValidationError, match="calculation_review"):
+            MathQuestionInstance.model_validate(preview)
+        calculation = preview.pop("calculation_review")
+        assert preview == classroom
+        assert classroom["parameters"]["a"] == str(coefficient)
+        answer = f"{{0, {2 * coefficient}}}"
+        assert classroom["answer"] == answer
+        assert calculation["answer"] == answer
+        assert calculation["steps"] == [
+            f"Derivative: 3*x^2 - {6 * coefficient}*x",
+            f"Real roots: {answer}",
+        ]
+        assert "horizontal tangent" in classroom["question"]
+        assert "Derivative" not in classroom["question"]
+
+
+@pytest.mark.parametrize(
+    ("error", "retry"), [(DegenerateMathReference, True), (EngineUnsupported, False)]
+)
+def test_chain_worker_retries_only_degenerate_assignments(
+    monkeypatch: pytest.MonkeyPatch, error: type[EngineUnsupported], retry: bool
+) -> None:
+    template = _horizontal_tangent_template()
+    original = question_generator.compute
+    assignments: list[dict[str, Fraction]] = []
+
+    def compute_after_first_failure(
+        problem: MathReferenceProblem, givens: dict[str, Fraction]
+    ) -> MathReferenceResult:
+        assignments.append(givens)
+        if len(assignments) == 1:
+            raise error("first concrete calculation failed")
+        return original(problem, givens)
+
+    monkeypatch.setattr(question_generator, "compute", compute_after_first_failure)
+    result = run_worker(
+        {
+            "operation": "preview_question",
+            "template": template.model_dump(mode="json"),
+            "template_id": "horizontal-tangents",
+            "artifact_id": "checked-tangents",
+            "seed": 0,
+        }
+    )
+
+    if retry:
+        assert len(assignments) == 2 and assignments[0] != assignments[1]
+        assert result["status"] == "generated"
+        assert result["question"]["calculation_review"]["steps"]
+    else:
+        assert len(assignments) == 1
+        assert result == {
+            "status": "unverifiable",
+            "reason": "first concrete calculation failed",
+        }
 
 
 def test_goal_display_latex_is_none_when_only_prose_is_available() -> None:

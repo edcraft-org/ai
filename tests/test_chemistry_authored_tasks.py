@@ -1,9 +1,29 @@
+import json
+
 import pytest
+from pydantic import ValidationError
 
 from edcraft_validator.application.template_workflow import TemplateApplication
-from edcraft_validator.domains.chemistry.authored_tasks import ChemistryTaskDomain
+from edcraft_validator.domains.chemistry.authored_tasks import (
+    ChemistryTaskDomain,
+    YieldRecipe,
+)
 from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.domain_modes import load_artifact
+
+BALANCE_STEM = "Which smallest whole-number coefficients balance {equation}?"
+STEMS = {
+    "balance_equation": BALANCE_STEM,
+    "parameterized_balance_equation": BALANCE_STEM,
+    "atom_count": (
+        "A sample contains {molecule_count} formula units of {formula}. "
+        "How many {element} atoms does it contain?"
+    ),
+    "theoretical_yield": (
+        "For {equation}, combine {first_amount} with {second_amount}. "
+        "Assuming completion without side reactions, how much {product} can form?"
+    ),
+}
 
 
 class ScriptedChemistryAuthor:
@@ -11,7 +31,11 @@ class ScriptedChemistryAuthor:
     model = "structured-author"
 
     def __init__(self, item):
-        self.item = item
+        self.item = (
+            {"question_template": STEMS[item["kind"]]} | item
+            if item["kind"] in STEMS
+            else item
+        )
 
     def generate(self, request):
         assert "chemistry_verify_authored_task" in request.offered_tool_names
@@ -114,7 +138,8 @@ def test_rejects_balancing_when_the_teacher_requested_product_yield():
     assert "yield" in result.reason
 
 
-def test_chemistry_check_cannot_finalise_a_different_draft():
+@pytest.fixture
+def checked_atom_count():
     _, _, result = author(
         {
             "kind": "atom_count",
@@ -127,15 +152,45 @@ def test_chemistry_check_cannot_finalise_a_different_draft():
         "Ask how many oxygen atoms appear in each displayed number of formula units.",
     )
     assert result.artifact is not None
-    evidence = result.attempts[0].executions[0].evidence
-    assert evidence is not None and evidence.status == "passed"
-    different_draft = result.artifact.template.model_copy(deep=True)
-    different_draft.item.element = "Ca"
+    return result
 
+
+@pytest.mark.parametrize(
+    "field, replacement",
+    [
+        ("element", "Ca"),
+        (
+            "question_template",
+            "How much {element} is in {molecule_count} lots of {formula}?",
+        ),
+    ],
+)
+def test_chemistry_check_cannot_finalise_a_different_draft(
+    checked_atom_count, field, replacement
+):
+    evidence = checked_atom_count.attempts[0].executions[0].evidence
+    assert evidence.status == "passed"
+    different_draft = checked_atom_count.artifact.template.model_copy(deep=True)
+    setattr(different_draft.item, field, replacement)
     with pytest.raises(ValueError, match="different Chemistry draft"):
         ChemistryTaskDomain().finalize_checked_template(
             different_draft, [evidence], advisory_checks=frozenset()
         )
+
+
+def test_new_wording_and_legacy_preview(checked_atom_count):
+    result = checked_atom_count
+    preview = ChemistryTaskDomain().preview_question(result.artifact, seed=5)
+    assert preview.question.startswith("A sample contains ")
+    assert preview.calculation_review.answer == preview.answer
+    data = result.artifact.model_dump(mode="json")
+    del data["template"]["item"]["question_template"]
+    legacy = load_artifact(ChemistryDomain(), json.dumps(data))
+    assert not legacy.requires_wording_review
+    old = ChemistryTaskDomain().preview_question(legacy, seed=5)
+    assert old.question.startswith("How many")
+    assert "calculation_review" not in old.model_dump()
+    assert "question_template" not in legacy.template.item.model_dump()
 
 
 def test_reports_an_unavailable_check_without_substituting_a_catalogue_case():
@@ -147,6 +202,23 @@ def test_reports_an_unavailable_check_without_substituting_a_catalogue_case():
     assert result.status == "needs_review"
     assert result.artifact is None
     assert result.reason == "No check for proposed organic mechanisms."
+
+
+@pytest.mark.parametrize("field", ["multiplier", "offset"])
+def test_yield_recipe_rejects_a_negative_parameter(field: str) -> None:
+    recipe = {
+        "extent": "minimum",
+        "first_divisor": 2,
+        "second_divisor": 3,
+        "multiplier": "2",
+        "offset": "0",
+    }
+    recipe[field] = "-0.5"
+
+    with pytest.raises(ValidationError) as error:
+        YieldRecipe.model_validate(recipe)
+
+    assert error.value.errors()[0]["loc"] == (field,)
 
 
 def test_authors_limiting_reagent_yield_and_checks_both_limits_and_equal_extents():
@@ -191,6 +263,12 @@ def test_authors_limiting_reagent_yield_and_checks_both_limits_and_equal_extents
         expected = (
             min(int(amounts["first_amount"]) / 2, int(amounts["second_amount"]) / 3) * 2
         )
+        assert question.question.startswith("For ")
+        assert question.authored_wording
+        assert "calculation_review" not in question.model_dump()
+        preview = ChemistryTaskDomain().preview_question(artifact, seed=seed)
+        assert preview.question == question.question
+        assert preview.calculation_review.answer == f"{expected:.1f} mmol"
         assert question.answer == f"{expected:.1f} mmol"
         assert "2 Al + 3 Cl2 → 2 AlCl3" in question.question
         observed.add(question.answer)
@@ -236,3 +314,29 @@ def test_parameterized_balance_constructs_distinct_skeletons_and_keys():
         ]
         stems.add(question.question)
     assert len(stems) == 3
+
+
+@pytest.mark.parametrize(
+    "wording",
+    [
+        "Count {formula}.",
+        "Count {formula.__class__} {element} {molecule_count}.",
+        "Count {",
+    ],
+)
+def test_invalid_wording_cannot_produce_a_checked_artifact(wording):
+    _, _, result = author(
+        {
+            "kind": "atom_count",
+            "formula": "H2O",
+            "element": "H",
+            "question_template": wording,
+            "molecule_counts": [1, 3],
+            "proposed_atoms_per_molecule": 2,
+            "distractor_atoms_per_molecule": [0, 1, 3, 4, 5],
+        },
+        "Ask students to count atoms.",
+    )
+    assert result.artifact is None
+    check = result.attempts[0].executions[0].evidence
+    assert check.findings[0].code == "CHEM_AUTHORED_WORDING"

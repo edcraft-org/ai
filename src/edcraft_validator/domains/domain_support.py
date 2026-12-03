@@ -88,10 +88,23 @@ ReviewCaseKeyEvidence = Literal[
 ]
 
 
+class CalculationReview(BaseModel):
+    """Teacher-facing reference solution for the exact question being previewed."""
+
+    target: str
+    givens: list[str]
+    assumptions: list[str]
+    steps: list[str]
+    answer: str
+
+
 class ReviewCasePreview(BaseModel):
     """Canonical teacher view of one scenario in a finite checked bank."""
 
     case_id: str
+    calculation_review: CalculationReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     outcome: str | None = None
     question: str
     answer: str

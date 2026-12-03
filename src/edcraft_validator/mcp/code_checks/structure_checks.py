@@ -7,11 +7,11 @@ from edcraft_validator.domains.code.code_schemas import (
     TemplateValidationError,
 )
 from edcraft_validator.domains.code.code_types import MAX_DISTRACTORS, MIN_DISTRACTORS
+from edcraft_validator.domains.code.reference import require_supported_program
 from edcraft_validator.domains.code.text_rendering import render_template
 from edcraft_validator.mcp.code_checks.validation_context import (
     CodeValidationContext,
 )
-from edcraft_validator.tools.python_analysis import analyze_python_subset
 
 
 def check_structure(context: CodeValidationContext) -> None:
@@ -37,13 +37,7 @@ def check_rendering(context: CodeValidationContext) -> None:
 def _validate_structure(
     template: CodeTemplateCandidate, names: tuple[str, ...]
 ) -> None:
-    analysis = analyze_python_subset(template.code, template.entry_function)
-    if not analysis.is_valid:
-        raise TemplateValidationError(
-            "; ".join(analysis.errors),
-            code="UNSUPPORTED_CODE",
-            field="code",
-        )
+    require_supported_program(template.code, template.entry_function)
 
     arguments = _entry_function_arguments(template.code, template.entry_function)
     if arguments != names:

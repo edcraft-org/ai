@@ -1,15 +1,33 @@
 # Physics domain
 
-New teacher requests use `physics-authored/1.0`. The model supplies named
-numeric givens, their value sets, and steps that connect those givens through
-supported physical laws. Steps can combine one-dimensional kinematics,
+New teacher requests use `physics-authored/1.0`. The model supplies
+the student-facing wording, named numeric givens and their value sets, and an
+ordered list of steps that connect the givens through supported physical laws.
+Steps can combine one-dimensional kinematics,
 Newton's second law, momentum, impulse, kinetic energy, power, Hooke's law,
-Ohm's law and steady-current power relationships. The application renders the
-givens and assumptions for each step. An earlier result appears as a named
-input when the next step needs it.
+Ohm's law and steady-current power relationships. EdCraft inserts the
+selected values and units into the model's wording.
+The teacher preview shows the target, givens, law assumptions, intermediate
+calculations and checked answer for the same seed. The student only needs the
+question and answer choices. When approving a template, the teacher confirms
+that its wording describes the checked calculation. EdCraft records the teacher's
+confirmation with that exact artifact digest. Changing the wording requires a
+new approval. Teachers can preview other seeds before deciding.
 
-The required check derives the key with exact rational arithmetic and checks
-units, physical input constraints, the proposed key, and distractor uniqueness
+An **operation** implements one calculation. For example, `ohmic_current`
+takes voltage and resistance and returns current. Each operation declares its
+ordered inputs, output and executable function in the [Physics catalogue](../src/edcraft_validator/domains/physics/authored_laws.py).
+
+The **execution engine** runs the operations named in the plan with the givens
+for the current seed. For an 18 V supply and a 6 Ω resistor, the first operation
+computes 3 A. The second reads that current and the same resistance to compute
+54 W. The engine returns **54 W as the reference answer**, along with the
+givens and calculated values for the teacher preview. Its only inputs are the calculation
+plan and givens. The proposed answer and distractors go to the correctness check.
+
+The engine checks units and physical input constraints and uses exact rational
+arithmetic. The **correctness check** compares the proposed answer with the
+reference answer and verifies that the distractors are wrong and remain distinct
 at the displayed precision. The model supplies `n + 3` distractor recipes. The
 application selects a fixed usable set, checks sampled and boundary inputs,
 and rechecks the selected variant on every seeded expansion. Difficulty and

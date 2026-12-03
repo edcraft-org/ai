@@ -289,8 +289,7 @@ So the fidelity gate must be built, not assumed:
 
 The engine and the fidelity check are domain-neutral. Only the plugin knows the
 artifact and what "the same problem" means. Math implements the first plugin;
-chemistry and biology can implement the same protocol without changing the
-engine.
+other domains can implement the same protocol.
 
 ```python
 class FidelityPlugin(Protocol):
@@ -299,12 +298,8 @@ class FidelityPlugin(Protocol):
     evidence_strength: Literal["deterministic", "probabilistic"]
 
     def requires_check(self, artifact: BaseModel) -> bool: ...
-    def reconstruction_request(
-        self, text: str
-    ) -> StructuredGenerationRequest[Any]: ...
-    def check_anchors(
-        self, artifact: BaseModel, text: str
-    ) -> FidelityVerdict: ...
+    def reconstruction_request(self, text: str) -> StructuredGenerationRequest[Any]: ...
+    def check_anchors(self, artifact: BaseModel, text: str) -> FidelityVerdict: ...
     def canonicalize(self, artifact: BaseModel) -> CanonicalArtifact: ...
     def equivalent(
         self, expected: BaseModel, reconstructed: BaseModel
@@ -321,9 +316,7 @@ class FidelityPlugin(Protocol):
   counterexample is `failed`, an undecidable comparison is `inconclusive`, and
   only a positive structural match is `passed`.
 - A chemistry plugin would set `artifact_model = ChemicalItemSpec` and compare
-  structures or balanced reactions. A biology plugin would set
-  `evidence_strength = "probabilistic"` and compare a claim graph; it must never
-  claim deterministic approval.
+  structures or balanced reactions.
 
 The engine (`application/fidelity/engine.py`) calls the plugin through
 `run_judge`, caches reconstructions by text and expected-artifact digest, and
@@ -395,6 +388,7 @@ class TopicGenerator(Protocol):
     topic_id: str
     stage: Literal["school", "university"]
     answer_primitive: str
+
     def generate(self, *, seed: int) -> MathItemSpec: ...
 ```
 

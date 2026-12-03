@@ -134,6 +134,10 @@ def test_missing_force_assumptions_state_its_side_and_include_it() -> None:
         "is in equilibrium",
         "moves at a steady speed",
         "slows down",
+        "remains motionless",
+        "is immobile",
+        "coasts",
+        "keeps the same speed",
     ],
 )
 def test_motion_state_claims_are_rejected(phrase: str) -> None:
@@ -214,15 +218,6 @@ def test_unknown_force_label_cannot_name_a_given_value() -> None:
     codes = _text_codes(data)
     assert "UNKNOWN_FORCE_GIVEN_A_VALUE" in codes
     assert "FORCE_LABEL_NOT_BESIDE_VALUE" in codes
-
-
-@pytest.mark.parametrize(
-    "phrase", ["remains motionless", "is immobile", "coasts", "keeps the same speed"]
-)
-def test_more_motion_state_synonyms_are_rejected(phrase: str) -> None:
-    data = _acceleration(f"A {{m}} block {phrase} under a net force of {{F}}.")
-
-    assert "MOTION_STATE_IN_TEXT" in _text_codes(data)
 
 
 def test_unsigned_value_instructions_are_rejected() -> None:

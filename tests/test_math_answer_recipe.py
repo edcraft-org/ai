@@ -245,10 +245,17 @@ def test_recipe_validator_rejects_empty_and_multi_item_kinds() -> None:
         AnswerRecipe(kind="numeric")
     with pytest.raises(ValidationError, match="exactly one item"):
         AnswerRecipe(kind="expression", items=[num(1), num(2)])
-    with pytest.raises(ValidationError, match="at least one item"):
-        AnswerRecipe(kind="set", items=[])
+    with pytest.raises(ValidationError, match="explicit items list"):
+        AnswerRecipe(kind="set")
     with pytest.raises(ValidationError, match="at least one item"):
         AnswerRecipe(kind="tuple", items=[])
+
+
+def test_explicit_empty_set_recipe_requires_an_operation_chain() -> None:
+    recipe = AnswerRecipe(kind="set", items=[])
+    assert compile_answer_recipe(recipe, []) is sympy.EmptySet
+    with pytest.raises(ValidationError, match="empty set options require"):
+        recipe_item(recipe)
 
 
 def test_item_parameters_include_recipe_parameters() -> None:

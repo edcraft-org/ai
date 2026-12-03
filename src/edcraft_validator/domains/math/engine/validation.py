@@ -531,20 +531,14 @@ def require_bounded_terms(expr: Expr) -> None:
             )
 
 
-def validate_request(request: CorrectnessRequest) -> None:
-    """Reject unsupported trees and malformed references without running SymPy."""
-    names = {symbol.name for symbol in request.problem.symbols}
-    nodes = 0
+def validate_expression(expression: Expr, names: set[str]) -> int:
+    """Bound one concrete expression before it reaches the symbolic compiler."""
     expression_nodes = 0
 
     def visit(expr: Expr, depth: int = 0) -> tuple[int, int]:
-        nonlocal nodes, expression_nodes
-        if depth == 0:
-            expression_nodes = 0
-            require_bounded_terms(expr)
-        nodes += 1
+        nonlocal expression_nodes
         expression_nodes += 1
-        if nodes > MAX_TOTAL_NODES or expression_nodes > 200 or depth > MAX_DEPTH:
+        if expression_nodes > 200 or depth > MAX_DEPTH:
             raise EngineUnsupported("expression exceeds node or depth budget")
         if expr.num is not None:
             number = bounded_number(expr.num)
@@ -583,6 +577,22 @@ def validate_request(request: CorrectnessRequest) -> None:
             if bits > 4096 or degree > 128:
                 raise EngineUnsupported("expression exceeds intermediate growth budget")
             return bits, degree
+
+    require_bounded_terms(expression)
+    visit(expression)
+    return expression_nodes
+
+
+def validate_request(request: CorrectnessRequest) -> None:
+    """Reject unsupported trees and malformed references without running SymPy."""
+    names = {symbol.name for symbol in request.problem.symbols}
+    nodes = 0
+
+    def visit(expr: Expr) -> None:
+        nonlocal nodes
+        nodes += validate_expression(expr, names)
+        if nodes > MAX_TOTAL_NODES:
+            raise EngineUnsupported("expression exceeds node or depth budget")
 
     def matrix(value: list[list[Expr]] | None) -> None:
         if value is None:

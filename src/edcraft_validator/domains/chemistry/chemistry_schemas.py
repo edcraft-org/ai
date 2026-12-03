@@ -28,7 +28,7 @@ from edcraft_validator.domains.chemistry.concept_catalogue import (
     resolve_proposal_family,
 )
 from edcraft_validator.domains.chemistry.slots import ASKED, SLOT_PATTERN, slot_formula
-from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.domains.domain_support import CalculationReview, TemplateRequest
 from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 from edcraft_validator.validation.property_summary import PropertyCheckSummary
 
@@ -608,6 +608,12 @@ class ChemistryQuestionInstance(_Record):
     correct_index: int = Field(ge=0)
     answer: str = Field(min_length=1)
     requires_manual_review: Literal[True] = True
+    authored_wording: Literal[True] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    calculation_review: CalculationReview | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     choices_structured: list[StructuredEquation] | None = None
 
     @model_validator(mode="after")

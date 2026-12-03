@@ -18,8 +18,7 @@ can raise `FixedInputsError` while building the candidate. The shared workflow
 records the finding and, if the job has a correction available, asks once for
 a replacement that varies an input the teacher left open. The replacement goes
 through candidate construction and all required checks. A repeated fixed-input
-finding stops the job with its explanation. The Biology inheritance checker
-uses this path when every declared parameter has a single value.
+finding stops the job with its explanation.
 
 ## Code ownership
 
@@ -205,9 +204,10 @@ discoverable tools. Evaluation orchestration belongs to the application layer.
 ### Adding a domain: checklist
 
 A new domain follows the same standards as the code and maths domains. It is done
-when `tests/test_domain_conformance.py` passes for it. The biology domain is a
-worked example of a small exact-recipe domain with its own documentation in
-`docs/biology-domain.md` and frozen fixtures in `tests/fixtures/biology_eval/`.
+when `tests/test_domain_conformance.py` passes for it. Chemistry is a worked
+example of an execution engine and correctness check for exact calculations.
+See [Chemistry operations](chemistry-domain.md). Each registered domain handles
+authoring and seeded generation for its supported templates.
 
 1. **Contract.** Implement every `DomainModule` method in `domains/domain_contract.py`
    and register the factory with `register_domain`. Reuse `TemplateRequest`,

@@ -24,6 +24,7 @@ from edcraft_validator.domains.math.ir.compile import (
     compile_expr,
     parse_exact,
 )
+from edcraft_validator.domains.math.ir.operations import MATH_OPERATIONS
 from edcraft_validator.domains.math.ir.schema import (
     Distractor,
     Expr,
@@ -76,14 +77,21 @@ _AUTHORED_GOALS = frozenset({"evaluate", "simplify"})
 
 
 def _preserve_goal_expression(item: MathItemSpec) -> bool:
-    return item.goal.kind in _AUTHORED_GOALS or item.goal.integration_method == "parts"
+    return (
+        item.goal.kind in _AUTHORED_GOALS
+        or item.goal.integration_method == "parts"
+        or any(
+            step.op in {"expand", "factor", "simplify"}
+            for step in item.goal.steps or []
+        )
+    )
 
 
 def _has_symbol(expr: Expr) -> bool:
     return expr.sym is not None or any(_has_symbol(child) for child in expr.args)
 
 
-def _fold_numeric_subtrees(
+def fold_numeric_subtrees(
     expr: Expr,
     symbols: Mapping[str, sympy.Symbol],
     params: Mapping[str, Fraction] | None,
@@ -103,7 +111,7 @@ def _fold_numeric_subtrees(
     return expr.model_copy(
         update={
             "args": [
-                _fold_numeric_subtrees(child, symbols, params) for child in expr.args
+                fold_numeric_subtrees(child, symbols, params) for child in expr.args
             ]
         }
     )
@@ -120,7 +128,7 @@ def _authored_goal_expr(
         # A purely numeric goal is the arithmetic itself, so folding it would
         # show the answer.
         return item.goal.expr
-    return _fold_numeric_subtrees(item.goal.expr, symbols, params)
+    return fold_numeric_subtrees(item.goal.expr, symbols, params)
 
 
 def render_authored_expr(
@@ -484,7 +492,10 @@ def render_goal_display(
         # An evaluate goal often encodes the arithmetic itself, so the authored
         # text is the problem and the solved value is not a display.
         return render_item_text(item, params)
-    if item.goal.kind == "simplify" and item.goal.expr is not None:
+    if item.goal.expr is not None and (
+        item.goal.kind == "simplify"
+        or (item.goal.kind == "operation_chain" and _preserve_goal_expression(item))
+    ):
         folded = _authored_goal_expr(item, symbols, params)
         return render_authored_expr(folded, symbols, params)
     if item.goal.expr is not None:
@@ -515,7 +526,10 @@ def render_goal_display_latex(
         # An evaluate goal often encodes the arithmetic itself, so the authored
         # text is the problem and the solved value is not a display.
         return None
-    if item.goal.kind == "simplify" and item.goal.expr is not None:
+    if item.goal.expr is not None and (
+        item.goal.kind == "simplify"
+        or (item.goal.kind == "operation_chain" and _preserve_goal_expression(item))
+    ):
         folded = _authored_goal_expr(item, symbols, params)
         return render_authored_expr_latex(folded, symbols, params)
     if item.goal.expr is not None:
@@ -526,6 +540,38 @@ def render_goal_display_latex(
     if item.goal.matrix:
         return render_matrix_latex(item.goal.matrix, symbols, params)
     return None
+
+
+def _render_chain_task(
+    item: MathItemSpec, params: Mapping[str, Fraction] | None
+) -> str:
+    """Describe the target from its dependencies without showing computed results."""
+    goal = item.goal
+    if not goal.steps or goal.target is None:
+        raise ValueError("The chain target needs a validated operation plan")
+    variable = goal.symbol
+    descriptions = {"expr": "f"}
+    at_point = {"expr": "f({point})"}
+    for step in goal.steps:
+        source = descriptions[step.input]
+        operation = MATH_OPERATIONS[step.op]
+        applied = ""
+        if operation.point_input_kind is not None:
+            if step.point_input is not None:
+                point = descriptions[step.point_input]
+            else:
+                assert step.point is not None
+                point = render_expr(compile_expr(step.point, {}, params))
+            applied = at_point[step.input].replace("{point}", point)
+        description = operation.wording.format(source=source, at_point=applied)
+        descriptions[step.id] = description
+        if operation.at_point_wording is not None:
+            at_point[step.id] = operation.at_point_wording.format(
+                source=source, variable=variable, point="{point}"
+            )
+        else:
+            at_point[step.id] = f"{description} evaluated at {variable} = {{point}}"
+    return descriptions[goal.target]
 
 
 def _text_values_latex(
@@ -559,6 +605,8 @@ def _text_values_latex(
         if not item.goal.matrix:
             raise ValueError("text template uses {{matrix}} but the goal has none")
         values["matrix"] = render_matrix_latex(item.goal.matrix, symbols, params)
+    if "chain_task" in fields:
+        values["chain_task"] = _render_chain_task(item, params)
     if "sample_summary" in fields:
         values["sample_summary"] = _render_sample_summary(item, params)
 
@@ -589,7 +637,7 @@ def render_item_segments(
         if literal:
             segments.append(("text", literal))
         if field_name is not None:
-            kind = "text" if field_name == "sample_summary" else "math"
+            kind = "text" if field_name in {"sample_summary", "chain_task"} else "math"
             segments.append((kind, values[field_name]))
     if not segments:
         raise ValueError("rendered text must not be blank")
@@ -635,6 +683,8 @@ def render_item_text(
         if not item.goal.matrix:
             raise ValueError("text template uses {{matrix}} but the goal has none")
         values["matrix"] = render_matrix(item.goal.matrix, symbols, params)
+    if "chain_task" in fields:
+        values["chain_task"] = _render_chain_task(item, params)
     if "sample_summary" in fields:
         values["sample_summary"] = _render_sample_summary(item, params)
 
@@ -700,6 +750,14 @@ def substitute_item(item: MathItemSpec, params: Mapping[str, Fraction]) -> MathI
                 if item.goal.matrix is not None
                 else None
             ),
+            "steps": [
+                step.model_copy(update={"point": substitute_expr(step.point, params)})
+                if step.point is not None
+                else step
+                for step in item.goal.steps
+            ]
+            if item.goal.steps is not None
+            else None,
             "sample_summary": (
                 summary.model_copy(
                     update={
@@ -925,6 +983,8 @@ def representative_item(
 
 def display_sympy_value(value: object) -> str:
     """Render a solved value using the same notation as the question text."""
+    if value is sympy.EmptySet:
+        return "∅"
     if isinstance(value, MatrixBase):
         return (
             "[["
@@ -969,6 +1029,7 @@ def compile_distractor_value(
 
 
 __all__ = [
+    "fold_numeric_subtrees",
     "MathCompileError",
     "SampledDomain",
     "compile_distractor_value",

@@ -47,6 +47,15 @@ def application():
     )
 
 
+async def test_removed_biology_job_stops_before_calling_a_provider():
+    job = command().model_copy(update={"domain": "biology"})
+    calls = []
+    record = await run_authoring_job(job, provider_factory=calls.append)
+    assert record.report.status == "error"
+    assert record.report.artifact is None
+    assert calls == []
+
+
 async def test_async_handler_runs_real_mcp_workflow_on_worker_thread():
     author = TemplateAuthor(wrong_first=True)
     progress = []

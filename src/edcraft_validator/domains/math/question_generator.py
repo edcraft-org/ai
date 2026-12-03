@@ -7,11 +7,22 @@ worker, then renders the approved recipes without model, MCP or network calls.
 from __future__ import annotations
 
 from fractions import Fraction
+from typing import Literal, cast
 
 import sympy
 from pydantic import ValidationError
 
-from edcraft_validator.domains.domain_support import seeded_index
+from edcraft_validator.domains.domain_support import CalculationReview, seeded_index
+from edcraft_validator.domains.math.engine.contracts import (
+    EngineUnknown,
+    EngineUnsupported,
+)
+from edcraft_validator.domains.math.engine.reference import (
+    DegenerateMathReference,
+    MathReferenceProblem,
+    MathReferenceResult,
+    compute,
+)
 from edcraft_validator.domains.math.ir.compile import MathCompileError
 from edcraft_validator.domains.math.ir.instantiate import (
     compile_distractor_value,
@@ -23,9 +34,15 @@ from edcraft_validator.domains.math.ir.instantiate import (
     render_item_text,
     sample_parameter_combinations,
 )
-from edcraft_validator.domains.math.ir.schema import MathTemplateSpec
+from edcraft_validator.domains.math.ir.operations import MATH_OPERATIONS
+from edcraft_validator.domains.math.ir.schema import (
+    MathItemSpec,
+    MathTemplateSpec,
+    SymbolSpec,
+)
 from edcraft_validator.domains.math.math_schemas import (
     MathQuestionInstance,
+    MathQuestionPreview,
     QuestionSegment,
     ValidatedMathTemplate,
 )
@@ -33,8 +50,13 @@ from edcraft_validator.domains.math.math_types import (
     FORM_REQUIRED_GOALS,
     MAX_IR_VARIANTS,
 )
-from edcraft_validator.domains.math.validation.answers import compile_answer_recipe
+from edcraft_validator.domains.math.validation.answers import (
+    compile_answer_recipe,
+    compile_reference_option,
+    render_reference_form_option,
+)
 from edcraft_validator.domains.math.validation.distinct import same_value
+from edcraft_validator.domains.math.validation.forms import requires_reference_form
 from edcraft_validator.domains.math.validation.harness import validate_item
 from edcraft_validator.domains.math.validation.isolation import (
     ValidationTimeout,
@@ -49,17 +71,39 @@ class UnusableVariant(ValueError):
     """One parameter combination cannot yield a sound question."""
 
 
+class UnverifiableReference(ValueError):
+    """The calculation cannot be verified by changing the displayed values."""
+
+
 def generate_math_question(
     validated: ValidatedMathTemplate, seed: int
 ) -> MathQuestionInstance:
     """Expand one approved template via a single isolated worker for the seed."""
+    return _isolated_question(
+        validated, seed, "generate_question", MathQuestionInstance
+    )
+
+
+def preview_math_question(
+    validated: ValidatedMathTemplate, seed: int
+) -> MathQuestionPreview:
+    """Preview one checked seed inside the same bounded math worker."""
+    return _isolated_question(validated, seed, "preview_question", MathQuestionPreview)
+
+
+def _isolated_question[Question: MathQuestionInstance](
+    validated: ValidatedMathTemplate,
+    seed: int,
+    operation: Literal["generate_question", "preview_question"],
+    question_model: type[Question],
+) -> Question:
     template = validated.template
     if template.item is None:
         raise ValueError("question generation requires a generic item template")
     try:
         response = run_isolated(
             {
-                "operation": "generate_question",
+                "operation": operation,
                 "template": template.item.model_dump(mode="json"),
                 "template_id": template.template_id,
                 "artifact_id": validated.artifact_id,
@@ -77,11 +121,15 @@ def generate_math_question(
 
     if response == {"status": "exhausted"}:
         raise ValueError("Could not produce a usable question from this template")
+    if response.get("status") == "unverifiable" and isinstance(
+        reason := response.get("reason"), str
+    ):
+        raise UnverifiableReference(reason)
     question = (
         response.get("question") if response.get("status") == "generated" else None
     )
     try:
-        return MathQuestionInstance.model_validate(question)
+        return question_model.model_validate(question)
     except ValidationError as exc:
         raise GenerationWorkerUnavailable(
             "The math generation worker returned an invalid result"
@@ -94,6 +142,7 @@ def generate_ir_question_in_worker(
     template_id: str,
     artifact_id: str | None,
     seed: int,
+    teacher_preview: bool = False,
 ) -> MathQuestionInstance | None:
     """Check and render the first usable assignment in the existing seeded order."""
     if template.body.answer_recipe is None:
@@ -108,7 +157,14 @@ def generate_ir_question_in_worker(
     for offset in range(len(combinations)):
         values = combinations[(start + offset) % len(combinations)]
         try:
-            return _build_ir_instance(template, template_id, artifact_id, seed, values)
+            return _build_ir_instance(
+                template,
+                template_id,
+                artifact_id,
+                seed,
+                values,
+                teacher_preview=teacher_preview,
+            )
         except (MathCompileError, UnusableVariant):
             continue
 
@@ -121,6 +177,8 @@ def _build_ir_instance(
     artifact_id: str | None,
     seed: int,
     values: dict[str, Fraction],
+    *,
+    teacher_preview: bool,
 ) -> MathQuestionInstance:
     """Independently grade the concrete choices before rendering the authored values."""
     body = template.body
@@ -130,13 +188,21 @@ def _build_ir_instance(
     if not body.distractors:
         raise UnusableVariant("the template declares no distractors")
     try:
-        parameters = {name: fraction_text(value) for name, value in values.items()}
+        parameters: dict[str, int | str] = {
+            name: fraction_text(value) for name, value in values.items()
+        }
     except ValueError as exc:
         # Exact fractions may exceed Python's decimal integer display limit.
         raise UnusableVariant(
             "an exact parameter value is too large to display"
         ) from exc
-    if not validate_item(body, params=values).passed:
+    reference = _chain_reference(body, values)
+    correctness = (
+        validate_item(body, params=values, reference=reference)
+        if reference is not None
+        else validate_item(body, params=values)
+    )
+    if not correctness.passed:
         raise UnusableVariant("the answer or distractors failed correctness checks")
     if (
         body.goal.kind in FORM_REQUIRED_GOALS
@@ -144,17 +210,25 @@ def _build_ir_instance(
     ):
         raise UnusableVariant("the answer or distractors failed form checks")
 
-    compiled = compile_answer_recipe(recipe, body.symbols, values)
-    distractor_values: list[object] = []
-    # The key counts as a choice, so a distractor equal to it in value is rejected.
-    seen: list[object] = [compiled]
-    for distractor in body.distractors:
-        value = compile_distractor_value(body, distractor, values)
-        if any(same_value(value, other) for other in seen):
-            raise UnusableVariant("distractor choices are not distinct")
-        seen.append(value)
-        distractor_values.append(value)
-    answer, distractor_choices = _render_choices(compiled, distractor_values)
+    if requires_reference_form(body):
+        answer, answer_latex = render_reference_form_option(body, recipe, values)
+        displays = [
+            render_reference_form_option(body, distractor, values)
+            for distractor in body.distractors
+        ]
+        distractor_choices = [plain for plain, _ in displays]
+        distractor_choices_latex = [latex for _, latex in displays]
+    else:
+        compiled = (
+            reference.answer
+            if reference is not None
+            else compile_answer_recipe(recipe, body.symbols, values)
+        )
+        distractor_values = _compiled_distractors(body, values, compiled, reference)
+        answer, distractor_choices = _render_choices(compiled, distractor_values)
+        answer_latex, distractor_choices_latex = _render_choices_latex(
+            compiled, distractor_values
+        )
     if not answer:
         raise UnusableVariant("the answer recipe renders an empty answer")
     rendered_choices: list[str] = [answer]
@@ -167,15 +241,12 @@ def _build_ir_instance(
     correct_index = seeded_index(template_id, seed, "correct-index", len(choices) + 1)
     choices.insert(correct_index, answer)
 
-    answer_latex, distractor_choices_latex = _render_choices_latex(
-        compiled, distractor_values
-    )
     choices_latex = list(distractor_choices_latex)
     choices_latex.insert(correct_index, answer_latex)
     if len(set(choices_latex)) != len(choices_latex):
         raise UnusableVariant("distractor choices are not distinct when typeset")
 
-    return MathQuestionInstance(
+    question = MathQuestionInstance(
         template_id=template_id,
         artifact_id=artifact_id,
         seed=seed,
@@ -190,9 +261,83 @@ def _build_ir_instance(
         choices_latex=choices_latex,
         answer_latex=answer_latex,
         question_segments=[
-            QuestionSegment(kind=kind, value=value)
+            QuestionSegment(kind=cast(Literal["text", "math"], kind), value=value)
             for kind, value in render_item_segments(body, values)
         ],
+    )
+    if teacher_preview and reference is not None:
+        return MathQuestionPreview(
+            **question.model_dump(),
+            calculation_review=_calculation_review(
+                question, reference, body.symbols[0]
+            ),
+        )
+    return question
+
+
+def _compiled_distractors(
+    body: MathItemSpec,
+    values: dict[str, Fraction],
+    key: object,
+    reference: MathReferenceResult | None,
+) -> list[object]:
+    distractor_values: list[object] = []
+    for distractor in body.distractors:
+        if reference is None:
+            value = compile_distractor_value(body, distractor, values)
+            if any(same_value(value, other) for other in [key, *distractor_values]):
+                raise UnusableVariant("distractor choices are not distinct")
+        else:
+            value = compile_reference_option(body, distractor, values)
+            # Keep the old display for root-set distractors authored as one value.
+            if isinstance(value, sympy.FiniteSet) and distractor.value is not None:
+                value = next(iter(value))
+        distractor_values.append(value)
+    return distractor_values
+
+
+def _chain_reference(
+    body: MathItemSpec, values: dict[str, Fraction]
+) -> MathReferenceResult | None:
+    if body.goal.kind != "operation_chain":
+        return None
+    try:
+        return compute(MathReferenceProblem.from_item(body), values)
+    except DegenerateMathReference as exc:
+        raise UnusableVariant(str(exc)) from exc
+    except (EngineUnsupported, EngineUnknown, MathCompileError) as exc:
+        raise UnverifiableReference(str(exc)) from exc
+
+
+def _calculation_review(
+    question: MathQuestionInstance, reference: MathReferenceResult, variable: SymbolSpec
+) -> CalculationReview:
+    assumptions = [f"{variable.name} is real."]
+    if variable.positive:
+        assumptions.append(f"{variable.name} > 0.")
+    elif variable.nonzero:
+        assumptions.append(f"{variable.name} ≠ 0.")
+    operations = tuple(step.op for step in reference.steps)
+    target = MATH_OPERATIONS[operations[-1]].label
+    if operations == ("differentiate", "solve_real_zeros"):
+        target = f"All {variable.name}-coordinates where the tangent is horizontal"
+    steps = []
+    for index, step in enumerate(reference.steps):
+        label = MATH_OPERATIONS[step.op].label
+        if step.point is not None:
+            label = f"{label} {display_sympy_value(step.point)}"
+        display = (
+            question.answer
+            if index == len(reference.steps) - 1 and step.op in {"factor", "expand"}
+            else display_sympy_value(step.value)
+        )
+        steps.append(f"{label}: {display}")
+    return CalculationReview(
+        target=target,
+        givens=[question.equation],
+        assumptions=assumptions,
+        steps=steps,
+        answer=question.answer,
     )
 
 
@@ -207,7 +352,7 @@ def _render_choices(key: object, distractors: list[object]) -> tuple[str, list[s
     values = [key, *distractors]
     if all(_is_bare_choice(value) for value in values):
         rendered = [_render_bare_choice(value) for value in values]
-    elif isinstance(key, sympy.FiniteSet):
+    elif isinstance(key, sympy.FiniteSet) or key is sympy.EmptySet:
         rendered = [_render_set_choice(value) for value in values]
     else:
         rendered = [display_sympy_value(value).strip() for value in values]
@@ -230,7 +375,7 @@ def _render_bare_choice(value: object) -> str:
 
 def _render_set_choice(value: object) -> str:
     """Render a set directly, or wrap a scalar as a one-element set."""
-    if isinstance(value, sympy.FiniteSet):
+    if isinstance(value, sympy.FiniteSet) or value is sympy.EmptySet:
         return display_sympy_value(value).strip()
     return display_sympy_value(sympy.FiniteSet(value)).strip()
 
@@ -242,7 +387,7 @@ def _render_choices_latex(
     values = [key, *distractors]
     if all(_is_bare_choice(value) for value in values):
         rendered = [_render_bare_choice_latex(value) for value in values]
-    elif isinstance(key, sympy.FiniteSet):
+    elif isinstance(key, sympy.FiniteSet) or key is sympy.EmptySet:
         rendered = [_render_set_choice_latex(value) for value in values]
     else:
         rendered = [sympy.latex(value) for value in values]
@@ -258,6 +403,6 @@ def _render_bare_choice_latex(value: object) -> str:
 
 def _render_set_choice_latex(value: object) -> str:
     """Typeset a set directly, or wrap a scalar as a one-element set."""
-    if isinstance(value, sympy.FiniteSet):
+    if isinstance(value, sympy.FiniteSet) or value is sympy.EmptySet:
         return sympy.latex(value)
     return sympy.latex(sympy.FiniteSet(value))

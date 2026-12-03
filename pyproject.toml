@@ -14,7 +14,7 @@ dependencies = [
     "jsonschema>=4.23,<5",
     "hypothesis>=6.140,<7",
     "openai>=1.99,<2",
-    "pydantic>=2.11,<3",
+    "pydantic>=2.12,<3",
     "python-dotenv>=1.1,<2",
     "step-tracer",
     "sympy>=1.13,<2",
@@ -41,7 +41,6 @@ step-tracer = { git = "https://github.com/edcraft-org/step-tracer.git", rev = "a
 "docs/math-difficulty-rubric.md" = "edcraft_validator/domains/math/math-difficulty-rubric.md"
 "docs/physics-difficulty-rubric.md" = "edcraft_validator/domains/physics/physics-difficulty-rubric.md"
 "docs/physics-h2-difficulty-rubric.md" = "edcraft_validator/domains/physics/physics-h2-difficulty-rubric.md"
-"docs/biology-difficulty-rubric.md" = "edcraft_validator/domains/biology/biology-difficulty-rubric.md"
 "docs/chemistry-difficulty-rubric.md" = "edcraft_validator/domains/chemistry/chemistry-difficulty-rubric.md"
 
 [tool.pytest.ini_options]

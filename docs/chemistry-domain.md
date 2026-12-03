@@ -1,15 +1,18 @@
 # Chemistry domain
 
 New teacher requests use `chemistry-authored/1.0`. The author model supplies the
-formulas, question target and any variable amounts or counts. The application
-builds the student-facing question from that data and checks it independently.
+student-facing wording, formulas, question target and any variable amounts or
+counts. The application inserts the concrete givens into the wording. For each
+variant, the **execution engine** runs the appropriate **operations** to derive
+the **reference answer** from those givens and the target.
 
 - Formal balancing derives the smallest positive coefficient vector from the
   displayed neutral reaction skeleton using exact atom conservation. The
   author can supply a fixed skeleton or construct a varying skeleton from
   formula fragments and subscripts that depend on a repeat count.
 - Counting atoms parses the formula and multiplies the selected element count
-  by the displayed number of formula units.
+  by the displayed number of formula units. A valid element absent from the
+  formula has a count of zero.
 - Theoretical yield checks the displayed balance, derives the limiting extent
   from two initial reactant amounts in `mol` or `mmol`, and multiplies it by
   the selected product coefficient. The stem stipulates that the displayed
@@ -20,10 +23,13 @@ about whether those reactants actually form those products require separate
 chemical evidence. Tasks needing that evidence, original drawings, or other
 unsupported operations return a reason that identifies the missing check.
 
-The application selects a fixed set of distinct wrong choices from the author's
-`n + 3` recipes. It checks the author's proposed answer and the retained options
-on sampled and boundary inputs. Each seeded expansion checks the selected
-variant again before returning it. Difficulty and relevance are advisory.
+The **correctness check** compares the author's proposed answer with the exact
+reference answer. The application selects a fixed set of distinct wrong choices
+from the author's `n + 3` recipes and checks the retained options for collisions
+in both exact values and displayed answers. These checks cover sampled and
+boundary inputs and run again for each seeded expansion. The teacher preview
+shows the givens, assumptions, target and the execution engine's calculation so
+the teacher can review the author's wording. Difficulty and relevance are advisory.
 Uploaded lecture text must identify the chemical operation used in the question.
 Exam text supplies the style reference. A correct fixed balancing exercise
 does not by itself make a reusable template; the normal authoring route tests

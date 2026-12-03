@@ -20,6 +20,18 @@ from edcraft_validator.mcp.client import FastMcpToolClient
 from edcraft_validator.mcp.evidence import ToolEvidence
 
 
+def test_author_and_generate_reject_the_removed_biology_domain(capsys):
+    parser = template_cli.build_parser()
+    with pytest.raises(SystemExit):
+        parser.parse_args(["author", "--domain", "biology", "--provider", "ollama"])
+    assert "invalid choice: 'biology'" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        parser.parse_args(
+            ["generate", "--domain", "biology", "saved.json", "--seed", "7"]
+        )
+    assert "invalid choice: 'biology'" in capsys.readouterr().err
+
+
 class ExampleRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 

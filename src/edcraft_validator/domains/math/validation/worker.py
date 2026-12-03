@@ -10,6 +10,7 @@ from typing import Any, get_args
 from edcraft_validator.domains.math.ir.schema import MathItemSpec, MathTemplateSpec
 from edcraft_validator.domains.math.math_types import MAX_IR_VARIANTS
 from edcraft_validator.domains.math.question_generator import (
+    UnverifiableReference,
     generate_ir_question_in_worker,
 )
 from edcraft_validator.domains.math.validation.harness import (
@@ -37,14 +38,18 @@ def main() -> int:
 
 def _run(payload: dict[str, Any]) -> dict[str, Any]:
     operation = payload.get("operation")
-    if operation == "generate_question":
+    if operation in {"generate_question", "preview_question"}:
         template = MathTemplateSpec.model_validate(payload["template"])
-        question = generate_ir_question_in_worker(
-            template,
-            template_id=payload["template_id"],
-            artifact_id=payload["artifact_id"],
-            seed=payload["seed"],
-        )
+        try:
+            question = generate_ir_question_in_worker(
+                template,
+                template_id=payload["template_id"],
+                artifact_id=payload["artifact_id"],
+                seed=payload["seed"],
+                teacher_preview=operation == "preview_question",
+            )
+        except UnverifiableReference as exc:
+            return {"status": "unverifiable", "reason": str(exc)}
         if question is None:
             return {"status": "exhausted"}
         return {"status": "generated", "question": question.model_dump(mode="json")}

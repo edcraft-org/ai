@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
-from edcraft_validator.domains.domain_support import TemplateRequest
+from edcraft_validator.domains.domain_support import CalculationReview, TemplateRequest
 from edcraft_validator.domains.math.ir.schema import MathTemplateSpec
 from edcraft_validator.domains.math.math_types import (
     MATH_CHECKING_MODE,
@@ -152,3 +152,11 @@ class MathQuestionInstance(BaseModel):
             raise ValueError("answer must equal the choice at correct_index")
 
         return self
+
+
+class MathQuestionPreview(MathQuestionInstance):
+    """Teacher preview with worked steps for supported reference calculations."""
+
+    calculation_review: CalculationReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )

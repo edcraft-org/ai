@@ -7,7 +7,6 @@ from edcraft_validator.domains.code.code_schemas import CodeTemplateCandidate
 from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.domains.code.safe_expressions import SafeExpression
 from edcraft_validator.mcp.code_checks.property_checks import boundary_examples
-from edcraft_validator.tools.python_execution import ExecutionResult
 
 
 @dataclass
@@ -27,8 +26,7 @@ class CodeValidationContext:
     proposed_answer: SafeExpression | None = None
     candidates: list[DistractorCandidate] = field(default_factory=list)
     proposed_answers: list[Any] = field(default_factory=list)
-    executions: list[ExecutionResult] = field(default_factory=list)
-    canonical_answers: list[Any] = field(default_factory=list)
+    reference_answers: list[Any] = field(default_factory=list)
     eligible_indices: list[int] = field(default_factory=list)
 
     def __post_init__(self) -> None:

@@ -70,25 +70,25 @@ outcomes remain errors with their precise outcome retained in `details`.
 ```python
 from edcraft_validator.domains.math.math_correctness import check_math_correctness
 
-result = check_math_correctness({
-    "problem": {
-        "operation": "differentiate",
-        "symbols": [{"name": "x"}],
-        "variable": "x",
-        "expression": {
-            "op": "pow", "args": [{"sym": "x"}, {"num": "3"}]
+result = check_math_correctness(
+    {
+        "problem": {
+            "operation": "differentiate",
+            "symbols": [{"name": "x"}],
+            "variable": "x",
+            "expression": {"op": "pow", "args": [{"sym": "x"}, {"num": "3"}]},
         },
-    },
-    "answer": {
-        "expression": {
-            "op": "mul",
-            "args": [
-                {"num": "3"},
-                {"op": "pow", "args": [{"sym": "x"}, {"num": "2"}]},
-            ],
+        "answer": {
+            "expression": {
+                "op": "mul",
+                "args": [
+                    {"num": "3"},
+                    {"op": "pow", "args": [{"sym": "x"}, {"num": "2"}]},
+                ],
+            },
         },
-    },
-})
+    }
+)
 assert result.outcome == "correct"
 ```
 
@@ -138,7 +138,9 @@ Parameters can be limited integer ranges or explicit exact numeric values. A
 free text and arbitrary code are never executed.
 
 ```python
-from edcraft_validator.domains.math.math_correctness_sampling import qualify_math_template
+from edcraft_validator.domains.math.math_correctness_sampling import (
+    qualify_math_template,
+)
 from edcraft_validator.domains.math.engine.sampling import SamplingSettings
 
 # template contains {"request": ..., "parameters": [

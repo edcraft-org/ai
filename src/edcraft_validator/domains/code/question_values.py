@@ -5,8 +5,7 @@ import math
 from typing import Any
 
 from edcraft_validator.domains.code.code_schemas import TemplateValidationError
-from edcraft_validator.domains.code.code_types import AnswerTarget, ParameterValue
-from edcraft_validator.tools.python_execution import ExecutionResult
+from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.value_comparison import equivalent, same_value_shape
 
 
@@ -32,19 +31,9 @@ def same_python_answer(proposed: Any, actual: Any) -> bool:
     return proposed == actual
 
 
-def execution_answer(execution: ExecutionResult, target: AnswerTarget) -> Any:
-    """Read the declared answer from a successful Python execution."""
-    if target == "return_value":
-        return execution.answer
-    summary = execution.trace_summary
-    count = summary.get(target) if isinstance(summary, dict) else None
-    if type(count) is not int or count < 0:
-        raise TemplateValidationError(
-            f"execution did not provide a valid count for answer target {target!r}",
-            code="ANSWER_TARGET_UNAVAILABLE",
-            field="answer_target",
-        )
-    return count
+def python_options_collide(left: Any, right: Any) -> bool:
+    """Apply both Python's answer tolerance and MCQ value equivalence."""
+    return same_python_answer(left, right) or equivalent(left, right)
 
 
 def validate_supported_answer(inputs: dict[str, ParameterValue], answer: Any) -> None:
@@ -73,7 +62,10 @@ def _validate_distractors(
 ) -> None:
     for index, distractor in enumerate(distractors):
         _validate_distractor_value(inputs, answer, distractor, index)
-        if any(equivalent(distractor, previous) for previous in distractors[:index]):
+        if any(
+            python_options_collide(distractor, previous)
+            for previous in distractors[:index]
+        ):
             raise TemplateValidationError(
                 f"distractor {index} is duplicated for inputs {inputs}",
                 code="DISTRACTOR_DUPLICATE",
@@ -90,7 +82,7 @@ def _validate_distractor_value(
 ) -> None:
     _validate_distractor_type(inputs, answer, distractor, index)
 
-    if equivalent(distractor, answer):
+    if python_options_collide(distractor, answer):
         raise TemplateValidationError(
             f"distractor {index} equals the answer for inputs {inputs}",
             code="DISTRACTOR_EQUALS_ANSWER",

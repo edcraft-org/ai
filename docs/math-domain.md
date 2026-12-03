@@ -1,10 +1,12 @@
-# Mathematics domain: authored recipes, engine correctness, separate form
+# Mathematics operations and correctness checks
 
 The `math` domain authors reusable item families as a closed, typed IR. The
-model authors the problem, the answer recipe and the distractor recipes; a
-deterministic engine adjudicates correctness and a separate form registry
-adjudicates shape. Nothing is solved or derived anywhere: the recipe the model
-authors *is* the answer, and the engine grades it.
+model authors the problem, the answer recipe and the distractor recipes.
+For a chain, each **operation** performs one calculation. The **execution
+engine** runs the operations on the starting expression and the seed's inputs
+to derive a **reference answer**. The **correctness check** compares the proposed
+answer and distractors with that result. A separate form check can also require
+an answer to be expressed in a particular way, such as a product of factors.
 
 Every template has a finite parameter domain. Validation checks that domain
 with the shared Hypothesis property checker: explicit boundary examples run
@@ -14,19 +16,22 @@ within a limited budget. The full product is never materialised.
 ## Trust model
 
 ```text
-model ──► problem IR + answer recipe + distractor recipes
-                            │
-                            ├──► deterministic engine ──► correct?
-                            └──► form registry        ──► pass?
+Chained questions
+problem + givens → execution engine → reference answer ─┐
+answer and distractor recipes → proposed choices ───────┴→ correctness check
+answer and distractor recipes → form check (when required)
 ```
+
+For a standalone goal, the correctness check uses the corresponding mathematical
+test directly. For example, it checks a proposed antiderivative by differentiating it.
 
 Each verdict comes from its own check and is saved as its own evidence
 (`engine_correctness` from `math_verify_item_spec`, `form` from
 `math_verify_answer_form`). Correctness is required for every template. Form is
-required for `factor` and `expand` goals, where notation is part of the answer,
-and is optional for other goals. A required verdict must hold for **every
-checked parameter combination**. A domain that fits the budget is checked
-completely.
+required when the requested final operation is `factor` or `expand`, including
+at the end of a chain. It is optional for other goals. A required verdict must
+hold for **every checked parameter combination**. A domain that fits the
+budget is checked completely.
 
 Refusals fail closed:
 
@@ -70,7 +75,8 @@ parameters, so one recipe is correct for every combination.
 | `kind` | Payload |
 | --- | --- |
 | `numeric`, `expression` | exactly one `items` entry |
-| `set`, `tuple` | one or more `items` |
+| `set` | root entries in `items`; the operation chain also accepts an explicit empty list |
+| `tuple` | one or more ordered `items` |
 | `matrix` | `matrix` |
 | `interval` | `interval` (not graded yet; rejects) |
 | `boolean` | `boolean` (not graded yet; rejects) |
@@ -87,6 +93,7 @@ The adapter maps the IR onto the deterministic engine's closed operations:
 | --- | --- |
 | `evaluate`, `simplify`, `expand`, `factor` | same name |
 | `derivative` | `differentiate` |
+| `operation_chain` | An ordered plan of up to five operations selected from the polynomial operation catalogue |
 | `integral` | `antiderivative` |
 | `solve` | `solve` (relation givens, `solve_for`, declared domain) |
 | `determinant` | `determinant` |
@@ -98,8 +105,37 @@ Distractors are graded the same way, but the required verdict is inverted: a
 distractor must be `incorrect`. An `unknown` or `unsupported` distractor cannot
 be proven wrong, so it rejects the template.
 
-There is no second derivation and no solver in the domain. A model that authors a
-wrong recipe is rejected rather than corrected.
+### Composing operations
+
+The model supplies a real polynomial in one variable, with exact rational
+coefficients for each seed, and chooses one to five operations. Each step names
+its input. It can read the original expression or an earlier compatible output.
+Each step must contribute to the final answer. The operation catalogue in
+`domains/math/ir/operations.py` declares the types, calculation and wording
+for each operation.
+
+| Operation | Inputs | Output |
+| --- | --- | --- |
+| Differentiate, expand, factor or simplify | An expression | An expression |
+| Evaluate at a point | An expression and a point in the declared domain | An exact real number |
+| Solve for real zeros | An expression | Its complete, finitely representable set of real zeros |
+
+An evaluation point can be a closed expression using the seed's parameters, or
+a number computed by another step. For example, a plan can evaluate f at 2,
+differentiate f, then evaluate the derivative at the first step's result.
+EdCraft rejects a set of roots supplied as a single evaluation point.
+
+For f(x) = x³ − 3x², the derivative is 3x² − 6x. Asking for its real zeros
+gives {0, 2}. Asking for its value at 3 gives 9. These are different plans for
+the same curve. The execution engine computes the target. The correctness check
+compares the model's answer and distractors with it. A final factor or expand
+step also requires choices in the requested form. Factorisation uses rational
+coefficients. The simplify operation checks equivalence over the declared domain.
+
+The learner sees the curve, question and choices. The teacher preview adds the
+actual calculation for that seed. Both use the bounded Maths worker. Existing
+single goals also cover tasks with other input types, such as matrices, sample
+totals and indefinite integration. Those operations have their own contracts.
 
 ## Form
 
@@ -133,9 +169,9 @@ select:
    goal/answer agreement and the property-based engine check.
 2. `math_validate_options` — always required. Every distractor is demonstrably
    wrong, distinct from the key, and pairwise distinct.
-3. `math_verify_answer_form` — required for `factor` and `expand` goals. The
-   answer and every distractor have the shape the goal demands. The model may
-   select it for other goals.
+3. `math_verify_answer_form` — required for `factor` and `expand` goals,
+   including chains ending in either operation. The answer and every distractor
+   have the shape the goal demands. The model may select it for other goals.
 4. `math_verify_text_fidelity` checks saved or manually supplied prose using
    anchors and blind reconstruction. New authored stems are rendered directly
    from their checked inputs and operation.
@@ -262,9 +298,9 @@ These are gaps that the current checks do not close. Fixtures marked
   literal is covered and the parse-back comparison checks the symbols, givens
   and goal, but two statements in the same prompt can contradict each other and
   the template still passes.
-- Empty and infinite solution sets cannot be authored with the `set` and
-  `tuple` answer kinds. A no-solution equation and an identity therefore reject,
-  because any finite recipe is wrong.
+- The polynomial operation chain supports finite root sets, including the
+  empty set. An identically zero polynomial has infinitely many real roots and
+  cannot be represented by a finite set of coordinates.
 - A dependent linear system has no unique ordered tuple and rejects. A
   parameterised linear system is also unsupported by the engine.
 - Only a first antiderivative is supported. An integral goal with an `order`
@@ -272,9 +308,9 @@ These are gaps that the current checks do not close. Fixtures marked
 - A power needs a literal exponent after parameter binding. An exponent built
   from an expression, such as `a + 1`, is refused even when `a` is a parameter.
   A bare parameter exponent is bound and supported.
-- A factor answer with one additive factor and a numeric multiplier, such as
-  `2*(x + 2)`, collapses to a sum before the form check sees it and is rejected.
-  Two or more additive factors survive as a product and are accepted.
+- For a standalone `factor` goal, an answer such as `2*(x + 2)` can collapse
+  to a sum before the form check sees it. An operation chain ending in `factor`
+  preserves the authored product for checking and display.
 - The constant of integration is not fixed, so every constant offset is a valid
   antiderivative of the zero function. Constants therefore cannot serve as
   wrong options for that integrand.

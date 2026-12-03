@@ -42,6 +42,7 @@ from edcraft_validator.domains.math.ir.instantiate import representative_item
 from edcraft_validator.domains.math.ir.schema import MathTemplateSpec
 from edcraft_validator.domains.math.math_schemas import (
     MathQuestionInstance,
+    MathQuestionPreview,
     MathTemplateCandidate,
     MathTemplateContent,
     MathTemplateRequest,
@@ -60,7 +61,10 @@ from edcraft_validator.domains.math.math_types import (
 from edcraft_validator.domains.math.prompt_builder import (
     build_math_generation_request,
 )
-from edcraft_validator.domains.math.question_generator import generate_math_question
+from edcraft_validator.domains.math.question_generator import (
+    generate_math_question,
+    preview_math_question,
+)
 from edcraft_validator.domains.math.relevance import template_relevance_text
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
@@ -87,6 +91,7 @@ class MathDomain(H2SyllabusModes):
     candidate_model = MathTemplateCandidate
     validated_model = ValidatedMathTemplate
     question_model = MathQuestionInstance
+    preview_question_model = MathQuestionPreview
     template_language = None
     capabilities = frozenset(
         {TEMPLATE_DIFFICULTY_CAPABILITY, TEMPLATE_RELEVANCE_CAPABILITY}
@@ -185,7 +190,11 @@ class MathDomain(H2SyllabusModes):
         if template is not None:
             if template.body.text.mode == "prose":
                 required.add(MATH_FIDELITY_TOOL)
-            if template.body.goal.kind in FORM_REQUIRED_GOALS:
+            goal = template.body.goal
+            final_step = goal.target_step
+            if goal.kind in FORM_REQUIRED_GOALS or (
+                final_step is not None and final_step.op in {"expand", "factor"}
+            ):
                 required.add(MATH_FORM_TOOL)
         return frozenset(required)
 
@@ -239,6 +248,13 @@ class MathDomain(H2SyllabusModes):
         self, validated: BaseModel, *, seed: int
     ) -> MathQuestionInstance:
         return generate_math_question(
+            require_type(validated, ValidatedMathTemplate), seed
+        )
+
+    def preview_question(
+        self, validated: BaseModel, *, seed: int
+    ) -> MathQuestionPreview:
+        return preview_math_question(
             require_type(validated, ValidatedMathTemplate), seed
         )
 

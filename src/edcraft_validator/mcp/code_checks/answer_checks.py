@@ -9,10 +9,10 @@ from edcraft_validator.domains.code.code_schemas import (
 )
 from edcraft_validator.domains.code.code_types import ParameterValue
 from edcraft_validator.domains.code.question_values import (
-    execution_answer,
     require_json_value,
     validate_supported_answer,
 )
+from edcraft_validator.domains.code.reference import PythonReferenceResult
 from edcraft_validator.domains.code.safe_expressions import SafeExpression
 from edcraft_validator.mcp.code_checks.validation_context import (
     CodeValidationContext,
@@ -46,17 +46,19 @@ def check_proposed_answers(context: CodeValidationContext) -> None:
     context.proposed_answers = answers
 
 
-def check_canonical_answers(context: CodeValidationContext) -> None:
-    """Derive canonical answers without changing the supplied proposal or recipes."""
+def check_reference_answers(
+    context: CodeValidationContext, references: list[PythonReferenceResult]
+) -> None:
+    """Check the reference answer types before comparing the recipes."""
     answers = []
-    for inputs, execution in zip(context.inputs_cases, context.executions, strict=True):
-        actual_answer = execution_answer(execution, context.template.answer_target)
+    for inputs, reference in zip(context.inputs_cases, references, strict=True):
+        actual_answer = reference.answer
         require_json_value(actual_answer, "executor answer")
         validate_supported_answer(inputs, actual_answer)
         answers.append(copy.deepcopy(actual_answer))
 
     _require_consistent_answer_shapes(context.inputs_cases, answers)
-    context.canonical_answers = answers
+    context.reference_answers = answers
 
 
 def _require_consistent_answer_shapes(

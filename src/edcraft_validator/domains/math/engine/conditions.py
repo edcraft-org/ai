@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
 import sympy
 
 from edcraft_validator.domains.math.engine.context import EngineContext
-from edcraft_validator.domains.math.engine.contracts import EngineUnsupported
+from edcraft_validator.domains.math.engine.contracts import (
+    EngineUnknown,
+    EngineUnsupported,
+)
 from edcraft_validator.domains.math.ir.compile import MathCompileError, parse_exact
 from edcraft_validator.domains.math.ir.schema import Expr, SymbolSpec
 
@@ -56,6 +60,12 @@ def compile_ast(ctx: EngineContext, expr: Expr | None) -> sympy.Expr:
 
 
 def ast_conditions(ctx: EngineContext, root: Expr) -> tuple[Condition, ...]:
+    return conditions_from_ast(root, lambda node: compile_ast(ctx, node))
+
+
+def conditions_from_ast(
+    root: Expr, compile_node: Callable[[Expr], sympy.Expr]
+) -> tuple[Condition, ...]:
     """Collect the real-domain guards present in the original AST.
 
     Collection deliberately walks every raw denominator, square root, negative
@@ -64,10 +74,10 @@ def ast_conditions(ctx: EngineContext, root: Expr) -> tuple[Condition, ...]:
     conditions: list[Condition] = []
     compiled: dict[int, sympy.Expr] = {}
 
-    def compile_node(node: Expr) -> sympy.Expr:
+    def compile_operand(node: Expr) -> sympy.Expr:
         key = id(node)
         if key not in compiled:
-            compiled[key] = compile_ast(ctx, node)
+            compiled[key] = compile_node(node)
         return compiled[key]
 
     def walk(node: Expr) -> None:
@@ -79,31 +89,31 @@ def ast_conditions(ctx: EngineContext, root: Expr) -> tuple[Condition, ...]:
         args = node.args
         if op == "div":
             _require_arity(op, args, 2)
-            conditions.append(Condition("ne", compile_node(args[1])))
+            conditions.append(Condition("ne", compile_operand(args[1])))
         elif op == "sqrt":
             _require_arity(op, args, 1)
-            conditions.append(Condition("ge", compile_node(args[0])))
+            conditions.append(Condition("ge", compile_operand(args[0])))
         elif op == "log":
             if len(args) == 1:
-                conditions.append(Condition("gt", compile_node(args[0])))
+                conditions.append(Condition("gt", compile_operand(args[0])))
             elif len(args) == 2:
-                base = compile_node(args[1])
-                conditions.append(Condition("gt", compile_node(args[0])))
+                base = compile_operand(args[1])
+                conditions.append(Condition("gt", compile_operand(args[0])))
                 conditions.append(Condition("gt", base))
                 conditions.append(Condition("ne", base - 1))
             else:
                 raise EngineUnsupported("log requires one or two arguments")
         elif op == "pow":
             _require_arity(op, args, 2)
-            base = compile_node(args[0])
-            exponent = _compile_exponent(ctx, args[1])
+            base = compile_operand(args[0])
+            exponent = _compile_exponent(compile_operand, args[1])
             power_conditions(base, exponent, conditions)
         elif op == "tan":
             _require_arity(op, args, 1)
-            conditions.append(Condition("ne", sympy.cos(compile_node(args[0]))))
+            conditions.append(Condition("ne", sympy.cos(compile_operand(args[0]))))
         elif op in {"asin", "acos"}:
             _require_arity(op, args, 1)
-            argument = compile_node(args[0])
+            argument = compile_operand(args[0])
             conditions.append(Condition("ge", argument + 1))
             conditions.append(Condition("le", argument - 1))
 
@@ -114,16 +124,37 @@ def ast_conditions(ctx: EngineContext, root: Expr) -> tuple[Condition, ...]:
     return tuple(dict.fromkeys(conditions))
 
 
+def require_closed_domain(conditions: tuple[Condition, ...]) -> None:
+    """Require proof that every operand's original real domain admits its value."""
+    for condition in conditions:
+        value = condition.expr
+        if condition.kind == "ne":
+            state = None if value.is_zero is None else not value.is_zero
+        else:
+            state = {
+                "gt": value.is_positive,
+                "ge": value.is_nonnegative,
+                "lt": value.is_negative,
+                "le": value.is_nonpositive,
+            }[condition.kind]
+        if state is False:
+            raise EngineUnsupported("an option contains an undefined real operand")
+        if state is None:
+            raise EngineUnknown("an option operand's real domain could not be verified")
+
+
 def _require_arity(operator: str, args: list[Expr], arity: int) -> None:
     if len(args) != arity:
         raise EngineUnsupported(f"{operator} requires {arity} arguments")
 
 
-def _compile_exponent(ctx: EngineContext, node: Expr) -> sympy.Expr:
+def _compile_exponent(
+    compile_node: Callable[[Expr], sympy.Expr], node: Expr
+) -> sympy.Expr:
     if node.num is not None:
         value = parse_exact(node.num)
         return sympy.Rational(value.numerator, value.denominator)
-    exponent = compile_ast(ctx, node)
+    exponent = compile_node(node)
     if not exponent.is_number or exponent.is_real is not True:
         raise EngineUnsupported("powers require an exact real exponent")
     return exponent

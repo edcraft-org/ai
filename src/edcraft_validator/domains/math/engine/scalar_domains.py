@@ -23,7 +23,9 @@ from edcraft_validator.domains.math.engine.conditions import (
 from edcraft_validator.domains.math.engine.context import EngineContext
 from edcraft_validator.domains.math.engine.contracts import EngineUnsupported
 from edcraft_validator.domains.math.engine.scalar_sampling import (
+    SymbolContext,
     as_bool,
+    declared_symbol,
     find_condition_violation,
     find_satisfying_point,
     point_in_domain,
@@ -111,7 +113,7 @@ def sympy_conditions(root: sympy.Expr) -> tuple[Condition, ...]:
 
 
 def domain_from_conditions(
-    ctx: EngineContext,
+    ctx: SymbolContext,
     compiled: sympy.Expr,
     conditions: tuple[Condition, ...],
     variable: sympy.Symbol | None = None,
@@ -223,7 +225,7 @@ def domain_is_empty(domain: Domain) -> bool | None:
     return None
 
 
-def domain_nonempty(ctx: EngineContext, domain: Domain) -> bool | None:
+def domain_nonempty(ctx: SymbolContext, domain: Domain) -> bool | None:
     empty = domain_is_empty(domain)
     if empty is True:
         return False
@@ -240,7 +242,7 @@ def domain_nonempty(ctx: EngineContext, domain: Domain) -> bool | None:
 def domain_covered(
     source: Domain,
     candidate: Domain,
-    ctx: EngineContext,
+    ctx: SymbolContext,
 ) -> bool | None:
     """Return whether the candidate is defined everywhere the source is."""
     if source.point_set is not None and candidate.point_set is not None:
@@ -274,7 +276,7 @@ def domain_covered(
 def condition_implied(
     source_conditions: tuple[Condition, ...],
     target: Condition,
-    ctx: EngineContext,
+    ctx: SymbolContext,
 ) -> bool | None:
     for candidate in source_conditions:
         if _same_condition(candidate, target):
@@ -427,7 +429,7 @@ def provably_zero(expr: sympy.Expr, domain: Domain | None = None) -> bool:
 def counterexample(
     expr: sympy.Expr,
     domain: Domain,
-    ctx: EngineContext,
+    ctx: SymbolContext,
     extra_symbols: set[sympy.Symbol] | None = None,
 ) -> dict[str, sympy.Expr] | None:
     """Find an exact rational point in the domain where ``expr`` is nonzero."""
@@ -460,7 +462,7 @@ def merge_conditions(
 
 
 def _point_set(
-    ctx: EngineContext,
+    ctx: SymbolContext,
     compiled: sympy.Expr,
     conditions: tuple[Condition, ...],
     variable: sympy.Symbol | None,
@@ -553,11 +555,8 @@ def _relation_for(condition: Condition) -> sympy.Rel | None:
     }[condition.kind]()
 
 
-def _symbol_domain(ctx: EngineContext, symbol: sympy.Symbol) -> sympy.Set:
-    spec = next(
-        (item for item in ctx.request.problem.symbols if item.name == symbol.name),
-        None,
-    )
+def _symbol_domain(ctx: SymbolContext, symbol: sympy.Symbol) -> sympy.Set:
+    spec = declared_symbol(ctx, symbol.name)
     if spec is None:
         return sympy.S.Reals
     return symbol_domain(spec)

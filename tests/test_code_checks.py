@@ -8,8 +8,12 @@ from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateCandidate,
     ValidatedCodeTemplate,
 )
-from edcraft_validator.mcp.code_checks.answer_checks import check_canonical_answers
-from edcraft_validator.mcp.code_checks.execution_check import ExecutionCheck
+from edcraft_validator.domains.code.reference import (
+    PythonExecutionEngine,
+    PythonProgram,
+)
+from edcraft_validator.domains.execution_engine import ComputeResult
+from edcraft_validator.mcp.code_checks.answer_checks import check_reference_answers
 from edcraft_validator.mcp.code_checks.validation_context import (
     CodeValidationContext,
 )
@@ -46,15 +50,20 @@ def test_execution_failure_retains_domain_error(failure_code):
         def execute_batch(self, code, entry_function, inputs, *, timeout_seconds):
             return [ExecutionResult(ok=False, error_code=failure_code) for _ in inputs]
 
+    template = candidate()
+    program = PythonProgram(
+        template.code, template.entry_function, template.answer_target
+    )
+    cases = CodeValidationContext(template).inputs_cases
     with pytest.raises(ValidationFailure) as caught:
-        ExecutionCheck(Executor()).run(CodeValidationContext(candidate()))
+        PythonExecutionEngine(Executor()).compute_batch(program, cases)
 
     assert caught.value.code == failure_code
     assert caught.value.field == "code"
     assert caught.value.inputs
 
 
-def test_execution_check_uses_injected_tool_and_timeout():
+def test_execution_engine_uses_injected_tool_and_timeout():
     calls = []
 
     class Executor:
@@ -63,7 +72,14 @@ def test_execution_check_uses_injected_tool_and_timeout():
             return [ExecutionResult(ok=True, answer=0) for _ in inputs]
 
     context = CodeValidationContext(candidate())
-    ExecutionCheck(Executor(), timeout_seconds=0.25).run(context)
+    program = PythonProgram(
+        context.template.code,
+        context.template.entry_function,
+        context.template.answer_target,
+    )
+    references = PythonExecutionEngine(Executor(), timeout_seconds=0.25).compute_batch(
+        program, context.inputs_cases
+    )
 
     assert calls == [
         (
@@ -73,22 +89,19 @@ def test_execution_check_uses_injected_tool_and_timeout():
             0.25,
         )
     ]
-    assert context.executions == [
-        ExecutionResult(ok=True, answer=0) for _ in context.inputs_cases
+    assert references == [
+        ComputeResult(answer=0, steps=None) for _ in context.inputs_cases
     ]
 
 
-def test_canonical_answer_extraction_never_promotes_or_repairs_proposals():
+def test_reference_answer_validation_preserves_the_proposal():
     context = CodeValidationContext(candidate())
     original = context.template.model_copy(deep=True)
     context.proposed_answers = [999] * len(context.inputs_cases)
-    context.executions = [
-        ExecutionResult(ok=True, answer=6) for _ in context.inputs_cases
-    ]
+    references = [ComputeResult(answer=6, steps=None) for _ in context.inputs_cases]
+    check_reference_answers(context, references)
 
-    check_canonical_answers(context)
-
-    assert context.canonical_answers == [6] * len(context.inputs_cases)
+    assert context.reference_answers == [6] * len(context.inputs_cases)
     assert context.template == original
     assert context.candidates == []
 

@@ -26,23 +26,7 @@ class EngineContext:
         return cls(request, build_symbols(request.problem.symbols))
 
     def compile(self, expr: Expr) -> sympy.Expr:
-        # Inspect children before parent constructors can erase undefined terms,
-        # e.g. (1/0)**0 -> 1. Symbolic holes are tracked by domain handlers.
-        for child in expr.args:
-            self.compile(child)
-
-        value = compile_expr(expr, self.symbols)
-        if not value.free_symbols and (value.is_finite is False or value is sympy.nan):
-            raise EngineUnsupported("expression has a non-finite subexpression")
-        # The request domain is real throughout. Reject any subexpression whose
-        # value SymPy proves non-real (e.g. sqrt(-1)), including one that a later
-        # operation would erase, such as sqrt(-1)**2 -> -1. Only a definite
-        # False is refused; unknown realness (a free symbol of unknown sign)
-        # stays with the domain handlers.
-        if value.is_real is False:
-            raise EngineUnsupported("expression has no real value")
-
-        return value
+        return compile_real_expression(expr, self.symbols)
 
     def result(
         self, outcome: Outcome, reason: str, method: str, **details: object
@@ -54,3 +38,18 @@ class EngineContext:
             details=details,
             sympy_version=sympy.__version__,
         )
+
+
+def compile_real_expression(expr: Expr, symbols: dict[str, sympy.Symbol]) -> sympy.Expr:
+    # Inspect children before parent constructors can erase undefined terms,
+    # e.g. (1/0)**0 -> 1. Symbolic holes are tracked by domain handlers.
+    for child in expr.args:
+        compile_real_expression(child, symbols)
+
+    value = compile_expr(expr, symbols)
+    if not value.free_symbols and (value.is_finite is False or value is sympy.nan):
+        raise EngineUnsupported("expression has a non-finite subexpression")
+    # A parent can also erase a definitely non-real child, such as sqrt(-1).
+    if value.is_real is False:
+        raise EngineUnsupported("expression has no real value")
+    return value

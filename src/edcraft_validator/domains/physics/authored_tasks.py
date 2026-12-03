@@ -14,6 +14,7 @@ from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domain_types import MAX_DISTRACTORS, Difficulty
 from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
+    CalculationReview,
     ReviewCasePreview,
     ReviewTemplateView,
     TemplateRequest,
@@ -27,7 +28,10 @@ from edcraft_validator.domains.domain_support import (
 )
 from edcraft_validator.domains.h2.task_requirements import clause_mentions
 from edcraft_validator.domains.operation_intent import require_operation_intent
-from edcraft_validator.domains.physics.authored_laws import LAWS, AuthoredUnit
+from edcraft_validator.domains.physics.authored_laws import (
+    PHYSICS_OPERATIONS,
+    AuthoredUnit,
+)
 from edcraft_validator.domains.physics.correctness import (
     PhysicsCheckError,
     evaluate_display_values,
@@ -37,11 +41,18 @@ from edcraft_validator.domains.physics.physics_schemas import (
     PhysicsQuestionInstance,
     RecipeNode,
 )
+from edcraft_validator.domains.physics.reference import (
+    Name,
+    PhysicsProblem,
+    Step,
+    compute,
+)
 from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
+from edcraft_validator.text_templates import render_text_template, template_fields
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
 from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_CAPABILITY,
@@ -70,9 +81,8 @@ from edcraft_validator.validation.validation_contracts import ValidationFailure
 TOOL = "physics_verify_authored_task"
 TOOL_SCOPE = "physics-authored"
 VERSION: Literal["physics-authored/1.0"] = "physics-authored/1.0"
-CHECK_VERSION = "1.1.0"
+CHECK_VERSION = "1.2.0"
 MAX_GENERATION_TRIES = 32
-Name = Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{0,15}$")]
 Number = Annotated[str, Field(pattern=r"^-?(0|[1-9][0-9]{0,4})(\.[0-9]{1,3})?$")]
 
 _ASK = (
@@ -127,9 +137,13 @@ _UNIT_CONVERSION = (
 
 _AUTHORING_PROMPT = """\
 Author a reusable physics MCQ from explicit data you supply and one or more
-composable physical laws. The learner sees the physical assumptions and givens
-for every step and sees when an input is the result of an earlier step. Ask for
-the last step's result.
+composable physical laws. Write the complete student-facing prose in question_template.
+Describe the physical situation and assumptions needed for the calculation. Ask for
+the final quantity without telling the student which laws or intermediate steps to use.
+Use {name} for every declared given. Each placeholder expands to its numerical value
+AND unit, so do not repeat the unit or hardcode the given. The application appends
+the rounding instruction. Keep the worked solution, answer and choices out of the prose.
+The teacher reviews whether your wording describes the checked calculation.
 
 Provide a closed arithmetic tree over the original named parameters for the
 proposed answer and each candidate distractor. Use a parameter node {"param": "F"},
@@ -141,7 +155,7 @@ along one axis where required. Use several values when the teacher leaves inputs
 variable. Numeric parameters use plain decimal strings.
 
 Preserve the teacher's target, values, units and constraints. If the task needs
-other laws, assumptions, graphs, prose, or a response format these operations
+other laws, assumptions, graphs, or a response format these operations
 cannot express, return kind unsupported. Name the missing independent check
 in one sentence under 300 characters.
 """
@@ -157,26 +171,14 @@ class Given(_Record):
     values: list[Number] = Field(min_length=1, max_length=24)
 
 
-class Step(_Record):
-    name: Name
-    law: Literal[
-        "newton_acceleration",
-        "newton_force",
-        "final_velocity",
-        "displacement",
-        "momentum",
-        "impulse",
-        "kinetic_energy",
-        "average_power",
-        "spring_force",
-        "ohmic_current",
-        "electrical_power",
-        "resistive_power",
-    ]
-    inputs: list[Name] = Field(min_length=1, max_length=4)
-
-
 class QuantitativeTask(_Record):
+    # Saved v1 templates predate model-authored wording.
+    question_template: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=4000,
+        exclude_if=lambda value: value is None,
+    )
     kind: Literal["quantitative"]
     parameters: list[Given] = Field(min_length=1, max_length=8)
     steps: list[Step] = Field(min_length=1, max_length=5)
@@ -186,6 +188,15 @@ class QuantitativeTask(_Record):
         min_length=1, max_length=MAX_DISTRACTORS + SURPLUS_RECIPES
     )
 
+    def calculation_problem(self) -> PhysicsProblem:
+        return PhysicsProblem(
+            {p.name: p.unit for p in self.parameters}, tuple(self.steps)
+        )
+
+
+class AuthoredQuantitativeTask(QuantitativeTask):
+    question_template: str = Field(min_length=1, max_length=4000)
+
 
 class UnsupportedTask(_Record):
     kind: Literal["unsupported"]
@@ -193,7 +204,9 @@ class UnsupportedTask(_Record):
 
 
 class PhysicsTaskProposal(_Record):
-    item: Annotated[QuantitativeTask | UnsupportedTask, Field(discriminator="kind")]
+    item: Annotated[
+        AuthoredQuantitativeTask | UnsupportedTask, Field(discriminator="kind")
+    ]
 
 
 class PhysicsTaskCandidate(_Record):
@@ -209,6 +222,14 @@ class ValidatedPhysicsTask(ValidatedTemplateArtifact):
     format_version: Literal["physics-authored/1.0"] = VERSION
     template: PhysicsTaskCandidate
     validation: PropertyCheckSummary
+
+    @property
+    def requires_wording_review(self) -> bool:
+        return self.template.item.question_template is not None
+
+
+class _NoUsableVariant(ValueError):
+    """This seed exhausted the allowed independent checks."""
 
 
 class PhysicsTaskDomain:
@@ -233,7 +254,7 @@ class PhysicsTaskDomain:
             f"{name}: "
             + ", ".join(f"{quantity.name} [{quantity.unit}]" for quantity in law.inputs)
             + f" → {law.output.name} [{law.output.unit}]. {law.condition}"
-            for name, law in LAWS.items()
+            for name, law in PHYSICS_OPERATIONS.items()
         )
         return StructuredGenerationRequest(
             messages=[
@@ -257,7 +278,7 @@ class PhysicsTaskDomain:
                 },
             ],
             response_model=PlannedGenerationResponse[PhysicsTaskProposal],
-            prompt_version="physics-authored-task-v1",
+            prompt_version="physics-authored-task-v2",
             schema_name="template_proposal_and_check_plan",
             revise_from_authored_pool=True,
         )
@@ -280,7 +301,7 @@ class PhysicsTaskDomain:
             request,
             "electrical power"
             if last_law in _POWER_LAWS
-            else LAWS[last_law].output.name,
+            else PHYSICS_OPERATIONS[last_law].output.name,
             request_cues=_REQUEST_CUES,
             source_cues=_SOURCE_CUES,
         )
@@ -314,7 +335,7 @@ class PhysicsTaskDomain:
         request = require_type(request, TemplateRequest)
         candidate = require_type(candidate, PhysicsTaskCandidate)
         if tool_name in {TEMPLATE_RELEVANCE_CHECK, TEMPLATE_DIFFICULTY_CHECK}:
-            inputs, _, choices, _ = _seeded_variant(candidate, seed=31)
+            inputs, _, choices, _, _ = _seeded_variant(candidate, seed=31)
             question = _question(candidate.item, inputs)
             digest = content_sha256(candidate)
             if tool_name == TEMPLATE_DIFFICULTY_CHECK:
@@ -394,7 +415,21 @@ class PhysicsTaskDomain:
     ) -> ReviewTemplateView | None:
         view = build_review_view(artifact, language=self.template_language)
         if view is not None and isinstance(artifact, ValidatedPhysicsTask):
-            preview = self.generate_question(artifact, seed=0)
+            if artifact.requires_wording_review and view.limits is not None:
+                for record in artifact.validation.evidence:
+                    if record.check == TOOL:
+                        version = record.details.get("tool_version")
+                        if isinstance(version, str):
+                            view.limits["validator_version"] = version
+                        break
+            try:
+                preview = self.preview_question(artifact, seed=0)
+            except _NoUsableVariant:
+                view.warnings.append(
+                    "The initial seed did not produce a checked question. "
+                    "Preview another seed to review the wording."
+                )
+                return view
             view.case_previews = [
                 ReviewCasePreview(
                     case_id=artifact.template.item.steps[-1].law,
@@ -402,6 +437,7 @@ class PhysicsTaskDomain:
                     answer=preview.answer,
                     choices=preview.choices,
                     seed=0,
+                    calculation_review=preview.calculation_review,
                 )
             ]
         return view
@@ -409,10 +445,22 @@ class PhysicsTaskDomain:
     def generate_question(
         self, validated: BaseModel, *, seed: int
     ) -> PhysicsQuestionInstance:
+        return self._render_variant(validated, seed=seed, teacher_preview=False)
+
+    def preview_question(
+        self, validated: BaseModel, *, seed: int
+    ) -> PhysicsQuestionInstance:
+        return self._render_variant(validated, seed=seed, teacher_preview=True)
+
+    def _render_variant(
+        self, validated: BaseModel, *, seed: int, teacher_preview: bool
+    ) -> PhysicsQuestionInstance:
         artifact = require_type(validated, ValidatedPhysicsTask)
         template_id = artifact.template.template_id
         item = artifact.template.item
-        inputs, key, choices, correct_index = _seeded_variant(artifact.template, seed)
+        inputs, key, choices, correct_index, values = _seeded_variant(
+            artifact.template, seed
+        )
         return PhysicsQuestionInstance(
             template_id=template_id,
             artifact_id=artifact.artifact_id,
@@ -422,10 +470,15 @@ class PhysicsTaskDomain:
             choices=choices,
             correct_index=correct_index,
             answer=key,
+            calculation_review=(
+                _calculation_review(item, inputs, values, key)
+                if teacher_preview and artifact.requires_wording_review
+                else None
+            ),
             topic="Quantitative physics",
             target="authored_quantity",
-            unit=LAWS[item.steps[-1].law].output.unit,
-            assumptions=[LAWS[step.law].condition for step in item.steps],
+            unit=PHYSICS_OPERATIONS[item.steps[-1].law].output.unit,
+            assumptions=[PHYSICS_OPERATIONS[step.law].condition for step in item.steps],
         )
 
 
@@ -436,9 +489,10 @@ def register_authored_physics_tool(server: FastMCP) -> None:
         tags={f"domain:{TOOL_SCOPE}", "validation:correctness", "validation:options"},
         annotations={"readOnlyHint": True, "openWorldHint": False},
         description=(
-            "Derive an authored physics answer from the displayed measurements and "
-            "physical laws with exact arithmetic. Check units and assumptions, the "
-            "independent key and every distractor, with explicit boundary cases."
+            "Derive an authored physics answer from the declared measurements and "
+            "physical laws with exact arithmetic. Check units, law input constraints, "
+            "the independent key and distractors, including boundary cases. "
+            "The teacher reviews wording consistency."
         ),
     )
     async def verify_authored_task(
@@ -449,7 +503,7 @@ def register_authored_physics_tool(server: FastMCP) -> None:
 
 def _seeded_variant(
     candidate: PhysicsTaskCandidate, seed: int
-) -> tuple[dict[str, str], str, list[str], int]:
+) -> tuple[dict[str, str], str, list[str], int, dict[str, Fraction]]:
     item, template_id = candidate.item, candidate.template_id
     _check_structure(item)
     axes = _axes(item)
@@ -461,13 +515,13 @@ def _seeded_variant(
             for name, values in axes.items()
         }
         try:
-            key, choices = _evaluate(item, inputs)
+            key, choices, values = _check_correctness(item, inputs)
         except (PhysicsCheckError, ValidationFailure):
             continue
         index = seeded_index(template_id, seed, "correct-index", len(choices) + 1)
         choices.insert(index, key)
-        return inputs, key, choices, index
-    raise ValueError("No independently valid Physics question was found for this seed.")
+        return inputs, key, choices, index, values
+    raise _NoUsableVariant("No checked Physics question was found for this seed.")
 
 
 def _axes(item: QuantitativeTask) -> dict[str, list[str]]:
@@ -479,9 +533,19 @@ def _question(item: QuantitativeTask, inputs: dict[str, str]) -> str:
         parameter.name: f"{inputs[parameter.name]} {parameter.unit}"
         for parameter in item.parameters
     }
+    places = "place" if item.decimals == 1 else "places"
+    rounding = f"Give the final answer to {item.decimals} decimal {places}."
+    if item.question_template is not None:
+        return (
+            render_text_template(item.question_template, labels, require_all=True)
+            + "\n"
+            + rounding
+        )
+
+    # Preserve the exact stem of saved questions that used the law-by-law renderer.
     lines = []
     for number, step in enumerate(item.steps, start=1):
-        law = LAWS[step.law]
+        law = PHYSICS_OPERATIONS[step.law]
         facts = "; ".join(
             f"{quantity.name} = {labels[name]}"
             for quantity, name in zip(law.inputs, step.inputs, strict=True)
@@ -489,8 +553,7 @@ def _question(item: QuantitativeTask, inputs: dict[str, str]) -> str:
         text = f"{law.condition} Given {facts}. Find the {law.output.name}."
         lines.append(f"Step {number}. {text}" if len(item.steps) > 1 else text)
         labels[step.name] = f"the result of Step {number}"
-    places = "place" if item.decimals == 1 else "places"
-    lines.append(f"Give the final answer to {item.decimals} decimal {places}.")
+    lines.append(rounding)
     return "\n".join(lines)
 
 
@@ -524,7 +587,7 @@ def _verify_task(
     def check(inputs: dict[str, str], budget: PropertyCheckRun) -> None:
         budget.reserve_execution()
         try:
-            _evaluate(item, inputs)
+            _check_correctness(item, inputs)
             _question(item, inputs)
         except PhysicsCheckError as exc:
             raise ValidationFailure(
@@ -544,7 +607,6 @@ def _verify_task(
                 code="PHYSICS_AUTHORED_DISTRACTOR_COUNT",
             )
         _check_structure(item)
-        _check_force_links(item)
         run.check(axes, boundary, check)
     except ValidationFailure as exc:
         status = "error" if exc.code == "PROPERTY_CHECK_BUDGET_EXCEEDED" else "failed"
@@ -559,7 +621,7 @@ def _verify_task(
             "subject_sha256": content_sha256(candidate),
             "method": "Exact rational physical law, unit and option checks",
             "operations": [
-                {"law": step.law, "equation": LAWS[step.law].equation}
+                {"law": step.law, "equation": PHYSICS_OPERATIONS[step.law].equation}
                 for step in item.steps
             ],
             "boundary_cases": boundary,
@@ -580,51 +642,23 @@ def _check_structure(item: QuantitativeTask) -> None:
             "Declare unique given names and distinct numeric values for each.",
             code="PHYSICS_AUTHORED_PARAMETER_DUPLICATE",
         )
-    units = dict(given_units)
-    for step in item.steps:
-        law = LAWS[step.law]
-        if step.name in units or len(step.inputs) != len(law.inputs):
+    if item.question_template is not None:
+        try:
+            fields = template_fields(item.question_template)
+        except ValueError as exc:
             raise ValidationFailure(
-                f"Give step {step.name!r} a unique name and {len(law.inputs)} inputs.",
-                code="PHYSICS_AUTHORED_INVALID_STEP",
-            )
-        for name, quantity in zip(step.inputs, law.inputs, strict=True):
-            if units.get(name) != quantity.unit:
-                raise ValidationFailure(
-                    f"Step {step.name!r} requires {quantity.name} in {quantity.unit}; "
-                    f"input {name!r} has unit {units.get(name)!r} or is undeclared.",
-                    code="PHYSICS_AUTHORED_UNIT_MISMATCH",
-                )
-        units[step.name] = law.output.unit
-    needed = {item.steps[-1].name}
-    for step in reversed(item.steps):
-        if step.name not in needed:
+                f"Invalid wording placeholder: {exc}",
+                code="PHYSICS_WORDING_PLACEHOLDERS",
+            ) from exc
+        if fields != set(given_units):
             raise ValidationFailure(
-                f"Step {step.name!r} must contribute to the final result.",
-                code="PHYSICS_AUTHORED_UNUSED_STEP",
+                f"Use placeholders for exactly these givens: {sorted(given_units)}. "
+                f"Missing: {sorted(given_units.keys() - fields)}. "
+                f"Unknown: {sorted(fields - given_units.keys())}.",
+                code="PHYSICS_WORDING_PLACEHOLDERS",
             )
-        needed.update(step.inputs)
-    unused = sorted(given_units.keys() - needed)
-    if unused:
-        raise ValidationFailure(
-            f"Undisplayed inputs: {', '.join(unused)}.",
-            code="PHYSICS_AUTHORED_UNUSED_INPUT",
-        )
+    item.calculation_problem()
     _check_recipe(item.proposed_answer, set(given_units))
-
-
-def _check_force_links(item: QuantitativeTask) -> None:
-    spring_magnitudes = {step.name for step in item.steps if step.law == "spring_force"}
-    for step in item.steps:
-        if step.law in {"newton_acceleration", "impulse"} and (
-            step.inputs[0] in spring_magnitudes
-        ):
-            raise ValidationFailure(
-                f"Step {step.name!r} requires a signed resultant force. The spring "
-                "calculation gives only a magnitude. Supply the signed resultant "
-                "force as a separate given.",
-                code="PHYSICS_AUTHORED_FORCE_ASSUMPTION",
-            )
 
 
 def _check_recipe(recipe: RecipeNode, names: set[str]) -> None:
@@ -646,30 +680,43 @@ def _check_recipe(recipe: RecipeNode, names: set[str]) -> None:
         nodes.extend((child, depth + 1) for child in node.args or [])
 
 
-def _canonical(item: QuantitativeTask, given_values: dict[str, Fraction]) -> Fraction:
-    values = dict(given_values)
+def _calculation_review(
+    item: QuantitativeTask,
+    inputs: dict[str, str],
+    values: dict[str, Fraction],
+    answer: str,
+) -> CalculationReview:
+    steps = []
+    roles: dict[str, list[str]] = {name: [] for name in inputs}
     for step in item.steps:
-        law = LAWS[step.law]
-        arguments = [values[name] for name in step.inputs]
-        for argument, quantity in zip(arguments, law.inputs, strict=True):
-            outside = (quantity.positive and argument <= 0) or (
-                quantity.nonnegative and argument < 0
-            )
-            if outside:
-                sign = "positive" if quantity.positive else "nonnegative"
-                raise ValidationFailure(
-                    f"Step {step.name!r} needs {sign} {quantity.name}; "
-                    f"got {argument} {quantity.unit}.",
-                    code="PHYSICS_AUTHORED_OUTSIDE_LAW_DOMAIN",
-                )
-        values[step.name] = law.solve(*arguments)
-    return values[item.steps[-1].name]
+        law = PHYSICS_OPERATIONS[step.law]
+        arguments = []
+        for name, quantity in zip(step.inputs, law.inputs, strict=True):
+            shown = inputs[name] if name in inputs else str(values[name])
+            arguments.append(f"{name} = {shown} {quantity.unit}")
+            if name in roles and quantity.name not in roles[name]:
+                roles[name].append(quantity.name)
+        result = f"{step.name} = {values[step.name]} {law.output.unit}"
+        steps.append(f"{law.equation} ({', '.join(arguments)}) → {result}")
+    target = PHYSICS_OPERATIONS[item.steps[-1].law].output
+    return CalculationReview(
+        target=f"{target.name} ({target.unit})",
+        givens=[
+            f"{' / '.join(roles[g.name])} ({g.name}) = {inputs[g.name]} {g.unit}"
+            for g in item.parameters
+        ],
+        assumptions=list(
+            dict.fromkeys(PHYSICS_OPERATIONS[s.law].condition for s in item.steps)
+        ),
+        steps=steps,
+        answer=answer,
+    )
 
 
 def _option(
     item: QuantitativeTask, recipe: RecipeNode, given_values: dict[str, Fraction]
 ) -> OptionValue | UnusableOption:
-    output = LAWS[item.steps[-1].law].output
+    output = PHYSICS_OPERATIONS[item.steps[-1].law].output
     try:
         _check_recipe(recipe, set(given_values))
         value = evaluate_display_values(recipe, given_values)
@@ -684,17 +731,19 @@ def _option_row(
     item: QuantitativeTask, raw: dict[str, str]
 ) -> tuple[OptionValue, list[OptionValue | UnusableOption]]:
     given_values = {name: Fraction(value) for name, value in raw.items()}
-    key = _canonical(item, given_values)
-    unit = LAWS[item.steps[-1].law].output.unit
-    return OptionValue(key, _display(key, item.decimals, unit)), [
-        _option(item, recipe, given_values) for recipe in item.distractors
-    ]
+    answer = compute(item.calculation_problem(), given_values).answer
+    return OptionValue(
+        answer.value, _display(answer.value, item.decimals, answer.unit)
+    ), [_option(item, recipe, given_values) for recipe in item.distractors]
 
 
-def _evaluate(item: QuantitativeTask, raw: dict[str, str]) -> tuple[str, list[str]]:
+def _check_correctness(
+    item: QuantitativeTask, raw: dict[str, str]
+) -> tuple[str, list[str], dict[str, Fraction]]:
     given_values = {name: Fraction(value) for name, value in raw.items()}
-    key = _canonical(item, given_values)
-    unit = LAWS[item.steps[-1].law].output.unit
+    reference = compute(item.calculation_problem(), given_values)
+    key = reference.answer.value
+    unit = reference.answer.unit
     proposed = evaluate_display_values(item.proposed_answer, given_values)
     if proposed != key:
         raise ValidationFailure(
@@ -723,7 +772,7 @@ def _evaluate(item: QuantitativeTask, raw: dict[str, str]) -> tuple[str, list[st
             "Two distractors are equivalent at the displayed precision.",
             code="PHYSICS_AUTHORED_DISTRACTOR_DUPLICATE",
         )
-    return key_display, wrong_display
+    return key_display, wrong_display, reference.steps
 
 
 def _display(value: Fraction, decimals: int, unit: AuthoredUnit) -> str:

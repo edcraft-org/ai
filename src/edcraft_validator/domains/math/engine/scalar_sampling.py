@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from random import Random
 from typing import TYPE_CHECKING
 
@@ -9,9 +10,18 @@ import sympy
 
 from edcraft_validator.domains.math.engine.conditions import Condition
 from edcraft_validator.domains.math.engine.context import EngineContext
+from edcraft_validator.domains.math.ir.schema import SymbolSpec
 
 if TYPE_CHECKING:
     from edcraft_validator.domains.math.engine.scalar_domains import Domain
+
+
+type SymbolContext = EngineContext | Sequence[SymbolSpec]
+
+
+def declared_symbol(ctx: SymbolContext, name: str) -> SymbolSpec | None:
+    specs = ctx.request.problem.symbols if isinstance(ctx, EngineContext) else ctx
+    return next((spec for spec in specs if spec.name == name), None)
 
 
 def as_bool(value: object) -> bool | None:
@@ -51,7 +61,7 @@ _SUBS_VALUES = (
 
 
 def sample_points(
-    symbols: list[sympy.Symbol], ctx: EngineContext
+    symbols: list[sympy.Symbol], ctx: SymbolContext
 ) -> list[dict[sympy.Symbol, sympy.Expr]]:
     if not symbols:
         return [{}]
@@ -80,12 +90,9 @@ def sample_points(
 
 
 def _sample_allowed(
-    symbol: sympy.Symbol, value: sympy.Expr, ctx: EngineContext
+    symbol: sympy.Symbol, value: sympy.Expr, ctx: SymbolContext
 ) -> bool:
-    spec = next(
-        (item for item in ctx.request.problem.symbols if item.name == symbol.name),
-        None,
-    )
+    spec = declared_symbol(ctx, symbol.name)
     if spec is None:
         return True
     if (spec.domain == "integer" or spec.integer) and value.q != 1:
@@ -100,7 +107,7 @@ def _sample_allowed(
 
 
 def find_satisfying_point(
-    ctx: EngineContext, domain: Domain
+    ctx: SymbolContext, domain: Domain
 ) -> dict[sympy.Symbol, sympy.Expr] | None:
     symbols: set[sympy.Symbol] = set()
     if domain.variable is not None:
@@ -119,7 +126,7 @@ def find_satisfying_point(
 def find_condition_violation(
     source_conditions: tuple[Condition, ...],
     target: Condition,
-    ctx: EngineContext,
+    ctx: SymbolContext,
 ) -> dict[sympy.Symbol, sympy.Expr] | None:
     symbols = set(target.expr.free_symbols)
     for condition in source_conditions:

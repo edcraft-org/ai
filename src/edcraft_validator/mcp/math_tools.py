@@ -132,8 +132,9 @@ def register_math_tools(
         description=(
             "Compile a typed math IR item (or sample a parameter template's "
             "declared domain) in a disposable process: the deterministic engine "
-            "grades the authored answer recipe and every distractor. It decides "
-            "correctness only; answer form is a separate check. Returns passed, "
+            "grades the authored answer recipe and every distractor. For a typed "
+            "operation chain it independently computes the final value from the "
+            "starting expression, inputs and steps. Returns passed, "
             "failed, or an inconclusive result that must be reviewed. The tool "
             "never executes model-authored code."
         ),

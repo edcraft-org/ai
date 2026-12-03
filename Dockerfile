@@ -16,7 +16,7 @@ RUN apt-get update \
 
 # The project build needs the readme and all packaged rubrics.
 COPY pyproject.toml uv.lock README.md ./
-COPY docs/*difficulty-rubric.md ./docs/
+COPY docs/*difficulty-rubric.md docs/mathematics-difficulty.md docs/chemistry-difficulty.md ./docs/
 COPY src ./src
 
 RUN uv sync --locked --no-dev --no-editable

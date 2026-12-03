@@ -198,6 +198,33 @@ def test_concrete_python_check_requires_the_execution_result_type():
     assert result.findings == ["CANONICAL_ANSWER_MISMATCH"]
 
 
+@pytest.mark.parametrize("wrong_key", [False, True])
+def test_concrete_correctness_rejects_distractors_within_float_tolerance(wrong_key):
+    item = question()
+    item.options[0].value = 999_999_999.0
+    item.options[2].value = 1_000_000_002.0 if wrong_key else 1_000_000_000.0
+
+    result = check_concrete_correctness(
+        item, Executor(ExecutionResult(ok=True, answer=1_000_000_000.0)), 1
+    )
+
+    assert result.status == "failed"
+    assert "DISTRACTOR_EQUALS_ANSWER:A" in result.findings
+    assert ("CANONICAL_ANSWER_MISMATCH" in result.findings) == wrong_key
+
+
+def test_adjacent_large_integer_option_remains_distinct():
+    item = question()
+    item.options[0].value = 999_999_999
+    item.options[2].value = 1_000_000_000
+
+    result = check_concrete_correctness(
+        item, Executor(ExecutionResult(ok=True, answer=1_000_000_000)), 1
+    )
+
+    assert result.status == "passed"
+
+
 @pytest.mark.parametrize(
     "target",
     ["loop_iterations", "loop_executions", "function_calls", "branch_executions"],
