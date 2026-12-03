@@ -1,0 +1,162 @@
+[
+  {
+    "id": "6.1.counting",
+    "scope": "Use addition and multiplication counting principles, permutations and combinations for a stated selection.",
+    "cases": [
+      {
+        "focus": "Add mutually exclusive product categories",
+        "stem": "A lunch offer is either a wrap with one of 3 fillings and one of 4 drinks, or a salad with one of 2 dressings and one of the same 4 drinks. How many offers are possible?",
+        "key": "20",
+        "wrong": [
+          "24",
+          "12",
+          "14"
+        ]
+      },
+      {
+        "focus": "Unordered team with an eligibility restriction",
+        "stem": "From five runners and four swimmers, choose a three-person team with exactly two runners. How many teams are possible?",
+        "key": "40",
+        "wrong": [
+          "80",
+          "84",
+          "20"
+        ]
+      },
+      {
+        "focus": "Assign different ordered roles",
+        "stem": "Six students are eligible to be chair and deputy chair of a committee. The posts are distinct and must go to different students. How many assignments are possible?",
+        "key": "30",
+        "wrong": [
+          "15",
+          "36",
+          "12"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.1.arrangements",
+    "scope": "Count linear or circular arrangements with repeats or a stated restriction; distinguish rotations and reflections.",
+    "cases": [
+      {
+        "focus": "Linear strings with repeated letters",
+        "stem": "How many distinct strings use every letter of the word LEVEL exactly once?",
+        "key": "30",
+        "wrong": [
+          "60",
+          "120",
+          "20"
+        ]
+      },
+      {
+        "focus": "Restricted arrangement around a table",
+        "stem": "Five distinct people sit around an unlabelled circular table. Rotations count as the same, reflections as different. How many arrangements put A and B next to each other?",
+        "key": "12",
+        "wrong": [
+          "6",
+          "24",
+          "48"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.1.probability-rules",
+    "scope": "Use complements, intersections and unions; distinguish disjointness and independence.",
+    "cases": [
+      {
+        "focus": "Use inclusion–exclusion",
+        "stem": "Let P(A)=0.5, P(B)=0.4 and P(A∩B)=0.2. Find P(neither A nor B).",
+        "key": "0.3",
+        "wrong": [
+          "0.1",
+          "0.2",
+          "0.7"
+        ]
+      },
+      {
+        "focus": "Distinguish independence from disjointness",
+        "stem": "Suppose P(A)=0.5, P(B)=0.2 and P(A∩B)=0.1. Which statement is correct?",
+        "key": "A and B are independent and can occur together.",
+        "wrong": [
+          "A and B are mutually exclusive and independent.",
+          "A and B are mutually exclusive and dependent.",
+          "A and B can occur together and are dependent."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.1.tree-venn",
+    "scope": "Read a labelled Venn diagram, outcome table or probability tree to derive a conditional or joint probability.",
+    "cases": [
+      {
+        "focus": "Read an outcome table",
+        "stem": "An outcome table gives counts. Day shift has 12 passes and 8 failures. Night shift has 9 passes and 11 failures. One record is drawn at random. Conditional on a pass, what is the probability it came from the night shift?",
+        "key": "3/7",
+        "wrong": [
+          "9/20",
+          "9/40",
+          "4/7"
+        ]
+      },
+      {
+        "focus": "Follow two branches of a probability tree",
+        "stem": "In a probability tree the first branch is Train with probability 0.7 and Bus with 0.3. Conditional late probabilities are 0.1 after Train and 0.4 after Bus. What is P(late)?",
+        "key": "0.19",
+        "wrong": [
+          "0.28",
+          "0.50",
+          "0.12"
+        ]
+      },
+      {
+        "focus": "Read region counts of a Venn diagram",
+        "stem": "A two-set Venn diagram labels the A-only region 8, intersection 6, B-only region 10 and outside region 16. If one of the 40 elements is selected uniformly, what is P(A∪B)?",
+        "key": "3/5",
+        "wrong": [
+          "2/5",
+          "3/20",
+          "9/20"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.1.conditional",
+    "scope": "Use conditional probability with the correct reference population, with or without replacement as stated.",
+    "cases": [
+      {
+        "focus": "Use the updated count without replacement",
+        "stem": "A bag has 5 red and 3 blue counters. Two are drawn without replacement. Given the first was blue, what is the probability the second is blue?",
+        "key": "2/7",
+        "wrong": [
+          "3/8",
+          "3/7",
+          "2/8"
+        ]
+      },
+      {
+        "focus": "Reverse the conditioning",
+        "stem": "A factory has lines A and B making 60% and 40% of products. Defect probabilities are 0.02 for A and 0.05 for B. Given a randomly selected product is defective, what is the probability it came from B?",
+        "key": "5/8",
+        "wrong": [
+          "2/5",
+          "1/20",
+          "3/8"
+        ]
+      },
+      {
+        "focus": "Conditional independence with replacement",
+        "stem": "There are 5 red and 3 blue counters in a bag. Two uniformly random draws are made, replacing and mixing the first counter before the second. Given the first draw was red, what is the probability the second is blue?",
+        "key": "3/8",
+        "wrong": [
+          "3/7",
+          "2/7",
+          "5/8"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "id": "correct-self-cross",
+  "category": "correct",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A self-cross that names the same parameter for both parents.",
+  "aspect": "both",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.self_cross",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent",
+        "kind": "genotype",
+        "values": [
+          "PP",
+          "Pp",
+          "pp"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent",
+      "parent2": "parent"
+    },
+    "question": {
+      "quantity": "probability",
+      "target": {
+        "kind": "genotype",
+        "param": "parent"
+      }
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent} plant is self-crossed. What is the probability that an offspring has genotype {parent}?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent": "Pp"
+          },
+          "answer": "1/2"
+        }
+      ]
+    },
+    "distractors": [
+      {
+        "rule": "fixed_value",
+        "misconception": "fixed distractor",
+        "reason": "declared value",
+        "value": "1/4"
+      },
+      {
+        "rule": "fixed_value",
+        "misconception": "fixed distractor",
+        "reason": "declared value",
+        "value": "3/4"
+      }
+    ]
+  }
+}

@@ -2,9 +2,9 @@
 
 Every domain supplies a blinded payload, its distractor count, the requested
 level and the exact checked subject hash. The shared cascade builds the requests
-from the domain's rubric record, asks for one forced decision, accepts it at
-token confidence, and otherwise asks the same model to reason about the
-template. Difficulty stays advisory in every domain.
+from the domain's rubric record and accepts a forced decision at token
+confidence. A compatible low-confidence decision uses the same model's
+structured rubric. Difficulty stays advisory in every domain.
 """
 
 import math
@@ -47,7 +47,7 @@ from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_TOOL_VERSION,
 )
 
-DIFFICULTY_POLICY_VERSION = "decision-cascade-v1"
+DIFFICULTY_POLICY_VERSION = "decision-cascade-v2"
 DECISION_INSTRUCTION = (
     "You are a difficulty classifier. Reply with exactly one word: "
     "easy, medium, or hard. Do not explain, reason, or prefix.\n\n"
@@ -176,6 +176,8 @@ async def assess_template_difficulty(
     requested_difficulty: Difficulty,
     subject_sha256: str,
     provider_factory: JudgeProviderFactory,
+    fallback_provider_factory: JudgeProviderFactory | None = None,
+    enforce_decision_compatibility: bool = False,
     judge_timeout_seconds: float = DEFAULT_JUDGE_TIMEOUT_SECONDS,
     settings: JudgeSettings | None = None,
 ) -> ToolEvidence:
@@ -204,46 +206,69 @@ async def assess_template_difficulty(
             started=started,
         )
 
+    strict_decision = (
+        enforce_decision_compatibility or fallback_provider_factory is not None
+    )
     providers = JudgeProviderSession(provider_factory)
+    labels = ("easy", "medium", "hard")
     screen = await run_decision(
         decision_request,
-        labels=("easy", "medium", "hard"),
+        labels=labels,
         provider_factory=providers.decision_provider,
         timeout_seconds=min(selected.decision_timeout_seconds, judge_timeout_seconds),
     )
-    if _accept_decision(screen, selected):
-        outcome = _policy_outcome(screen, requested_difficulty, "decision", selected)
-        return _build_evidence(
-            rubric=rubric,
-            settings=selected,
-            screen=screen,
-            reasoning=None,
-            outcome=outcome,
-            subject_sha256=subject_sha256,
-            requested_difficulty=requested_difficulty,
-            started=started,
-        )
-
+    primary_screen = None
     remaining = judge_timeout_seconds - (time.perf_counter() - started)
-    reasoning_request = replace(
-        reasoning_request, reasoning_effort=selected.reasoning_effort
-    )
-    judge = (
-        failed_judge(reasoning_request, "JUDGE_TIMEOUT", 0)
-        if remaining <= 0
-        else await run_judge(
-            reasoning_request,
-            provider_factory=providers.reasoning_provider,
-            timeout_seconds=remaining,
+    if (
+        screen.error_code == "JUDGE_DECISION_CAPABILITY"
+        and fallback_provider_factory is not None
+        and remaining > 0
+    ):
+        providers.close_unused_decision_provider()
+        primary_screen = screen
+        providers = JudgeProviderSession(fallback_provider_factory)
+        screen = await run_decision(
+            decision_request,
+            labels=labels,
+            provider_factory=providers.decision_provider,
+            timeout_seconds=min(selected.decision_timeout_seconds, remaining),
         )
-    )
 
-    outcome = _policy_outcome(judge, requested_difficulty, "reasoning", selected)
+    reasoning = None
+    if strict_decision and screen.status == "error":
+        providers.close_unused_decision_provider()
+    elif not _accept_decision(screen, selected):
+        remaining = judge_timeout_seconds - (time.perf_counter() - started)
+        # SoCLaaS x-test-2 accepts low effort on structured rubric requests.
+        target = providers.first or selected
+        effort = (
+            "low"
+            if (target.provider, target.model) == ("soclaas", "x-test-2")
+            else selected.reasoning_effort
+        )
+        reasoning_request = replace(reasoning_request, reasoning_effort=effort)
+        reasoning = (
+            failed_judge(reasoning_request, "JUDGE_TIMEOUT", 0)
+            if remaining <= 0
+            else await run_judge(
+                reasoning_request,
+                provider_factory=providers.reasoning_provider,
+                timeout_seconds=remaining,
+            )
+        )
+
+    outcome = _policy_outcome(
+        reasoning or screen,
+        requested_difficulty,
+        "reasoning" if reasoning else "decision",
+        selected,
+    )
     return _build_evidence(
         rubric=rubric,
         settings=selected,
         screen=screen,
-        reasoning=judge,
+        primary_screen=primary_screen,
+        reasoning=reasoning,
         outcome=outcome,
         subject_sha256=subject_sha256,
         requested_difficulty=requested_difficulty,
@@ -299,7 +324,7 @@ def _policy_outcome(judge, requested, path, settings):
             assessment_path=path,
             requested_difficulty=requested,
             error_code=judge.error_code,
-            reason="Difficulty assessment unavailable. No check retry was made.",
+            reason="Difficulty assessment unavailable.",
         )
 
     assessment = judge.assessment
@@ -360,6 +385,7 @@ def _build_evidence(
     rubric,
     settings,
     screen,
+    primary_screen,
     reasoning,
     outcome,
     subject_sha256,
@@ -367,7 +393,14 @@ def _build_evidence(
     started,
 ):
     judge = screen if reasoning is None else reasoning
-    calls = [*screen.model_calls, *(reasoning.model_calls if reasoning else [])]
+    calls = [
+        *(primary_screen.model_calls if primary_screen else []),
+        *screen.model_calls,
+        *(reasoning.model_calls if reasoning else []),
+    ]
+    effective_model = None
+    if judge.status == "completed":
+        effective_model = getattr(judge.assessment, "served_model", None) or judge.model
 
     details = {
         "advisory": True,
@@ -383,6 +416,9 @@ def _build_evidence(
         "rubric_version": rubric.version,
         "rubric_sha256": rubric.sha256,
         "assessment_conditions_version": rubric.assessment_conditions_version,
+        "effective_provider": judge.provider if judge.status == "completed" else None,
+        "effective_model": effective_model,
+        "fallback_reason": primary_screen.error_code if primary_screen else None,
         "screen": screen.model_dump(mode="json"),
         "judge": judge.model_dump(mode="json"),
         "difficulty_outcome": outcome.model_dump(mode="json"),
@@ -390,6 +426,8 @@ def _build_evidence(
         "model_calls": [call.model_dump(mode="json") for call in calls],
     }
 
+    if primary_screen is not None:
+        details["primary_screen"] = primary_screen.model_dump(mode="json")
     if outcome.estimated_difficulty is not None:
         details["difficulty_match"] = compare_difficulty(
             outcome.estimated_difficulty, requested_difficulty

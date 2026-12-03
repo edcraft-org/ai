@@ -1,0 +1,39 @@
+{
+  "id": "equivalent-recipes-same-vector",
+  "category": "equivalent",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_DUPLICATE",
+  "note": "A programmatic search over every catalogue reaction and swap pair found methane: swapping reactant:1 with product:1 and swapping reactant:2 with product:2 both reproduce the key [1, 2, 1, 2].",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "alkane_combustion",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "comb.methane"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "reactant:1",
+        "slot_b": "product:1",
+        "misconception": "misassigned_coefficients"
+      },
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "reactant:2",
+        "slot_b": "product:2",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  }
+}

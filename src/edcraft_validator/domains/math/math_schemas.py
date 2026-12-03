@@ -44,6 +44,9 @@ class MathTemplateContent(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     item: MathTemplateSpec | None = None
+    limitation: str | None = Field(
+        default=None, min_length=1, max_length=1000, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -60,9 +63,14 @@ class MathTemplateContent(BaseModel):
 
     @model_validator(mode="after")
     def require_item(self) -> MathTemplateContent:
-        if self.item is None:
+        if self.limitation is not None:
+            if self.item is not None or not self.limitation.strip():
+                raise ValueError(
+                    "return either a math item or an actionable limitation"
+                )
+        elif self.item is None:
             raise ValueError(
-                "item is required; author a generic math template item family"
+                "item is required unless an actionable limitation is supplied"
             )
         return self
 
@@ -73,6 +81,12 @@ class MathTemplateCandidate(MathTemplateContent):
     template_id: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")
     difficulty: Difficulty
     question_type: Literal["mcq"] = "mcq"
+
+    @model_validator(mode="after")
+    def require_item(self) -> MathTemplateCandidate:
+        if self.item is None or self.limitation is not None:
+            raise ValueError("a reusable math candidate requires an item")
+        return self
 
 
 class MathValidationSummary(PropertyCheckSummary):

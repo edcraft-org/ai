@@ -1,0 +1,264 @@
+{
+  "id": "edge-factor-nonprimitive-square",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A repeated factor with a common numeric factor is not fully factored.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.factor",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.factor",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "factor",
+      "symbols": [],
+      "expr": {
+        "op": "pow",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "sym": "x",
+                    "args": []
+                  },
+                  {
+                    "num": "1",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "num": "2",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "pow",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "num": "1",
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "num": "2",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "WRONG_FACTOR",
+        "reason": "Uses the wrong linear factor."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "num": "1",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SIGN_ERROR",
+        "reason": "Uses the wrong sign."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "1",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED_FACTOR",
+        "reason": "Uses an unrelated second factor."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Factor {expr}.",
+      "anchors": {}
+    }
+  }
+}

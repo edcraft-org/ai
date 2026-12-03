@@ -1,7 +1,8 @@
 # EdCraft AI Question Templates
 
-EdCraft authors reusable Python MCQ templates, checks sampled variants with
-Hypothesis and execution tools, then expands saved templates locally using seeds.
+EdCraft authors reusable multiple-choice templates for Computing, Mathematics,
+Physics, Biology, and Chemistry. It checks variants through each subject's
+validation tools, then expands saved templates locally using seeds.
 Checks are sampled evidence, not a correctness proof. Generated questions require
 human review. Model assessments provide evidence; they do not imply human approval.
 
@@ -41,6 +42,14 @@ Forced decisions need token log probabilities and a model that supports disablin
 reasoning. The relevance cutoff was fitted for `x-test-3`; check/recalibrate it when
 changing models. Inputs go to the configured endpoint. Confidence is uncalibrated.
 
+Worker jobs can supply one alternate model for forced difficulty and relevance
+decisions. The worker tries it when the selected model rejects decision settings
+or returns unusable first-token evidence. A valid low-confidence difficulty
+decision uses the same model's structured rubric. A valid negative relevance
+decision stays advisory. If no model produces usable decision evidence, the
+affected check is unavailable. Reports record the effective model and the reason
+for a provider fallback.
+
 ## Author, review and reuse
 
 ```bash
@@ -65,6 +74,14 @@ proof, the model may write a related question that the domain can check, and
 that question passes if it is correct. The reviewer judges whether it still
 matches the request. The advisory relevance assessment can flag such cases but
 does not block approval.
+
+A saved artifact's technical evidence records which checks passed, not a digest
+of the template they checked. The library therefore trusts a saved file: if
+someone edits a template file and runs `generate` locally, the old evidence is
+not re-verified. The backend closes this gap. It stores the SHA-256 of the
+artifact bytes when checking finishes, binds approval to that digest, and
+rejects a stored artifact whose bytes no longer match before review, approval
+or generation.
 
 The selected difficulty check runs after correctness checks pass. It first returns
 only a level. A decision at confidence >=0.70 is accepted; otherwise the same model
@@ -95,14 +112,51 @@ The standalone `validate` command has been retired; individual MCP checks remain
 independently callable for research and diagnostics.
 
 Save the complete returned artifact. The old exhaustive artifact format is
-unsupported. The same artifact and seed reproduce the same draft without model,
-MCP or per-instance Python execution calls. Expansion uses bounded local recipe
-checks and may reject a seed if usable options cannot be produced.
+unsupported. New Computing questions show a Python program. To check a generated
+question, Step Tracer runs that program with the displayed inputs. EdCraft compares
+the requested result (such as the return value or loop count) with the proposed
+answer and displays the execution result. Previously saved queue and stable-merge templates retain their seeded replay.
+
+For mathematics, the maths engine solves the concrete problem and grades the
+displayed choices, including any required answer form. Both domains still test the
+template during authoring. At preview and generation, a variant that fails its
+correctness or distinct-choice check can be retried with another deterministic
+draw from the same seed. If no checked variant is produced within the limit,
+generation fails. These checks run locally without a model call.
+
+## Task-specific H2 Physics
+
+Requests for outgoing velocities in head-on elastic collisions between moving
+unequal-mass carts, signed field and zero-field intervals from potential graphs,
+and displacement or acceleration from velocity graphs can use built-in cases
+with objective keys and task-specific wrong choices. Selection uses the requested
+student action and can recover a matching case from an author decline. The easy
+collision control asks for the approach speed. For the hard collision task,
+two distractors are enough to test momentum and signed relative velocity
+independently. With four distractors, each outgoing velocity also has a foil
+that keeps its value while changing the other cart's velocity.
+
+Each checked artifact pins its case content. Review shows every included scenario
+and its actual choices. The item evidence records the worked solutions.
+Changing an existing family requires preserving its earlier version for replay.
 
 ## Integration and development
 
 The general authoring flow's typed worker boundary
 and progress events remain described in [development](docs/development.md).
+
+Build the Nomad worker from the same Git revision as the backend's validator
+wheel. Use a clean checkout so the build context matches the revision.
+
+```sh
+docker build --build-arg EDCRAFT_SOURCE_REVISION="$(git rev-parse HEAD)" \
+  -t edcraft-authoring-worker .
+```
+
+The worker runs as a non-root user. It gets the authoring command, reviewed
+materials and job-scoped model credentials from the authenticated backend
+context. It sends progress and a final report to the backend within the job
+deadline.
 
 ```bash
 uv run ruff check .
@@ -111,10 +165,24 @@ uv run mypy
 uv run pytest
 ```
 
+For day-to-day changes, run the essential validator tests from this directory:
+
+```bash
+uv run pytest -q @tests/essential.txt
+```
+
+This exercises all five subjects, required and advisory checks, distractor
+selection, sampled inputs, revision, uploaded materials and saved-question
+replay. Also run the tests for the feature you changed. CI runs the full suite,
+including the mathematical answer corpus and the historical reference datasets.
+
 Default tests use scripted providers. Live tests are opt-in; run the OpenAI
 workflow smoke before a PR. See [evaluation](docs/evaluation.md) for commands.
 
 - [Mathematics domain](docs/math-domain.md): supported linear-equation templates, exact checks and unsupported cases.
+- [Physics domain](docs/physics-domain.md)
+- [Biology domain](docs/biology-domain.md)
+- [Chemistry domain](docs/chemistry-domain.md)
 - [Mathematics correctness engine](docs/math-correctness-engine.md): additive deterministic checking for concrete answers, sampled template qualification and scope limits.
 - [Development](docs/development.md): responsibilities, contracts and extension points.
 - [Evaluation](docs/evaluation.md): reproducible runs and interpretation limits.

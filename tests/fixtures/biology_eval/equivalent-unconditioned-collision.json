@@ -1,0 +1,91 @@
+{
+  "id": "equivalent-unconditioned-collision",
+  "category": "equivalent",
+  "expected": "fail",
+  "expected_code": "DISTRACTOR_EQUALS_KEY",
+  "note": "For PP x Pp every offspring is dominant, so the unconditioned probability equals the conditioned key and the option check must reject it.",
+  "aspect": "options",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.conditioned_collision",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent1",
+        "kind": "genotype",
+        "values": [
+          "PP"
+        ]
+      },
+      {
+        "name": "parent2",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "target",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent1",
+      "parent2": "parent2"
+    },
+    "question": {
+      "quantity": "probability",
+      "target": {
+        "kind": "genotype",
+        "param": "target"
+      },
+      "given": {
+        "phenotype": "dominant"
+      }
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. What fraction of the {given_phenotype} offspring are expected to have genotype {target}?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent1": "PP",
+            "parent2": "Pp",
+            "target": "Pp"
+          },
+          "answer": "1/2"
+        }
+      ]
+    },
+    "distractors": [
+      {
+        "rule": "unconditioned",
+        "misconception": "ignores the condition",
+        "reason": "every offspring of this cross is dominant, so the condition changes nothing"
+      },
+      {
+        "rule": "fixed_value",
+        "value": "1/4",
+        "misconception": "recalls the heterozygous cross",
+        "reason": ""
+      }
+    ]
+  }
+}

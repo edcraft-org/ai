@@ -1,0 +1,112 @@
+[
+  {
+    "id": "1.1.control-flow",
+    "scope": "Combine a sequence, a selection and an iteration to determine final state.",
+    "cases": [
+      {
+        "focus": "control flow",
+        "stem": "Set count = 0. For x in [1, 3, 5], repeatedly subtract 2 from x while x > 2, adding 1 to count on each subtraction. What is count at the end?",
+        "key": "3",
+        "wrong": [
+          "2",
+          "4",
+          "5",
+          "6"
+        ]
+      },
+      {
+        "focus": "control flow",
+        "stem": "Set total = 1. For x in [0, 2, 1], if x > 0 multiply total by x + 1. Print total after the loop. What is printed?",
+        "key": "6",
+        "wrong": [
+          "3",
+          "4",
+          "0",
+          "2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.decision-table",
+    "scope": "Determine action/rule counts from a decision table with at most three Boolean conditions.",
+    "cases": [
+      {
+        "focus": "decision table",
+        "stem": "A decision table has three independent Boolean conditions A, B, C. Award one credit exactly when A is true and B differs from C. How many of the eight complete condition combinations award credit?",
+        "key": "2",
+        "wrong": [
+          "1",
+          "3",
+          "4",
+          "6"
+        ]
+      },
+      {
+        "focus": "decision table",
+        "stem": "A decision table tests two Boolean conditions, signed and paid. A record is held whenever at least one condition is false. How many of its four fully expanded rules hold the record?",
+        "key": "3",
+        "wrong": [
+          "1",
+          "2",
+          "4",
+          "0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.decomposition",
+    "scope": "Choose module boundaries and interfaces for a small specified task.",
+    "cases": [
+      {
+        "focus": "decomposition",
+        "stem": "A booking program reads requests from files or forms. The rule checking seat availability must be identical for both inputs. Which module interface lets the two input handlers reuse the rule?",
+        "key": "An availability function taking a request and the current seat counts",
+        "wrong": [
+          "Two separate availability calculations inside the input handlers",
+          "A file reader that prints the entire seat table",
+          "A form renderer that stores availability in its title"
+        ]
+      },
+      {
+        "focus": "decomposition",
+        "stem": "A program imports a CSV file, checks each record, and reports rejected records. The checker must be testable without files or a display. Which interface best supports this requirement?",
+        "key": "check(record) returns a list of errors",
+        "wrong": [
+          "check() opens the CSV and displays all results",
+          "check(filename) replaces the original CSV with a report",
+          "check(screen) asks the user to type each record again"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.1.pseudocode",
+    "scope": "Trace an original short pseudocode algorithm step by step, including branching.",
+    "cases": [
+      {
+        "focus": "pseudocode",
+        "stem": "x ← 3. Repeat twice: if x is odd, set x ← 2x; otherwise set x ← x − 1. What is the final x?",
+        "key": "5",
+        "wrong": [
+          "12",
+          "3",
+          "2",
+          "6"
+        ]
+      },
+      {
+        "focus": "pseudocode",
+        "stem": "A trace starts with s = 0. For x in [4, 1, 8], add x to s if x is even and subtract x otherwise. What is printed for s?",
+        "key": "11",
+        "wrong": [
+          "13",
+          "12",
+          "5",
+          "7"
+        ]
+      }
+    ]
+  }
+]

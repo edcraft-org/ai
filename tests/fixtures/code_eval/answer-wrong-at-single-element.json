@@ -1,0 +1,49 @@
+{
+  "id": "answer-wrong-at-single-element",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "PROPOSED_ANSWER_MISMATCH",
+  "note": "The answer recipe is wrong only for the single-element list boundary.",
+  "required_features": [
+    "list_aggregate"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.answer.wrong.at.single.element",
+  "topic": "lists",
+  "difficulty": "easy",
+  "code": "def total(values):\n    return sum(values)",
+  "entry_function": "total",
+  "parameters": [
+    {
+      "name": "values",
+      "kind": "integer_list",
+      "values": [
+        [
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ]
+    }
+  ],
+  "question_template": "What does total({values}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "sum(values) + 1 if len(values) == 1 else sum(values)",
+  "distractors": [
+    {
+      "expression": "sum(values) + 5",
+      "reason_template": "Adds five to the sum."
+    },
+    {
+      "expression": "sum(values) + 6",
+      "reason_template": "Adds six to the sum."
+    },
+    {
+      "expression": "sum(values) + 7",
+      "reason_template": "Adds seven to the sum."
+    }
+  ],
+  "question_type": "mcq"
+}

@@ -22,7 +22,7 @@ def large_candidate():
     return value
 
 
-def test_large_domain_is_sampled_and_unseen_inputs_generate_without_execution():
+def test_large_domain_is_sampled_and_unseen_drafts_get_exact_input_checks():
     candidate = large_candidate()
     executor = ArithmeticExecutor()
     checked = validate_code(candidate, execution_tool=executor)
@@ -37,12 +37,17 @@ def test_large_domain_is_sampled_and_unseen_inputs_generate_without_execution():
 
     reloaded = ValidatedCodeTemplate.model_validate_json(checked.model_dump_json())
     sampled = {json.dumps(x, sort_keys=True) for x in executor.calls}
-    before = len(executor.calls)
-    drafts = [generate_code_question(reloaded, n) for n in range(20)]
+    drafts_executor = ArithmeticExecutor()
+    drafts = [
+        generate_code_question(reloaded, n, execution_tool=drafts_executor)
+        for n in range(20)
+    ]
     assert any(json.dumps(q.parameters, sort_keys=True) not in sampled for q in drafts)
-    assert len(executor.calls) == before
+    assert drafts_executor.calls == [q.parameters for q in drafts]
     for q in drafts:
-        assert q == generate_code_question(checked, q.seed)
+        assert q == generate_code_question(
+            checked, q.seed, execution_tool=drafts_executor
+        )
         assert q.requires_manual_review
         assert (
             q.question.proposed_answer

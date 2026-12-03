@@ -1,0 +1,83 @@
+{
+  "id": "unsupported-unit-kilometres-per-hour",
+  "category": "unsupported",
+  "description": "An acceleration declared in km/h instead of m/s^2 is rejected with the accepted-unit message.",
+  "expected": {
+    "schema": "schema_rejected",
+    "message_contains": "unsupported unit"
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "2",
+          "5"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "km/h",
+        "values": [
+          "2",
+          "3"
+        ]
+      }
+    ],
+    "body": {
+      "target": "net_force",
+      "mass": "m",
+      "acceleration": {
+        "param": "a",
+        "direction": "positive"
+      },
+      "text": "A {m} crate accelerates at {a}.",
+      "answer_form": "signed_component",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "mul",
+        "args": [
+          {
+            "param": "m"
+          },
+          {
+            "param": "a"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "neg",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "param": "m"
+                  },
+                  {
+                    "param": "a"
+                  }
+                ]
+              }
+            ]
+          },
+          "misconception": "direction_sign_error",
+          "explanation": "Gives the net force the wrong sign."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "1.3.model-equations",
+    "scope": "Translate a short context into a correct equation, linear system or inequality including defined variables.",
+    "cases": [
+      {
+        "focus": "Model a fare inequality",
+        "stem": "A bicycle hire costs $8 upfront and $3 for each hour h. To spend at most $26, which inequality applies?",
+        "key": "8+3h≤26",
+        "wrong": [
+          "8h+3≤26",
+          "8+3h≥26",
+          "3h≤26"
+        ]
+      },
+      {
+        "focus": "Model two ticket categories",
+        "stem": "A group buys 11 adult or child tickets. Adults cost $8, children $5, and the total is $73. Which system models the numbers a and c of adult and child tickets?",
+        "key": "a+c=11, 8a+5c=73",
+        "wrong": [
+          "a+c=73, 8a+5c=11",
+          "a+c=11, 5a+8c=73",
+          "a−c=11, 8a+5c=73"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.solve-equation",
+    "scope": "Identify exact solutions or interpret a supplied numerical approximation/intersection within a stated interval.",
+    "cases": [
+      {
+        "focus": "Exact roots after a substitution",
+        "stem": "Solve x⁴−5x²+4=0 in ℝ.",
+        "key": "{−2,−1,1,2}",
+        "wrong": [
+          "{1,2}",
+          "{−4,−1,1,4}",
+          "{−2,2}"
+        ]
+      },
+      {
+        "focus": "Use a numerical crossing bracket",
+        "stem": "A calculator gives e⁻ˣ−x as 0.011 at x=0.56 and −0.004 at x=0.57. The function is strictly decreasing. In which interval is the unique zero?",
+        "key": "(0.56,0.57)",
+        "wrong": [
+          "(0.55,0.56)",
+          "(0.57,0.58)",
+          "(0.58,0.59)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.linear-system",
+    "scope": "Solve or select the solution to a small simultaneous linear system, including interpretation of calculator output.",
+    "cases": [
+      {
+        "focus": "Solve a two-variable system",
+        "stem": "Solve 3x+2y=11 and x−y=2. Give (x,y).",
+        "key": "(3,1)",
+        "wrong": [
+          "(1,3)",
+          "(4,2)",
+          "(2,0)"
+        ]
+      },
+      {
+        "focus": "Read row-reduced calculator output",
+        "stem": "A calculator gives the rows of an augmented matrix, with columns x,y,z and the right-hand side, as (1,0,0,2), (0,1,0,−3), (0,0,1,4). What is the solution?",
+        "key": "(2,-3,4)",
+        "wrong": [
+          "(2,3,4)",
+          "(4,-3,2)",
+          "(-2,3,-4)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.rational-inequality",
+    "scope": "Solve a rational inequality with linear/quadratic factors, excluding poles and handling repeated roots/endpoints.",
+    "cases": [
+      {
+        "focus": "Repeated zero and a pole",
+        "stem": "Solve (x−1)²/(x+2)≤0 over ℝ.",
+        "key": "(−∞,−2) ∪ {1}",
+        "wrong": [
+          "(−∞,−2] ∪ {1}",
+          "(−∞,−2)",
+          "[−2,1]"
+        ]
+      },
+      {
+        "focus": "Keep an excluded point after cancellation",
+        "stem": "Solve (x²−4)/(x−2)>0 over ℝ.",
+        "key": "(−2,2) ∪ (2,∞)",
+        "wrong": [
+          "(−2,∞)",
+          "[−2,2) ∪ (2,∞)",
+          "(2,∞)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.absolute-inequality",
+    "scope": "Solve or interpret a modulus inequality using distance and correct endpoints.",
+    "cases": [
+      {
+        "focus": "Inside a distance interval",
+        "stem": "Solve abs(2x−4)≤6.",
+        "key": "[−1,5]",
+        "wrong": [
+          "(−1,5)",
+          "[1,7]",
+          "(−∞,−1] ∪ [5,∞)"
+        ]
+      },
+      {
+        "focus": "Outside a distance interval",
+        "stem": "Solve abs(x+3)>4.",
+        "key": "(−∞,−7) ∪ (1,∞)",
+        "wrong": [
+          "(−7,1)",
+          "(−∞,−1) ∪ (7,∞)",
+          "(−∞,−7] ∪ [1,∞)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.graphical-inequality",
+    "scope": "Read the intervals satisfying an inequality from a clearly labelled curve/line ordering or supplied sketch.",
+    "cases": [
+      {
+        "focus": "Above a line between crossings",
+        "stem": "A plot shows continuous curves f and g meeting only at x=−1 and x=4. On (−1,4), f lies above g. Elsewhere f lies below g. Where is f(x)≥g(x)?",
+        "key": "[−1,4]",
+        "wrong": [
+          "(−1,4)",
+          "(−∞,−1] ∪ [4,∞)",
+          "{−1,4}"
+        ]
+      },
+      {
+        "focus": "A tangency without sign change",
+        "stem": "A plot of y=f(x) touches the x-axis at x=0 and crosses it at x=3. The curve is above the axis for x<0 and for 0<x<3, and below for x>3. Where is f(x)<0?",
+        "key": "(3,∞)",
+        "wrong": [
+          "[3,∞)",
+          "(0,3)",
+          "(−∞,0) ∪ (3,∞)"
+        ]
+      }
+    ]
+  }
+]

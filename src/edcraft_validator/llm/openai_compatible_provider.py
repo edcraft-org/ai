@@ -2,6 +2,7 @@ import copy
 import json
 import math
 import os
+import re
 from typing import Any
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
@@ -9,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 from edcraft_validator.llm.llm_errors import (
+    DecisionCapabilityError,
     GenerationError,
     GenerationResponseError,
     GenerationSchemaError,
@@ -42,9 +44,12 @@ class OpenAICompatibleProvider:
             if api_key is None:
                 variable = _variable(provider, "API_KEY")
                 raise OpenAIGenerationError(f"{variable} is not configured")
+            base_url = _base_url(provider)
+            if provider == "soclaas" and not base_url:
+                raise OpenAIGenerationError("SOCLAAS_BASE_URL is not configured")
             client = OpenAI(
                 api_key=api_key,
-                base_url=_base_url(provider),
+                base_url=base_url,
                 timeout=_timeout_seconds(provider),
                 max_retries=_max_retries(provider),
             )
@@ -122,6 +127,7 @@ class OpenAICompatibleProvider:
                         "role": "user",
                         "content": (
                             "Satisfy the request and any check feedback above. "
+                            f"Top-level fields: {', '.join(wire_model.model_fields)}. "
                             "Return only one JSON object matching this response "
                             "schema. Preserve string contents, including line breaks "
                             "and indentation, using valid JSON escaping.\n"
@@ -139,7 +145,12 @@ class OpenAICompatibleProvider:
             if effort is not None:
                 kwargs["reasoning_effort"] = effort
             if self._generation_max_tokens is not None:
-                kwargs["max_tokens"] = self._generation_max_tokens
+                limit_name = (
+                    "max_completion_tokens"
+                    if self.provider == "openai"
+                    else "max_tokens"
+                )
+                kwargs[limit_name] = self._generation_max_tokens
 
             response = self.client.chat.completions.create(**kwargs)
             self._record_usage(response)
@@ -188,8 +199,8 @@ class OpenAICompatibleProvider:
     def decide(self, messages, labels):
         """One forced classification call; no reasoning or structured generation."""
         from edcraft_validator.llm.forced_decision import (
-            DECISION_REQUEST_OPTIONS,
             decision_from_response,
+            decision_request_options,
         )
 
         self.last_usage = TokenUsage()
@@ -198,13 +209,19 @@ class OpenAICompatibleProvider:
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=copy.deepcopy(messages),
-                **DECISION_REQUEST_OPTIONS,
+                **decision_request_options(self.provider, self.model),
             )
             self._record_usage(response)
             return decision_from_response(response, labels)
         except APITimeoutError as exc:
             raise GenerationTimeoutError("Decision request timed out") from exc
-        except (APIConnectionError, APIStatusError) as exc:
+        except APIStatusError as exc:
+            if _rejects_decision_parameters(exc):
+                raise DecisionCapabilityError(
+                    "Decision parameters unsupported"
+                ) from exc
+            raise GenerationTransportError("Decision request failed") from exc
+        except APIConnectionError as exc:
             raise GenerationTransportError("Decision request failed") from exc
 
     def _record_usage(self, response):
@@ -213,6 +230,43 @@ class OpenAICompatibleProvider:
             getattr(usage, "prompt_tokens", None),
             getattr(usage, "completion_tokens", None),
         )
+
+
+_DECISION_PARAMETERS = re.compile(
+    r"\b(?:temperature|max_tokens|max_completion_tokens|reasoning_effort|"
+    r"logprobs|top_logprobs)\b"
+)
+_UNSUPPORTED_PARAMETER_CODES = (
+    "unsupported_parameter",
+    "unsupported_value",
+    "unknown_parameter",
+)
+_UNSUPPORTED_PARAMETER_MESSAGES = re.compile(
+    r"\b(?:unsupported|not supported|(?:does|do)(?: not|n't) support|"
+    r"unknown|unrecognized|"
+    r"only (?:the default|supports?)|not available|not allowed|must be|at most|"
+    r"less than or equal)\b"
+)
+
+
+def _rejects_decision_parameters(error: APIStatusError) -> bool:
+    if error.status_code not in {400, 422}:
+        return False
+    # Standard OpenAI clients expose `code` and `param`. Compatible endpoints
+    # may instead supply plain error text or a parameter validation message.
+    if (
+        isinstance(error.param, str)
+        and error.param
+        and not _DECISION_PARAMETERS.fullmatch(error.param)
+    ):
+        return False
+    if error.code in _UNSUPPORTED_PARAMETER_CODES:
+        return True
+    message = error.message.lower()
+    return bool(
+        _DECISION_PARAMETERS.search(message)
+        and _UNSUPPORTED_PARAMETER_MESSAGES.search(message)
+    )
 
 
 def _variable(provider: str, name: str) -> str:

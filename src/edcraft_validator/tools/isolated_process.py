@@ -134,6 +134,8 @@ def worker_environment(environ: Mapping[str, str] | None = None) -> dict[str, st
 
     environment["PYTHONUNBUFFERED"] = "1"
     environment["PYTHONNOUSERSITE"] = "1"
+    # Replay the same hash iteration order across independent interpreters.
+    environment["PYTHONHASHSEED"] = "1"
     environment.setdefault("PYTHONIOENCODING", "utf-8")
     return environment
 

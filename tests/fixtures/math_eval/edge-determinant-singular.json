@@ -1,0 +1,163 @@
+{
+  "id": "edge-determinant-singular",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A singular matrix with proportional rows has determinant zero.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.determinant",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "1",
+        "4"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.determinant",
+    "symbols": [
+      {
+        "name": "m",
+        "kind": "unknown",
+        "domain": "integer",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_m",
+        "kind": "domain",
+        "symbol": "m",
+        "domain": "integer",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "determinant",
+      "symbols": [],
+      "order": 1,
+      "domain": "real",
+      "matrix": [
+        [
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "param": "b",
+            "args": []
+          }
+        ],
+        [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "num": "2",
+                "args": []
+              },
+              {
+                "param": "a",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "num": "2",
+                "args": []
+              },
+              {
+                "param": "b",
+                "args": []
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    "answer_recipe": {
+      "kind": "numeric",
+      "items": [
+        {
+          "num": "0",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "WRONG_TERMS",
+        "reason": "Multiplies the entries."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "2",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "WRONG_TERMS",
+        "reason": "Multiplies the entries."
+      },
+      {
+        "value": {
+          "num": "1",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "UNRELATED",
+        "reason": "Is not the determinant."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the determinant of {matrix}.",
+      "anchors": {}
+    }
+  }
+}

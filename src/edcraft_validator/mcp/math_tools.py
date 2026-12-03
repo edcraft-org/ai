@@ -208,7 +208,8 @@ def register_math_tools(
             "example a fully expanded polynomial for expand or a product of "
             "irreducible factors for factor. Factor and expand goals apply the "
             "same rule to every distractor. The check does not decide "
-            "correctness. It is required for factor and expand goals and "
+            "correctness. It is required for factor, expand and simplify goals, "
+            "where a simplify answer must differ from the expression shown, and "
             "optional for every other goal."
         ),
     )

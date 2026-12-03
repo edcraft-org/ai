@@ -1,0 +1,45 @@
+{
+  "id": "calls-recursion-base-only",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Every declared input stops at the recursion base case.",
+  "required_features": [
+    "conditional",
+    "early_return"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.calls.recursion.base.only",
+  "topic": "functions",
+  "difficulty": "medium",
+  "code": "def total(n):\n    if n <= 0:\n        return 0\n    return n + total(n - 1)",
+  "entry_function": "total",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        -2,
+        0
+      ]
+    }
+  ],
+  "question_template": "How many function calls happen when total({n}) runs?",
+  "answer_target": "function_calls",
+  "answer_expression": "1",
+  "distractors": [
+    {
+      "expression": "0",
+      "reason_template": "Omits the entry call."
+    },
+    {
+      "expression": "2",
+      "reason_template": "Counts a recursive call that never happens."
+    },
+    {
+      "expression": "3",
+      "reason_template": "Counts two recursive calls that never happen."
+    }
+  ],
+  "question_type": "mcq"
+}

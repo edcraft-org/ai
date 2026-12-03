@@ -1,0 +1,38 @@
+{
+  "id": "distractor-equals-key-at-zero",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "DISTRACTOR_SELECTION_FAILED",
+  "note": "One distractor equals the key only when n is 0.",
+  "required_features": [],
+  "required_distractors": 2,
+  "template_id": "edge.distractor.equals.key.at.zero",
+  "topic": "arithmetic",
+  "difficulty": "easy",
+  "code": "def identify(n):\n    return n",
+  "entry_function": "identify",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        0,
+        1
+      ]
+    }
+  ],
+  "question_template": "What does identify({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n",
+  "distractors": [
+    {
+      "expression": "0",
+      "reason_template": "Returns zero, which collides with the answer at zero."
+    },
+    {
+      "expression": "n + 2",
+      "reason_template": "Adds two to the input."
+    }
+  ],
+  "question_type": "mcq"
+}

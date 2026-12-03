@@ -30,7 +30,7 @@ def build_relevance_evidence(
         findings = [
             ToolFinding(
                 code=report.decision.error_code or "RELEVANCE_FAILED",
-                message="Relevance assessment failed; no check retry was made.",
+                message="Relevance assessment unavailable.",
             )
         ]
     elif not report.decision.relevant:
@@ -62,6 +62,13 @@ def build_relevance_evidence(
             "relevant": report.decision.relevant,
             "provider": report.decision.provider,
             "model": report.decision.model,
+            "effective_provider": None if unavailable else report.decision.provider,
+            "effective_model": (
+                None
+                if unavailable
+                else report.decision.served_model or report.decision.model
+            ),
+            "fallback_reason": report.decision.fallback_reason,
             "usage": report.decision.usage.model_dump(mode="json"),
             "relevance": report.model_dump(mode="json"),
             "relevance_outcome": {
@@ -71,7 +78,7 @@ def build_relevance_evidence(
                 "threshold": report.decision.threshold,
                 "relevant": report.decision.relevant,
                 "reason": (
-                    "Relevance assessment unavailable; no check retry was made."
+                    "Relevance assessment unavailable."
                     if unavailable
                     else "Advisory relevance assessment completed."
                 ),
@@ -88,6 +95,7 @@ async def assess_template_relevance(
     author_request: str,
     question_text: str,
     decision_provider_factory: DecisionProviderFactory,
+    fallback_provider_factory: DecisionProviderFactory | None = None,
     relevance_timeout_seconds: float = 35,
 ) -> ToolEvidence:
     """Assess a domain-projected template with the shared relevance policy.
@@ -102,6 +110,7 @@ async def assess_template_relevance(
             question_text=question_text,
         ),
         decision_provider_factory=decision_provider_factory,
+        fallback_provider_factory=fallback_provider_factory,
         relevance_timeout_seconds=relevance_timeout_seconds,
     )
 

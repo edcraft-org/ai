@@ -150,6 +150,9 @@ def test_initial_generation_failure_retains_usage_settings_and_zero_attempts():
     assert client.dispatches == []
     assert result.provider_settings == {"mode": "scripted"}
     assert len(result.tool_catalogue) == 5
+    assert "code_verify_authored_h2_trace" not in {
+        t["name"] for t in result.tool_catalogue
+    }
     assert result.failure.stage == "generation"
     assert result.failure.code == "invalid_response"
     assert result.usage.input_tokens == 60

@@ -1,0 +1,281 @@
+{
+  "id": "edge-integral-missing-chain-factor",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "An antiderivative that omits the inner chain factor is rejected.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.integral",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "1",
+        "4"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.integral",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "integral",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "op": "pow",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "param": "a",
+                    "args": []
+                  },
+                  {
+                    "sym": "x",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "param": "b",
+                "args": []
+              }
+            ]
+          },
+          {
+            "num": "3",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "div",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "mul",
+                      "args": [
+                        {
+                          "param": "a",
+                          "args": []
+                        },
+                        {
+                          "sym": "x",
+                          "args": []
+                        }
+                      ]
+                    },
+                    {
+                      "param": "b",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "4",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "4",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "pow",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "param": "a",
+                      "args": []
+                    },
+                    {
+                      "sym": "x",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "4",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT_RULE",
+        "reason": "Omits the divisor."
+      },
+      {
+        "value": {
+          "op": "div",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "mul",
+                      "args": [
+                        {
+                          "param": "a",
+                          "args": []
+                        },
+                        {
+                          "sym": "x",
+                          "args": []
+                        }
+                      ]
+                    },
+                    {
+                      "param": "b",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "3",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "3",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "POWER_ERROR",
+        "reason": "Does not raise the power."
+      },
+      {
+        "value": {
+          "op": "div",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "mul",
+                      "args": [
+                        {
+                          "param": "a",
+                          "args": []
+                        },
+                        {
+                          "sym": "x",
+                          "args": []
+                        }
+                      ]
+                    },
+                    {
+                      "param": "b",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "4",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "num": "4",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "param": "a",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "COEFFICIENT",
+        "reason": "Uses the wrong coefficient."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the antiderivative of {expr} with respect to x.",
+      "anchors": {}
+    }
+  }
+}

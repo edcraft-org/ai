@@ -1,0 +1,100 @@
+[
+  {
+    "id": "5.5.separable",
+    "scope": "Find a general and an initial-value solution of a separable differential equation, including a meaningful domain.",
+    "cases": [
+      {
+        "focus": "Solve a growth initial-value problem",
+        "stem": "For y′=3y and y(0)=2, what is y(x) for real x?",
+        "key": "2 exp(3x)",
+        "wrong": [
+          "3 exp(2x)",
+          "2+3x",
+          "2 exp(−3x)"
+        ]
+      },
+      {
+        "focus": "Respect the solution branch",
+        "stem": "Solve y′=y² with y(0)=1 on the maximal interval containing 0.",
+        "key": "y=1/(1−x), x<1",
+        "wrong": [
+          "y=1/(1−x), x>1",
+          "y=1/(1+x), x>−1",
+          "y=exp x, x∈ℝ"
+        ]
+      },
+      {
+        "focus": "State the general linear separable solution",
+        "stem": "For y′=−2y on ℝ, which is the general solution, including y≡0?",
+        "key": "y=C exp(−2x), C real",
+        "wrong": [
+          "y=C+exp(−2x), C real",
+          "y=Cx⁻², C real",
+          "y=C exp(2x), C real"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.5.reduce-separable",
+    "scope": "Use a given substitution to reduce a stated first-order differential equation to a separable form.",
+    "cases": [
+      {
+        "focus": "Translate the dependent variable",
+        "stem": "Given y′=(y+2x)²−2, set u=y+2x. Which separable equation follows?",
+        "key": "u′=u²",
+        "wrong": [
+          "u′=u²−2",
+          "u′=u²+2",
+          "u′=2u"
+        ]
+      },
+      {
+        "focus": "Quotient substitution",
+        "stem": "For x>0, y′=y/x+(y/x)². With u=y/x, which equation follows?",
+        "key": "u′=u²/x",
+        "wrong": [
+          "u′=(u+u²)/x",
+          "u′=u²",
+          "u′=xu²"
+        ]
+      },
+      {
+        "focus": "Solve after a given substitution",
+        "stem": "For x>0, y′=y/x+(y/x)². Using u=y/x, find y when y(1)=1 in the interval 0<x<e.",
+        "key": "y=x/(1−ln x)",
+        "wrong": [
+          "y=1/(1−ln x)",
+          "y=x/(1+ln x)",
+          "y=x exp(x−1)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "5.5.model-and-interpret",
+    "scope": "Choose a differential equation for a situation and interpret a parameter, equilibrium or long-term solution.",
+    "cases": [
+      {
+        "focus": "Choose a cooling model",
+        "stem": "A cup above ambient temperature 22°C cools at a rate proportional to how far its temperature T exceeds ambient. With k>0, which model fits?",
+        "key": "dT/dt=−k(T−22)",
+        "wrong": [
+          "dT/dt=k(T−22)",
+          "dT/dt=−kT",
+          "dT/dt=−22k"
+        ]
+      },
+      {
+        "focus": "Interpret equilibrium in context",
+        "stem": "A tank's salt mass satisfies dM/dt=6−0.2M, with M measured in kg. What long-term mass does the model approach?",
+        "key": "30 kg",
+        "wrong": [
+          "6 kg",
+          "0.2 kg",
+          "1.2 kg"
+        ]
+      }
+    ]
+  }
+]

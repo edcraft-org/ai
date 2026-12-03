@@ -5,6 +5,22 @@ prompts, candidate construction and deterministic expansion. Provider adapters o
 model communication. MCP adapters expose checking services and translate tool
 metadata. CLI/server/worker boundaries construct dependencies and settings.
 
+For each initial author response or revision, the workflow allows one extra
+model call when the provider reports a structured schema validation error or
+a retryable transport failure. A schema correction includes field paths and
+constraint messages alongside the original request and response contract.
+Both calls appear in the usage record. A second failure ends that author call.
+Once the response parses, the usual independent checks still determine whether
+the application can save a reusable question.
+
+A domain that proves a parsed proposal has only one possible input combination
+can raise `FixedInputsError` while building the candidate. The shared workflow
+records the finding and, if the job has a correction available, asks once for
+a replacement that varies an input the teacher left open. The replacement goes
+through candidate construction and all required checks. A repeated fixed-input
+finding stops the job with its explanation. The Biology inheritance checker
+uses this path when every declared parameter has a single value.
+
 ## Code ownership
 
 | Responsibility | Location |
@@ -17,6 +33,7 @@ metadata. CLI/server/worker boundaries construct dependencies and settings.
 | Deterministic math correctness and sampled qualification | `domains/math/math_correctness.py`, `domains/math/math_correctness_sampling.py`, `domains/math/engine/` |
 | Typed public summaries and worker adapter | `application/authoring_api.py` |
 | Code proposal, binding and finalization | `domains/code/code_domain.py`, schemas and candidate builder |
+| Chemistry balancing domain, checks and coverage | `domains/chemistry/`, `docs/chemistry-domain.md` |
 | Blinded difficulty payloads and rubric records | `domains/code/difficulty.py`, `domains/math/difficulty.py` |
 | Shared difficulty routing, verdict policy and evidence | `application/template_difficulty.py`, `application/difficulty_rubrics.py` |
 | Shared relevance and code-domain question review | `application/relevance.py`, `domains/code/code_relevance.py`, `domains/code/relevance.py` |
@@ -188,7 +205,9 @@ discoverable tools. Evaluation orchestration belongs to the application layer.
 ### Adding a domain: checklist
 
 A new domain follows the same standards as the code and maths domains. It is done
-when `tests/test_domain_conformance.py` passes for it.
+when `tests/test_domain_conformance.py` passes for it. The biology domain is a
+worked example of a small exact-recipe domain with its own documentation in
+`docs/biology-domain.md` and frozen fixtures in `tests/fixtures/biology_eval/`.
 
 1. **Contract.** Implement every `DomainModule` method in `domains/domain_contract.py`
    and register the factory with `register_domain`. Reuse `TemplateRequest`,

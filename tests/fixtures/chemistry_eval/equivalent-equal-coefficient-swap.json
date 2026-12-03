@@ -1,0 +1,33 @@
+{
+  "id": "equivalent-equal-coefficient-swap",
+  "category": "equivalent",
+  "expected": "reject",
+  "expected_code": "CHEM_DISTRACTOR_CORRECT",
+  "note": "Methane's key coefficients for reactant:2 and product:2 are both 2, so swapping those slots changes nothing and the distractor is correct.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "alkane_combustion",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "comb.methane"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "reactant:2",
+        "slot_b": "product:2",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  }
+}

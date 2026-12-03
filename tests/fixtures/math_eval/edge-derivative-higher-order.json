@@ -1,0 +1,183 @@
+{
+  "id": "edge-derivative-higher-order",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A second derivative follows through both reductions in power.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.derivative",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.derivative",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "derivative",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "param": "a",
+            "args": []
+          },
+          {
+            "op": "pow",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "num": "3",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "order": 2,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "mul",
+          "args": [
+            {
+              "num": "6",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "sym": "x",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "3",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "FIRST_DERIVATIVE",
+        "reason": "Stops after one derivative."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "6",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "NO_REDUCTION",
+        "reason": "Does not reduce the second power."
+      },
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "num": "6",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_VARIABLE",
+        "reason": "Omits the variable."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Differentiate {expr} twice with respect to x.",
+      "anchors": {}
+    }
+  }
+}

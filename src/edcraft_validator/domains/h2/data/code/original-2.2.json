@@ -1,0 +1,247 @@
+[
+  {
+    "id": "2.2.arrays",
+    "scope": "Trace correctly initialised one- and two-dimensional arrays, with well-defined indexing.",
+    "cases": [
+      {
+        "focus": "arrays",
+        "stem": "A zero-based table is [[2, 5], [7, 11], [13, 17]]. The statement table[1][0] += table[0][1] runs once. What does table[1][0] now contain?",
+        "key": "12",
+        "wrong": [
+          "7",
+          "16",
+          "18"
+        ]
+      },
+      {
+        "focus": "arrays",
+        "stem": "A list starts as [4, 8, 12]. For i = 1 then 2, set A[i] = A[i] + A[i−1] using the current list. Which list results?",
+        "key": "[4, 12, 24]",
+        "wrong": [
+          "[4, 12, 20]",
+          "[4, 8, 24]",
+          "[4, 8, 12]"
+        ]
+      },
+      {
+        "focus": "arrays",
+        "stem": "In Python a 2-by-3 grid must start with six zeros. Later updates to row 0 must leave row 1 independent. Which initialisation meets both requirements?",
+        "key": "[[0 for c in range(3)] for r in range(2)]",
+        "wrong": [
+          "[[0]*3]*2",
+          "[0]*6",
+          "[[0]*2 for r in range(3)]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.call-stack",
+    "scope": "Identify active frames or values pending when a recursive call reaches its base case.",
+    "cases": [
+      {
+        "focus": "call stack",
+        "stem": "For f(n), if n=0 return 1; otherwise return n*f(n−1). When f(3) has just entered f(0), which n values are in the active f frames, oldest first?",
+        "key": "3, 2, 1, 0",
+        "wrong": [
+          "0, 1, 2, 3",
+          "3, 2, 1",
+          "3, 1, 0"
+        ]
+      },
+      {
+        "focus": "call stack",
+        "stem": "A call h(2) must add 2 to the result of h(1), which must add 1 to the result of h(0). h(0) returns 4. Immediately after h(0) returns, which addition is performed first?",
+        "key": "1 + 4",
+        "wrong": [
+          "2 + 4",
+          "2 + 1",
+          "4 + 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.functions",
+    "scope": "Distinguish return value, side effect and parameter passing when calling a function or procedure.",
+    "cases": [
+      {
+        "focus": "functions",
+        "stem": "A Python function appends 5 to its list argument and returns len(the_list). Starting with a=[2], what pair (return value, a after the call) results?",
+        "key": "(2, [2, 5])",
+        "wrong": [
+          "(1, [2, 5])",
+          "(2, [2])",
+          "(5, [2])"
+        ]
+      },
+      {
+        "focus": "functions",
+        "stem": "A Python function is defined as def bump(x): return x+1. The caller sets a=7 then runs bump(a) without assignment. What is a afterwards?",
+        "key": "7",
+        "wrong": [
+          "8",
+          "None",
+          "1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.iterative-trace",
+    "scope": "Trace a non-recursive program with sequence, selection and iteration, including zero iterations.",
+    "cases": [
+      {
+        "focus": "iterative trace",
+        "stem": "Set t=0. For k from 1 through 5 inclusive, add k to t only when k is odd. What is t?",
+        "key": "9",
+        "wrong": [
+          "6",
+          "15",
+          "3"
+        ]
+      },
+      {
+        "focus": "iterative trace",
+        "stem": "Initially x=4 and n=0. While x<4, add 1 to n and 2 to x. What are (x,n) when execution reaches the line after the loop?",
+        "key": "(4,0)",
+        "wrong": [
+          "(6,1)",
+          "(4,1)",
+          "(6,0)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.library-io",
+    "answer_type": "exact_text",
+    "scope": "Trace input conversion and output formatting with explicit sample input.",
+    "cases": [
+      {
+        "focus": "library io",
+        "stem": "Python 3 receives the input line 08. It executes x=int(input()) followed by print(f\"{x:03d}\"). What text is printed before the newline?",
+        "key": "008",
+        "wrong": [
+          "08",
+          "8",
+          "8.00"
+        ]
+      },
+      {
+        "focus": "library io",
+        "stem": "The input line contains 5. Python 3 runs s=input(); print(s*2). What text appears before the newline?",
+        "key": "55",
+        "wrong": [
+          "10",
+          "5.0",
+          "25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.library-maths",
+    "scope": "Predict result of a small numeric library computation with explicit rounding or integer operations.",
+    "cases": [
+      {
+        "focus": "library maths",
+        "stem": "Python has imported math. What value is math.floor(−2.4) + math.ceil(2.4)?",
+        "key": "0",
+        "wrong": [
+          "1",
+          "−1",
+          "−6"
+        ]
+      },
+      {
+        "focus": "library maths",
+        "stem": "For positive integers a=17 and b=5, Python evaluates a//b + a%b. What is printed?",
+        "key": "5",
+        "wrong": [
+          "3",
+          "2",
+          "3.4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.library-strings",
+    "scope": "Trace a string library operation, indices or slices in Python.",
+    "cases": [
+      {
+        "focus": "library strings",
+        "stem": "For the Python string s=\"diagram\", what does s[1:6:2] return?",
+        "key": "iga",
+        "wrong": [
+          "iar",
+          "dga",
+          "iag"
+        ]
+      },
+      {
+        "focus": "library strings",
+        "stem": "For s=\"ababa\", what is s.replace(\"ab\",\"X\",1) in Python?",
+        "key": "Xaba",
+        "wrong": [
+          "XXa",
+          "abXa",
+          "Xba"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.recursion",
+    "scope": "Select the base case or trace a terminating recurrence and its return value.",
+    "cases": [
+      {
+        "focus": "recursion",
+        "stem": "Define f(0)=2 and f(n)=2*f(n−1)+1 for positive integer n. What is f(3)?",
+        "key": "23",
+        "wrong": [
+          "11",
+          "15",
+          "16"
+        ]
+      },
+      {
+        "focus": "recursion",
+        "stem": "A recursive sum on a list returns the first value plus the sum of the remaining list. Which return value for the empty list makes sums correct for every finite list of integers?",
+        "key": "0",
+        "wrong": [
+          "1",
+          "The last value of the previous list",
+          "−1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.2.types",
+    "scope": "Distinguish integer, real, character, string and Boolean values under explicit language conventions.",
+    "cases": [
+      {
+        "focus": "types",
+        "stem": "In a language with the distinct types INTEGER, REAL, CHAR, STRING and BOOLEAN, single quotes denote a character and double quotes denote a string. Which pair has types CHAR then STRING?",
+        "key": "'7', \"7\"",
+        "wrong": [
+          "7, \"7\"",
+          "\"7\", '7'",
+          "'7', 7.0"
+        ]
+      },
+      {
+        "focus": "types",
+        "stem": "In Python 3, what are the types of (8/4), (8//4) and (8 == 4), in that order?",
+        "key": "float, int, bool",
+        "wrong": [
+          "int, int, bool",
+          "float, float, str",
+          "bool, int, float"
+        ]
+      }
+    ]
+  }
+]

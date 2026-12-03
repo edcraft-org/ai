@@ -5,6 +5,7 @@ from authoring_helpers import RequestPendingTools
 from math_helpers import (
     MathTemplateJudge,
     factor_ir_template,
+    ir_candidate,
     ir_proposal,
     quadratic_ir_template,
 )
@@ -88,6 +89,7 @@ def test_math_authoring_and_question_generation_round_trip() -> None:
     assert validated.validation.checking_mode == "property_based"
     assert validated.validation.examples_checked == 4
     assert {item.check for item in validated.validation.evidence} == {
+        "application_visible_variants",
         "assess_template_relevance",
         "assess_template_difficulty",
         "math_validate_options",
@@ -264,9 +266,10 @@ def test_application_adds_the_required_checks_the_model_omits() -> None:
         "math_verify_item_spec",
     ]
     # A solve goal with symbolic text needs neither the form nor fidelity check.
-    assert {item.check for item in result.artifact.validation.evidence} == set(
-        result.fixed_plan
-    )
+    assert {item.check for item in result.artifact.validation.evidence} == {
+        *result.fixed_plan,
+        "application_visible_variants",
+    }
 
 
 def test_factor_goal_requires_the_separate_form_check() -> None:
@@ -309,9 +312,9 @@ def test_too_few_distractors_requests_revision_and_blocks_the_template() -> None
     assert len(result.attempts) == 4
     assert result.failure.code == "TEMPLATE_CHECKS_FAILED"
     count = result.attempts[0].executions[0]
-    assert count.tool == "application_distractor_count"
-    assert count.evidence.findings[0].code == "TOO_FEW_DISTRACTORS"
-    assert count.evidence.details == {"requested": 4, "offered": 3}
+    assert count.tool == "application_distractor_selection"
+    assert count.evidence.findings[0].code == "DISTRACTOR_POOL_REJECTED"
+    assert "exactly 7" in count.evidence.findings[0].message
 
 
 def test_fidelity_binding_keeps_authored_text_for_anchors() -> None:
@@ -327,10 +330,7 @@ def test_fidelity_binding_keeps_authored_text_for_anchors() -> None:
     prose = template.model_copy(
         update={"body": body.model_copy(update={"text": prose_text})}
     )
-    candidate = MathDomain().build_candidate(
-        MathTemplateRequest(prompt="Quadratic.", difficulty="easy"),
-        ir_proposal(prose),
-    )
+    candidate = ir_candidate(prose)
 
     bindings = MathDomain().tool_bindings(None, candidate, "math_verify_text_fidelity")
 
@@ -351,3 +351,32 @@ def test_required_check_missing_from_the_catalogue_is_a_configuration_error() ->
         TemplateApplication._with_required_checks(
             planned, frozenset({"math_verify_item_spec"}), {}
         )
+
+
+def test_revision_feedback_shows_only_fields_the_author_may_return() -> None:
+    """Echoing application-owned fields would fail the strict reply schema."""
+    from edcraft_validator.application.template_workflow import _returnable_fields
+    from edcraft_validator.domains.math.math_schemas import MathTemplateContent
+
+    candidate = {
+        "item": {"topic": "school.linear"},
+        "template_id": "math.easy.0123456789ab",
+        "difficulty": "easy",
+        "question_type": "mcq",
+    }
+
+    shown = _returnable_fields(candidate, MathTemplateContent)
+
+    assert shown == {"item": {"topic": "school.linear"}}
+    assert set(shown) <= set(MathTemplateContent.model_fields)
+
+
+def test_simplify_goals_always_require_the_answer_form_check() -> None:
+    from edcraft_validator.domains.math.math_types import (
+        FORM_REQUIRED_GOALS,
+        FORM_SENSITIVE_GOALS,
+    )
+
+    assert "simplify" in FORM_REQUIRED_GOALS
+    # Distractors keep their sound unsimplified misconceptions.
+    assert "simplify" not in FORM_SENSITIVE_GOALS

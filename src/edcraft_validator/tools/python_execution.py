@@ -1,6 +1,7 @@
 """Local adapter for executing a batch with the Python tracing tool."""
 
 from dataclasses import dataclass, replace
+from time import monotonic
 from typing import Any, Protocol
 
 from edcraft_validator.tools.isolated_process import (
@@ -51,6 +52,10 @@ class PythonExecutionTool(Protocol):
 class LocalPythonTool:
     """Run the packaged tracing worker in a local Python subprocess."""
 
+    def __init__(self, *, deadline: float | None = None) -> None:
+        """Accept an absolute monotonic deadline for a series of calls."""
+        self._deadline = deadline
+
     def execute_batch(
         self,
         code: str,
@@ -62,6 +67,12 @@ class LocalPythonTool:
         if not inputs:
             return []
 
+        host_timeout = timeout_seconds * len(inputs) + 1
+        if self._deadline is not None:
+            host_timeout = min(host_timeout, self._deadline - monotonic())
+            if host_timeout <= 0:
+                return [_timeout_result() for _ in inputs]
+
         response = self._invoke(
             {
                 "code": code,
@@ -69,21 +80,21 @@ class LocalPythonTool:
                 "cases": [{"inputs": value} for value in inputs],
                 "timeout_seconds": timeout_seconds,
             },
-            host_timeout=timeout_seconds * len(inputs) + 1,
+            host_timeout=host_timeout,
         )
         if isinstance(response, ExecutionResult):
             return [replace(response) for _ in inputs]
 
-        results = response.get("results")
-        if response.get("ok") is not True or not isinstance(results, list):
+        if response.get("ok") is False:
             failure = _to_result(response)
             return [replace(failure) for _ in inputs]
+
+        results = response.get("results")
+        if response.get("ok") is not True or not isinstance(results, list):
+            failure = _invalid_output("Python tool returned an invalid result batch")
+            return [replace(failure) for _ in inputs]
         if len(results) != len(inputs):
-            failure = ExecutionResult(
-                ok=False,
-                error_code="INVALID_TOOL_OUTPUT",
-                error_message="Python tool returned the wrong result count",
-            )
+            failure = _invalid_output("Python tool returned the wrong result count")
             return [replace(failure) for _ in inputs]
 
         return [_to_result(result) for result in results]
@@ -106,15 +117,19 @@ class LocalPythonTool:
                 memory_bytes=DEFAULT_MEMORY_LIMIT_BYTES,
             )
         except TimeoutError:
-            return ExecutionResult(
-                ok=False,
-                error_code="EXECUTION_TIMEOUT",
-                error_message="Python tool exceeded its execution timeout",
-            )
+            return _timeout_result()
         except RuntimeError as exc:
             return _worker_failure(exc)
 
         return response
+
+
+def _timeout_result() -> ExecutionResult:
+    return ExecutionResult(
+        ok=False,
+        error_code="EXECUTION_TIMEOUT",
+        error_message="Python tool exceeded its execution timeout",
+    )
 
 
 def _worker_failure(exc: RuntimeError) -> ExecutionResult:
@@ -160,12 +175,32 @@ def _tool_failure(exc: RuntimeError) -> ExecutionResult:
     )
 
 
-def _to_result(result: dict[str, Any]) -> ExecutionResult:
-    ok = result.get("ok") is True
+def _invalid_output(message: str) -> ExecutionResult:
     return ExecutionResult(
-        ok=ok,
-        answer=result.get("answer"),
-        trace_summary=result.get("trace_summary"),
-        error_code=result.get("error_code") if not ok else None,
-        error_message=result.get("error_message") if not ok else None,
+        ok=False,
+        error_code="INVALID_TOOL_OUTPUT",
+        error_message=message,
     )
+
+
+def _to_result(result: object) -> ExecutionResult:
+    if not isinstance(result, dict) or type(result.get("ok")) is not bool:
+        return _invalid_output("Python tool returned an invalid case result")
+
+    if result["ok"]:
+        summary = result.get("trace_summary")
+        if "answer" not in result or not isinstance(summary, dict):
+            return _invalid_output("Python tool returned an incomplete case result")
+        answer = result["answer"]
+        if summary.get("return_type") == "tuple":
+            # JSON transports tuples as arrays. Keep the return target distinct
+            # from a Python list while preserving the other trace targets.
+            if not isinstance(answer, list):
+                return _invalid_output("Python tuple was not encoded as an array")
+            answer = tuple(answer)
+        return ExecutionResult(ok=True, answer=answer, trace_summary=summary)
+
+    code, message = result.get("error_code"), result.get("error_message")
+    if not isinstance(code, str) or not code or not isinstance(message, str):
+        return _invalid_output("Python tool returned an invalid case error")
+    return ExecutionResult(ok=False, error_code=code, error_message=message)

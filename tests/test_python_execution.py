@@ -1,5 +1,7 @@
 from typing import Any
 
+import pytest
+
 from edcraft_validator.tools import python_execution
 from edcraft_validator.tools.isolated_process import DEFAULT_MEMORY_LIMIT_BYTES
 from edcraft_validator.tools.python_execution import LocalPythonTool
@@ -75,6 +77,25 @@ def test_runs_batch_in_one_worker(monkeypatch) -> None:
 
     assert calls == 1
     assert [result.answer for result in results] == [4, 9]
+
+
+def test_batch_deadline_caps_the_worker_startup_allowance(monkeypatch) -> None:
+    def fake_run(payload, **kwargs):
+        assert kwargs["timeout_seconds"] == 0.5
+        return successful_response()
+
+    monkeypatch.setattr(python_execution, "monotonic", lambda: 10.0, raising=False)
+    monkeypatch.setattr(python_execution, "run_json_worker", fake_run)
+    tool = LocalPythonTool(deadline=10.5)
+
+    result = tool.execute_batch(
+        "def square(x):\n    return x * x",
+        "square",
+        [{"x": 4}],
+        timeout_seconds=0.5,
+    )[0]
+
+    assert result.ok
 
 
 def test_empty_batch_does_not_start_a_worker(monkeypatch) -> None:
@@ -228,6 +249,41 @@ def test_wrong_result_count_is_reported(monkeypatch) -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"ok": True},
+        {"ok": True, "results": [None]},
+        {"ok": True, "results": [{"ok": True, "trace_summary": {}}]},
+    ],
+)
+def test_incomplete_worker_response_cannot_verify_an_input(monkeypatch, response):
+    monkeypatch.setattr(python_execution, "run_json_worker", lambda *a, **kw: response)
+
+    result = LocalPythonTool().execute_batch(
+        "def main():\n    return 1", "main", [{}], timeout_seconds=2
+    )[0]
+
+    assert not result.ok
+    assert result.error_code == "INVALID_TOOL_OUTPUT"
+
+
+def test_independent_workers_use_the_same_hash_order(monkeypatch) -> None:
+    code = (
+        "def main():\n"
+        '    return list({"ash", "birch", "cedar", "elm", "fir", "oak", "spruce"})'
+    )
+    tool = LocalPythonTool()
+    runs = []
+    for ambient_seed in ("123", "random", "234", "456"):
+        monkeypatch.setenv("PYTHONHASHSEED", ambient_seed)
+        execution = tool.execute_batch(code, "main", [{}], timeout_seconds=2)[0]
+        assert execution.ok
+        runs.append(tuple(execution.answer))
+
+    assert len(set(runs)) == 1
+
+
 def test_untrusted_stderr_text_does_not_change_the_real_worker_error_code() -> None:
     code = (
         "import sys\n"
@@ -243,3 +299,12 @@ def test_untrusted_stderr_text_does_not_change_the_real_worker_error_code() -> N
     assert not result.ok
     assert result.error_code not in {"RESOURCE_LIMIT_EXCEEDED", "INVALID_TOOL_OUTPUT"}
     assert result.error_code == "TOOL_FAILURE"
+
+
+def test_tuple_return_keeps_its_type_across_worker_transport() -> None:
+    (result,) = LocalPythonTool().execute_batch(
+        "def pair(x):\n    return (x, x + 1)", "pair", [{"x": 4}], timeout_seconds=2
+    )
+    assert result.ok
+    assert result.answer == (4, 5)
+    assert result.trace_summary["function_calls"] == 1

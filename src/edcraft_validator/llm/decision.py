@@ -11,6 +11,10 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from edcraft_validator.llm.forced_decision import (
+    decision_settings,
+    validate_class_decision,
+)
 from edcraft_validator.llm.judge_configuration import (
     DEFAULT_RELEVANCE_THRESHOLD,
     JudgeSettings,
@@ -18,6 +22,7 @@ from edcraft_validator.llm.judge_configuration import (
     load_judge_settings,
 )
 from edcraft_validator.llm.llm_contracts import supports_decisions
+from edcraft_validator.llm.llm_errors import DecisionCapabilityError, GenerationError
 from edcraft_validator.llm.usage import (
     ModelCallRecord,
     ModelUsageSummary,
@@ -150,7 +155,10 @@ class ConfiguredDecisionProvider:
         self.threshold = self.settings.relevance_threshold
 
         if not supports_decisions(self.delegate):
-            raise ValueError("Provider does not support token-probability decisions")
+            close_provider(self.delegate)
+            raise DecisionCapabilityError(
+                "Provider does not support token-probability decisions"
+            )
         self.served_model = None
 
     @property
@@ -178,12 +186,11 @@ class ConfiguredDecisionProvider:
             ("yes", "no"),
         )
 
+        result = validate_class_decision(result, ("yes", "no"))
         self.served_model = result.served_model
         return result.distribution["yes"]
 
     def generation_settings(self):
-        from edcraft_validator.llm.forced_decision import decision_settings
-
         return decision_settings(self.delegate, ("yes", "no"))
 
     def close(self):
@@ -205,6 +212,9 @@ class DecisionReport(BaseModel):
     error_code: str | None = None
     duration_ms: float = 0
     served_model: str | None = None
+    fallback_reason: str | None = None
+    primary_provider: str | None = None
+    primary_model: str | None = None
     provider_settings: dict = Field(default_factory=dict)
     model_calls: list[ModelCallRecord] = Field(default_factory=list)
     usage: ModelUsageSummary = Field(default_factory=ModelUsageSummary)
@@ -215,11 +225,50 @@ async def measure_relevance(
     question_text: str,
     *,
     provider_factory: DecisionProviderFactory,
+    fallback_provider_factory: DecisionProviderFactory | None = None,
     timeout_seconds: float = 35,
 ) -> DecisionReport:
     if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
         raise ValueError("relevance timeout must be finite and positive")
 
+    started = time.perf_counter()
+    primary = await _measure_relevance_once(
+        request_text,
+        question_text,
+        provider_factory=provider_factory,
+        timeout_seconds=timeout_seconds,
+    )
+    remaining = timeout_seconds - (time.perf_counter() - started)
+    if (
+        primary.error_code != "RELEVANCE_DECISION_CAPABILITY"
+        or fallback_provider_factory is None
+        or remaining <= 0
+    ):
+        return primary
+
+    fallback = await _measure_relevance_once(
+        request_text,
+        question_text,
+        provider_factory=fallback_provider_factory,
+        timeout_seconds=remaining,
+    )
+    fallback.fallback_reason = primary.error_code
+    fallback.primary_provider = primary.provider
+    fallback.primary_model = primary.model
+    fallback.model_calls = [*primary.model_calls, *fallback.model_calls]
+    fallback.usage = summarize_usage(fallback.model_calls)
+    fallback.duration_ms = (time.perf_counter() - started) * 1000
+    fallback.timeout_seconds = timeout_seconds
+    return fallback
+
+
+async def _measure_relevance_once(
+    request_text: str,
+    question_text: str,
+    *,
+    provider_factory: DecisionProviderFactory,
+    timeout_seconds: float,
+) -> DecisionReport:
     started = time.perf_counter()
     report = DecisionReport(
         request_text=request_text,
@@ -264,6 +313,14 @@ async def measure_relevance(
         report.error_code = "RELEVANCE_TIMEOUT"
     except InputTooLongError:
         report.error_code = "RELEVANCE_INPUT_TOO_LONG"
+    except DecisionCapabilityError as exc:
+        report.error_code = f"RELEVANCE_{exc.category.upper()}"
+    except GenerationError as exc:
+        report.error_code = (
+            f"RELEVANCE_{exc.category.upper()}"
+            if call_started is not None
+            else "RELEVANCE_CONFIGURATION_ERROR"
+        )
     except (ImportError, OSError, KeyError):
         report.error_code = "RELEVANCE_CONFIGURATION_ERROR"
     except Exception:

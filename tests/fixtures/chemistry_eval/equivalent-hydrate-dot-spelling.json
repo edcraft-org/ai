@@ -1,0 +1,69 @@
+{
+  "id": "equivalent-hydrate-dot-spelling",
+  "category": "equivalent",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "The snapshot spells the hydrate with a full stop instead of a middle dot. Canonical comparison treats the two spellings as the same formula.",
+  "item": {
+    "schema_version": "chem-balance/0.1",
+    "family": "hydrate_dehydration",
+    "parameters": [
+      {
+        "name": "reaction",
+        "values": [
+          "hydrate.copper_sulfate"
+        ]
+      }
+    ],
+    "target": {
+      "kind": "balanced_equation"
+    },
+    "answer_recipe": {
+      "kind": "normalised_coefficients"
+    },
+    "distractors": [
+      {
+        "kind": "scale_balanced",
+        "factor": 2,
+        "misconception": "non_reduced_coefficients"
+      },
+      {
+        "kind": "perturb_coefficient",
+        "slot": "product:2",
+        "delta": 1,
+        "misconception": "unbalanced_element"
+      },
+      {
+        "kind": "swap_coefficients",
+        "slot_a": "product:1",
+        "slot_b": "product:2",
+        "misconception": "misassigned_coefficients"
+      }
+    ]
+  },
+  "catalogue_override": {
+    "catalogue_version": "chem-catalogue-2026.11-pilot.2",
+    "catalogue_sha256": "0eac49458b6485005f95dff6e1e34fa51066e75a9a99561cbcc94225a23ba5f4",
+    "family": {
+      "id": "hydrate_dehydration",
+      "title": "Dehydration of hydrated salts",
+      "description": "A hydrated salt loses its water of crystallisation on heating."
+    },
+    "reactions": [
+      {
+        "id": "hydrate.copper_sulfate",
+        "family": "hydrate_dehydration",
+        "name": "copper sulfate dehydration",
+        "reactants": [
+          "CuSO4.5H2O"
+        ],
+        "products": [
+          "CuSO4",
+          "H2O"
+        ],
+        "source": "Standard school-chemistry reaction; citation pending owner review",
+        "variants": {}
+      }
+    ]
+  }
+}

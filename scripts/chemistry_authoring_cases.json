@@ -1,0 +1,53 @@
+{
+  "version": "chemistry-authoring-baseline-v1",
+  "cases": [
+    {
+      "id": "alkane-combustion-equation",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a chemistry multiple-choice question that asks the learner to balance the complete combustion of methane."
+    },
+    {
+      "id": "element-synthesis-coefficient",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a chemistry multiple-choice question that asks for the coefficient of the diatomic reactant when nitrogen and hydrogen form ammonia."
+    },
+    {
+      "id": "neutralisation-equation",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a chemistry multiple-choice question that asks the learner to balance sulfuric acid with sodium hydroxide."
+    },
+    {
+      "id": "carbonate-acid-equation",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a chemistry multiple-choice question that asks the learner to balance calcium carbonate with hydrochloric acid."
+    },
+    {
+      "id": "metal-acid-coefficient",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a chemistry multiple-choice question that asks for the coefficient of hydrogen chloride when aluminium reacts with hydrochloric acid."
+    },
+    {
+      "id": "hydrate-dehydration-equation",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a chemistry multiple-choice question that asks the learner to balance the dehydration of hydrated copper sulfate."
+    },
+    {
+      "id": "ionic-half-equation",
+      "set": "unsupported",
+      "difficulty": "hard",
+      "prompt": "Create a chemistry question that asks the learner to write the ionic half equation for the oxidation of iron two ions to iron three ions, including the electrons."
+    },
+    {
+      "id": "mole-mass-calculation",
+      "set": "unsupported",
+      "difficulty": "medium",
+      "prompt": "Create a chemistry multiple-choice question that asks the learner to calculate the mass of carbon dioxide produced from a given number of moles of methane."
+    }
+  ]
+}

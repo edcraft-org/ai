@@ -2,8 +2,10 @@
 
 import json
 
-from edcraft_validator.domains.code.candidate_builder import template_sha256
-from edcraft_validator.domains.code.code_domain import CodeDomain
+from edcraft_validator.domains.code.candidate_builder import (
+    build_code_candidate,
+    template_sha256,
+)
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateProposal,
     CodeTemplateRequest,
@@ -56,6 +58,7 @@ def proposal(*, code: str = "def add(a, b):\n    return a + b") -> CodeTemplateP
                 {"expression": "a + b + 1", "reason_template": "Adds one."},
                 {"expression": "a + b - 1", "reason_template": "Subtracts one."},
                 {"expression": "a + b + 2", "reason_template": "Adds two."},
+                {"expression": "a + b - 2", "reason_template": "Subtracts two."},
             ],
         }
     )
@@ -102,9 +105,10 @@ def assessment():
 
 
 def candidate():
-    return CodeDomain().build_candidate(
+    authored = proposal()
+    return build_code_candidate(
         CodeTemplateRequest(prompt="Create an addition question", difficulty="easy"),
-        proposal(),
+        authored.model_copy(update={"distractors": authored.distractors[:5]}),
     )
 
 

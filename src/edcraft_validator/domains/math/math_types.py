@@ -43,9 +43,13 @@ MATH_OPTIONS_TOOL = "math_validate_options"
 MATH_FORM_TOOL = "math_verify_answer_form"
 MATH_FIDELITY_TOOL = "math_verify_text_fidelity"
 
-# Only these goals turn notation into mathematics, so only they require the
-# form check. For every other goal the form check is optional.
+# Only these goals turn notation into mathematics, so their distractors are
+# form checked too. For other goals an equivalent distractor stays valid.
 FORM_SENSITIVE_GOALS = frozenset({"expand", "factor"})
+# Goals whose answer form the application always checks. Simplify is checked so
+# a key cannot repeat the expression it asks to simplify, but its distractors
+# are not, because an unsimplified distractor is a sound misconception.
+FORM_REQUIRED_GOALS = FORM_SENSITIVE_GOALS | {"simplify"}
 
 MATH_CHECKING_MODE: Literal["property_based"] = "property_based"
 MATH_VALIDATOR_VERSION: Literal["mcp-math-template-v1"] = "mcp-math-template-v1"

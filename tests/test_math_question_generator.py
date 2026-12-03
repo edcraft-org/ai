@@ -13,11 +13,14 @@ from math_helpers import (
     ir_num,
     ir_param,
     ir_pow,
+    ir_sub,
     ir_sym,
     linear_ir_template,
     quadratic_ir_template,
 )
 
+from edcraft_validator.domains.domain_support import seeded_index
+from edcraft_validator.domains.math import question_generator
 from edcraft_validator.domains.math.ir.instantiate import (
     fraction_text,
     render_goal_display_latex,
@@ -27,21 +30,36 @@ from edcraft_validator.domains.math.ir.schema import (
     Distractor,
     Goal,
     MathTemplateSpec,
+    ParameterSpec,
+    SymbolSpec,
     TextSpec,
 )
 from edcraft_validator.domains.math.math_schemas import (
     MathValidationSummary,
     ValidatedMathTemplate,
 )
+from edcraft_validator.domains.math.math_types import MAX_IR_VARIANTS
 from edcraft_validator.domains.math.question_generator import (
     generate_math_question,
 )
 from edcraft_validator.domains.math.validation.harness import validate_template
-from edcraft_validator.validation.validation_contracts import ValidationEvidence
+from edcraft_validator.domains.math.validation.isolation import (
+    ValidationTimeout,
+    ValidationWorkerError,
+)
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
+    ValidationEvidence,
+)
 
 
-def validated(template, artifact_id: str = "artifact-1") -> ValidatedMathTemplate:
-    report = validate_template(template)
+def validated(
+    template: MathTemplateSpec,
+    artifact_id: str = "artifact-1",
+    *,
+    max_variants: int = MAX_IR_VARIANTS,
+) -> ValidatedMathTemplate:
+    report = validate_template(template, max_variants=max_variants)
     assert report.report.status == "passed", report.report.findings
     return ValidatedMathTemplate(
         artifact_id=artifact_id,
@@ -59,11 +77,7 @@ def validated(template, artifact_id: str = "artifact-1") -> ValidatedMathTemplat
 
 
 def unchecked_artifact(template) -> ValidatedMathTemplate:
-    """Build an artifact that bypasses the authoring gate.
-
-    Generation trusts an approved template, so these tests can hand it a recipe
-    the authoring checks would have rejected and still see a question emitted.
-    """
+    """Build a saved artifact with apparent evidence so generation must check it."""
     return ValidatedMathTemplate(
         artifact_id="artifact-1",
         template=ir_candidate(template),
@@ -148,8 +162,9 @@ def test_generator_refuses_distractors_that_copy_the_key() -> None:
         )
     )
 
-    with pytest.raises(ValueError, match="Could not produce"):
+    with pytest.raises(ValueError, match="Could not produce") as exhausted:
         generate_math_question(artifact, 0)
+    assert not isinstance(exhausted.value, GenerationWorkerUnavailable)
 
 
 def test_generator_refuses_templates_without_distractors() -> None:
@@ -163,6 +178,20 @@ def test_generator_refuses_templates_without_distractors() -> None:
 
     with pytest.raises(ValueError, match="Could not produce"):
         generate_math_question(artifact, 0)
+
+
+def test_generator_refuses_distinct_symbols_that_typeset_identically() -> None:
+    template = arithmetic_ir_template()
+    names = ("x1", "x_1")
+    template.body.symbols.extend(SymbolSpec(name=name) for name in names)
+    template.body.distractors = [
+        Distractor(value=ir_sym(name), misconception="SYMBOL_OPTION") for name in names
+    ]
+    artifact = validated(template)
+
+    with pytest.raises(ValueError, match="Could not produce") as exhausted:
+        generate_math_question(artifact, 0)
+    assert not isinstance(exhausted.value, GenerationWorkerUnavailable)
 
 
 def _expand_template(recipe, *, distractors=None):
@@ -224,8 +253,7 @@ def test_generator_emits_an_expand_answer_from_the_approved_recipe():
     assert instance.choices[instance.correct_index] == instance.answer
 
 
-def test_generator_emits_an_equivalent_answer_with_the_wrong_form():
-    """Form is an authoring check, so generation renders the factored recipe."""
+def test_generator_refuses_an_equivalent_answer_with_the_wrong_form() -> None:
     factored = AnswerRecipe(
         kind="expression",
         items=[
@@ -233,34 +261,128 @@ def test_generator_emits_an_equivalent_answer_with_the_wrong_form():
         ],
     )
 
-    instance = generate_math_question(unchecked_artifact(_expand_template(factored)), 0)
-
-    assert instance.answer == "(x + 1)*(x + 2)"
-    assert instance.choices[instance.correct_index] == instance.answer
+    with pytest.raises(ValueError, match="Could not produce"):
+        generate_math_question(unchecked_artifact(_expand_template(factored)), 0)
 
 
-def test_generator_emits_a_wrong_answer_recipe_without_re_grading():
-    """Correctness is an authoring check, so generation renders the recipe as is."""
+def test_generator_refuses_a_wrong_answer_recipe() -> None:
     wrong = AnswerRecipe(kind="set", items=[ir_add(ir_param("p"), ir_num(1000))])
     template = quadratic_ir_template()
     body = template.body.model_copy(update={"answer_recipe": wrong}, deep=True)
 
-    instance = generate_math_question(
-        unchecked_artifact(
-            MathTemplateSpec(
-                topic=template.topic,
-                parameters=template.parameters,
-                body=body,
-            )
-        ),
-        0,
+    artifact = unchecked_artifact(
+        MathTemplateSpec(
+            topic=template.topic, parameters=template.parameters, body=body
+        )
     )
 
-    shifted = int(instance.parameters["p"]) + 1000
-    # A one-element set renders as its bare element, alongside scalar distractors.
-    assert instance.answer == str(shifted)
-    assert instance.choices[instance.correct_index] == instance.answer
-    assert instance.parameters["q"] not in instance.answer
+    with pytest.raises(ValueError, match="Could not produce"):
+        generate_math_question(artifact, 0)
+
+
+def test_generator_refuses_a_distractor_that_is_another_antiderivative() -> None:
+    template = _expand_template(
+        AnswerRecipe(kind="expression", items=[ir_pow(ir_sym("x"), ir_num(2))])
+    )
+    template.body.goal = Goal(
+        kind="integral", expr=ir_mul(ir_num(2), ir_sym("x")), symbol="x"
+    )
+    template.body.text = TextSpec(
+        mode="symbolic", template="Find an antiderivative of {expr}."
+    )
+    template.body.distractors = [
+        Distractor(
+            value=ir_add(ir_pow(ir_sym("x"), ir_num(2)), ir_param("k")),
+            misconception="EXTRA_CONSTANT",
+            reason="Adds a constant, yielding another mathematically valid answer.",
+        )
+    ]
+
+    with pytest.raises(ValueError, match="Could not produce"):
+        generate_math_question(unchecked_artifact(template), 0)
+
+
+def test_generator_retries_a_seed_whose_first_assignment_has_a_wrong_key() -> None:
+    template = arithmetic_ir_template()
+    template.parameters = [
+        ParameterSpec(name="a", values=["12", "23"]),
+        ParameterSpec(name="b", values=["14"]),
+    ]
+    a, b = ir_param("a"), ir_param("b")
+    template.body.answer_recipe = AnswerRecipe(
+        kind="numeric", items=[ir_add(a, b, ir_sub(a, ir_num(12)))]
+    )
+    artifact = validated(template, max_variants=1)
+    assert artifact.validation.examples_checked == 1
+    assert not artifact.validation.whole_domain
+    seed = next(
+        seed
+        for seed in range(100)
+        if seeded_index(artifact.template.template_id, seed, "parameter-combination", 2)
+        == 1
+    )
+
+    question = generate_math_question(artifact, seed)
+
+    assert question.parameters == {"a": "12", "b": "14"}
+    assert question.answer == "26"
+    assert question == generate_math_question(artifact, seed)
+
+
+def test_generator_retries_an_exact_value_that_exceeds_decimal_rendering() -> None:
+    template = arithmetic_ir_template()
+    template.parameters = [
+        ParameterSpec(name="a", values=["12", "1e5000", "15"]),
+        ParameterSpec(name="b", values=["14"]),
+    ]
+    artifact = validated(template, max_variants=1)
+    seed = next(
+        seed
+        for seed in range(100)
+        if seeded_index(artifact.template.template_id, seed, "parameter-combination", 3)
+        == 1
+    )
+
+    question = generate_math_question(artifact, seed)
+
+    assert question.parameters == {"a": "15", "b": "14"}
+    assert question.answer == "29"
+
+
+def test_generator_refuses_to_render_when_the_worker_times_out(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def timed_out(payload: dict[str, object]) -> dict:
+        raise ValidationTimeout("math validation exceeded its time budget")
+
+    monkeypatch.setattr(question_generator, "run_isolated", timed_out)
+    artifact = unchecked_artifact(arithmetic_ir_template())
+
+    with pytest.raises(GenerationWorkerUnavailable, match="within the time budget"):
+        generate_math_question(artifact, 0)
+
+
+@pytest.mark.parametrize("error", [OSError, ValidationWorkerError])
+def test_generator_reports_a_worker_failure_as_unavailable(
+    monkeypatch: pytest.MonkeyPatch, error: type[Exception]
+) -> None:
+    def failed_worker(payload: dict[str, object]) -> dict:
+        raise error("math worker could not run")
+
+    monkeypatch.setattr(question_generator, "run_isolated", failed_worker)
+
+    with pytest.raises(GenerationWorkerUnavailable):
+        generate_math_question(unchecked_artifact(arithmetic_ir_template()), 0)
+
+
+@pytest.mark.parametrize("response", [{}, {"status": "generated", "question": {}}])
+def test_generator_reports_a_malformed_worker_reply_as_unavailable(
+    monkeypatch: pytest.MonkeyPatch, response: dict[str, object]
+) -> None:
+    monkeypatch.setattr(question_generator, "run_isolated", lambda payload: response)
+
+    with pytest.raises(GenerationWorkerUnavailable):
+        generate_math_question(unchecked_artifact(arithmetic_ir_template()), 0)
 
 
 def test_single_root_solve_renders_choices_without_braces() -> None:
@@ -582,3 +704,21 @@ def test_simplify_prompt_folds_numeric_arithmetic_but_not_like_terms() -> None:
     assert "4*x" in prompt and "+ 3" in prompt
     assert "2*x" in prompt
     assert "1 + 3" not in latex
+
+
+def test_numeric_simplify_goal_is_not_folded_to_its_answer() -> None:
+    from math_helpers import factor_ir_template
+
+    from edcraft_validator.domains.math.ir.instantiate import (
+        render_goal_display,
+        sample_parameter_combinations,
+    )
+    from edcraft_validator.domains.math.ir.schema import Expr
+
+    template = factor_ir_template()
+    numeric = Expr.model_validate({"op": "add", "args": [{"num": "2"}, {"num": "3"}]})
+    goal = template.body.goal.model_copy(update={"kind": "simplify", "expr": numeric})
+    body = template.body.model_copy(update={"goal": goal})
+    values = sample_parameter_combinations(template, limit=1, seed=0).combinations[0]
+
+    assert render_goal_display(body, values) == "2 + 3"

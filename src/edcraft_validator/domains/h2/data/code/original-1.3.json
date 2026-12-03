@@ -1,0 +1,276 @@
+[
+  {
+    "id": "1.3.binary-tree-edit",
+    "scope": "Select the correct update to a specified ordinary binary tree node or the removal of a leaf, no BST deletion.",
+    "cases": [
+      {
+        "focus": "binary tree edit",
+        "stem": "An ordinary binary tree has node P with left leaf L and right leaf R. To detach L without changing any other edge, which single reference is set to null?",
+        "key": "P.left",
+        "wrong": [
+          "P.right",
+          "L.left",
+          "R.left"
+        ]
+      },
+      {
+        "focus": "binary tree edit",
+        "stem": "An ordinary binary tree has root B and B.right points to node D. D.left points to E. To replace the payload of E while keeping the tree structure unchanged, which field must be assigned?",
+        "key": "B.right.left.data",
+        "wrong": [
+          "B.right.left",
+          "B.right.data",
+          "B.left.right.data"
+        ]
+      },
+      {
+        "focus": "binary tree edit",
+        "stem": "An ordinary binary tree is represented by an optional root reference. To create a single-node tree whose root holds K, which state represents exactly that tree?",
+        "key": "root points to a K node whose left and right links are null",
+        "wrong": [
+          "root is null and an unreferenced K node exists",
+          "root points to a K node whose left points to itself",
+          "root points to a K node whose right points to itself"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.circular-queue",
+    "scope": "Trace wraparound and distinguish empty/full using explicit queue invariants.",
+    "cases": [
+      {
+        "focus": "circular queue",
+        "stem": "A five-slot circular buffer keeps front and nextWrite plus a separate count. They begin at (3, 1, 3). After one dequeue and two enqueues, what are (front, nextWrite, count)?",
+        "key": "(4, 3, 4)",
+        "wrong": [
+          "(4, 3, 3)",
+          "(4, 2, 4)",
+          "(0, 3, 4)"
+        ]
+      },
+      {
+        "focus": "circular queue",
+        "stem": "A circular queue has eight slots and keeps one slot unused. front points to the next removal and tail is the next insertion index. Which condition denotes full?",
+        "key": "(tail + 1) mod 8 = front",
+        "wrong": [
+          "tail = front",
+          "tail = 7",
+          "front = 0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.free-list",
+    "scope": "Trace acquisition of a free node and its return to a free list using array pointers.",
+    "cases": [
+      {
+        "focus": "free list",
+        "stem": "A free list has head 4 and freeNext[4]=7. An allocation removes its first node. Which pair (allocated index, new free head) results?",
+        "key": "(4, 7)",
+        "wrong": [
+          "(7, 4)",
+          "(4, 4)",
+          "(7, 7)"
+        ]
+      },
+      {
+        "focus": "free list",
+        "stem": "An allocated node at index 3 is returned to the front of a free list whose old head is 8. Which assignments preserve every previously free node?",
+        "key": "freeNext[3]=8 then freeHead=3",
+        "wrong": [
+          "freeHead=3 then freeNext[3]=freeHead",
+          "freeNext[8]=3 then freeHead=3",
+          "freeHead=8 then freeNext[3]=3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.linear-queue",
+    "scope": "Trace enqueue/dequeue operations or select an appropriate head/tail update in a noncircular queue.",
+    "cases": [
+      {
+        "focus": "linear queue",
+        "stem": "Starting with an empty FIFO queue, enqueue K, enqueue M, dequeue, enqueue P. What are the remaining values from front to rear?",
+        "key": "M, P",
+        "wrong": [
+          "K, P",
+          "P, M",
+          "K, M"
+        ]
+      },
+      {
+        "focus": "linear queue",
+        "stem": "A noncircular array queue uses front for the next occupied index and rear for the next unused index. Before the operation front=2 and rear=6. A successful dequeue reads A[front]. What are (front, rear) afterwards?",
+        "key": "(3, 6)",
+        "wrong": [
+          "(2, 5)",
+          "(2, 7)",
+          "(3, 7)"
+        ]
+      },
+      {
+        "focus": "linear queue",
+        "stem": "A new linear queue uses a half-open occupied range A[front:rear] with both indices beginning at 0. Which condition initially holds, and which index is incremented by its first successful enqueue?",
+        "key": "front=rear; increment rear",
+        "wrong": [
+          "front=rear; increment front",
+          "rear=front+1; increment both",
+          "front=rear+1; increment rear"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.linked-find",
+    "scope": "Trace search and editing a matching node using next references, with a defined sentinel and empty case.",
+    "cases": [
+      {
+        "focus": "linked find",
+        "stem": "A singly linked chain has indices 6→1→4→−1, with values red, blue, green in that order. The search changes the first matching blue to gold. Which cell is written?",
+        "key": "data[1]",
+        "wrong": [
+          "data[6]",
+          "data[4]",
+          "next[1]"
+        ]
+      },
+      {
+        "focus": "linked find",
+        "stem": "In a singly linked array list head=−1 denotes empty. An edit function searches from head for the first occurrence of a key. On an empty list what should it do?",
+        "key": "Return not found without reading a node",
+        "wrong": [
+          "Read the final physical array slot at index −1",
+          "Write the new value at index 0",
+          "Move head to the first free node"
+        ]
+      },
+      {
+        "focus": "linked find",
+        "stem": "A new array-backed singly linked list uses −1 for null. Its free list already contains all unused nodes. Which initialisation makes the active list empty without losing the free nodes?",
+        "key": "Set activeHead to −1 and retain freeHead",
+        "wrong": [
+          "Set freeHead to −1 and retain activeHead",
+          "Set both heads to the first free node",
+          "Set activeHead to the second free node"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.memory-allocation",
+    "scope": "Choose between preallocated and dynamically allocated storage under stated constraints.",
+    "cases": [
+      {
+        "focus": "memory allocation",
+        "stem": "An embedded queue may contain at most 64 readings. Memory for all 64 must be reserved at startup, with no later allocation. Which representation meets both constraints?",
+        "key": "A fixed array of 64 slots with indices",
+        "wrong": [
+          "A linked list allocating one node per enqueue",
+          "A vector initially empty that grows on each enqueue",
+          "A new array allocated for every reading"
+        ]
+      },
+      {
+        "focus": "memory allocation",
+        "stem": "A list grows unpredictably. The program must add nodes without copying existing elements and may allocate one node per insertion. Which representation meets these requirements?",
+        "key": "A dynamically allocated linked list",
+        "wrong": [
+          "An array of exactly the initial length",
+          "A packed array rebuilt on each insertion",
+          "An immutable array copied for every insertion"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.stack",
+    "scope": "Trace empty creation, pushes and pops or select a correct top-index update.",
+    "cases": [
+      {
+        "focus": "stack",
+        "stem": "An empty stack receives push(A), push(B), pop(), push(C), pop(). What value does the final pop return?",
+        "key": "C",
+        "wrong": [
+          "A",
+          "B",
+          "empty"
+        ]
+      },
+      {
+        "focus": "stack",
+        "stem": "In an array stack, top is the index of the last occupied cell and is −1 when empty. With spare capacity, which operations push x?",
+        "key": "Increment top, then store x at A[top]",
+        "wrong": [
+          "Store x at A[top], then increment top",
+          "Decrement top, then store x at A[top]",
+          "Increment top, then copy A[top] into x"
+        ]
+      },
+      {
+        "focus": "stack",
+        "stem": "An array stack is initially empty and uses top=−1. Which state after two pushes followed by one pop correctly describes the first free slot and top?",
+        "key": "top=0 and the first free slot is 1",
+        "wrong": [
+          "top=1 and the first free slot is 0",
+          "top=−1 and the first free slot is 1",
+          "top=2 and the first free slot is 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.tree-build",
+    "scope": "Insert a key in a binary search tree and identify its parent and side; no BST deletion.",
+    "cases": [
+      {
+        "focus": "tree build",
+        "stem": "A binary search tree has root 11. Its left child is 5 and its right child is 17, both leaves. Insert 8 using the usual smaller-left rule. Where is 8 linked?",
+        "key": "Right child of 5",
+        "wrong": [
+          "Left child of 5",
+          "Left child of 17",
+          "Right child of 17"
+        ]
+      },
+      {
+        "focus": "tree build",
+        "stem": "Insert the distinct keys 12, 18, 15, 14 into an initially empty binary search tree with smaller keys left. Which node becomes the parent of 14?",
+        "key": "15",
+        "wrong": [
+          "12",
+          "18",
+          "14"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.3.tree-search",
+    "scope": "Trace a successful or unsuccessful BST search with explicit comparison/order.",
+    "cases": [
+      {
+        "focus": "tree search",
+        "stem": "A BST has root 20, with children 12 and 27. Node 12 has children 8 and 16. Which keys are compared in order to find 16?",
+        "key": "20, 12, 16",
+        "wrong": [
+          "20, 27, 16",
+          "12, 8, 16",
+          "8, 12, 16"
+        ]
+      },
+      {
+        "focus": "tree search",
+        "stem": "A BST has root 10 and right child 17 whose left and right links are null. Searching for 14, which link first establishes that the key is absent?",
+        "key": "Left link of 17",
+        "wrong": [
+          "Right link of 17",
+          "Left link of 10",
+          "Right link of 10"
+        ]
+      }
+    ]
+  }
+]

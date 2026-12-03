@@ -1,0 +1,77 @@
+{
+  "version": "biology-authoring-baseline-v1",
+  "cases": [
+    {
+      "id": "monohybrid-probability",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a biology multiple-choice question about a cross between two heterozygous plants for one autosomal gene with complete dominance. Ask for the probability that an offspring has a named genotype."
+    },
+    {
+      "id": "genotype-ratio",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a biology multiple-choice question about a cross between two heterozygous plants that asks for the expected genotype ratio of the offspring."
+    },
+    {
+      "id": "phenotype-ratio",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a biology multiple-choice question about a cross between two heterozygous plants that asks for the expected phenotype ratio of the offspring."
+    },
+    {
+      "id": "expected-offspring-count",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a biology multiple-choice question about a monohybrid cross that gives a number of offspring and asks how many are expected to show a named genotype."
+    },
+    {
+      "id": "phenotype-probability",
+      "set": "natural",
+      "difficulty": "easy",
+      "prompt": "Create a biology multiple-choice question about a monohybrid cross that asks for the probability that an offspring shows the dominant phenotype."
+    },
+    {
+      "id": "conditional-genotype-probability",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a biology multiple-choice question that conditions on an offspring showing the dominant phenotype and asks for the probability that it is heterozygous."
+    },
+    {
+      "id": "self-cross-probability",
+      "set": "natural",
+      "difficulty": "medium",
+      "prompt": "Create a biology multiple-choice question about a self-cross of one plant for a single autosomal gene with complete dominance and ask for a genotype probability."
+    },
+    {
+      "id": "conditional-expected-count",
+      "set": "natural",
+      "difficulty": "hard",
+      "prompt": "Create a biology multiple-choice question that gives a number of offspring, conditions on the dominant phenotype and asks how many of those offspring are expected to have a named genotype."
+    },
+    {
+      "id": "incomplete-dominance",
+      "set": "unsupported",
+      "difficulty": "hard",
+      "prompt": "Create a biology multiple-choice question about a cross where the heterozygote shows an intermediate petal colour because neither allele is completely dominant."
+    },
+    {
+      "id": "sex-linked-inheritance",
+      "set": "unsupported",
+      "difficulty": "hard",
+      "prompt": "Create a biology multiple-choice question about a gene carried on the X chromosome and ask for the probability that a son shows the recessive phenotype."
+    },
+    {
+      "id": "dihybrid-cross",
+      "set": "unsupported",
+      "difficulty": "hard",
+      "prompt": "Create a biology multiple-choice question about a cross between two plants that are heterozygous for two independent genes and ask for the probability of a double recessive offspring."
+    },
+    {
+      "id": "human-genetic-disease",
+      "set": "unsupported",
+      "difficulty": "medium",
+      "prompt": "Create a biology multiple-choice question about the inheritance of cystic fibrosis in a human family and ask for the chance that a child is affected."
+    }
+  ]
+}

@@ -3,7 +3,8 @@
 Every fixture is a complete math template candidate with a small header that
 declares its category and expected outcome. The runner applies the same
 deterministic checks the application uses: the item spec, the option checks,
-prose anchors and equivalence, and the answer form for factor and expand goals.
+prose anchors and equivalence, and the answer form for factor, expand and
+simplify goals.
 It uses the production sampling budget and seed 0, writes one JSONL record per
 fixture, and refuses to pass when a fixture differs from its expectation.
 
@@ -28,7 +29,9 @@ from typing import Any, Literal
 from pydantic import ValidationError
 
 from edcraft_validator.application.fidelity import engine as fidelity_engine
-from edcraft_validator.domains.math.candidate_builder import build_math_candidate
+from edcraft_validator.domains.math.candidate_builder import (
+    candidate_with_selected_options,
+)
 from edcraft_validator.domains.math.fidelity import math_fidelity_plugin
 from edcraft_validator.domains.math.ir.instantiate import representative_item
 from edcraft_validator.domains.math.ir.schema import (
@@ -44,7 +47,7 @@ from edcraft_validator.domains.math.math_schemas import (
     ValidatedMathTemplate,
 )
 from edcraft_validator.domains.math.math_types import (
-    FORM_SENSITIVE_GOALS,
+    FORM_REQUIRED_GOALS,
     MAX_IR_VARIANTS,
 )
 from edcraft_validator.domains.math.question_generator import generate_math_question
@@ -64,10 +67,11 @@ DEFAULT_OUTPUT = Path(".artifacts/math-fixtures.jsonl")
 DETERMINISM_SEEDS = (0, 1, 42)
 
 HEADER_FIELDS = ("id", "category", "expected", "expected_code", "note")
-CATEGORIES = ("correct", "incorrect", "equivalent", "unsupported")
+OPTIONAL_HEADER_FIELDS = ("known_limitation",)
+CATEGORIES = ("correct", "incorrect", "equivalent", "unsupported", "edge")
 EXPECTATIONS = ("pass", "reject")
 
-Category = Literal["correct", "incorrect", "equivalent", "unsupported"]
+Category = Literal["correct", "incorrect", "equivalent", "unsupported", "edge"]
 Expectation = Literal["pass", "reject"]
 
 
@@ -83,6 +87,7 @@ class Fixture:
     note: str
     template: MathTemplateSpec | None
     schema_error: str | None = None
+    known_limitation: bool = False
 
 
 @dataclass
@@ -108,6 +113,7 @@ class FixtureResult:
             "expected": self.fixture.expected,
             "expected_code": self.fixture.expected_code,
             "note": self.fixture.note,
+            "known_limitation": self.fixture.known_limitation,
             "actual": self.actual,
             "matched": self.matched,
             "codes": self.codes,
@@ -129,6 +135,7 @@ class FixtureResult:
             "expected_code": self.fixture.expected_code,
             "codes": self.codes,
             "reasons": self.mismatch_reasons,
+            "known_limitation": self.fixture.known_limitation,
         }
 
 
@@ -147,7 +154,11 @@ def load_fixture(path: Path) -> Fixture:
         raise ValueError(f"{path.name} must contain a JSON object")
 
     header = _fixture_header(path, payload)
-    body = {key: value for key, value in payload.items() if key not in HEADER_FIELDS}
+    body = {
+        key: value
+        for key, value in payload.items()
+        if key not in HEADER_FIELDS and key not in OPTIONAL_HEADER_FIELDS
+    }
 
     template: MathTemplateSpec | None = None
     schema_error: str | None = None
@@ -190,6 +201,9 @@ def _fixture_header(path: Path, payload: dict[str, Any]) -> dict[str, Any]:
     note = payload["note"]
     if not isinstance(note, str) or not note.strip():
         raise ValueError(f"{path.name} requires a note")
+    known_limitation = payload.get("known_limitation", False)
+    if not isinstance(known_limitation, bool):
+        raise ValueError(f"{path.name} has a non-boolean known_limitation")
 
     return {
         "id": identifier,
@@ -197,6 +211,7 @@ def _fixture_header(path: Path, payload: dict[str, Any]) -> dict[str, Any]:
         "expected": expected,
         "expected_code": expected_code,
         "note": note,
+        "known_limitation": known_limitation,
     }
 
 
@@ -229,7 +244,7 @@ def evaluate_fixture(fixture: Fixture) -> FixtureResult:
         declared_domain_size = correctness.declared_domain_size
         checks["item_spec"] = _check_from_report(correctness, "IR_VALIDATION")
         checks["options"] = _options_check(template, correctness)
-        if template.body.goal.kind in FORM_SENSITIVE_GOALS:
+        if template.body.goal.kind in FORM_REQUIRED_GOALS:
             form = validate_template(
                 template,
                 max_variants=MAX_IR_VARIANTS,
@@ -441,7 +456,7 @@ def _validated_artifact(
         difficulty="easy",
         num_distractors=len(template.body.distractors),
     )
-    candidate: MathTemplateCandidate = build_math_candidate(
+    candidate: MathTemplateCandidate = candidate_with_selected_options(
         request, MathTemplateContent(item=template)
     )
     summary = MathValidationSummary.model_validate(
@@ -533,10 +548,21 @@ def summarise(results: list[FixtureResult]) -> dict[str, Any]:
     }
 
     mismatches = [result.mismatch_record() for result in results if not result.matched]
+    known_limitations = [
+        {
+            "id": result.fixture.id,
+            "category": result.fixture.category,
+            "expected": result.fixture.expected,
+            "note": result.fixture.note,
+        }
+        for result in results
+        if result.fixture.known_limitation
+    ]
     return {
         "fixture_count": len(results),
         "matched": sum(result.matched for result in results),
         "mismatched": len(mismatches),
+        "known_limitations": known_limitations,
         "categories": categories,
         "expected_vs_actual": expected_vs_actual,
         "determinism": determinism,

@@ -4,6 +4,7 @@ import copy
 import json
 
 import pytest
+from authoring_helpers import without_application_fields
 from judge_helpers import proposal
 
 from edcraft_validator.application.authoring_api import summarize_authoring
@@ -159,6 +160,14 @@ def test_failure_runs_whole_plan_then_corrects_with_same_catalogue_and_fresh_evi
         if x.evidence
     )  # Finalization does not execute again.
     assert not any(m["role"] == "tool" for m in provider.generations[1])
+    revision_messages = provider.generations[1]
+    assert all(
+        "Available validation checks follow" not in m["content"]
+        for m in revision_messages
+    )
+    assert json.loads(revision_messages[-1]["content"])["response_fields"] == list(
+        type(proposal()).model_fields
+    )
     revision = json.loads(provider.generations[1][-1]["content"])
 
     assert revision["fixed_plan"] == list(provider.plan)
@@ -198,7 +207,9 @@ def test_fourth_failure_retains_full_history_without_attempt_five():
     assert len(provider.generations[1]) == len(provider.generations[2])
     for number, messages in enumerate(provider.generations[1:], 1):
         revision = json.loads(messages[-1]["content"])
-        assert revision["latest_candidate"] == result.attempts[number - 1].candidate
+        assert revision["latest_candidate"] == without_application_fields(
+            result.attempts[number - 1].candidate
+        )
         assert revision["failed_attempt"] == number
         assert revision["remaining_revisions"] == 4 - number
 
@@ -625,5 +636,7 @@ def test_revision_keeps_original_request_when_caller_mutates_its_request():
     ] == [3, 3]
     feedback = json.loads(author.generations[-1][-1]["content"])
     assert feedback["author_request"] == original
-    assert feedback["latest_candidate"] == result.attempts[0].candidate
+    assert feedback["latest_candidate"] == without_application_fields(
+        result.attempts[0].candidate
+    )
     assert result.revision_policy == feedback["revision_policy"] == "full-candidate-v1"

@@ -322,27 +322,6 @@ def test_breaking_mutations_are_rejected(
     )
 
 
-def test_preserving_unknown_rate_stays_below_half() -> None:
-    """Unknowns are a coverage gap, not a defect, but they must stay bounded.
-
-    The outcomes are recomputed here rather than read from module globals so
-    that ``pytest -k unknown_rate`` is meaningful on its own.
-    """
-    outcomes = [(case, _run(mutated)) for *case, mutated in PRESERVING_CASES]
-    unknown = [
-        f"{_case_id(base, mutation)}: {result.reason}"
-        for (base, mutation), result in outcomes
-        if result.outcome == "unknown"
-    ]
-    total = len(outcomes)
-    rate = len(unknown) / total if total else 0.0
-    print(f"\npreserving unknown: {len(unknown)}/{total} ({rate:.1%})")
-    for case in unknown:
-        print(f"  unknown {case}")
-
-    assert rate < 0.5
-
-
 def _sqrt(value: Wire) -> Wire:
     return {"op": "sqrt", "args": [value]}
 

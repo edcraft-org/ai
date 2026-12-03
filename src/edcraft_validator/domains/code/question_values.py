@@ -1,11 +1,50 @@
 """Bounded answer/option checks shared by sampled validation and draft generation."""
 
 import json
+import math
 from typing import Any
 
 from edcraft_validator.domains.code.code_schemas import TemplateValidationError
-from edcraft_validator.domains.code.code_types import ParameterValue
+from edcraft_validator.domains.code.code_types import AnswerTarget, ParameterValue
+from edcraft_validator.tools.python_execution import ExecutionResult
 from edcraft_validator.value_comparison import equivalent, same_value_shape
+
+
+def same_python_answer(proposed: Any, actual: Any) -> bool:
+    """Compare Python result types exactly and allow rounding error in floats."""
+    if type(proposed) is not type(actual):
+        return False
+    if isinstance(actual, float):
+        return (
+            math.isfinite(proposed)
+            and math.isfinite(actual)
+            and math.isclose(proposed, actual, rel_tol=1e-9, abs_tol=1e-9)
+        )
+    if isinstance(actual, list):
+        return len(proposed) == len(actual) and all(
+            same_python_answer(left, right)
+            for left, right in zip(proposed, actual, strict=True)
+        )
+    if isinstance(actual, dict):
+        return proposed.keys() == actual.keys() and all(
+            same_python_answer(proposed[key], actual[key]) for key in actual
+        )
+    return proposed == actual
+
+
+def execution_answer(execution: ExecutionResult, target: AnswerTarget) -> Any:
+    """Read the declared answer from a successful Python execution."""
+    if target == "return_value":
+        return execution.answer
+    summary = execution.trace_summary
+    count = summary.get(target) if isinstance(summary, dict) else None
+    if type(count) is not int or count < 0:
+        raise TemplateValidationError(
+            f"execution did not provide a valid count for answer target {target!r}",
+            code="ANSWER_TARGET_UNAVAILABLE",
+            field="answer_target",
+        )
+    return count
 
 
 def validate_supported_answer(inputs: dict[str, ParameterValue], answer: Any) -> None:

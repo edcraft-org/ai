@@ -4,6 +4,8 @@ The domain builds a candidate from a model proposal, binds its MCP checks,
 finalises the checked template, and expands it into a seeded question.
 """
 
+from __future__ import annotations
+
 from fastmcp import FastMCP
 from pydantic import BaseModel
 
@@ -29,15 +31,22 @@ from edcraft_validator.domains.code.difficulty import (
     CODE_DIFFICULTY_RUBRIC_ID,
     load_code_difficulty_rubric,
 )
+from edcraft_validator.domains.code.h2_python import (
+    require_python_task,
+    require_supported_python_task,
+)
+from edcraft_validator.domains.code.h2_trace_contracts import TRACE_FORMAT
+from edcraft_validator.domains.code.legacy_trace_replay import SavedComputingTrace
 from edcraft_validator.domains.code.prompt_builder import (
     build_code_generation_request,
 )
-from edcraft_validator.domains.code.proposal_response import CodeProposalResponse
+from edcraft_validator.domains.code.proposal_response import UnsupportedComputingTask
 from edcraft_validator.domains.code.question_generator import generate_code_question
 from edcraft_validator.domains.code.relevance import template_relevance_text
 from edcraft_validator.domains.code.template_difficulty import (
     blinded_template_payload,
 )
+from edcraft_validator.domains.domain_contract import UnsupportedAuthoringRequest
 from edcraft_validator.domains.domain_support import (
     ReviewTemplateView,
     build_review_view,
@@ -45,12 +54,18 @@ from edcraft_validator.domains.domain_support import (
     require_type,
     save_checked_evidence,
 )
+from edcraft_validator.domains.h2.domain import (
+    H2Domain,
+    H2SyllabusModes,
+    is_h2_request,
+    requires_student_submission,
+)
 from edcraft_validator.llm.llm_contracts import (
-    PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
 from edcraft_validator.mcp.code_tools import register_code_validation_tools
 from edcraft_validator.mcp.tool_dependencies import ToolDependencies
+from edcraft_validator.tools.python_execution import PythonExecutionTool
 from edcraft_validator.validation.check_contracts import ToolEvidence
 from edcraft_validator.validation.check_names import (
     TEMPLATE_DIFFICULTY_CAPABILITY,
@@ -58,13 +73,17 @@ from edcraft_validator.validation.check_names import (
     TEMPLATE_RELEVANCE_CAPABILITY,
     TEMPLATE_RELEVANCE_CHECK,
 )
+from edcraft_validator.validation.distractor_pool import (
+    SURPLUS_RECIPES,
+    DistractorPoolError,
+)
 from edcraft_validator.validation.property_summary import property_details
 from edcraft_validator.validation.validation_contracts import ValidationEvidence
 
 SEMANTIC_CHECK = "code_validate_answers_and_distractors"
 
 
-class CodeDomain:
+class CodeDomain(H2SyllabusModes):
     """Prompting, validation, and expansion for code templates."""
 
     name = "code"
@@ -76,6 +95,22 @@ class CodeDomain:
     capabilities = frozenset(
         {TEMPLATE_DIFFICULTY_CAPABILITY, TEMPLATE_RELEVANCE_CAPABILITY}
     )
+
+    def __init__(
+        self,
+        *,
+        execution_tool: PythonExecutionTool | None = None,
+        timeout_seconds: float = 2.0,
+    ) -> None:
+        self.execution_tool = execution_tool
+        self.timeout_seconds = timeout_seconds
+
+    def for_saved_format(
+        self, version: str | None
+    ) -> CodeDomain | SavedComputingTrace | H2Domain:
+        if version == TRACE_FORMAT:
+            return SavedComputingTrace()
+        return super().for_saved_format(version)
 
     def register_tools(self, server: FastMCP, dependencies: ToolDependencies) -> None:
         """Register the code domain's authoritative and advisory tools."""
@@ -92,18 +127,33 @@ class CodeDomain:
     ) -> ReviewTemplateView | None:
         return build_review_view(artifact, language=self.template_language)
 
-    def generation_request(
-        self, request: BaseModel
-    ) -> StructuredGenerationRequest[PlannedGenerationResponse[CodeProposalResponse]]:
+    def generation_request(self, request: BaseModel) -> StructuredGenerationRequest:
         typed_request = require_type(request, CodeTemplateRequest)
-        return build_code_generation_request(typed_request)
+        h2 = is_h2_request(typed_request.prompt)
+        if requires_student_submission(typed_request.prompt):
+            raise UnsupportedAuthoringRequest(
+                "This checker supports bounded Python multiple-choice traces. "
+                "Assessing a student's own work requires a submission checker."
+            )
+        require_supported_python_task(typed_request.prompt)
+        return build_code_generation_request(typed_request, h2=h2)
 
     def build_candidate(
         self, request: BaseModel, proposal: BaseModel
     ) -> CodeTemplateCandidate:
+        if isinstance(proposal, UnsupportedComputingTask):
+            raise UnsupportedAuthoringRequest(proposal.unsupported)
+        typed_request = require_type(request, CodeTemplateRequest)
+        content = require_type(proposal, CodeTemplateContent)
+        h2 = is_h2_request(typed_request.prompt)
+        require_python_task(typed_request, content, h2=h2)
+        if len(content.distractors) != typed_request.num_distractors + SURPLUS_RECIPES:
+            raise DistractorPoolError(
+                "Author the requested number of distractors plus three reserves."
+            )
         return build_code_candidate(
-            require_type(request, CodeTemplateRequest),
-            require_type(proposal, CodeTemplateContent),
+            typed_request,
+            content,
         )
 
     def tool_bindings(self, request, candidate, tool_name):
@@ -185,7 +235,10 @@ class CodeDomain:
         self, validated: BaseModel, *, seed: int
     ) -> CodeQuestionInstance:
         return generate_code_question(
-            require_type(validated, ValidatedCodeTemplate), seed
+            require_type(validated, ValidatedCodeTemplate),
+            seed,
+            execution_tool=self.execution_tool,
+            timeout_seconds=self.timeout_seconds,
         )
 
 

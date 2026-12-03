@@ -1,0 +1,177 @@
+{
+  "id": "edge-simplify-already-simplest",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A simplify key identical to the shown expression asks for no work and shows its answer, so the answer form check rejects it.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.simplify",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "2",
+        "-1"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "1",
+        "3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.simplify",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "simplify",
+      "symbols": [],
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          },
+          {
+            "param": "b",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "sym": "x",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "mul",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "sym": "x",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_CONSTANT",
+        "reason": "Omits the constant."
+      },
+      {
+        "value": {
+          "param": "b",
+          "args": []
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_TERM",
+        "reason": "Omits the variable term."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "param": "a",
+                      "args": []
+                    },
+                    {
+                      "sym": "x",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "param": "b",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Adds one."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Simplify {expr}.",
+      "anchors": {}
+    }
+  }
+}

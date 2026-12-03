@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from edcraft_validator.domains.h2.domain import is_h2_request
+from edcraft_validator.domains.math.h2_authoring import H2_MATH_GUIDANCE
 from edcraft_validator.domains.math.math_schemas import (
     MathTemplateContent,
     MathTemplateRequest,
@@ -14,16 +16,19 @@ from edcraft_validator.llm.llm_contracts import (
     PlannedGenerationResponse,
     StructuredGenerationRequest,
 )
+from edcraft_validator.validation.distractor_pool import SURPLUS_RECIPES
 
-MATH_TEMPLATE_PROMPT_VERSION = "math-template-v10"
+MATH_TEMPLATE_PROMPT_VERSION = "math-template-v13"
 
 MATH_TEMPLATE_SYSTEM_PROMPT = """\
 Generate one reusable mathematics multiple-choice template and recommend its
-fixed validation checks in the same structured response. Do not generate one
+fixed validation checks in the initial response. Do not generate one
 concrete question. The local application derives identity, difficulty and
 question type; you author the reusable task and its wrong choices.
 
-Return one generic item family in the `item` field.
+The proposal contains one generic item family in its `item` field. If the requested
+action, data, method or output has no checked representation, return item=null with
+an actionable limitation. Preserve the requested task in either response.
 
 ITEM FAMILY (`item`)
 - `item.topic` is a stable dotted identifier such as `school.quadratic` or
@@ -40,11 +45,14 @@ ITEM FAMILY (`item`)
   them, and keep the extremes meaningful. Sampling always checks both ends of
   every value list, so a value that breaks the item is a real defect.
 - `item.body` is one typed item with parameter placeholders. Its `symbols`
-  declare every variable. `givens` contain relations, domain facts or finite
-  data sets. `goal.kind` is one of evaluate, solve, simplify, factor, expand,
+  declare every variable. `givens` contain relations or domain facts. For a
+  self-contained expression such as a polynomial to differentiate, use
+  `givens: []` if no additional fact is needed. `goal.kind` is one of
+  evaluate, solve, simplify, factor, expand,
   derivative, integral, determinant. The deterministic engine grades exactly
-  these goal kinds; limit and eigenvalues are not graded yet, so templates that
-  use them are rejected.
+  these goal kinds and any additional operation listed below for your request.
+  Limit and eigenvalues are not graded yet, so templates that use them are
+  rejected.
 - Set each payload field exactly once. A solve goal sets either `symbol` (one
   unknown) or `symbols` (two or more), never both. A domain given sets
   `kind: "domain"`, `symbol` and `domain`, and no `relation`. A relation given
@@ -90,22 +98,23 @@ ITEM FAMILY (`item`)
   a product of factors, for example `(x - 2)*(x - 3)`, never the expanded
   polynomial `x^2 - 5*x + 6`; for expand it must be the expanded polynomial,
   never a product.
-- Provide exactly the requested number of distractors; fewer is rejected and
-  extra ones are dropped. Each distractor sets
+- Provide exactly the candidate recipe count in the request. The application
+  checks the candidates and keeps one fixed set of the requested usable size.
+  Each distractor sets
   exactly one of `value` (a scalar Expr), `components` (an ordered tuple of
   Exprs), or `items` (a finite set of Exprs), plus a short `misconception` tag
   and an optional `reason`. Every distractor must be demonstrably wrong and
   distinct from every other option for every sampled combination.
 
-CHECK PLAN
+INITIAL CHECK PLAN (first response only)
 - Select a nonempty fixed subset of the available MCP tools using their supplied
   descriptions. Use each tool name at most once and do not invent names. Supply
   each selected check's model-owned arguments using its planning schema; use {}
   for checks without model-owned arguments.
 - The application always runs math_verify_item_spec and math_validate_options.
-  It also runs math_verify_text_fidelity for prose text and
-  math_verify_answer_form for factor and expand goals, whether or not you
-  select them.
+  It runs math_verify_answer_form for factor, expand and simplify goals,
+  including when it adds the check to your plan. A simplify answer must differ
+  from the expression the question shows.
 - Select assess_template_difficulty and assess_template_relevance. They are
   advisory evidence for educator review and never block a technically checked
   template. The difficulty rubric is provisional and uncalibrated.
@@ -130,14 +139,21 @@ Author request (preserve its meaning):
 
 Requested difficulty: {request.difficulty}
 Required usable distractors: {request.num_distractors}
+Candidate distractor recipes to supply: {request.num_distractors + SURPLUS_RECIPES}
 Supported distractor range: {MIN_DISTRACTORS} to {MAX_DISTRACTORS}
 """
 
+    messages = [
+        {"role": "system", "content": MATH_TEMPLATE_SYSTEM_PROMPT},
+        {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
+    ]
+    if is_h2_request(request.prompt):
+        messages[0]["content"] += "\nAuthor for a Singapore H2 Mathematics learner.\n"
+    messages[0]["content"] += "\n" + H2_MATH_GUIDANCE
+
     return StructuredGenerationRequest(
-        messages=[
-            {"role": "system", "content": MATH_TEMPLATE_SYSTEM_PROMPT},
-            {"role": "user", "content": f"{user_prompt}\n{RESPONSE_GUIDANCE}"},
-        ],
+        messages=messages,
+        revise_from_authored_pool=True,
         response_model=PlannedGenerationResponse[MathTemplateContent],
         prompt_version=f"{MATH_TEMPLATE_PROMPT_VERSION}+response-v1",
         schema_name="template_proposal_and_check_plan",

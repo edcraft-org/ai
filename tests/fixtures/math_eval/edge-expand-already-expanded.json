@@ -1,0 +1,168 @@
+{
+  "id": "edge-expand-already-expanded",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "An already-expanded expression with a zero coefficient is accepted.",
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.expand",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "0",
+        "2"
+      ]
+    },
+    {
+      "name": "b",
+      "values": [
+        "1",
+        "3"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.expand",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "expand",
+      "symbols": [],
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "param": "a",
+                "args": []
+              },
+              {
+                "sym": "x",
+                "args": []
+              }
+            ]
+          },
+          {
+            "param": "b",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "param": "a",
+                  "args": []
+                },
+                {
+                  "sym": "x",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "param": "b",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Changes the constant."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_TWO",
+        "reason": "Changes the constant."
+      },
+      {
+        "value": {
+          "op": "sub",
+          "args": [
+            {
+              "param": "b",
+              "args": []
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "OFF_BY_ONE",
+        "reason": "Changes the constant."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Expand {expr}.",
+      "anchors": {}
+    }
+  }
+}

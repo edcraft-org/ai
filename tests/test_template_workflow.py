@@ -84,6 +84,7 @@ def test_template_application_authors_once_then_generates_locally() -> None:
                 {"expression": "a + b + 1", "reason_template": "Adds one."},
                 {"expression": "a + b - 1", "reason_template": "Subtracts one."},
                 {"expression": "a + b + 2", "reason_template": "Adds two."},
+                {"expression": "a + b - 2", "reason_template": "Subtracts two."},
             ],
         }
     )
@@ -726,8 +727,10 @@ def test_non_code_domain_can_plan_typed_arguments_without_shared_tool_names():
 
 
 @pytest.mark.parametrize("replacement", [4, 11])
+@pytest.mark.parametrize("reject_pool", [False, True])
 def test_non_code_full_revision_enforces_domain_constraints_before_checking(
     replacement,
+    reject_pool,
 ):
     from edcraft_validator.llm.llm_contracts import StructuredGenerationRequest
 
@@ -763,6 +766,12 @@ def test_non_code_full_revision_enforces_domain_constraints_before_checking(
             )
 
         def build_candidate(self, request, proposal):
+            if reject_pool and proposal.value == -1:
+                from edcraft_validator.validation.distractor_pool import (
+                    DistractorPoolError,
+                )
+
+                raise DistractorPoolError("No fixed set survived")
             if proposal.value > request.maximum:
                 raise ValueError("Candidate exceeds the original request maximum")
             return ExampleTemplate(value=proposal.value)
@@ -812,14 +821,14 @@ def test_non_code_full_revision_enforces_domain_constraints_before_checking(
     assert result.check_plan[0].model_dump() == {"name": "positive", "arguments": {}}
     if replacement == 4:
         assert result.status == "checked"
-        assert checked_values == [-1, 4]
+        assert checked_values == ([4] if reject_pool else [-1, 4])
         assert result.artifact.value == 4
         assert len(result.attempts) == 2
     else:
         assert result.status == "error"
         assert result.failure.stage == "template_building"
         assert "original request maximum" in result.reason
-        assert checked_values == [-1]
+        assert checked_values == ([] if reject_pool else [-1])
         assert len(result.attempts) == 1 and result.artifact is None
 
 

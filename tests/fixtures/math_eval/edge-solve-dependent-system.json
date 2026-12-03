@@ -1,0 +1,186 @@
+{
+  "id": "edge-solve-dependent-system",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "A dependent system has no unique tuple, so the template rejects.",
+  "known_limitation": true,
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.solve",
+  "parameters": [
+    {
+      "name": "k",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.solve",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      },
+      {
+        "name": "y",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "equation_1",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "add",
+            "args": [
+              {
+                "sym": "x",
+                "args": []
+              },
+              {
+                "sym": "y",
+                "args": []
+              }
+            ]
+          },
+          "rhs": {
+            "num": "1",
+            "args": []
+          }
+        },
+        "values": []
+      },
+      {
+        "id": "equation_2",
+        "kind": "relation",
+        "relation": {
+          "kind": "eq",
+          "lhs": {
+            "op": "add",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "num": "2",
+                    "args": []
+                  },
+                  {
+                    "sym": "x",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "num": "2",
+                    "args": []
+                  },
+                  {
+                    "sym": "y",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          },
+          "rhs": {
+            "num": "2",
+            "args": []
+          }
+        },
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "solve",
+      "symbols": [
+        "x",
+        "y"
+      ],
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "tuple",
+      "items": [
+        {
+          "num": "1",
+          "args": []
+        },
+        {
+          "num": "0",
+          "args": []
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "items": [],
+        "components": [
+          {
+            "num": "1",
+            "args": []
+          },
+          {
+            "num": "1",
+            "args": []
+          }
+        ],
+        "misconception": "SLOPE_ERROR",
+        "reason": "Uses the wrong pair."
+      },
+      {
+        "items": [],
+        "components": [
+          {
+            "num": "0",
+            "args": []
+          },
+          {
+            "num": "1",
+            "args": []
+          }
+        ],
+        "misconception": "SLOPE_ERROR",
+        "reason": "Uses the wrong pair."
+      },
+      {
+        "items": [],
+        "components": [
+          {
+            "num": "2",
+            "args": []
+          },
+          {
+            "num": "0",
+            "args": []
+          }
+        ],
+        "misconception": "SLOPE_ERROR",
+        "reason": "Uses the wrong pair."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Solve the system {equations}. Case {k}.",
+      "anchors": {}
+    }
+  }
+}

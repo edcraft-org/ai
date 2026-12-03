@@ -1,0 +1,85 @@
+{
+  "id": "edge-non-integer-count",
+  "category": "edge",
+  "expected": "fail",
+  "expected_code": "NON_INTEGER_EXPECTED_COUNT",
+  "note": "Three offspring cannot yield a whole expected number of recessive homozygotes.",
+  "aspect": "cross",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.non_integer_count",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent1",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "parent2",
+        "kind": "genotype",
+        "values": [
+          "Pp"
+        ]
+      },
+      {
+        "name": "target",
+        "kind": "genotype",
+        "values": [
+          "pp"
+        ]
+      },
+      {
+        "name": "n",
+        "kind": "count",
+        "values": [
+          "3"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent1",
+      "parent2": "parent2"
+    },
+    "question": {
+      "quantity": "expected_count",
+      "target": {
+        "kind": "genotype",
+        "param": "target"
+      },
+      "offspring_count": "n"
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. Of {n} offspring, how many are expected to have genotype {target}?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent1": "Pp",
+            "parent2": "Pp",
+            "target": "pp",
+            "n": "3"
+          },
+          "answer": "1"
+        }
+      ]
+    },
+    "distractors": []
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "skill.visual.ongrid": {
+    "file": "onion-epidermis.png",
+    "alt": "Light photomicrograph. Multiple elongated regions are separated by thick near-parallel dark boundaries.",
+    "credit": "Berkshire Community College Bioscience Image Library, CC0 1.0, resized and converted to greyscale",
+    "kind": "light photomicrograph"
+  },
+  "skill.visual.onion_nucleus": {
+    "file": "onion-epidermis.png",
+    "alt": "Light photomicrograph. A large round body is visible inside the elongated region just right of centre.",
+    "credit": "Berkshire Community College Bioscience Image Library, CC0 1.0, resized and converted to greyscale",
+    "kind": "light photomicrograph"
+  },
+  "skill.visual.animal_secretory": {
+    "file": "animal-cell.png",
+    "alt": "Animal cell drawing. A is a stack of lines with dots. E is a smaller curved stack without dots. C is a curved stack above E.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.visual.animal_nucleus": {
+    "file": "animal-cell.png",
+    "alt": "Animal cell drawing. B points to the outer rim of the large round central area, K to its dark inner spot and J to the perimeter.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.visual.animal_discrete": {
+    "file": "animal-cell.png",
+    "alt": "Animal cell drawing. D is a small sphere, F the paired cylinders, G a free dot and H an oval with an internal fold.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.visual.plant_parts": {
+    "file": "plant-cell.png",
+    "alt": "Plant cell drawing. A is the thick outline, B the line inside it, C the oval with internal stacks and D the fluid region.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.visual.mito_tem": {
+    "file": "mitochondrion-tem.png",
+    "alt": "Electron micrograph. Many closely spaced inner folds occupy the central oval.",
+    "credit": "NIH / US Department of Health and Human Services, public domain, greyscale PNG",
+    "kind": "transmission electron micrograph"
+  },
+  "skill.visual.organelle_compartments": {
+    "file": "organelles.png",
+    "alt": "Two organelles. A points to an inner fold on the left and B to its interior. C identifies a stack on the right and D its surrounding fluid.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.visual.viral_picture": {
+    "file": "enveloped-particle-tem.png",
+    "alt": "Electron micrograph. The central oval particle has a rim with small regularly spaced projections.",
+    "credit": "CDC, Erskine L. Palmer and M. L. Martin. Photo credit Frederick Murphy. PHIL 8430, public domain, resized and converted to greyscale",
+    "kind": "transmission electron micrograph"
+  },
+  "skill.visual.tree": {
+    "file": "phylogeny.png",
+    "alt": "Rooted tree branches first into R and a common branch. The latter branches into tips P and Q.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.visual.punnett": {
+    "file": "punnett.png",
+    "alt": "Table headings RT, Rt, rT and rt. The single row headed rt has entries P, Q, R and S in order.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.energy.light_image": {
+    "file": "organelles.png",
+    "alt": "Two organelles. A points to an inner fold on the left and B to its interior. C identifies a stack on the right and D its surrounding fluid.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  },
+  "skill.cell.envelope_phage": {
+    "file": "particle-types.png",
+    "alt": "Two particles. X has a round outer boundary enclosing an angular inner structure. Y has an angular head on an extended narrow tail.",
+    "credit": "Original EdCraft classroom schematic",
+    "kind": "schematic"
+  }
+}

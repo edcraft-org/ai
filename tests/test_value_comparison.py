@@ -34,3 +34,9 @@ def test_non_finite_numbers_are_not_equivalent() -> None:
 def test_different_scalar_types_are_not_equivalent() -> None:
     # String and numeric answers must not be coerced into equivalence.
     assert not equivalent("16", 16)
+
+
+def test_distinct_whole_numbers_stay_distinct_at_large_magnitudes() -> None:
+    assert not equivalent(999_999_999, 1_000_000_000)
+    assert not equivalent([999_999_999.0], [1_000_000_000])
+    assert equivalent(1_000_000_000, 1_000_000_000.0)

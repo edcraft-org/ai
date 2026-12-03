@@ -1,0 +1,236 @@
+[
+  {
+    "id": "2.1.sequence-series",
+    "scope": "Distinguish a term and a sum, finite and infinite series, and the positive-integer index of a sequence.",
+    "cases": [
+      {
+        "focus": "Distinguish term from sum",
+        "stem": "For uₙ=2n−1 with n=1,2,…, which are the fourth term and sum of the first four terms, respectively?",
+        "key": "7 and 16",
+        "wrong": [
+          "7 and 7",
+          "8 and 16",
+          "16 and 7"
+        ]
+      },
+      {
+        "focus": "Identify an infinite series",
+        "stem": "Which expression describes an infinite series whose terms are the reciprocals of the positive odd integers?",
+        "key": "1+1/3+1/5+⋯",
+        "wrong": [
+          "1, 1/3, 1/5, …",
+          "1+1/2+1/3+⋯",
+          "1+1/3+1/5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.term-from-sums",
+    "scope": "Recover the nth term from partial sums, including the first term and a valid domain.",
+    "cases": [
+      {
+        "focus": "Difference polynomial partial sums",
+        "stem": "A sequence has Sₙ=n²+2n for n≥1, with S₀=0. What is its nth term?",
+        "key": "2n+1",
+        "wrong": [
+          "2n+2",
+          "n+2",
+          "n²+2n"
+        ]
+      },
+      {
+        "focus": "Account for the first term",
+        "stem": "Partial sums are Sₙ=2ⁿ for n≥1. Which is the correct term rule?",
+        "key": "u₁=2 and uₙ=2ⁿ⁻¹ for n≥2",
+        "wrong": [
+          "uₙ=2ⁿ⁻¹ for every n≥1",
+          "u₁=2 and uₙ=2ⁿ for n≥2",
+          "u₁=1 and uₙ=2ⁿ⁻¹ for n≥2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.explicit-term",
+    "scope": "Evaluate or derive the explicit general term of a specified sequence.",
+    "cases": [
+      {
+        "focus": "Evaluate a shifted power",
+        "stem": "For uₙ=3(−2)ⁿ⁻¹ with n≥1, what is u₄?",
+        "key": "−24",
+        "wrong": [
+          "24",
+          "−48",
+          "48"
+        ]
+      },
+      {
+        "focus": "Infer a rule for an arithmetic sequence",
+        "stem": "An arithmetic sequence begins 9,5,1,−3. What is its nth term for n≥1?",
+        "key": "13−4n",
+        "wrong": [
+          "9−4n",
+          "4n+5",
+          "9−3n"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.recurrence",
+    "scope": "Generate and interpret terms of a stated recurrence from its initial value.",
+    "cases": [
+      {
+        "focus": "Iterate a nonlinear rule",
+        "stem": "Let u₁=2 and uₙ₊₁=uₙ²−1. What is u₄?",
+        "key": "63",
+        "wrong": [
+          "8",
+          "15",
+          "80"
+        ]
+      },
+      {
+        "focus": "Track approach to a fixed point",
+        "stem": "Let u₁=10 and uₙ₊₁=(uₙ+2)/2. Which pair gives u₃ and the fixed value approached?",
+        "key": "4 and 2",
+        "wrong": [
+          "6 and 2",
+          "4 and 0",
+          "3 and 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.series-linearity",
+    "scope": "Evaluate the sum or difference of two finite series using linearity, bounds and common indices.",
+    "cases": [
+      {
+        "focus": "Sum a linear combination",
+        "stem": "For n=1 to 5, add the terms 3n−2. What is the sum?",
+        "key": "35",
+        "wrong": [
+          "43",
+          "33",
+          "45"
+        ]
+      },
+      {
+        "focus": "Combine reported totals",
+        "stem": "Over the same eight indices, Σaₙ=12 and Σbₙ=5. What is Σ(2aₙ−3bₙ+1)?",
+        "key": "17",
+        "wrong": [
+          "9",
+          "10",
+          "47"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.series-convergence",
+    "scope": "Determine convergence or divergence from the behaviour of partial sums; distinguish a term limit from series convergence.",
+    "cases": [
+      {
+        "focus": "Partial sums oscillate",
+        "stem": "A series has partial sums Sₙ=2+(−1)ⁿ. Which statement is true?",
+        "key": "The series diverges because Sₙ alternates between 1 and 3.",
+        "wrong": [
+          "The series converges to 2 because that is the mean of 1 and 3.",
+          "The series converges to 3 because 3 occurs infinitely often.",
+          "The series converges to 1 because S₁=1."
+        ]
+      },
+      {
+        "focus": "Partial sums grow despite shrinking terms",
+        "stem": "A series has partial sums Sₙ=√n. As n tends to infinity, what do its terms uₙ and its partial sums do?",
+        "key": "uₙ tends to 0 and Sₙ is unbounded.",
+        "wrong": [
+          "uₙ tends to 0 and Sₙ converges to 0.",
+          "uₙ tends to 1 and Sₙ is unbounded.",
+          "uₙ and Sₙ are both unbounded."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.arithmetic-progression",
+    "scope": "Find a term, a common difference or the sum of a finite arithmetic progression in a stated application.",
+    "cases": [
+      {
+        "focus": "Concert rows with growing capacity",
+        "stem": "The first row has 14 seats. Each successive row has 3 more seats than the previous one. How many seats are in the first 10 rows?",
+        "key": "275",
+        "wrong": [
+          "280",
+          "410",
+          "270"
+        ]
+      },
+      {
+        "focus": "Recover first term and a later term",
+        "stem": "An arithmetic sequence has u₃=11 and u₈=31. Find u₁₂.",
+        "key": "47",
+        "wrong": [
+          "51",
+          "43",
+          "39"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.geometric-progression",
+    "scope": "Find a term, ratio or finite sum of a geometric progression including change of index.",
+    "cases": [
+      {
+        "focus": "Sum with a shifted starting index",
+        "stem": "A geometric sequence has u₁=3 and common ratio 2. Find u₃+u₄+u₅.",
+        "key": "84",
+        "wrong": [
+          "45",
+          "93",
+          "90"
+        ]
+      },
+      {
+        "focus": "Recover a signed ratio",
+        "stem": "A real geometric sequence has u₂=−6 and u₅=48. What is its common ratio?",
+        "key": "−2",
+        "wrong": [
+          "2",
+          "−8",
+          "−1/2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.1.infinite-geometric",
+    "scope": "Apply the modulus-of-ratio convergence condition and calculate an infinite geometric sum.",
+    "cases": [
+      {
+        "focus": "Sum an alternating geometric series",
+        "stem": "Find the sum of 6−3+3/2−3/4+⋯.",
+        "key": "4",
+        "wrong": [
+          "12",
+          "3",
+          "9/2"
+        ]
+      },
+      {
+        "focus": "Determine the convergence interval",
+        "stem": "For which real q does 5+5(q−2)+5(q−2)²+⋯ converge?",
+        "key": "(1,3)",
+        "wrong": [
+          "[1,3]",
+          "(−1,1)",
+          "(−3,−1)"
+        ]
+      }
+    ]
+  }
+]

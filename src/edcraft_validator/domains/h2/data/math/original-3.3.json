@@ -1,0 +1,250 @@
+[
+  {
+    "id": "3.3.line-equation",
+    "scope": "Convert between vector and Cartesian equations of a line, with appropriate handling of zero direction components.",
+    "cases": [
+      {
+        "focus": "A zero direction component",
+        "stem": "Which Cartesian equations describe r=(2,−1,4)+t(3,0,−2), t∈ℝ?",
+        "key": "y=−1, (x−2)/3=(z−4)/(−2)",
+        "wrong": [
+          "y=0, (x−2)/3=(z−4)/(−2)",
+          "y=−1, (x+2)/3=(z+4)/(−2)",
+          "y=−1, (x−2)/3=(z−4)/2"
+        ]
+      },
+      {
+        "focus": "Read the point and direction",
+        "stem": "A line has equation (x+1)/2=(y−3)/(−4)=(z−2)/5. Which r describes the line for real t?",
+        "key": "r=(−1,3,2)+t(2,−4,5)",
+        "wrong": [
+          "r=(1,−3,−2)+t(2,−4,5)",
+          "r=(−1,3,2)+t(2,4,5)",
+          "r=(2,−4,5)+t(−1,3,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.plane-equation",
+    "scope": "Convert between a plane's vector, normal and Cartesian descriptions using points and directions.",
+    "cases": [
+      {
+        "focus": "Find a Cartesian plane from directions",
+        "stem": "A plane passes through (1,2,3) and is parallel to (1,0,1) and (0,2,0). Which is its equation?",
+        "key": "x−z=−2",
+        "wrong": [
+          "x+z=4",
+          "y=2",
+          "x−z=2"
+        ]
+      },
+      {
+        "focus": "Normal and point form",
+        "stem": "Find the plane through (2,−1,3) with normal (3,1,−2).",
+        "key": "3x+y−2z=−1",
+        "wrong": [
+          "3x+y−2z=1",
+          "3x−y−2z=1",
+          "2x−y+3z=−1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.foot-line",
+    "scope": "Find the foot of the perpendicular from a point to a line and the corresponding distance.",
+    "cases": [
+      {
+        "focus": "Perpendicular foot to a diagonal line",
+        "stem": "Find the foot from P=(3,1,2) to the line r=t(1,1,0).",
+        "key": "(2,2,0)",
+        "wrong": [
+          "(3,1,0)",
+          "(4,4,0)",
+          "(2,2,2)"
+        ]
+      },
+      {
+        "focus": "Distance to a translated axis",
+        "stem": "Find the distance from (4,−3,5) to the line r=(1,0,1)+t(0,1,0).",
+        "key": "5",
+        "wrong": [
+          "√34",
+          "4",
+          "7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.foot-plane",
+    "scope": "Find the foot of the perpendicular from a point to a plane and its distance.",
+    "cases": [
+      {
+        "focus": "Foot to an oblique plane",
+        "stem": "Find the foot from (4,0,3) to the plane x+z=1.",
+        "key": "(1,0,0)",
+        "wrong": [
+          "(0,0,1)",
+          "(3,0,2)",
+          "(2,0,-1)"
+        ]
+      },
+      {
+        "focus": "Distance to an offset plane",
+        "stem": "Find the distance from (1,1,1) to 2x−y+2z=9.",
+        "key": "2",
+        "wrong": [
+          "6",
+          "3",
+          "2/3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.angles-lines-planes",
+    "scope": "Distinguish and compute angles between two lines, a line and plane, or two planes in different variants.",
+    "cases": [
+      {
+        "focus": "Line and plane angle",
+        "stem": "A line has direction (1,0,1) and a plane has equation z=4. What is the acute angle between the line and the plane?",
+        "key": "45°",
+        "wrong": [
+          "90°",
+          "60°",
+          "30°"
+        ]
+      },
+      {
+        "focus": "Angle between two planes",
+        "stem": "Find the smaller angle between planes x+y=1 and y+z=2.",
+        "key": "60°",
+        "wrong": [
+          "30°",
+          "90°",
+          "45°"
+        ]
+      },
+      {
+        "focus": "Angle between intersecting lines",
+        "stem": "Find the smaller angle between r=t(1,0,0) and r=s(1,√3,0).",
+        "key": "60°",
+        "wrong": [
+          "30°",
+          "90°",
+          "45°"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.line-pair",
+    "scope": "Determine whether two lines are coincident, parallel, intersecting or skew; no shortest distance between skew lines.",
+    "cases": [
+      {
+        "focus": "Distinguish skew lines",
+        "stem": "How are r=(t,0,0) and r=(0,s,1), with real t and s, related?",
+        "key": "Skew",
+        "wrong": [
+          "Parallel and distinct",
+          "Coincident",
+          "Intersecting"
+        ]
+      },
+      {
+        "focus": "Intersect two coplanar lines",
+        "stem": "How are r=(t,t,0) and r=(s,2−s,0), with real t and s, related?",
+        "key": "They intersect at (1,1,0).",
+        "wrong": [
+          "They intersect at (0,2,0).",
+          "They are parallel and distinct.",
+          "They are skew."
+        ]
+      },
+      {
+        "focus": "Identify coincident lines",
+        "stem": "How are r=(1,2,0)+t(2,−1,1) and r=(3,1,1)+s(−4,2,−2) related?",
+        "key": "Coincident",
+        "wrong": [
+          "Parallel and distinct",
+          "Skew",
+          "Intersecting at exactly one point"
+        ]
+      },
+      {
+        "focus": "Identify parallel displaced lines",
+        "stem": "How are r=(0,1,0)+t(2,0,1) and r=(0,3,0)+s(4,0,2) related?",
+        "key": "Parallel and distinct",
+        "wrong": [
+          "Coincident",
+          "Skew",
+          "Intersect at (0,2,0)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.line-plane",
+    "scope": "Distinguish line contained in, parallel to or meeting a plane and compute an intersection.",
+    "cases": [
+      {
+        "focus": "Distinguish a contained line",
+        "stem": "How does r=(1,2,0)+t(1,−1,2) meet the plane x+y=3?",
+        "key": "The entire line lies in the plane.",
+        "wrong": [
+          "The line only meets it when t=0.",
+          "The line is parallel and disjoint.",
+          "The line only meets it when t=1."
+        ]
+      },
+      {
+        "focus": "Find a point of intersection",
+        "stem": "Where does r=(2,0,1)+t(1,2,−1) meet x+y−z=9?",
+        "key": "(4,4,-1)",
+        "wrong": [
+          "(2,0,1)",
+          "(3,2,0)",
+          "(6,8,-3)"
+        ]
+      },
+      {
+        "focus": "Detect parallel nonintersection",
+        "stem": "What is the relation between r=(1,2,0)+t(1,−1,2) and x+y=4?",
+        "key": "Parallel and disjoint",
+        "wrong": [
+          "The line lies in the plane.",
+          "They meet at (1,2,0).",
+          "They meet at (2,1,2)."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.plane-pair",
+    "scope": "Determine relation or line of intersection between two planes with stated equations.",
+    "cases": [
+      {
+        "focus": "Find the intersection line",
+        "stem": "Find the Cartesian description of the intersection of x+y=3 and x−y=1.",
+        "key": "x=2, y=1, z arbitrary",
+        "wrong": [
+          "x=1, y=2, z arbitrary",
+          "x=2, y=1, z=0",
+          "The planes have no intersection."
+        ]
+      },
+      {
+        "focus": "Distinguish parallel planes",
+        "stem": "How are x−2y+z=3 and 2x−4y+2z=7 related?",
+        "key": "Parallel and distinct",
+        "wrong": [
+          "Coincident",
+          "Perpendicular",
+          "Intersecting in one line"
+        ]
+      }
+    ]
+  }
+]

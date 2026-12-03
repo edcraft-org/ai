@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any
+import re
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 from edcraft_validator.artifact_contracts import ValidatedTemplateArtifact
 from edcraft_validator.domain_types import (
@@ -19,6 +20,7 @@ from edcraft_validator.domain_types import (
     MIN_DISTRACTORS,
     Difficulty,
 )
+from edcraft_validator.domains.authoring_materials import AuthoringMaterials
 from edcraft_validator.validation.check_contracts import ToolEvidence
 from edcraft_validator.validation.validation_contracts import (
     EvidenceStatus,
@@ -35,6 +37,9 @@ class TemplateRequest(BaseModel):
 
     prompt: str = Field(min_length=1, max_length=MAX_PROMPT_LENGTH)
     difficulty: Difficulty
+    materials: AuthoringMaterials | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     num_distractors: int = Field(
         default=DEFAULT_DISTRACTORS, ge=MIN_DISTRACTORS, le=MAX_DISTRACTORS
     )
@@ -47,6 +52,59 @@ class TemplateRequest(BaseModel):
         return value
 
 
+def missing_submission_check(prompt: str) -> str | None:
+    """Recognise explicit requests to assess work a learner must submit."""
+    match = re.search(
+        r"(?:^|[.!?]\s+)(?:please\s+)?(?:grade|mark|assess|score)\s+"
+        r"(?:an?\s+|the\s+)?student['’]s\s+(?:own\s+|original\s+)?"
+        r"(?P<work>hand[- ]drawn [a-z -]{1,45}?diagram|hand[- ]drawn [a-z-]+ mechanism|"
+        r"drawing|written proof|oral presentation)\b",
+        prompt.strip(),
+        re.IGNORECASE,
+    )
+    if match:
+        return (
+            f"Assessing a student's {match['work']} requires an open-response "
+            "checker for the submitted work and its method marks. "
+            "The available checks verify multiple-choice answers."
+        )
+    return None
+
+
+class ReviewChoiceExample(BaseModel):
+    question: str
+    answer: str
+    choices: list[str]
+
+
+class ReviewCaseFigure(BaseModel):
+    data_url: str = Field(pattern=r"^data:image/png;base64,[A-Za-z0-9+/=]+$")
+    alt: str
+    credit: str
+
+
+ReviewCaseKeyEvidence = Literal[
+    "separate_reference", "external_blind", "author_second_pass"
+]
+
+
+class ReviewCasePreview(BaseModel):
+    """Canonical teacher view of one scenario in a finite checked bank."""
+
+    case_id: str
+    outcome: str | None = None
+    question: str
+    answer: str
+    choices: list[str] | None = None
+    seed: int | None = None
+    stimulus: dict[str, JsonValue] | None = None
+    incorrect_statements_example: ReviewChoiceExample | None = None
+    superseded_by: str | None = None
+    figure: ReviewCaseFigure | None = None
+    key_source: Literal["catalogue"] | None = None
+    key_evidence: list[ReviewCaseKeyEvidence] | None = None
+
+
 class ReviewTemplateView(BaseModel):
     """Domain-owned projection of a validated artifact for human review."""
 
@@ -54,6 +112,8 @@ class ReviewTemplateView(BaseModel):
     candidate: dict[str, Any]
     language: str | None = None
     limits: dict[str, Any] | None = None
+    case_previews: list[ReviewCasePreview] | None = None
+    warnings: list[str] = Field(default_factory=list)
 
 
 def build_review_view(

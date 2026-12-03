@@ -1,0 +1,158 @@
+[
+  {
+    "id": "3.1.vector-arithmetic",
+    "scope": "Use vector addition, subtraction or scalar scaling in two/three dimensions and interpret direction geometrically.",
+    "cases": [
+      {
+        "focus": "Combine vector addition and scaling",
+        "stem": "For a=(2,−1,3) and b=(−1,4,2), find 2a−b.",
+        "key": "(5,-6,4)",
+        "wrong": [
+          "(3,2,8)",
+          "(3,-5,1)",
+          "(-5,6,-4)"
+        ]
+      },
+      {
+        "focus": "Reverse a direction and scale it",
+        "stem": "A displacement is (−3,5). Which vector points in the opposite direction with three times the magnitude?",
+        "key": "(9,-15)",
+        "wrong": [
+          "(-9,15)",
+          "(3,-5)",
+          "(15,-9)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.1.position-displacement",
+    "scope": "Construct position, displacement or direction vectors from coordinates, respecting sign and origin.",
+    "cases": [
+      {
+        "focus": "Point to point displacement",
+        "stem": "From A=(1,−4,2) to B=(3,0,−1), what is the displacement?",
+        "key": "(2,4,-3)",
+        "wrong": [
+          "(-2,-4,3)",
+          "(3,0,-1)",
+          "(4,-4,1)"
+        ]
+      },
+      {
+        "focus": "Recover a position from a directed vector",
+        "stem": "The position of Q is (4,−1). Vector PQ is (−3,2). What is the position of P?",
+        "key": "(7,-3)",
+        "wrong": [
+          "(1,1)",
+          "(-7,3)",
+          "(-3,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.1.norm-unit",
+    "scope": "Find a vector magnitude or unit vector and apply it to a prescribed length or direction.",
+    "cases": [
+      {
+        "focus": "Normalise a direction",
+        "stem": "What is the unit vector in the direction of (2,−3,6)?",
+        "key": "(2/7,-3/7,6/7)",
+        "wrong": [
+          "(2/49,-3/49,6/49)",
+          "(-2/7,3/7,-6/7)",
+          "(2/11,-3/11,6/11)"
+        ]
+      },
+      {
+        "focus": "Scale a unit direction to a given length",
+        "stem": "Find the vector of magnitude 10 in the direction of (−3,4).",
+        "key": "(-6,8)",
+        "wrong": [
+          "(-3,4)",
+          "(6,-8)",
+          "(-30,40)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.1.distance",
+    "scope": "Calculate the distance between two points in 2D/3D.",
+    "cases": [
+      {
+        "focus": "Two-dimensional distance",
+        "stem": "Find the distance between (−4,2) and (2,10).",
+        "key": "10",
+        "wrong": [
+          "14",
+          "7",
+          "100"
+        ]
+      },
+      {
+        "focus": "Three-dimensional distance",
+        "stem": "Find the distance between (2,−1,7) and (5,3,−5).",
+        "key": "13",
+        "wrong": [
+          "19",
+          "169",
+          "5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.1.collinearity",
+    "scope": "Determine parameter values or evidence for three points to be collinear.",
+    "cases": [
+      {
+        "focus": "Find a missing coordinate",
+        "stem": "A=(1,2), B=(3,6), C=(5,k) are collinear. Find k.",
+        "key": "10",
+        "wrong": [
+          "8",
+          "12",
+          "4"
+        ]
+      },
+      {
+        "focus": "Check independent coordinate multiples",
+        "stem": "Which point is on the line through A=(0,1,−1) and B=(2,4,3)?",
+        "key": "(4,7,7)",
+        "wrong": [
+          "(4,8,6)",
+          "(2,3,4)",
+          "(-2,-2,5)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.1.internal-division",
+    "scope": "Use the internal or external section formula with an explicit ratio and point order.",
+    "cases": [
+      {
+        "focus": "Internal division in two dimensions",
+        "stem": "P lies on AB with AP:PB=3:1, A=(−1,2), B=(7,6). Find P.",
+        "key": "(5,5)",
+        "wrong": [
+          "(1,3)",
+          "(3,4)",
+          "(7,6)"
+        ]
+      },
+      {
+        "focus": "External division with point order",
+        "stem": "A=(1,1), B=(5,3), and P is beyond B on ray AB. If AP:PB=3:1, find P.",
+        "key": "(7,4)",
+        "wrong": [
+          "(4,5/2)",
+          "(13,7)",
+          "(-5,-2)"
+        ]
+      }
+    ]
+  }
+]

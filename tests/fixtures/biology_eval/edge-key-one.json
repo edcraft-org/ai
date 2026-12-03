@@ -1,0 +1,89 @@
+{
+  "id": "edge-key-one",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "A genotype probability of one is a valid key.",
+  "aspect": "both",
+  "template": {
+    "schema_version": "bio-mono/0.1",
+    "topic": "genetics.monohybrid.key_one",
+    "organism": "a hypothetical flowering plant called the glimmerwort",
+    "trait": "petal colour",
+    "gene": {
+      "symbol": "P",
+      "dominant_phenotype": "purple",
+      "recessive_phenotype": "white"
+    },
+    "assumptions": {
+      "inheritance": "autosomal",
+      "dominance": "complete",
+      "segregation": "mendelian",
+      "allele_count": 2
+    },
+    "parameters": [
+      {
+        "name": "parent1",
+        "kind": "genotype",
+        "values": [
+          "PP"
+        ]
+      },
+      {
+        "name": "parent2",
+        "kind": "genotype",
+        "values": [
+          "PP"
+        ]
+      },
+      {
+        "name": "target",
+        "kind": "genotype",
+        "values": [
+          "PP"
+        ]
+      }
+    ],
+    "cross": {
+      "parent1": "parent1",
+      "parent2": "parent2"
+    },
+    "question": {
+      "quantity": "probability",
+      "target": {
+        "kind": "genotype",
+        "param": "target"
+      }
+    },
+    "text": {
+      "template": "In {organism}, {dominant_phenotype} {trait} is completely dominant over {recessive_phenotype}. A {parent1} plant is crossed with a {parent2} plant. What is the probability that an offspring has genotype {target}?"
+    },
+    "answer_recipe": {
+      "rule": "exact",
+      "claimed_examples": [
+        {
+          "parameters": {
+            "parent1": "PP",
+            "parent2": "PP",
+            "target": "PP"
+          },
+          "answer": "1"
+        }
+      ]
+    },
+    "distractors": [
+      {
+        "rule": "fixed_value",
+        "misconception": "fixed distractor",
+        "reason": "declared value",
+        "value": "0"
+      },
+      {
+        "rule": "fixed_value",
+        "misconception": "fixed distractor",
+        "reason": "declared value",
+        "value": "1/2"
+      }
+    ]
+  }
+}

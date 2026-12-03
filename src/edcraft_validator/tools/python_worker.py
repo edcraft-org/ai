@@ -112,6 +112,7 @@ def execute_request(request: dict[str, Any]) -> dict[str, Any]:
 
         summary = {
             "entry_function": entry_function,
+            "return_type": type(answer).__name__,
             "function_calls": sum(
                 isinstance(event, FunctionCall) for event in context.execution_trace
             ),

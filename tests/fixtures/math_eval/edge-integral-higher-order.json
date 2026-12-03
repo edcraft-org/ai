@@ -1,0 +1,181 @@
+{
+  "id": "edge-integral-higher-order",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "Repeated antiderivatives are refused, so a second-order integral rejects.",
+  "known_limitation": true,
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.integral",
+  "parameters": [
+    {
+      "name": "k",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.integral",
+    "symbols": [
+      {
+        "name": "x",
+        "kind": "unknown",
+        "domain": "real",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_x",
+        "kind": "domain",
+        "symbol": "x",
+        "domain": "real",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "integral",
+      "symbol": "x",
+      "symbols": [],
+      "expr": {
+        "sym": "x",
+        "args": []
+      },
+      "order": 2,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "expression",
+      "items": [
+        {
+          "op": "div",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "3",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "6",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "div",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "3",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "COEFFICIENT",
+        "reason": "Uses the wrong coefficient."
+      },
+      {
+        "value": {
+          "op": "div",
+          "args": [
+            {
+              "op": "pow",
+              "args": [
+                {
+                  "sym": "x",
+                  "args": []
+                },
+                {
+                  "num": "2",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "2",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "ORDER_ERROR",
+        "reason": "Stops after one integral."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "op": "div",
+              "args": [
+                {
+                  "op": "pow",
+                  "args": [
+                    {
+                      "sym": "x",
+                      "args": []
+                    },
+                    {
+                      "num": "3",
+                      "args": []
+                    }
+                  ]
+                },
+                {
+                  "num": "6",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "num": "1",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "CONSTANT",
+        "reason": "Adds one."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Find the second antiderivative of {expr} with respect to x. Case {k}.",
+      "anchors": {}
+    }
+  }
+}

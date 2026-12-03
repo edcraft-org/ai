@@ -1,0 +1,45 @@
+{
+  "id": "return-integer-boundaries",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Covers 0, 1, -1, -100 and 100 for an integer parameter.",
+  "required_features": [],
+  "required_distractors": 3,
+  "template_id": "edge.return.integer.boundaries",
+  "topic": "arithmetic",
+  "difficulty": "easy",
+  "code": "def identify(n):\n    return n",
+  "entry_function": "identify",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        -100,
+        -1,
+        0,
+        1,
+        100
+      ]
+    }
+  ],
+  "question_template": "What does identify({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n",
+  "distractors": [
+    {
+      "expression": "n + 1",
+      "reason_template": "Returns one more than the input."
+    },
+    {
+      "expression": "n - 1",
+      "reason_template": "Returns one less than the input."
+    },
+    {
+      "expression": "n + 2",
+      "reason_template": "Returns two more than the input."
+    }
+  ],
+  "question_type": "mcq"
+}

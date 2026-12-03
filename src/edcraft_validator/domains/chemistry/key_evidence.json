@@ -1,0 +1,747 @@
+{
+  "skill-1-d-1-a": {
+    "sha256": "2b05b320dc90520fd83a2013faf7e8acf3bbdfd545889461464cc3642b9c2934",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-1-d-1-b": {
+    "sha256": "febef946a82a016609a2e304c09d84b7baca6d3fdf934c73ec1d8101997d3adc",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-1-i-2-b": {
+    "sha256": "a4c2b3c1cb9d216e77af06fb4ae139ee29b2e6089153fa61860a3d7934d3834f",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-1-j-1-a": {
+    "sha256": "d46b7995c6147e13f21bca6fc91fe950d4c9eaca5ea6ed10755b641eea4195ec",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-1-j-1-b": {
+    "sha256": "89e480db05bf2c6e99c7533700e6341928fbf468d02f77bedadeebe8c94d774e",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-10-1-b-1-b": {
+    "sha256": "92066982b8fd65fec0363fd0c1a333a02a8a489532dfc7abc417bba074b25b2b",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-10-1-d-2-a": {
+    "sha256": "711203034362b8fa6e47ec2db6fc2a0ada956c8658354634dfa40bf9245e5fc2",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-10-1-g-1-b": {
+    "sha256": "f515f11b14b18c6b251d2a2a4fd6170d731a9116fe62b2533d4b11d3cb2e6d8b",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-10-2-b-1-a": {
+    "sha256": "f07bd27c79f3deb4fba207f648083191d8b55d6ce65cec75cc873f9cd17b09fb",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-10-2-b-1-b": {
+    "sha256": "1ad6681d75d2cf38d32eb0c09e7bb825fedaf89b7d3721aa6e250d40c184f3ad",
+    "sources": [
+      "external_blind",
+      "separate_reference"
+    ]
+  },
+  "skill-10-2-practical-qualitative-14-a": {
+    "sha256": "7c1007098ee77305a763ca8cc47bae997034ce01c81094b08554b3fdbe722138",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-10-2-practical-qualitative-14-b": {
+    "sha256": "edcaed0a79cacd5a430101745319397c7ad851ba6dc6b18f5befc26501564f77",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-10-2-practical-qualitative-15-a": {
+    "sha256": "c7db98bb0be326a0bfc1762b9aa93240c5371a77ac667f15b0d79a704cd5c8ae",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-10-2-practical-qualitative-3-b": {
+    "sha256": "2c79257da0f0bb358bd851390081eec2f6edaa92ca59a18a86a72f9a62b36c72",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-10-2-practical-qualitative-6-a": {
+    "sha256": "659ab6e39e4279acf614405b612a0413c9d0d606f757c97daa284ad8b002988c",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-10-2-practical-qualitative-6-b": {
+    "sha256": "0f0962f98cec6f46c191756579f0469cee52d7ec46432c1930421f69c646778f",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-1-b-1-a": {
+    "sha256": "f68a398ade5ded358f89c5ceb5e1a7496a28a1593fb2d9919cbdc756ca8c262b",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-1-practical-qualitative-8-a": {
+    "sha256": "6067401428feb10639e180ed83047414efd2ed890f34b653b857d4d3e519baa2",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-11-10-a-1-b": {
+    "sha256": "45b8e7da1c80d5e6ffe262b845dc99aeb14a887121c79f298bb7cf4c4b791152",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-10-analogous-products-1-a": {
+    "sha256": "65e7276383c8531fd15165945c53090b9dbe53003a880bd585e7add53bd88bc1",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-11-2-j-1-b": {
+    "sha256": "46e55a40bedf61ef2deb1fea003cc4159c4f58e0b2c6bf868cead3c302199380",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-3-a-vi-1-a": {
+    "sha256": "2249cc929ce3ba2c54ba3979b9cd3801ab1097d4cc7f2b5e239085fec06dc708",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-11-3-n-ii-2-b": {
+    "sha256": "51bda24348944ddc98b3b1762e4555cd084f44c7a30eb0e639da46d843c4fd20",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-4-b-iv-1-b": {
+    "sha256": "f56b8dea41cb89ebf547e97fe5afc971d630392628d9641c62a79798e3dc2eb9",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-5-a-i-1-1-a": {
+    "sha256": "4ee09f392eea19f4a58981a0d68924882df12929661b6bff47311ac8f9a1ffa8",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-11-5-b-ii-1-a": {
+    "sha256": "5c68ca0d984aadf2da3e89052b1fd3d79cf8f90f21192c26d2c93b89f89521b6",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-6-c-1-a": {
+    "sha256": "1c09eb10ca33ea729eeb43292fc1962b07d62b43951013c5c98fc8f37067c2bc",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-6-d-ii-1-b": {
+    "sha256": "fed83febc632d00aa1d3277871bc00b7abae9a8261baf78bc3e06b84082cc245",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-6-d-iii-1-a": {
+    "sha256": "2608c69dcb0d4eeddc3dd7b3aec03616ad69265e9b6e7eed117bdfa6271f585f",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-6-d-iii-1-b": {
+    "sha256": "0f0748e745b893b287e9e24430a15a035515a40be3161a0cb0b8cbbe2fe4312a",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-6-e-1-a": {
+    "sha256": "7f2108c015b35db7cbdbc8e8d38867a34c850e91a0eec2144f76c707df1a545f",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-6-e-1-b": {
+    "sha256": "1f7c74b0481c241ce957aaaef5cbd6773d6b8febeea31bc8eb2fca154b5b1911",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-7-c-1-a": {
+    "sha256": "4eeaa4dc768641f1eb1d9abe60c43080f10c2d84204fa36674b21854848647a6",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-7-d-1-a": {
+    "sha256": "813d43db1057aa19b548f712726bc6c5c9d765aa8a0e15a571ab12a5ee26358d",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-7-e-1-b": {
+    "sha256": "97ca6f9a342beb0f5b97a72d3c80cb6fb0a4514a71b43857e49c3b1db6972c65",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-8-b-i-1-b": {
+    "sha256": "254b0931c2925b8530bdc40da4592db83f43ec2e46578a5cfd78abf649a21eb0",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-b-iii-1-a": {
+    "sha256": "c15643075b787fdd47831a18cb377f4c0d1d90907520b5c28fd29c78abe93f6d",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-b-iii-1-b": {
+    "sha256": "d90b5c13f32c57762c035cce462b46b76334029c732ed4a7bf6fd94f057c9b2b",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-c-1-b": {
+    "sha256": "456a076b0ee27ce68a879f61452c0d2f0f2aa700c452cc579fc7ff4d2c8a3f5e",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-d-1-a": {
+    "sha256": "352ee7a2ae54105fc9258d46bc411a17c6f974aa0ce11d0cfc76cf7afbf6091d",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-d-1-b": {
+    "sha256": "420afa7852d162bf21575bee0237cec7bed0bf184ecee0217f5d9c9e18cd8e08",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-e-1-b": {
+    "sha256": "f1963aa524b4837b47864c62d747c3b35fe285577303deb1aa6628901676b163",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-f-1-a": {
+    "sha256": "8cc2ab8dd9dd1de83a97403c1bbe931792969b6b41806df497846346081af1f5",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-f-1-b": {
+    "sha256": "a0dcc3589aa95002999d7a1cfd76f0a47e15199184a6dcdef97fce0becf8b6df",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-8-h-1-b": {
+    "sha256": "fd159d5b8e4a8c0d03982c8ec3c2f26f94f831267bbf23043d294e52561a4cc8",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-9-a-2-1-a": {
+    "sha256": "3bf821dae80b69f05f0ccb44d6edc029031ea2704b83d2fd600aec4db1c1c0d9",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-9-a-2-1-b": {
+    "sha256": "17fbd4bd11f8392fb5ae633a4e80f12b44e19d4c67ddf4e1bc80da488f7447dd",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-9-e-1-b": {
+    "sha256": "d36ac95fdc0b541beb22b4ec07c83880d5c4eb7dd49e81291dddddfab570d351",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-9-g-1-a": {
+    "sha256": "16d7696aa87e2e992b2a7eef2b7422e4cdbf3658b5e62c4ec16ed3e6450f19fb",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-11-9-i-1-a": {
+    "sha256": "0a4d86e93c3c8aed638f02be47e3d852bdc0856420324ddd8ee9011ca20c9e63",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-11-9-i-2-b": {
+    "sha256": "725c626e77089ec7dcee19c43d39d2fa4d16dda63c3275b3f34b2d48054a7667",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-12-c-2-b": {
+    "sha256": "886407d1d2b163319c9f3f017609d27ee605436b8ad4cb4644700f14d2ae1e17",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-12-i-2-a": {
+    "sha256": "3986b5a462c8ddecf910e3cb213aa390041a00fdeb8aeb72acccc813c918825d",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-12-i-2-b": {
+    "sha256": "b1db052613a616f79b03c2d79dda609c971e4e29e4fd367ab1cfdf174407d533",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-12-n-i-1-a": {
+    "sha256": "61e1c506497a9773c0112dfdecf4c0035052aaf93e0c2214c2cd9e4d9e5336ba",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-12-n-i-1-b": {
+    "sha256": "a4e46d405a720683ccc956f79fbde62eae3fba0ffc787755b961e084e124f19c",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-12-n-ii-1-a": {
+    "sha256": "17b4f9d4b818750985ae4b932be83fa01880953e14903911cce18319c0bb8a26",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-12-n-ii-1-b": {
+    "sha256": "aa5736ba481dcee7172ca2f1ae10fca07ff4052893950a33dd0bcc577392ec38",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-12-n-ii-2-a": {
+    "sha256": "3958cd876a3fb951d1134c068b36f84162bfa9e6439ef7f22fe7d28c65acbdc4",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-12-n-ii-2-b": {
+    "sha256": "d778bc92649f3a6f4ff79e229db0e7eccce56dc49f243d61de7fb124d1475df9",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-12-o-ii-1-b": {
+    "sha256": "ef67c05d0d2ff907626ecfae38fee3683a03110104a0ad0f0cc35b60306ecba7",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-13-j-1-a": {
+    "sha256": "faabf3b290c5e799e42c3fbf8b3bd5344cf8d66ddd8bccbe3051df10c7e04945",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-13-k-1-a": {
+    "sha256": "7c91271d42bb5503f05ba7b762c5bcb7daeee8f3f6d929b2383f1887b59bc0c0",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-2-a-i-1-b": {
+    "sha256": "c08a1f8886ba81a2c97c19d620195867a9237ed26087a869a5b3062cbc2798ec",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-b-i-1-b": {
+    "sha256": "b5b99a2c3e146234f2b043a82309ad3d8d212c1512fa3a3c87e5ff3147d0f33c",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-b-ii-1-b": {
+    "sha256": "07567769f11b3249dc6baf0b854b0208a8832f5b516275eef0bd1d07b0ac761c",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-b-iii-1-a": {
+    "sha256": "d172a39715254f402d99d6dd4f0169ce72af016d914779f522690bf8d1569780",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-b-iii-1-b": {
+    "sha256": "34b9bf5b012f304f0a10e0123a017ec3670ccf3237252424da56db94df391d99",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-c-1-a": {
+    "sha256": "c8f59af228e4583edd714f9c3c96250b6e5286778dac0d266a6f6a47afb50bcc",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-2-d-2-a": {
+    "sha256": "56f5489d9ac370d25dc26e5b3e6ab3ddd1cf4fabd3fd8504198d9d90a667b732",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-d-3-b": {
+    "sha256": "89af3d424e01f7fbf0da01aa068905b309f90aafe9ebce37d7e12fd16d6a60fc",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-2-h-i-1-a": {
+    "sha256": "fe61bdfc6807e8b7f8ed6e5561ab0e05b911cd68b814ecf1ca3405de6a231623",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-h-i-1-b": {
+    "sha256": "12080eedbc0ea1714870c105114584385612b0114fa281927bd0d1b44e0aa0c2",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-h-i-2-a": {
+    "sha256": "a25af607c58702e46f24ea42a7fb512373ca4db477ed3751276a84eef9f0cceb",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-h-i-2-b": {
+    "sha256": "e3cce01d38d122b8c7833ac22103f4189736b2256661a8b450dab87a502e2abe",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-h-ii-1-b": {
+    "sha256": "d9b4a79f9d6d51c9baaf9781143a655b590e36417358951e062af37519ceffb2",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-l-ii-1-a": {
+    "sha256": "82985cbed0212d128032acb334431ab2c3b286cc1ffbba820f2e241960dcd23a",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-l-ii-1-b": {
+    "sha256": "517ae0f1539df03ae0a33f9d8bf3eca879cbaa3dc931879d0b00efcfcd333c40",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-l-iii-1-a": {
+    "sha256": "a17dfbd9de028020c554843c4e22bbd07196773d8d1198acb83e9357f7044027",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-2-l-iii-1-b": {
+    "sha256": "e56d8cb4dec4c44cf5bb870511cf9579c5a901ad7d2cad8155026ad3405cfc59",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-2-m-3-b": {
+    "sha256": "0aa4075022539d67034a5098b477b77f34ab090d153cd0633cc0139dac777eef",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-2-n-1-a": {
+    "sha256": "e28bfbd1b4ee84129940e4d485c9a0f7492beb3df55deb5feb4001c07f025031",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-3-b-i-1-b": {
+    "sha256": "c529471ffda07022e44dba14b5f5a096328f272c31fba80b4f9a3c59fce0248a",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-3-c-2-a": {
+    "sha256": "a20bc4ec4c0997cd8ea3fed346472618116e57b01865f2a9e6edd6475da184da",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-3-c-2-b": {
+    "sha256": "c35f44bb2193817f98b575968749a06e89ead00ca80dad4880fd05056f727a6f",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-4-b-1-a": {
+    "sha256": "fdb4835005c1e68cea1b81758a435d04e0f50c1f8590322b5c62248ab6ce4b35",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-4-b-2-a": {
+    "sha256": "adc331a598ec0100a5bc83bd5f84961ecc5662d741b0746f6d8bb16a24ea5496",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-4-b-2-b": {
+    "sha256": "b1881644af99153a5c01fb0953c2692c743eddba118b5e43debb4f7e859ce1ba",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-4-c-1-a": {
+    "sha256": "0f735cc94ea7ce6e1effd8e505dc4ad9f5a05afc4789ba2f078a382361a644ca",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-b-i-3-a": {
+    "sha256": "589c2c1caa6fd06cf8d2a8faeadd50b680f177197bf3749f3a9fbcd356bd744a",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-5-b-i-4-b": {
+    "sha256": "6c1ab474787639cafceeef1fd3b14534d2f0d47d06a02dad5a7b52e57803442c",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-b-ii-2-b": {
+    "sha256": "723dd2934cb81bf200caec69060ef4609d6856b494aec4c0c632eef6a8183a26",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-c-1-a": {
+    "sha256": "bfc2efe4668dc3600a2e28b8521eef09b7579d5eaccbd737278ca91c360b9662",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-d-1-a": {
+    "sha256": "01aa3e9d5b453ee2380c9a5bc5e184d6d96d3d84e9ffe764e5822c67debc5cf7",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-d-1-b": {
+    "sha256": "43cd9b10b0c25847e56531f6d6036a704556faaad974df2106aff80647610c36",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-i-1-a": {
+    "sha256": "7417820832a74049c67decc7a566a487ebcac6f83a69c3d36cf7b7eaf6305a3b",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-i-1-b": {
+    "sha256": "a950480bb324cdc90810f62ee44d0532a2988e49babbb1cb4994d57e0a2bdd14",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-i-2-a": {
+    "sha256": "8a4fd2d1eaa91613792993730bb52f7b9e6e4d26b875fc4d796aa1b87380e84b",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-i-2-b": {
+    "sha256": "8141e67822e2b12ac108c9dc997f49964e81588fb2ee4877ed2545f5fb936e8e",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-ii-1-a": {
+    "sha256": "29d92056331829997f227ff33af0e660e9927c11ef8c079703761cf1c80dfa1d",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-iii-1-a": {
+    "sha256": "b6c30c1556e28baa70270254f183737bd1953a28ec0ab2a6b64eaea09f438fc8",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-iii-1-b": {
+    "sha256": "a9c7e1020f8fb4aefc58e92fd2cc7063800a62821369baf17172ebaa533b418c",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-iii-2-b": {
+    "sha256": "603f81ca12e5b26be76c4fa21cfc925618f6d3c155bf9afde5b58db0ab2172ee",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-iv-1-b": {
+    "sha256": "1ebbf3a3811bfec908953d10d31aad58b366a1909ad3176a1d532be44a037387",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-v-1-a": {
+    "sha256": "3a12bff8d9e1e2e9be44679ade2238e948ac09a1fce6cc0a6c580f7e3c105dc7",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-v-1-b": {
+    "sha256": "80a04ac4de81098ff9a9a2e2e0b10ee8e2bb27798b2ab90e36a2d1b76661a9f8",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-v-2-a": {
+    "sha256": "d414c63efcf561595106284f008c56592922a1246be9b70b1a1de2cce38be403",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-5-e-v-2-b": {
+    "sha256": "58b43c9e65c540e687ade03f519996bf98c35bc9fde257090d4d465c09522562",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-6-e-2-a": {
+    "sha256": "9f480af7c5ccd0ee771ca173ce87dd73f86ffbd320d46c55bebbf7342453493b",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-6-e-2-b": {
+    "sha256": "92e01623155656d3e34900b6f27dd5e1f2223e159072bbdf6a4d4e3421e5a15f",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-6-practical-stoichiometry-3-a": {
+    "sha256": "563cbc9b78cd1ea414afc0b930aa86d6bbfa780325361aae2077a4a62412d052",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-6-practical-stoichiometry-3-b": {
+    "sha256": "c85c02504c5a7a4fff50439eca0e5f4a45640c2264dde9164e48be7335f27a65",
+    "sources": [
+      "author_second_pass"
+    ]
+  },
+  "skill-7-c-i-7-a": {
+    "sha256": "3727883cc6f5847f9c11a451c992cd8175fa605d08f1f55902fb1d6ff708b452",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-7-f-ii-1-a": {
+    "sha256": "8372d534f2f009c9866c6b81a4f34202a23d4fe020525bbf4be08b7cec40cd03",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-7-f-ii-1-b": {
+    "sha256": "ae3e8498e80a48018eb81395206fc1eb9afff53c476b0669b2d1f692571cdfc9",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-8-b-ii-2-a": {
+    "sha256": "91bd33243c90cf9217f72be78994d992ce810e61b02c6f4c67f5da871ea97d11",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-8-b-ii-2-b": {
+    "sha256": "332e5d44b49b6b83b447c5128b006935195f77a7791f8c9b485df8871c185ae9",
+    "sources": [
+      "separate_reference"
+    ]
+  },
+  "skill-8-b-v-1-a": {
+    "sha256": "f5304c3d2f7a2debba8f30005f2b8f97792e716826ac42e3d9f5658e9f91da5d",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-8-d-1-b": {
+    "sha256": "98e4f727bdb722ea1c8a3ebfffa9653051be6f619300cd69db6d3901a54d68cd",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-8-i-ii-1-b": {
+    "sha256": "934017d9e1e08dbafc849b6827a7551eaa51843b2bc90ffb0a42e9aecfd4a729",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-9-b-1-b": {
+    "sha256": "2573a317f01bdb32a4d39445d6be801cdc51191162c057989db213149be0a85d",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-9-b-3-b": {
+    "sha256": "c503ef97506eb8f5485e9b6aefec5e21fbdc40218db52077e1e41d22f616d9cf",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-9-e-1-b": {
+    "sha256": "81777b8e1115df402f11a214d7532db15d9162c73de396fb9b4fdc8db22d81ee",
+    "sources": [
+      "external_blind"
+    ]
+  },
+  "skill-9-f-1-a": {
+    "sha256": "9169652eabfa132535ef5d83dcfa1c7534cfed4e27c680dd984d78ca92170441",
+    "sources": [
+      "separate_reference"
+    ]
+  }
+}

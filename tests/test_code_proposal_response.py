@@ -7,8 +7,13 @@ from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateContent,
     CodeTemplateRequest,
 )
-from edcraft_validator.domains.code.prompt_builder import build_code_generation_request
-from edcraft_validator.domains.code.proposal_response import CodeProposalResponse
+from edcraft_validator.domains.code.prompt_builder import (
+    ComputingAuthorResponse,
+    build_code_generation_request,
+)
+from edcraft_validator.domains.code.proposal_response import (
+    CodeProposalResponse,
+)
 from edcraft_validator.llm.llm_contracts import PlannedGenerationResponse
 
 
@@ -34,11 +39,10 @@ def test_generation_request_uses_one_typed_response_contract() -> None:
         )
     )
 
-    assert request.response_model == PlannedGenerationResponse[CodeProposalResponse]
-    assert (
-        request.prompt_version
-        == "code-template-v25-supported-subset+response-v8-full-candidate"
-    )
+    assert request.response_model is ComputingAuthorResponse
+    definitions = request.response_model.model_json_schema()["$defs"]
+    assert {"CodeProposalResponse", "UnsupportedComputingTask"} <= definitions.keys()
+    assert {"QueueProposal", "MergeProposal"}.isdisjoint(definitions)
     assert "Create a question about arithmetic" in request.messages[1]["content"]
     assert "Use native JSON values" in request.messages[1]["content"]
     assert (
@@ -97,7 +101,7 @@ def test_response_schema_rejects_values_that_do_not_match_kind(
         )
 
 
-@pytest.mark.parametrize("count", [1, 12])
+@pytest.mark.parametrize("count", [1, 13])
 def test_response_schema_accepts_supported_candidate_counts(count: int) -> None:
     payload = response_with_parameter("integer", [1, 2])
     payload["distractors"] = [
@@ -110,7 +114,7 @@ def test_response_schema_accepts_supported_candidate_counts(count: int) -> None:
     assert len(proposal.distractors) == count
 
 
-@pytest.mark.parametrize("count", [0, 13])
+@pytest.mark.parametrize("count", [0, 14])
 def test_response_schema_rejects_unsupported_candidate_counts(count: int) -> None:
     payload = response_with_parameter("integer", [1, 2])
     payload["distractors"] = [

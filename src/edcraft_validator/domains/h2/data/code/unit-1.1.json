@@ -1,0 +1,53 @@
+[
+  {
+    "id": "1.1.flowchart",
+    "scope": "Read a labelled text flowchart with arrows and standard decision, process, input/output or terminal symbols; select the next operation or appropriate symbol.",
+    "cases": [
+      {
+        "focus": "Read a terminal–input–decision sequence and choose the next operation.",
+        "stem": "A classroom flowchart is labelled as follows. Arrows point downwards unless a branch label says otherwise. (Start) and (Stop) are terminal symbols; [Input N] is an input symbol; <N is even?> is a decision symbol; [Output ...] is an output symbol. The current symbol is the decision <N is even?>. The value already read is N = 7. No rounding or tie handling is needed. What is the next operation?\n(Start)\n↓\n[Input N]\n↓\n<N is even?>\n--Yes→ [Output \"even\"] → (Stop)\n--No→ [Output \"odd\"] → (Stop)",
+        "key": "Output \"odd\"",
+        "wrong": [
+          "Output \"even\"",
+          "Input N",
+          "Stop",
+          "Set N = N + 1"
+        ]
+      },
+      {
+        "focus": "Select the standard symbol for a calculation/assignment step.",
+        "stem": "A flowchart for a class scoreboard contains the step labelled total = total + score. The step calculates and stores a new value; it is not a yes/no question and does not read data. In the standard flowchart notation used in the course, which symbol should be used for this step? Terminal symbols are reserved for Start and Stop. No rounding or units are involved.",
+        "key": "Process symbol: rectangle",
+        "wrong": [
+          "Decision symbol: diamond",
+          "Input/output symbol: parallelogram",
+          "Terminal symbol: rounded rectangle/stadium",
+          "Connector symbol: small circle"
+        ]
+      },
+      {
+        "focus": "Follow a backward arrow after an update process to choose the next operation.",
+        "stem": "A classroom flowchart uses the following symbols and arrows. Arrows point downwards unless an arrow is explicitly drawn back. [ ... ] denotes a process; < ... > denotes a decision; (Start) and (Stop) are terminals. No rounding is used; all values are integers.\n(Start)\n↓\n[Input n]\n↓\n[Set total = 0]\n↓\n[Set k = 1]\n↓\n<k ≤ n?>\n--Yes→ [Set total = total + k]\n       ↓\n       [Set k = k + 1]\n       ↓\n       (arrow back to <k ≤ n?>)\n--No→ [Output total]\n      ↓\n      (Stop)\nAt a particular moment the process [Set k = k + 1] has just finished and changed k from 2 to 3. What is the next operation?",
+        "key": "<k ≤ n?>",
+        "wrong": [
+          "Output total",
+          "Set total = total + k",
+          "Stop",
+          "Set k = k + 1"
+        ]
+      },
+      {
+        "focus": "Trace nested decisions and a loop to identify a numbered operation.",
+        "stem": "A classroom flowchart is traced with initial X = 12. All arithmetic is integer arithmetic with no rounding. Count only symbols strictly after (Start); the first symbol after (Start) is operation 1. Decision symbols count as operations when they are evaluated. [ ... ] is a process; < ... > is a decision; Output is an output symbol; (Stop) is terminal.\n(Start)\n↓\n[Input X]\n↓\n[Set Y = 0]\n↓\n<X > 0?>\n--Yes→ [Set Y = Y + X]\n       ↓\n       [Set X = X − 4]\n       ↓\n       (arrow back to <X > 0?>)\n--No→ <Y > 10?>\n      --Yes→ [Output \"large\"] → (Stop)\n      --No→ [Output \"small\"] → (Stop)\nWith initial X = 12, which operation is operation 5?",
+        "key": "Set X = X − 4",
+        "wrong": [
+          "Set Y = Y + X",
+          "<X > 0?>",
+          "<Y > 10?>",
+          "Output \"large\"",
+          "Input X"
+        ]
+      }
+    ]
+  }
+]

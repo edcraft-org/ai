@@ -44,6 +44,12 @@ def test_domain_registry_exposes_code_without_changing_the_application() -> None
     assert domain.template_language == "python"
 
 
+@pytest.mark.parametrize("name", ("code", "math", "biology", "chemistry", "physics"))
+def test_registry_resolves_each_builtin_subject(name: str) -> None:
+    assert name in available_domains()
+    assert create_domain(name).name == name
+
+
 def test_domain_review_view_projects_only_shared_fields() -> None:
     class EmptyArtifact(ValidatedTemplateArtifact):
         pass

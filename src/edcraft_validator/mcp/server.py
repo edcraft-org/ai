@@ -11,6 +11,7 @@ from functools import partial
 from fastmcp import FastMCP
 
 from edcraft_validator.domains.domain_registry import available_domains, create_domain
+from edcraft_validator.domains.h2.checks import register_h2_check
 from edcraft_validator.llm.decision import (
     ConfiguredDecisionProvider,
     DecisionProviderFactory,
@@ -39,9 +40,13 @@ def create_validation_server(
     code_execution_tool: PythonExecutionTool | None = None,
     code_execution_timeout_seconds: float = 2.0,
     difficulty_provider_factory: JudgeProviderFactory | None = None,
+    difficulty_fallback_provider_factory: JudgeProviderFactory | None = None,
     difficulty_judge_timeout_seconds: float = DEFAULT_JUDGE_TIMEOUT_SECONDS,
     decision_provider_factory: DecisionProviderFactory | None = None,
+    relevance_fallback_provider_factory: DecisionProviderFactory | None = None,
     relevance_timeout_seconds: float = 35.0,
+    enforce_decision_compatibility: bool = False,
+    fidelity_provider_factory: JudgeProviderFactory | None = None,
     fidelity_judge_timeout_seconds: float = 60.0,
     template_property_settings: PropertyCheckSettings | None = None,
     judge_settings: JudgeSettings | None = None,
@@ -73,10 +78,12 @@ def create_validation_server(
         or partial(configured_judge_provider, selected),
         difficulty_judge_timeout_seconds=difficulty_judge_timeout_seconds,
         judge_settings=selected,
-        fidelity_provider_factory=partial(configured_judge_provider, selected),
+        fidelity_provider_factory=fidelity_provider_factory
+        or partial(configured_judge_provider, selected),
         fidelity_timeout_seconds=fidelity_judge_timeout_seconds,
     )
 
+    register_h2_check(server)
     for name in available_domains():
         create_domain(name).register_tools(server, dependencies)
 
@@ -84,12 +91,15 @@ def create_validation_server(
         server,
         decision_provider_factory=decision_provider_factory
         or partial(ConfiguredDecisionProvider, selected),
+        fallback_provider_factory=relevance_fallback_provider_factory,
         relevance_timeout_seconds=relevance_timeout_seconds,
     )
 
     register_difficulty_tools(
         server,
         provider_factory=dependencies.difficulty_provider_factory,
+        fallback_provider_factory=difficulty_fallback_provider_factory,
+        enforce_decision_compatibility=enforce_decision_compatibility,
         judge_timeout_seconds=dependencies.difficulty_judge_timeout_seconds,
         settings=dependencies.judge_settings,
     )

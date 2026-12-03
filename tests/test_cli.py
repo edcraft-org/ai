@@ -126,7 +126,7 @@ def test_generate_cli_passes_domain_without_creating_provider(
 ):
     from types import SimpleNamespace
 
-    parsed = object()
+    parsed = SimpleNamespace(authoring=None)
     calls = []
     source = tmp_path / "template.json"
     source.write_text('{"value": 7}')

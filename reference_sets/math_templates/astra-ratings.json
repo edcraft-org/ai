@@ -1,0 +1,790 @@
+{
+  "rater": "codex gpt-6-astra",
+  "rater_role": "blind second AI rater; did not see the proposed ratings",
+  "tool": "codex-cli 0.169.0 exec, model_reasoning_effort=high, read-only sandbox",
+  "rated_on": "2026-11-16",
+  "rubric_version": "math-ir-v0.1",
+  "prompt_sha256": "60fa42b406ce45968987aaa738cc4ec178f16a13bcf666130348708784f0cab5",
+  "ratings": [
+    {
+      "question_id": "algebraic-fraction-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.91,
+      "reason": "Divide each numerator term by x and preserve the remaining y factor and positive sign. The distractors reflect losing a variable, combining terms incorrectly, or changing the sign."
+    },
+    {
+      "question_id": "algebraic-fraction-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.85,
+      "reason": "Termwise division directly gives x plus two on the original domain. Distinguishing the options requires correctly applying cancellation to both terms, rather than dropping or combining one."
+    },
+    {
+      "question_id": "algebraic-fraction-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "high"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.92,
+      "reason": "Factor a difference of squares and a quadratic, then cancel their shared factor. The sign variants require checking both factorizations; the original exclusions x equals one and three remain."
+    },
+    {
+      "question_id": "arithmetic-evaluate-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.99,
+      "reason": "A single addition determines the answer. Basic arithmetic eliminates the off-by-one and tens-place distractors."
+    },
+    {
+      "question_id": "arithmetic-evaluate-02",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.97,
+      "reason": "Multiplication followed by addition is a short basic calculation, comparable to the linear anchor. The options reflect grouping, omission, or subtraction errors."
+    },
+    {
+      "question_id": "arithmetic-evaluate-03",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.95,
+      "reason": "Rewrite one half as two quarters and add. Alternatively, only D lies between one half and one, so the options permit a basic magnitude check."
+    },
+    {
+      "question_id": "derivative-polynomial-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.84,
+      "reason": "One power-rule application suffices, but both the coefficient and exponent must change correctly. The alternatives retain the old coefficient, exponent, or entire expression."
+    },
+    {
+      "question_id": "derivative-polynomial-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.97,
+      "reason": "Apply the power rule termwise and remove the constant. The options test exponent reduction, coefficient multiplication, and preservation of the negative sign."
+    },
+    {
+      "question_id": "derivative-polynomial-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.95,
+      "reason": "Differentiate the polynomial twice using the same routine power rule. The distractors stop after one derivative, retain incorrect powers, or introduce a negative sign."
+    },
+    {
+      "question_id": "derivative-rules-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "high",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.85,
+      "reason": "Recall the derivative of sine and retain the constant multiplier. The trigonometric operation is high under the rubric, but there is no product-rule coordination or long procedure to justify hard."
+    },
+    {
+      "question_id": "derivative-rules-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "high"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.82,
+      "reason": "Differentiate the outer sine and multiply by the derivative of its linear argument. Both the trigonometric derivative and inner factor must be checked, but the single resulting term requires less coordination than the hard product anchor."
+    },
+    {
+      "question_id": "derivative-rules-03",
+      "difficulty": "hard",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "high",
+        "answer_discrimination": "high"
+      },
+      "nearest_anchor": "hard product derivative",
+      "confidence": 0.99,
+      "reason": "This reproduces the hard anchor with an additional constant multiplier. The product rule couples polynomial and trigonometric derivatives, and the options test missing terms, multiplying derivatives, and a sign error."
+    },
+    {
+      "question_id": "determinant-matrix-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.96,
+      "reason": "Compute the two diagonal products and subtract in the prescribed order. The options test adding the products, retaining only one, or confusing determinant calculation with another subtraction."
+    },
+    {
+      "question_id": "determinant-matrix-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.93,
+      "reason": "Expand down the sparse first column, calculate one two-by-two determinant, and multiply by three. The zeros prevent a long expansion; distractors add the minor's products or omit a product or the outer multiplier."
+    },
+    {
+      "question_id": "determinant-matrix-03",
+      "difficulty": "hard",
+      "dimensions": {
+        "procedure_length": "high",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "high"
+      },
+      "nearest_anchor": "hard product derivative",
+      "confidence": 0.82,
+      "reason": "Ordinary cofactor expansion coordinates three minors, their coefficients, and alternating signs. Subtracting column two from column three shortens the arithmetic, but requires selecting a determinant-preserving transformation and then applying expansion and the minor rule."
+    },
+    {
+      "question_id": "expand-binomial-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.98,
+      "reason": "Distribute both factors and combine the cross terms, closely matching the quadratic anchor. The options omit the cross terms or change a coefficient's sign."
+    },
+    {
+      "question_id": "expand-binomial-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.99,
+      "reason": "This has essentially the same structure as the worked quadratic anchor. Distribution and signed cross-term addition distinguish the closely related expansions."
+    },
+    {
+      "question_id": "expand-binomial-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.95,
+      "reason": "Use the cubic binomial formula or repeated multiplication. The squared-term coefficient eliminates B and D, while the positive constant eliminates C, so a complete expansion is unnecessary for selection."
+    },
+    {
+      "question_id": "expand-special-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.97,
+      "reason": "Square the terms and include twice their product. The options specifically test omission or halving of the cross term and an incorrect constant sign."
+    },
+    {
+      "question_id": "expand-special-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.88,
+      "reason": "The conjugate-product identity gives a direct expansion. Selecting the answer requires cancellation of the linear terms and a negative constant, distinguishing it from squared-binomial errors."
+    },
+    {
+      "question_id": "expand-special-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.98,
+      "reason": "Apply the binomial-square rule, including squaring the coefficient of x and doubling the cross product. Each distractor omits one of these operations."
+    },
+    {
+      "question_id": "exponent-laws-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.86,
+      "reason": "Add the exponents for a common base and evaluate the resulting power. The alternatives include multiplying or subtracting exponents, so the exponent law decides the selection."
+    },
+    {
+      "question_id": "exponent-laws-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.96,
+      "reason": "Multiply exponents for the nested power, then subtract the denominator exponent and evaluate. The options reflect omitting division, adding exponents, or reversing the subtraction."
+    },
+    {
+      "question_id": "exponent-laws-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "high"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.92,
+      "reason": "Distribute the outer square across both factors, simplify each base by the quotient law, and multiply. Several exponent rules must be coordinated, but the operations remain routine powers rather than the coupled calculus of the hard anchor."
+    },
+    {
+      "question_id": "factor-quadratic-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.95,
+      "reason": "Find a pair whose product is three and sum is four. Checking the constant and cross-term signs eliminates the alternative factorizations."
+    },
+    {
+      "question_id": "factor-quadratic-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.85,
+      "reason": "Apply the difference-of-squares identity directly. Distinguishing conjugate factors from squared binomials requires checking cancellation of the linear term and the constant's sign."
+    },
+    {
+      "question_id": "factor-quadratic-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.94,
+      "reason": "Factoring the nonmonic quadratic requires coordinating the leading coefficient, constant, and cross terms. The options are weak: leading and constant coefficients eliminate C and D, and the linear-term sign eliminates B."
+    },
+    {
+      "question_id": "factor-special-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.87,
+      "reason": "Recognise the standard perfect-square pattern and check its doubled cross term. The alternatives change the cross-term sign, use conjugate factors, or confuse the linear coefficient with the binomial constant."
+    },
+    {
+      "question_id": "factor-special-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.91,
+      "reason": "Apply the difference-of-cubes identity. Its signs and middle quadratic term distinguish the correct option from a sum of cubes, a cubed difference, and an incomplete factor."
+    },
+    {
+      "question_id": "factor-special-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.95,
+      "reason": "Group the first two and last two terms, extract their common binomial, and combine. Degree, constant sign, and expansion of the remaining candidate factors distinguish the options."
+    },
+    {
+      "question_id": "function-evaluation-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.99,
+      "reason": "Substitute five, multiply by two, and add three. The demand closely matches the short linear arithmetic in the easy anchor."
+    },
+    {
+      "question_id": "function-evaluation-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.93,
+      "reason": "Evaluate the square and linear term, then combine them with the constant. This is routine polynomial evaluation, while the options reflect an incorrect sign or omitted term."
+    },
+    {
+      "question_id": "function-evaluation-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.94,
+      "reason": "Direct substitution requires evaluating two squares, a numerator difference, a denominator difference, and a quotient. Factoring is optional, so no technique-selection connection is necessary."
+    },
+    {
+      "question_id": "integral-polynomial-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.9,
+      "reason": "The antiderivative of a constant is a linear expression with that coefficient. A direct slope check distinguishes all options; each option can be treated as a particular antiderivative."
+    },
+    {
+      "question_id": "integral-polynomial-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.87,
+      "reason": "Apply the integration power rule by increasing the exponent and dividing by the new exponent. The options distinguish correct division from retaining the coefficient or dividing by the old exponent."
+    },
+    {
+      "question_id": "integral-polynomial-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "high"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.88,
+      "reason": "Use reverse chain differentiation, accounting for both the new exponent and the inner derivative. The options require checking the resulting power and both scale factors, but the linear inner function keeps the procedure short."
+    },
+    {
+      "question_id": "integral-standard-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "high",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.86,
+      "reason": "Recall that sine differentiates to cosine and preserve the multiplier. The function and sign distinguish the options, with no coupled rules or extended calculation."
+    },
+    {
+      "question_id": "integral-standard-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.79,
+      "reason": "On the integrand's full real domain, the logarithmic antiderivative requires an absolute value. B is also valid on a positive interval, so an explicit domain would improve the distinction without increasing difficulty."
+    },
+    {
+      "question_id": "integral-standard-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.93,
+      "reason": "Preserve the exponential argument and divide the coefficient by the inner derivative. The reverse-chain rule eliminates retaining or multiplying the coefficient and changing the argument."
+    },
+    {
+      "question_id": "linear-equation-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.99,
+      "reason": "One division isolates the unknown. Substitution immediately eliminates multiplication, sign, and arithmetic-error distractors."
+    },
+    {
+      "question_id": "linear-equation-02",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.99,
+      "reason": "Subtract two and divide by three, exactly the structure of the easy anchor. The fractional answer does not introduce a new operation family or conceptual demand."
+    },
+    {
+      "question_id": "linear-equation-03",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.94,
+      "reason": "Collect the variable terms and constants to isolate x. This adds a routine linear step to the easy anchor, and basic substitution distinguishes all options."
+    },
+    {
+      "question_id": "linear-system-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.91,
+      "reason": "Adding the equations eliminates y, followed by division and substitution. Systems have high operation demand under the rubric, but checking x minus y alone distinguishes these options."
+    },
+    {
+      "question_id": "linear-system-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.92,
+      "reason": "Substitution or elimination produces a short system-solving sequence. Only C satisfies the first equation, so the actual options avoid the coordination required by the hard derivative anchor."
+    },
+    {
+      "question_id": "linear-system-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "high",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.93,
+      "reason": "Subtract the third equation from the first to obtain x, then recover y and z sequentially. Despite three unknowns, the structure is short and only B satisfies x minus y equals negative two."
+    },
+    {
+      "question_id": "percentage-change-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.99,
+      "reason": "Taking one tenth is a direct arithmetic operation. The other options represent multiplication or adding or subtracting ten and fail a basic magnitude check."
+    },
+    {
+      "question_id": "percentage-change-02",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.98,
+      "reason": "Taking one fifth of the capacity directly gives the volume. The alternatives are near the full capacity or exceed it, making discrimination straightforward."
+    },
+    {
+      "question_id": "percentage-change-03",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.81,
+      "reason": "Recognising that the original price must exceed the discounted price leaves only A, which a direct discount check confirms. These options bypass the more demanding reverse-percentage calculation."
+    },
+    {
+      "question_id": "powers-roots-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.91,
+      "reason": "Directly square five and add seven. Although a power is involved, every distractor is at most 25, so the positive addition supplies an immediate check."
+    },
+    {
+      "question_id": "powers-roots-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.92,
+      "reason": "Connect the right-triangle description to Pythagoras, square the legs, add, and take a square root. The alternatives violate the hypotenuse bounds of greater than eight and less than eleven."
+    },
+    {
+      "question_id": "powers-roots-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.94,
+      "reason": "Interpret the fractional exponent as a square root followed by cubing. Distinguishing the options requires the rational-exponent rule, particularly avoiding stopping at the square root."
+    },
+    {
+      "question_id": "proportion-problem-01",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.97,
+      "reason": "Triple the pancake quantity and therefore triple the eggs. This is routine proportional scaling with basic arithmetic checks on the options."
+    },
+    {
+      "question_id": "proportion-problem-02",
+      "difficulty": "easy",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "low",
+        "conceptual_demand": "low",
+        "answer_discrimination": "low"
+      },
+      "nearest_anchor": "easy linear equation",
+      "confidence": 0.95,
+      "reason": "Divide distance by time, then multiply the constant speed by five hours. The short arithmetic sequence requires no additional mathematical connection beyond routine proportion."
+    },
+    {
+      "question_id": "proportion-problem-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "low",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.96,
+      "reason": "Convert the individual filling times to rates, add the rates, and divide capacity by the combined rate. Adding or averaging times fails; merely checking that the combined time is shorter does not distinguish 48 from 60."
+    },
+    {
+      "question_id": "quadratic-equation-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "low",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.83,
+      "reason": "Taking square roots is short, but the solution set must include both signs. Distinguishing B from C requires the specific rule for solving a squared equation, beyond the linear anchor."
+    },
+    {
+      "question_id": "quadratic-equation-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.97,
+      "reason": "Find factors with product 15 and sum eight, then use the zero-product rule. The options test root signs and confuse coefficients with solutions."
+    },
+    {
+      "question_id": "quadratic-equation-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.97,
+      "reason": "Remove the common factor, factor the resulting monic quadratic, and obtain both roots. The singleton option containing three requires checking completeness of the solution set."
+    },
+    {
+      "question_id": "simplify-expression-01",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.98,
+      "reason": "Expand the binomial product, combine cross terms, and cancel the squared term. The distractors omit a surviving term or reverse the constant's sign."
+    },
+    {
+      "question_id": "simplify-expression-02",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "low",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.96,
+      "reason": "Expand both squares and distribute the subtraction before combining terms. Correctly handling the two cross terms distinguishes the answer from cancellation and missing-factor distractors."
+    },
+    {
+      "question_id": "simplify-expression-03",
+      "difficulty": "medium",
+      "dimensions": {
+        "procedure_length": "moderate",
+        "operation_type": "moderate",
+        "conceptual_demand": "moderate",
+        "answer_discrimination": "moderate"
+      },
+      "nearest_anchor": "medium quadratic expansion",
+      "confidence": 0.96,
+      "reason": "Recognise a difference of squares, factor, and cancel the shared factor. The result retains the original restriction x not equal to three."
+    }
+  ]
+}

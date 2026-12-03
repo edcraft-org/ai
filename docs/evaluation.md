@@ -107,6 +107,45 @@ These results describe one model on a fixed prompt set. They are not a general
 accuracy estimate. Difficulty agreement is measured against the provisional
 `math-ir-v0.1` rubric and remains advisory.
 
+### Mathematics correction drill
+
+```bash
+SOCLAAS_MAX_RETRIES=0 uv run python scripts/evaluate_authoring_loop.py \
+  --env-file .env --domain math --provider soclaas --model x-test-2 \
+  --correction-drill --output .artifacts/math-correction.jsonl
+```
+
+The mathematics drill runs a small fixed set of cases: a linear equation, a
+monic quadratic to factorise and a two by two determinant. The first proposal is
+made deliberately wrong by adding one to the first answer recipe value. The
+workflow must detect the wrong answer and the revision must correct it. Each job
+records whether the error was detected and corrected, the attempts used and the
+failure causes for every attempt. The summary reports the drill separately with
+its own detected and corrected rates, attempts histogram and cause counts.
+
+### Mathematics failure causes
+
+Maths item spec and options findings are classified separately from their check
+code. The runner reads the structured `checks`, `options` and `ir_status` in the
+tool evidence first, then falls back to the finding message prefixes. The causes
+are:
+
+- `answer_incorrect`: the engine graded the key as incorrect.
+- `answer_form`: the answer form check rejected the key shape.
+- `distractor_form`: the answer form check rejected a distractor shape.
+- `distractor_collision`: a distractor answers the problem correctly or equals
+  another option.
+- `engine_unknown_or_unsupported`: the engine refused or could not decide.
+- `schema`: an IR recipe did not compile or the proposal failed schema
+  validation.
+- `fidelity`: the text fidelity check failed or was inconclusive.
+- `budget_or_timeout`: the validation timeout or execution budget was exceeded.
+- `other`: a failure outside these categories.
+
+Each mathematics JSONL record keeps `failure_causes_by_attempt`. The summary
+keeps a `failure_causes` counter next to the existing failure taxonomy. Code
+domain records and summaries are unchanged.
+
 ## Mathematics correctness
 
 ```bash
@@ -156,6 +195,35 @@ checks refuse a construct the engine cannot represent. The offline fidelity path
 uses an identity reconstruction in place of the blind parse back model, so it
 exercises anchors and equivalence but not parser accuracy.
 
+## Code fixtures
+
+```bash
+uv run pytest -q tests/test_code_edge_fixtures.py
+```
+
+The runner loads every file in `tests/fixtures/code_eval/`. Each file is a
+complete code template candidate with a header that declares its identifier,
+`edge` category, expected pass or reject outcome, stable expected code where one
+exists, note, required features and required distractor count. The runner drives
+the production structure, feature, answer and distractor tools through an
+in-memory MCP server and the local Python worker. It uses no model, network or
+external service, and it asserts that every rejection is a failed check with a
+finding rather than a skipped check or an unexpected error.
+
+The fixtures cover every answer target and every parameter kind. The edge values
+include 0, 1, negative numbers, -100, 100, an empty string, an empty list, a
+single-element list and an all-equal list. They also cover loops that never run,
+run once or run at their declared maximum, branches that are never taken, always
+taken or both evaluated, recursion that reaches only its base case, an answer
+recipe that is wrong only at one boundary value, collisions between distractors
+at one value, a distractor with the wrong type, an execution failure that must
+not be skipped, the trace-event limit for the largest declared input, and
+unsupported syntax.
+
+String parameter values render with quotes, so `echo({text})` becomes
+`echo('hello')` rather than the ambiguous `echo(hello)`. These fixtures check the
+checker only. They do not estimate authoring yield or model quality.
+
 ## Difficulty and relevance
 
 The production [v0.2 rubric](difficulty-rubric.md) and offline
@@ -172,6 +240,8 @@ and the reasoning judge's 0.80 self-confidence gate are provisional. The prior
 experiment is not accuracy evidence for this new combination. Freeze and evaluate
 the deployed model, rubric, prompt and thresholds together before making new claims.
 Do not change rubric semantics during a structural refactor.
+
+For a structured difficulty fallback on SoCLaaS `x-test-2`, EdCraft sends low reasoning effort. Other models use the configured effort.
 
 Relevance uses the same configured judge model with reasoning disabled. The default
 cutoff (0.9223792980579683) was fitted on 92 development pairs for `x-test-3`.

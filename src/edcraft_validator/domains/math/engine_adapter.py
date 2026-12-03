@@ -46,6 +46,7 @@ from edcraft_validator.domains.math.ir.schema import (
     MathItemSpec,
     SymbolSpec,
 )
+from edcraft_validator.domains.math.sample_statistics import sample_totals
 
 _SCALAR_GOAL_OPERATIONS: dict[GoalKind, Operation] = {
     "evaluate": "evaluate",
@@ -99,7 +100,16 @@ def grade(
     Raises :class:`AdapterGap` only for IR the engine cannot represent; every
     other verdict arrives as the returned result's ``outcome``.
     """
-    return check_in_process(to_correctness_request(item, answer, params))
+    request = to_correctness_request(item, answer, params)
+    result = check_in_process(request)
+    if item.goal.kind == "sample_variance":
+        assert request.problem.expression is not None
+        result.details.update(
+            expected_variance=request.problem.expression.num,
+            comparison_method=result.method,
+        )
+        result.method = "statistics.unbiased_sample_variance"
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -150,6 +160,11 @@ def _problem(
         return _calculus_problem(item, symbols, params, symbol_specs, "antiderivative")
     if kind == "solve":
         return _solve_problem(item, symbols, params, symbol_specs)
+    if kind == "sample_variance":
+        summary = item.goal.sample_summary
+        assert summary is not None
+        expected = sample_totals(summary, params).unbiased_variance()
+        return MathProblem(operation="evaluate", expression=Expr(num=str(expected)))
     if kind in _MATRIX_GOAL_OPERATIONS:
         return _determinant_problem(item, symbols, params, symbol_specs)
     raise AdapterGap(f"goal kind {kind!r} has no engine operation")
@@ -187,6 +202,21 @@ def _calculus_problem(
     if item.goal.symbol is None:
         raise AdapterGap(f"{kind} goals require the symbol to operate on")
     _checked(item.goal.expr, symbols, params, f"{kind} goal expression")
+    if item.goal.integration_method == "parts":
+        variable = symbols[item.goal.symbol]
+        integrand = compile_expr(item.goal.expr, symbols, params)
+        factors = [
+            compile_expr(factor, symbols, params) for factor in item.goal.expr.args
+        ]
+        if (
+            item.goal.expr.op != "mul"
+            or not integrand.has(variable)
+            or sum(factor.has(variable) for factor in factors) < 2
+        ):
+            raise AdapterGap(
+                "integration by parts requires a nonconstant product with two "
+                "variable-dependent factors in every variant"
+            )
 
     return MathProblem(
         operation=operation,

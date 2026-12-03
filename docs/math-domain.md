@@ -109,7 +109,7 @@ accept the same answer set. The form registry is what distinguishes them.
 | Goal | Required shape |
 | --- | --- |
 | `expand` | a polynomial in the declared symbols, fully expanded, with no unexpanded power of a sum |
-| `factor` | a product of irreducible polynomial factors of degree at least two, already factored |
+| `factor` | a product of irreducible polynomial factors, already factored, with no reducible factor and no repeated factor carrying a common numeric factor |
 | `derivative` | a plain expression with no unevaluated `Derivative` |
 | `integral` | a plain expression with no unevaluated `Integral` |
 | `solve` | a `set` for one unknown, an ordered `tuple` for a system |
@@ -136,27 +136,53 @@ select:
 3. `math_verify_answer_form` — required for `factor` and `expand` goals. The
    answer and every distractor have the shape the goal demands. The model may
    select it for other goals.
-4. `math_verify_text_fidelity` — required for prose text. Unknown placeholders,
-   missing anchors and paraphrase drift. Anchors are checked against the
-   authored text, and the blind parse-back reads one substituted variant.
+4. `math_verify_text_fidelity` checks saved or manually supplied prose using
+   anchors and blind reconstruction. New authored stems are rendered directly
+   from their checked inputs and operation.
 
-The application also compares the number of distractors with the request. Too
-few is reported to the author model as a failed check
-(`application_distractor_count`). Extra distractors are dropped when the
-candidate is built, so a generated question has exactly the requested number.
+The model supplies three reserve recipes in addition to the requested number
+of distractors. The application uses an isolated worker to choose one fixed
+subset of the required size. It checks that each selected recipe is wrong and
+distinct on the selection sample. The isolated property-based checks then
+verify the selected recipes and key. A missing pool or an incompatible set
+goes back for revision with the sampled failure.
 
 Finalisation packages the evidence these isolated checks returned. It does not
 run validation again in the application process.
 
 Advisory checks never gate approval:
 
-5. `assess_template_difficulty` — the shared provisional difficulty cascade, using
-   the `math` rubric (document version `math-ir-v0.1`).
+5. `assess_template_difficulty` — the shared advisory check uses the
+   [Mathematics difficulty rubric](mathematics-difficulty.md) (version `math-h2-v2`).
 6. `assess_template_relevance` — the shared semantic relevance classifier.
 
 Advisory `failed` or `unavailable` outcomes stay visible in review evidence and
 warnings; only technical failures, missing evidence, unsupported cases, or human
 rejection prevent a reusable artifact.
+
+## Singapore H2 Mathematics
+
+New math requests use the math IR. The model authors the operation, its inputs,
+the parameter domain, the answer recipe and the distractors. The application
+renders the symbolic stem from the operation and data it checks. For example,
+an integration-by-parts item displays the authored product. Each sampled
+product must have two factors that depend on the integration variable, and
+the engine differentiates each answer to check it against the integrand.
+For uploaded material, the lecture must contain a recognised cue for the
+operation in the checked problem. The optional exam guides question style.
+Teacher review covers the intended method, context and level.
+
+The `sample_variance` goal presents the count, sum and sum of squares of one
+sample. It can show totals for the original observations or for an affine
+coding of them. The application checks whether the totals are consistent,
+derives the unbiased variance estimate in the original units using exact
+arithmetic and compares every option to that result. Validation records the
+independently derived value for the checked parameter combinations.
+
+The H2 author can report a specific missing capability. Current limitations
+include custom prose, raw observations for the variance estimator, pooled or
+corrected sample totals, and mathematical goals outside the checked IR.
+Earlier H2 artifacts replay through their saved family format.
 
 ## Validation sampling
 
@@ -183,32 +209,26 @@ Exhausting the execution-call or wall-clock budget is also a failure
 (`PROPERTY_CHECK_BUDGET_EXCEEDED`) and records no partial pass. The summary records
 the shared property-check coverage (`checking_mode`, `examples_checked`,
 `execution_calls`, the checking budgets, `whole_domain`, `declared_domain_size`
-and `seed`). Generation samples the same declared domain
-independently, so a generated question may use a variant that validation did
-not check. Each emitted variant is rendered from the approved recipes.
+and `seed`). Generation samples the same declared domain independently and checks
+the exact parameter assignment before emitting a question.
 
 ## Generation
 
-`generate_math_question(validated, seed)` is deterministic and performs no model,
-MCP, or network call. Each generated question also carries LaTeX for the
-equation, choices, answer and prompt segments, so the frontend can typeset it
-with KaTeX. It samples the declared domain for the requested seed, so
-questions may use variants that validation did not check. For the selected
-combination it compiles the answer recipe and every distractor recipe, renders
-them, and rejects unusable option combinations:
+`generate_math_question(validated, seed)` uses the same deterministic parameter
+and choice order for previews and generated questions. For each attempted
+assignment, the engine must grade the authored key correct and every
+distractor incorrect. The form registry also checks simplify, expand and
+factor keys and applies the required form to expand and factor distractors.
+The generator requires at least one distractor and checks that choices are
+distinct by value, plain text and LaTeX.
 
-- duplicate choices, by value or by display text;
-- a choice that repeats the key;
-- a template that declares no distractors.
-
-A rejected combination is skipped and the next parameter combination is tried,
-and a template with no usable combination produces no question.
-
-Generation does not re-grade. The authoring-time checks are the evidence that
-the answer is correct and in the required form, so the approved recipes are
-trusted in the same way the code domain trusts the recipe it is given. The engine
-and the form registry are asked only while a template is being approved, never
-again at expansion time.
+One isolated worker checks up to 100 parameter assignments in seeded order
+under the math worker's 20-second deadline. A failed assignment is skipped.
+The generator reports sample exhaustion after rejecting every tried assignment.
+A worker timeout or failure is reported as a separate availability error.
+It uses local computation with no model, MCP or network calls. Each successful
+question carries LaTeX for the equation, choices, answer and prompt segments
+for frontend typesetting.
 
 ## Unsupported cases
 
@@ -216,9 +236,9 @@ These reject rather than approximate:
 
 - `limit` and `eigenvalues` goals — no engine operation.
 - `interval` and `boolean` answers — no engine answer kind.
-- Power operations whose exponent is a symbol. The engine evaluates a power only
-  once its exponent is an exact number: a parameter exponent is bound first and
-  supported, while a symbolic exponent is refused.
+- Power operations whose exponent is not a literal after binding. A bare
+  parameter exponent is bound first and supported, while a symbolic or computed
+  exponent is refused.
 - Determinant matrices whose entries are not exact numbers after binding.
 - Authoring parameters as `sym` nodes instead of `param` nodes.
 - Templates whose distractor coincides with the key, or repeats another option,
@@ -232,6 +252,32 @@ irrational" became an integer equation to solve. It passed the technical checks,
 and relevance scored 0.834 against a threshold of about 0.922. Because relevance
 is advisory, the reviewer decides whether the reshaped template still serves the
 request.
+
+## Known limitations
+
+These are gaps that the current checks do not close. Fixtures marked
+`known_limitation` in `tests/fixtures/math_eval` record each one.
+
+- Linked facts in prose are not cross-checked. Anchors check that every numeric
+  literal is covered and the parse-back comparison checks the symbols, givens
+  and goal, but two statements in the same prompt can contradict each other and
+  the template still passes.
+- Empty and infinite solution sets cannot be authored with the `set` and
+  `tuple` answer kinds. A no-solution equation and an identity therefore reject,
+  because any finite recipe is wrong.
+- A dependent linear system has no unique ordered tuple and rejects. A
+  parameterised linear system is also unsupported by the engine.
+- Only a first antiderivative is supported. An integral goal with an `order`
+  above one rejects.
+- A power needs a literal exponent after parameter binding. An exponent built
+  from an expression, such as `a + 1`, is refused even when `a` is a parameter.
+  A bare parameter exponent is bound and supported.
+- A factor answer with one additive factor and a numeric multiplier, such as
+  `2*(x + 2)`, collapses to a sum before the form check sees it and is rejected.
+  Two or more additive factors survive as a product and are accepted.
+- The constant of integration is not fixed, so every constant offset is a valid
+  antiderivative of the zero function. Constants therefore cannot serve as
+  wrong options for that integrand.
 
 ## Retired: the bounded linear-equation authoring mode
 

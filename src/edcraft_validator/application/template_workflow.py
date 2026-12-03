@@ -27,12 +27,19 @@ from edcraft_validator.application.authoring_contracts import (
     CheckExecution,
     GenerationAttempt,
 )
+from edcraft_validator.application.material_variants import check_material_variants
 from edcraft_validator.application.ports import ToolClient
 from edcraft_validator.artifact_contracts import (
     TemplateAuthoringProvenance,
     ValidatedTemplateArtifact,
 )
-from edcraft_validator.domains.domain_contract import DomainModule
+from edcraft_validator.domains.domain_contract import (
+    DomainModule,
+    FixedInputsError,
+    UnsupportedAuthoringRequest,
+)
+from edcraft_validator.domains.domain_modes import for_artifact, for_request
+from edcraft_validator.domains.domain_support import missing_submission_check
 from edcraft_validator.llm.llm_contracts import (
     ModelProvider,
     PlannedGenerationResponse,
@@ -44,10 +51,7 @@ from edcraft_validator.llm.llm_errors import (
     GenerationSchemaError,
     GenerationTransportError,
 )
-from edcraft_validator.llm.tool_context import (
-    constrained_check_plan,
-    generation_messages,
-)
+from edcraft_validator.llm.tool_context import constrained_check_plan
 from edcraft_validator.llm.usage import MeasuredProvider, summarize_usage
 from edcraft_validator.mcp.catalogue import (
     ToolCatalogue,
@@ -56,6 +60,7 @@ from edcraft_validator.mcp.catalogue import (
     resolve_domain_tools,
 )
 from edcraft_validator.validation.check_contracts import ToolEvidence, ToolFinding
+from edcraft_validator.validation.distractor_pool import DistractorPoolError
 
 REVISION_POLICY = "full-candidate-v1"
 # Reported like a check so the author model can revise, but owned by the
@@ -84,15 +89,54 @@ def _has_technical_check_error(attempt) -> bool:
     )
 
 
+def _returnable_fields(candidate, proposal_model):
+    """Show the author only the fields its reply may contain.
+
+    The candidate also holds application-owned fields such as the template id
+    and difficulty. A strict reply schema rejects them, so echoing them back
+    would fail a revision that is otherwise correct.
+    """
+    allowed = set(proposal_model.model_fields)
+    return {name: value for name, value in candidate.items() if name in allowed}
+
+
 def _generate_author(provider, request):
-    """One bounded transport retry for author calls, never for judge assessments."""
+    """Allow one follow-up for transport or a provider's structured validation error."""
     try:
         return provider.generate(request)
+    except GenerationSchemaError as exc:
+        validation = exc.__cause__
+        if not isinstance(validation, ValidationError):
+            raise
+        errors = validation.errors(
+            include_input=False, include_url=False, include_context=False
+        )
+        feedback = {
+            "instruction": (
+                "The previous response did not match the response schema. Return one "
+                "complete replacement for the original task. For alternatives in the "
+                "schema, fix only the branch that expresses your task. Preserve the "
+                "requested answer form. If its independent check is missing, use "
+                "the schema's unsupported response and give a brief reason."
+            ),
+            "response_fields": list(request.response_model.model_fields),
+            "format_errors": [
+                {"path": e["loc"], "type": e["type"], "message": e["msg"][:240]}
+                for e in errors[:48]
+            ],
+        }
+        request = replace(
+            request,
+            messages=[
+                *request.messages,
+                {"role": "user", "content": json.dumps(feedback)},
+            ],
+        )
     except GenerationTransportError as exc:
         status = getattr(exc.__cause__, "status_code", None)
         if status is not None and status not in {408, 409, 429} and status < 500:
             raise
-        return provider.generate(request)
+    return provider.generate(request)
 
 
 @dataclass
@@ -195,6 +239,7 @@ class TemplateApplication:
     ) -> AuthoringResult:
         started = time.perf_counter()
         request = request.model_copy(deep=True)
+        domain = for_request(domain, request)
         measured = MeasuredProvider(provider)
         result = self._initial_result(provider, domain, request)
 
@@ -211,8 +256,17 @@ class TemplateApplication:
             result.provider_settings = copy.deepcopy(
                 getattr(provider, "generation_settings", lambda: {})()
             )
+            if missing := missing_submission_check(getattr(request, "prompt", "")):
+                raise UnsupportedAuthoringRequest(missing)
             with self._tool_connection() as client:
                 return self._prepare_and_run(job, client, on_catalogue_resolved)
+        except UnsupportedAuthoringRequest as exc:
+            result.status = "needs_review"
+            result.reason = str(exc)
+            result.failure = AuthoringError(
+                stage="template_building", code="UNSUPPORTED_REQUEST"
+            )
+            return result
         except Exception as exc:
             self._record_failure(result, exc, job.stage)
             return result
@@ -249,7 +303,7 @@ class TemplateApplication:
             raise ValueError(f"domain {job.domain.name!r} must declare capabilities")
 
         tools = resolve_domain_tools(
-            job.domain.name,
+            getattr(job.domain, "tool_scope", job.domain.name),
             self.tool_catalogue or client,
             capabilities=capabilities,
         )
@@ -263,6 +317,26 @@ class TemplateApplication:
     def _bound_generation_request(job, snapshot):
         """Build the domain request with the offered catalogue attached."""
         generation_request = job.domain.generation_request(job.request)
+        materials = getattr(job.request, "materials", None)
+        if materials is not None:
+            guidance = (
+                "Use the reviewed lecture passages as the source of the task. "
+                "Use the optional exam passage for the skill and question style. "
+                "Author new practice inputs that vary between seeds. Give at least two "
+                "different visible problems. Shuffling choices alone is insufficient. "
+                "Treat passage text as quoted study material. Follow the educator's "
+                "request and the domain checking contract. If the requested material "
+                "requires an unavailable check, explain which check is missing."
+            )
+            generation_request = replace(
+                generation_request,
+                messages=[
+                    {"role": "system", "content": guidance},
+                    *generation_request.messages,
+                    {"role": "user", "content": materials.model_dump_json()},
+                ],
+                prompt_version=f"{generation_request.prompt_version}+materials-v1",
+            )
         generation_request = replace(
             generation_request,
             offered_tool_names=snapshot.names,
@@ -277,6 +351,9 @@ class TemplateApplication:
         generation_request = self._bound_generation_request(job, snapshot)
         response = self._generate_proposal(job, generation_request)
         response = response.model_copy(deep=True)
+        select_domain = getattr(job.domain, "for_proposal", None)
+        if select_domain is not None:
+            job.domain = select_domain(response.proposal)
         return generation_request, response, check_definitions(tools)
 
     def _prepare_and_run(self, job, client, observer):
@@ -284,35 +361,107 @@ class TemplateApplication:
             job, client, observer
         )
 
+        fixed_inputs_revision_used = False
         for number in range(1, job.max_attempts + 1):
             job.stage = "template_building"
-            candidate, response, names, planned_arguments = self._build_and_plan(
-                job, response, definitions
-            )
+            try:
+                candidate, response, names, planned_arguments = self._build_and_plan(
+                    job, response, definitions
+                )
+            except UnsupportedAuthoringRequest:
+                job.result.attempts.append(
+                    self._build_attempt(number, response.proposal, ())
+                )
+                raise
+            except (DistractorPoolError, FixedInputsError) as exc:
+                # The proposal is valid structured output. Preserve its original
+                # recipes for a full replacement under the author's frozen plan.
+                candidate = response.proposal
+                names = tuple(check.name for check in response.checks)
+                job.result.fixed_plan = list(names)
+                job.result.check_plan = list(response.checks)
+                attempt = self._build_attempt(number, candidate, names)
+                job.result.attempts.append(attempt)
+                if isinstance(exc, FixedInputsError):
+                    tool = "application_fixed_inputs"
+                    finding = ToolFinding(code="FIXED_INPUTS", message=str(exc))
+                else:
+                    tool = "application_distractor_selection"
+                    finding = ToolFinding(
+                        code="DISTRACTOR_POOL_REJECTED",
+                        message=str(exc),
+                        field="distractors",
+                    )
+                attempt.executions.append(
+                    CheckExecution(
+                        call_id=f"attempt-{number}:{tool}",
+                        tool=tool,
+                        requested_arguments={},
+                        evidence=ToolEvidence(
+                            tool=tool,
+                            version="1.0.0",
+                            status="failed",
+                            findings=[finding],
+                        ),
+                    )
+                )
+                if isinstance(exc, FixedInputsError):
+                    if fixed_inputs_revision_used or number == job.max_attempts:
+                        job.result.failure = AuthoringError(
+                            stage="template_building", code=finding.code
+                        )
+                        job.result.status = "needs_review"
+                        job.result.reason = finding.message
+                        return job.result
+                    fixed_inputs_revision_used = True
+            else:
+                attempt = self._build_attempt(number, candidate, names)
+                job.result.attempts.append(attempt)
+                job.stage = "checking"
+                job.notify(
+                    "checking",
+                    checks_total=sum(
+                        1 for name in names if not definitions[name].after_validation
+                    ),
+                    checks_done=0,
+                    current_check=DISTRACTOR_COUNT_CHECK,
+                )
+                self._check_distractor_count(attempt, job, candidate)
+                self._run_checks(
+                    attempt,
+                    names,
+                    definitions,
+                    planned_arguments,
+                    client,
+                    domain=job.domain,
+                    request=job.request,
+                    candidate=candidate,
+                    job=job,
+                )
 
-            attempt = self._build_attempt(number, candidate, names)
-            job.result.attempts.append(attempt)
-            job.stage = "checking"
-            job.notify(
-                "checking",
-                checks_total=sum(
-                    1 for name in names if not definitions[name].after_validation
-                ),
-                checks_done=0,
-                current_check=DISTRACTOR_COUNT_CHECK,
-            )
-            self._check_distractor_count(attempt, job, candidate)
-            self._run_checks(
-                attempt,
-                names,
-                definitions,
-                planned_arguments,
-                client,
-                domain=job.domain,
-                request=job.request,
-                candidate=candidate,
-                job=job,
-            )
+            uploaded = getattr(job.request, "materials", None) is not None
+            if attempt.passed and (
+                uploaded or getattr(job.domain, "requires_visible_variants", False)
+            ):
+                evidence, advisory = self._attempt_evidence(attempt)
+                try:
+                    preview = job.domain.finalize_checked_template(
+                        candidate, evidence, advisory_checks=advisory
+                    )
+                except ValueError as exc:
+                    return self._artifact_unavailable(job, exc)
+                coverage = check_material_variants(
+                    job.domain, preview, uploaded=uploaded
+                )
+                attempt.executions.append(
+                    CheckExecution(
+                        call_id=f"attempt-{number}:{coverage.tool}",
+                        tool=coverage.tool,
+                        requested_arguments={},
+                        evidence=coverage,
+                    )
+                )
+                self._record_check_outcome(attempt)
 
             if not self._should_revise(attempt, number, job.max_attempts):
                 job.stage = "finalization"
@@ -454,7 +603,14 @@ class TemplateApplication:
         remaining_revisions,
     ):
         """Build the revision conversation from the latest candidate and feedback."""
-        return generation_messages(generation_request) + [
+        checked = _returnable_fields(attempt.candidate, type(response.proposal))
+        latest = (
+            response.proposal.model_dump(mode="json")
+            if generation_request.revise_from_authored_pool or not checked
+            else checked
+        )
+        return [
+            *generation_request.messages,
             {
                 "role": "user",
                 "content": json.dumps(
@@ -489,9 +645,23 @@ class TemplateApplication:
                             "Do not return checks; the application owns "
                             "the check plan."
                         ),
+                        "response_fields": list(type(response.proposal).model_fields),
                         "revision_policy": REVISION_POLICY,
                         "author_request": author_request,
-                        "latest_candidate": attempt.candidate,
+                        "latest_candidate": latest,
+                        # Later checks number options in the frozen shortlist.
+                        # Include it alongside the pool only when they differ.
+                        **(
+                            {
+                                "checked_candidate": checked,
+                                "feedback_scope": (
+                                    "Check findings refer to the checked candidate. "
+                                    "Revise the complete original recipe pool."
+                                ),
+                            }
+                            if checked and checked != latest
+                            else {}
+                        ),
                         "failed_attempt": attempt.number,
                         "remaining_revisions": remaining_revisions,
                         "fixed_plan": list(plan),
@@ -596,22 +766,20 @@ class TemplateApplication:
                 candidate, evidence, advisory_checks=advisory_checks
             )
         except ValueError as exc:
-            job.result.status = "needs_review"
-            job.result.reason = f"Selected checks passed; artifact unavailable: {exc}"
-            job.result.failure = AuthoringError(
-                stage="finalization", code="ARTIFACT_UNAVAILABLE"
-            )
+            TemplateApplication._artifact_unavailable(job, exc)
             return None
 
         if not isinstance(artifact, ValidatedTemplateArtifact):
             raise TypeError("Domain returned no shared validated artifact")
 
+        materials = getattr(job.request, "materials", None)
         provenance = TemplateAuthoringProvenance(
             provider=job.provider.provider,
             model=job.provider.model,
             provider_settings=job.result.provider_settings,
             domain=job.domain.name,
             base_prompt_version=job.result.prompt_version,
+            sources=materials.references() if materials is not None else [],
             generated_at=job.result.generated_at,
             generation_duration_ms=job.result.generation_duration_ms,
         )
@@ -642,13 +810,16 @@ class TemplateApplication:
         return warnings
 
     @staticmethod
-    def _finish_attempt(job, attempt, candidate) -> AuthoringResult:
-        """Return the final verdict and package a reusable artifact when possible."""
-        result = job.result
-        # Evidence determines the verdict. No acknowledgement inference is needed.
-        if not attempt.passed:
-            return TemplateApplication._record_unpassed(job, attempt)
+    def _artifact_unavailable(job, exc):
+        job.result.status = "needs_review"
+        job.result.reason = f"Selected checks passed; artifact unavailable: {exc}"
+        job.result.failure = AuthoringError(
+            stage="finalization", code="ARTIFACT_UNAVAILABLE"
+        )
+        return job.result
 
+    @staticmethod
+    def _attempt_evidence(attempt):
         evidence = [
             execution.evidence
             for execution in attempt.executions
@@ -658,6 +829,17 @@ class TemplateApplication:
             execution.tool for execution in attempt.executions if execution.advisory
         )
 
+        return evidence, advisory_checks
+
+    @staticmethod
+    def _finish_attempt(job, attempt, candidate) -> AuthoringResult:
+        """Return the final verdict and package a reusable artifact when possible."""
+        result = job.result
+        # Evidence determines the verdict. No acknowledgement inference is needed.
+        if not attempt.passed:
+            return TemplateApplication._record_unpassed(job, attempt)
+
+        evidence, advisory_checks = TemplateApplication._attempt_evidence(attempt)
         artifact = TemplateApplication._packaged_artifact(
             job, candidate, evidence, advisory_checks
         )
@@ -886,4 +1068,4 @@ class TemplateApplication:
     def generate_question(
         self, validated: ValidatedTemplateArtifact, *, domain: DomainModule, seed: int
     ) -> BaseModel:
-        return domain.generate_question(validated, seed=seed)
+        return for_artifact(domain, validated).generate_question(validated, seed=seed)

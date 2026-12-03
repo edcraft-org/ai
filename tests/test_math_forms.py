@@ -152,6 +152,83 @@ def test_factor_accepts_an_expanded_irreducible_polynomial() -> None:
     assert result == FormResult("pass")
 
 
+def test_factor_accepts_rational_linear_factors() -> None:
+    result = check_form(
+        factor_item(),
+        one(
+            mul(
+                add(sym("x"), num("1/2")),
+                add(sym("x"), num(2)),
+            )
+        ),
+    )
+    assert result == FormResult("pass")
+
+
+def test_factor_accepts_a_rational_linear_sum() -> None:
+    result = check_form(factor_item(), one(add(sym("x"), num("1/2"))))
+    assert result == FormResult("pass")
+
+
+def test_factor_accepts_a_common_numeric_factor() -> None:
+    result = check_form(
+        factor_item(),
+        one(mul(num(2), sub(sym("x"), num(2)), add(sym("x"), num(2)))),
+    )
+    assert result == FormResult("pass")
+
+
+def test_factor_rejects_an_expanded_polynomial_with_a_common_factor() -> None:
+    result = check_form(
+        factor_item(),
+        one(add(mul(num(2), power(sym("x"), 2)), num(8))),
+    )
+    assert result.status == "fail"
+    assert "factored" in result.reason
+
+
+def test_factor_rejects_a_repeated_non_primitive_factor() -> None:
+    result = check_form(
+        factor_item(),
+        one(power(add(mul(num(2), sym("x")), num(2)), 2)),
+    )
+    assert result.status == "fail"
+    assert "common numeric factor" in result.reason
+
+
+def test_factor_rejects_numeric_content_left_in_two_factors() -> None:
+    # (2x + 4)(2x - 6) is 4(x + 2)(x - 3), so a common factor is left inside.
+    result = check_form(
+        factor_item(),
+        one(
+            mul(
+                add(mul(num(2), sym("x")), num(4)),
+                sub(mul(num(2), sym("x")), num(6)),
+            )
+        ),
+    )
+    assert result.status == "fail"
+    assert "common numeric factor" in result.reason
+
+
+def test_factor_accepts_numeric_content_in_one_factor() -> None:
+    # SymPy writes 3(x + 2)(x - 1) as (3x + 6)(x - 1), so one factor may carry it.
+    result = check_form(
+        factor_item(),
+        one(mul(add(mul(num(3), sym("x")), num(6)), sub(sym("x"), num(1)))),
+    )
+    assert result == FormResult("pass")
+
+
+def test_factor_rejects_a_partially_factored_polynomial() -> None:
+    result = check_form(
+        factor_item(),
+        one(mul(sym("x"), sub(power(sym("x"), 2), num(1)))),
+    )
+    assert result.status == "fail"
+    assert "reducible" in result.reason
+
+
 def test_factor_rejects_a_non_polynomial_answer() -> None:
     result = check_form(factor_item(), one(power(add(sym("x"), num(1)), -1)))
     assert result.status == "fail"
@@ -308,3 +385,64 @@ def test_a_compilation_failure_fails_instead_of_raising() -> None:
 def test_a_matrix_answer_has_no_expression_form() -> None:
     result = check_form(expand_item(), AnswerRecipe(kind="matrix", matrix=[[num(1)]]))
     assert result.status == "fail"
+
+
+# ---------------------------------------------------------------------------
+# simplify
+
+
+def test_simplify_rejects_a_key_that_repeats_the_question_expression() -> None:
+    # As in a live template: "simplify 10m + 6n" with the key 10m + 6n.
+    shown = add(mul(num(10), sym("x")), mul(num(6), sym("y")))
+    spec = item(Goal(kind="simplify", expr=shown), symbols=("x", "y"))
+    result = check_form(spec, one(shown))
+    assert result.status == "fail"
+    assert "repeats the expression" in result.reason
+
+
+def test_simplify_accepts_collected_like_terms() -> None:
+    spec = item(
+        Goal(kind="simplify", expr=add(mul(num(3), sym("x")), mul(num(2), sym("x"))))
+    )
+    assert check_form(spec, one(mul(num(5), sym("x")))) == FormResult("pass")
+
+
+@pytest.mark.parametrize(
+    "shown",
+    [
+        add(sym("y"), sym("x")),
+        add(mul(num(-1), sym("x")), num(1)),
+    ],
+    ids=["reordered", "negative-coefficient"],
+)
+def test_simplify_rejects_a_repeated_key_whatever_its_order_or_sign(
+    shown: Expr,
+) -> None:
+    spec = item(Goal(kind="simplify", expr=shown), symbols=("x", "y"))
+    result = check_form(spec, one(shown))
+    assert result.status == "fail"
+    assert "repeats the expression" in result.reason
+
+
+def test_simplify_with_an_equation_given_is_not_rejected_by_the_display_rule() -> None:
+    relation = Given(
+        id="g1",
+        kind="relation",
+        relation=Relation(kind="eq", lhs=sym("y"), rhs=add(sym("x"), sym("x"))),
+    )
+    spec = item(
+        Goal(kind="simplify", expr=add(sym("x"), sym("x"))),
+        relation,
+        symbols=("x", "y"),
+    )
+    assert check_form(spec, one(mul(num(2), sym("x")))) == FormResult("pass")
+
+
+def test_factor_rejects_the_same_factor_written_twice() -> None:
+    # (x + 1)(2x + 2) is 2(x + 1)^2, not fully factored.
+    result = check_form(
+        factor_item(),
+        one(mul(add(sym("x"), num(1)), add(mul(num(2), sym("x")), num(2)))),
+    )
+    assert result.status == "fail"
+    assert "repeats another factor" in result.reason

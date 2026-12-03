@@ -180,6 +180,7 @@ def test_generates_template_with_json_mode_by_default(
     response_format = arguments["response_format"]
     assert response_format == {"type": "json_object"}
     instruction = arguments["messages"][-1]["content"]
+    assert "Top-level fields: checks, proposal." in instruction
     assert "line breaks and indentation" in instruction
     schema = json.loads(instruction.split("\n", 1)[1])
     assert set(schema["required"]) == set(schema["properties"])
@@ -199,7 +200,7 @@ def test_generates_template_with_json_mode_by_default(
     messages = arguments["messages"]
     assert "property-based" in messages[0]["content"]
     assert "Create an arithmetic question" in messages[1]["content"]
-    assert "at least 3 distractor candidates" in messages[1]["content"]
+    assert "exactly 6 distractor candidates" in messages[1]["content"]
     assert "Use native JSON values" in messages[1]["content"]
     settings = provider.generation_settings()
     assert settings["response_format"] == "json_object"
@@ -234,6 +235,9 @@ def test_openai_receives_check_purposes_without_internal_mcp_schemas(
     )
 
     messages = client.chat.completions.arguments["messages"]
+    assert (
+        "vary at least one learner-visible input or operation" in messages[1]["content"]
+    )
     context = json.loads(messages[1]["content"].split("\n", 1)[1])
     assert context[0]["name"] == tool["name"]
     assert context[0]["description"] == tool["description"]
@@ -379,6 +383,27 @@ def test_provider_uses_provider_specific_configuration(monkeypatch) -> None:
     assert _base_url("openai") == "https://openai.example/v1"
     assert _api_key("soclaas") == "soclaas-key"
     assert _base_url("soclaas") == "https://soclaas.example/v1"
+
+
+@pytest.mark.parametrize("base_url", [None, "", " "])
+def test_owned_soclaas_client_requires_explicit_endpoint(monkeypatch, base_url) -> None:
+    monkeypatch.setenv("SOCLAAS_API_KEY", "soclaas-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://openai.example/v1")
+    if base_url is None:
+        monkeypatch.delenv("SOCLAAS_BASE_URL", raising=False)
+    else:
+        monkeypatch.setenv("SOCLAAS_BASE_URL", base_url)
+
+    def forbidden_client(**kwargs):
+        pytest.fail("SoCLaaS must not create a client without its own endpoint")
+
+    monkeypatch.setattr(
+        "edcraft_validator.llm.openai_compatible_provider.OpenAI", forbidden_client
+    )
+    with pytest.raises(
+        OpenAIGenerationError, match="SOCLAAS_BASE_URL is not configured"
+    ):
+        SocLaasProvider()
 
 
 def test_provider_configuration_strips_surrounding_whitespace(monkeypatch) -> None:
@@ -556,7 +581,8 @@ def test_generation_budget_can_be_configured(monkeypatch, provider_name):
     client = client_with(code_response())
     provider = OpenAICompatibleProvider(provider_name, client, model="test")
     provider.generate(generation_request())
-    assert client.chat.completions.arguments["max_tokens"] == 32768
+    limit_name = "max_completion_tokens" if provider_name == "openai" else "max_tokens"
+    assert client.chat.completions.arguments[limit_name] == 32768
     assert provider.generation_settings()["generation_max_tokens"] == 32768
 
 

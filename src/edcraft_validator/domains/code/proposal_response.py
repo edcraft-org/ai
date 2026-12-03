@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import Field, field_serializer, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
 from edcraft_validator.domains.code.code_schemas import (
     CodeTemplateContent,
@@ -73,3 +73,11 @@ class CodeProposalResponse(CodeTemplateContent):
     @field_serializer("code", when_used="json")
     def serialize_code_lines(self, value: str) -> list[str]:
         return value.split("\n")
+
+
+class UnsupportedComputingTask(BaseModel):
+    """A missing checker identified during model authoring."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    unsupported: str = Field(min_length=1, max_length=300)

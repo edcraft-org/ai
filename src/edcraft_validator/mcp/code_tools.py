@@ -21,6 +21,7 @@ from edcraft_validator.domains.code.code_types import (
     CodeFeature,
 )
 from edcraft_validator.domains.code.features import extract_code_features
+from edcraft_validator.domains.code.question_values import same_python_answer
 from edcraft_validator.mcp.code_checks.answer_checks import (
     check_canonical_answers,
     check_expressions,
@@ -47,7 +48,7 @@ from edcraft_validator.validation.property_checks import (
     PropertyCheckSettings,
 )
 from edcraft_validator.validation.validation_contracts import ValidationFailure
-from edcraft_validator.value_comparison import equivalent, same_value_shape
+from edcraft_validator.value_comparison import same_value_shape
 
 CODE_TOOL_VERSION = "2.1.2"
 STATIC_TOOL_TIMEOUT_SECONDS = 5.0
@@ -131,8 +132,9 @@ def register_code_validation_tools(
             "recipe with execution and select a fixed set of proposed distractors "
             "that passes every checked sample. Known failures require revision; "
             "there are no fallback recipes or excluded-input tables. This is "
-            "sampled evidence, not exhaustive verification. Unseen generated "
-            "questions remain drafts for manual review. Template execution and "
+            "sampled evidence, not exhaustive verification. Generation checks "
+            "the exact rendered Python input before returning a draft for manual "
+            "review. Template execution and "
             "trace limits return actionable failed evidence. This is separate "
             "from sampling-budget limits, which return explicit error evidence. "
             "Only the supported Python subset is executed. If the template "
@@ -359,7 +361,7 @@ def validate_answers_and_distractors(
         ).run(single)
         check_canonical_answers(single)
         proposed, actual = single.proposed_answers[0], single.canonical_answers[0]
-        if not equivalent(proposed, actual):
+        if not same_python_answer(proposed, actual):
             raise ValidationFailure(
                 "The answer recipe disagrees with sampled execution",
                 code="PROPOSED_ANSWER_MISMATCH",

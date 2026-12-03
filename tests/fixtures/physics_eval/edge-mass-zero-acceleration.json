@@ -1,0 +1,105 @@
+{
+  "id": "edge-mass-zero-acceleration",
+  "category": "edge",
+  "description": "The acceleration domain contains zero, so m = F / a is undefined and the combination is contradictory.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "failed",
+        "codes": [
+          "PHYSICS_CONTRADICTORY_ASSUMPTIONS"
+        ]
+      },
+      "physics_validate_options": {
+        "status": "failed",
+        "codes": [
+          "PHYSICS_CONTRADICTORY_ASSUMPTIONS"
+        ]
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
+      }
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "10"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "0",
+          "2"
+        ]
+      }
+    ],
+    "body": {
+      "target": "mass",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "acceleration": {
+        "param": "a",
+        "direction": "positive"
+      },
+      "text": "A force of {F} acts on an object that accelerates at {a}.",
+      "answer_form": "magnitude",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "a"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "const": "1"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed mass of one kilogram."
+        },
+        {
+          "recipe": {
+            "const": "2"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed mass of two kilograms."
+        },
+        {
+          "recipe": {
+            "const": "3"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed mass of three kilograms."
+        }
+      ]
+    }
+  }
+}

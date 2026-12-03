@@ -1,0 +1,17 @@
+{
+  "id": "edge-coefficient-limit",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "CHEM_COEFFICIENT_LIMIT",
+  "note": "The unique balance of C99H200 with oxygen needs an oxygen coefficient of 149, above the limit of 99.",
+  "equation": {
+    "reactants": [
+      "C99H200",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ]
+  }
+}

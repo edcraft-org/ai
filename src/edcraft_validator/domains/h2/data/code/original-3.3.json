@@ -1,0 +1,396 @@
+[
+  {
+    "id": "3.3.backup-archive",
+    "scope": "Choose backup vs archive from a recovery or retention objective.",
+    "cases": [
+      {
+        "focus": "backup archive",
+        "stem": "A timetable database is copied nightly so it can be restored after disk failure. What is the main purpose of that copy?",
+        "key": "Backup for recovery",
+        "wrong": [
+          "Archive solely for long-term historical reference",
+          "Index for searching live records",
+          "A replacement primary key"
+        ]
+      },
+      {
+        "focus": "backup archive",
+        "stem": "A school moves closed examination records to long-term retention for occasional historical access after removing them from active use. What is this process?",
+        "key": "Archiving",
+        "wrong": [
+          "Incremental compilation",
+          "Load balancing",
+          "Normalising a table"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.data-protection",
+    "scope": "Distinguish confidentiality, integrity, access control and protection of stored data under a given benign scenario.",
+    "cases": [
+      {
+        "focus": "data protection",
+        "stem": "A library permits each member to view only their own loan record. Which requirement does this access rule directly protect?",
+        "key": "Confidentiality of other members' records",
+        "wrong": [
+          "An extra copy of the records after hardware failure",
+          "The speed of sorting every record",
+          "The size of the storage device"
+        ]
+      },
+      {
+        "focus": "data protection",
+        "stem": "A school requires every grade amendment to retain the author, timestamp, old value and new value. What purpose does this control directly support?",
+        "key": "Tracing changes and investigating record integrity",
+        "wrong": [
+          "Making records anonymous to every reader",
+          "Compressing the grade table",
+          "Recovering a lost password"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.database-choice",
+    "scope": "Choose between relational and document modelling from actual consistency and data-shape requirements.",
+    "cases": [
+      {
+        "focus": "database choice",
+        "stem": "A museum stores one object record per display item. Different item types have many different optional nested descriptive fields, and the usual read retrieves a whole item by ID. Which feature of a document database directly suits this access pattern?",
+        "key": "A document can store each item's own nested structure",
+        "wrong": [
+          "Documents require every item to share exactly the same columns",
+          "Documents guarantee arbitrary joins take constant time",
+          "Documents cannot store arrays"
+        ]
+      },
+      {
+        "focus": "database choice",
+        "stem": "A school needs enrolment records referencing existing pupils and courses, with database-enforced referential integrity and frequent joins. Which feature most directly supports its requirements?",
+        "key": "Relational tables with foreign keys",
+        "wrong": [
+          "Independent text files with no constraints",
+          "Unrelated documents without identifiers",
+          "A single anonymous value holding the number of pupils"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.database-keys",
+    "scope": "Select a primary, secondary, composite or foreign key for an explicit schema and uniqueness assumptions.",
+    "cases": [
+      {
+        "focus": "database keys",
+        "stem": "Enrolment(student_id, course_id, grade) permits a student to take several courses and each course has several students. Each student-course pair occurs once. Which is the minimal composite key under these facts?",
+        "key": "The pair (student_id, course_id)",
+        "wrong": [
+          "student_id alone",
+          "course_id alone",
+          "grade alone"
+        ]
+      },
+      {
+        "focus": "database keys",
+        "stem": "Department(dept_id, name) has primary key dept_id. Staff(staff_id, dept_id, surname) has primary key staff_id, and each staff dept_id must match a department. Which field implements the foreign key?",
+        "key": "Staff.dept_id",
+        "wrong": [
+          "Department.name",
+          "Staff.surname",
+          "Staff.staff_id"
+        ]
+      },
+      {
+        "focus": "database keys",
+        "stem": "In a library table every copy has a unique copy_id. title is indexed for searching and several copies may share it. Which pair is a possible primary key and a nonunique secondary search key respectively?",
+        "key": "copy_id, title",
+        "wrong": [
+          "title, copy_id",
+          "title, title",
+          "copy_id, copy_id"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.dependency",
+    "scope": "Identify functional dependencies and a concrete insertion, update or deletion anomaly.",
+    "cases": [
+      {
+        "focus": "dependency",
+        "stem": "In Booking(booking_id, room_id, room_capacity), each room has one fixed capacity. A room appears in many bookings. Changing its capacity in just one booking causes which anomaly?",
+        "key": "Update anomaly with conflicting capacities for one room",
+        "wrong": [
+          "Deletion anomaly removing the room itself",
+          "Insertion of a duplicate primary key in every row",
+          "A join that necessarily returns an empty result"
+        ]
+      },
+      {
+        "focus": "dependency",
+        "stem": "Course information is stored only in Enrolment(student, course, course_title), one row per student-course pair. Removing the last student of CS3 also removes its only stored title. What does this illustrate?",
+        "key": "Deletion anomaly",
+        "wrong": [
+          "Update anomaly from contradictory titles",
+          "A failure of uniqueness of student-course pairs",
+          "A mandatory cyclic dependency"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.document-query",
+    "scope": "Trace a benign document filter/project/update on an explicitly supplied tiny collection.",
+    "cases": [
+      {
+        "focus": "document query",
+        "stem": "A collection contains {id:1,year:2}, {id:2,year:3}, {id:3,year:2}. A filter keeps year=2; a projection outputs only id in insertion order. What list is returned?",
+        "key": "[1,3]",
+        "wrong": [
+          "[2]",
+          "[2,2]",
+          "[1,2,3]"
+        ]
+      },
+      {
+        "focus": "document query",
+        "stem": "Documents are {id:1,v:4} and {id:2,v:6}. Update the document matching id=2 by setting v=9. What pair of v values results in id order?",
+        "key": "(4,9)",
+        "wrong": [
+          "(9,6)",
+          "(9,9)",
+          "(4,15)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.er-diagram",
+    "scope": "Read a simple labelled entity relationship diagram with explicit cardinalities and foreign keys.",
+    "cases": [
+      {
+        "focus": "er diagram",
+        "stem": "In the text ER diagram Department [1] ── [0..*] Employee, the number next to each entity gives its multiplicity. Each employee belongs to exactly one department. Where should a department foreign key be stored?",
+        "key": "In Employee referencing Department",
+        "wrong": [
+          "In Department referencing each Employee as one scalar value",
+          "In neither table because the line encodes the data",
+          "As a copy of Employee's primary key in every other employee"
+        ]
+      },
+      {
+        "focus": "er diagram",
+        "stem": "A Student can attend many Clubs and a Club has many Students. Each membership has a join_date. Which design records that date for the correct pair?",
+        "key": "Membership(student_id, club_id, join_date) referencing both entities",
+        "wrong": [
+          "Student(student_id, join_date) alone",
+          "Club(club_id, join_date) alone",
+          "One common join_date for the entire database"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.loan-redesign",
+    "scope": "Choose a justified relational database redesign for library loans that reduces redundant facts and update anomalies.",
+    "cases": [
+      {
+        "focus": "loan redesign",
+        "stem": "A school library records Loan(loan_id, member_id, member_email, copy_id). Each loan has one member and book copy; each member has one current email. A member can borrow many times. Which redesign keeps all loan facts and makes an email change require one update?",
+        "key": "Store Member(member_id, member_email) and Loan(loan_id, member_id, copy_id), linking the member key so the email is stored once per member.",
+        "wrong": [
+          "Keep the original table and sort it by member_id so each email appears once.",
+          "Remove member_id and member_email from every loan so no email ever repeats.",
+          "Use member_email as the primary key of Loan so each member can keep only one loan."
+        ]
+      },
+      {
+        "focus": "loan redesign",
+        "stem": "A library keeps Loan(loan_id, copy_id, title_id, title_name). Each physical copy belongs to one title, each title_id has one current title name, and a copy may be loaned repeatedly. Which redesign preserves every loan and avoids editing many loans when a title name is corrected?",
+        "key": "Store Title(title_id, title_name), Copy(copy_id, title_id) and Loan(loan_id, copy_id), linked by their keys so a title name is updated once.",
+        "wrong": [
+          "Keep title_name in Loan and put an index on it, so repeated names update automatically.",
+          "Make title_id the sole key of Loan, since one title may have many separate loans.",
+          "Keep only Copy(copy_id, title_name) and remove loan_id, since a copy identifies every past loan."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.normalisation",
+    "scope": "Select a lossless 3NF decomposition under an explicit key and stated functional dependencies.",
+    "cases": [
+      {
+        "focus": "normalisation",
+        "stem": "R(order_id, customer_id, town) has order_id as key and dependencies order_id → customer_id, customer_id → town. Assume these are the only nontrivial dependencies except those implied. Which decomposition is lossless, preserves these dependencies and gives 3NF?",
+        "key": "Orders(order_id, customer_id) and Customer(customer_id, town)",
+        "wrong": [
+          "Orders(order_id, town) and Customer(customer_id, town)",
+          "Orders(order_id, customer_id) and Town(town)",
+          "Orders(order_id) and Customer(customer_id, town)"
+        ]
+      },
+      {
+        "focus": "normalisation",
+        "stem": "Teaching(student, module, lecturer) has key (student, module). Each module has exactly one lecturer. Which lossless decomposition removes the partial dependency module → lecturer?",
+        "key": "Enrolment(student, module) and Module(module, lecturer)",
+        "wrong": [
+          "Student(student) and Module(module, lecturer)",
+          "Enrolment(student, lecturer) and Module(module, lecturer)",
+          "Enrolment(student, module) and Lecturer(lecturer)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.pdpa",
+    "scope": "Identify illustrative PDPA purpose-limitation or notification duties for an organisation in Singapore. Only straightforward cases; no legal advice or absolute statements about exemptions.",
+    "cases": [
+      {
+        "focus": "pdpa",
+        "stem": "Assume Singapore's PDPA notification obligation applies and no exception applies. Before asking adults to supply personal email addresses for event reminders, which action informs them of that purpose?",
+        "key": "Tell participants at collection that the addresses will be used for event reminders",
+        "wrong": [
+          "Record the purpose in a private file that participants cannot see",
+          "Describe only the timing software used by the school",
+          "Wait until the event is over to explain the collection"
+        ]
+      },
+      {
+        "focus": "pdpa",
+        "stem": "A private organisation collects personal data to deliver a named service. Assume the PDPA applies and there is no relevant exception. Which proposed use is most directly consistent with the stated delivery purpose?",
+        "key": "Use the recipient's address to deliver that service",
+        "wrong": [
+          "Publish a list of home addresses as publicity",
+          "Sell the address list for unrelated advertising",
+          "Send the whole address list to every customer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.sql-query",
+    "scope": "Trace a benign SELECT with filter, join, or grouping given small tables and clear duplicate semantics.",
+    "cases": [
+      {
+        "focus": "sql query",
+        "stem": "Scores(team, mark) contains (A,3), (A,5), (B,9). Which row does SELECT team, SUM(mark) FROM Scores GROUP BY team HAVING SUM(mark)>8 return?",
+        "key": "(B,9)",
+        "wrong": [
+          "(A,8)",
+          "(A,5)",
+          "(B,17)"
+        ]
+      },
+      {
+        "focus": "sql query",
+        "stem": "Customer has IDs 1, 2. Loan has customer_id values 1, 1, 2. How many rows are returned by an inner join on matching customer ID without DISTINCT?",
+        "key": "3",
+        "wrong": [
+          "2",
+          "1",
+          "6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.sql-update",
+    "scope": "Select a benign parameterised data operation or resulting table for a school record; only local sample data.",
+    "cases": [
+      {
+        "focus": "sql update",
+        "stem": "Votes(id,n) contains (1,5) and (2,8). After UPDATE Votes SET n=n+2 WHERE id=1, what are n values in ID order?",
+        "key": "7, 8",
+        "wrong": [
+          "7, 10",
+          "5, 10",
+          "2, 8"
+        ]
+      },
+      {
+        "focus": "sql update",
+        "stem": "A table with unique integer ID holds IDs 3, 4, 5. Which operation removes only the record with ID 4 while preserving the table definition?",
+        "key": "DELETE FROM T WHERE id=4",
+        "wrong": [
+          "DROP TABLE T",
+          "DELETE FROM T",
+          "UPDATE T SET id=4"
+        ]
+      },
+      {
+        "focus": "sql update",
+        "stem": "A school program uses a database driver in which ? is a value placeholder. It must insert the supplied pupil name into the name field. Which statement has a value slot in the correct location?",
+        "key": "INSERT INTO Pupil(name) VALUES (?)",
+        "wrong": [
+          "INSERT INTO ?(name) VALUES (Pupil)",
+          "SELECT ? FROM Pupil",
+          "DELETE FROM Pupil WHERE name=?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.table-record-field",
+    "scope": "Choose field, record or table from a supplied small relational dataset.",
+    "cases": [
+      {
+        "focus": "table record field",
+        "stem": "A table Pupil(id, name) contains rows (4, Lina) and (9, Tomas). Which item is one complete record?",
+        "key": "The row (9, Tomas)",
+        "wrong": [
+          "The column name",
+          "The entire Pupil table",
+          "The column id"
+        ]
+      },
+      {
+        "focus": "table record field",
+        "stem": "Each Loan row stores one book loan with attributes loan_id, copy_id and due_date. Which term describes due_date within a record?",
+        "key": "Field",
+        "wrong": [
+          "Table",
+          "Primary database",
+          "Whole record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.3.version-control",
+    "scope": "Interpret simple revision history or choose naming conventions to recover the intended file.",
+    "cases": [
+      {
+        "focus": "version control",
+        "stem": "A revision history is A → B → C. B is the last approved version before a mistaken edit in C. Which action provides B for inspection while preserving the history?",
+        "key": "Read the snapshot identified by revision B",
+        "wrong": [
+          "Overwrite all snapshots with C",
+          "Assume the newest modification date means approved",
+          "Rename C to B without retrieving B"
+        ]
+      },
+      {
+        "focus": "version control",
+        "stem": "Two staff members separately edit the same policy. The school must identify which revisions were incorporated in the approved version. Which practice directly supports that requirement?",
+        "key": "Record the merge and its parent revisions in version history",
+        "wrong": [
+          "Send two files both named final with no history",
+          "Keep only a screenshot of the newest file",
+          "Use identical revision identifiers for both edits"
+        ]
+      },
+      {
+        "focus": "version control",
+        "stem": "A team sorts files lexicographically and wants revision 2 to appear before revision 11. Which pair obeys that order and also identifies the same document?",
+        "key": "minutes_v02 and minutes_v11",
+        "wrong": [
+          "minutes_final and minutes_final_final",
+          "minutes_v2 and minutes_v11",
+          "minutes_v99 and agenda_v01"
+        ]
+      }
+    ]
+  }
+]

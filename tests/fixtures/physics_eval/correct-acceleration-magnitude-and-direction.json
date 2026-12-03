@@ -1,0 +1,187 @@
+{
+  "id": "correct-acceleration-magnitude-and-direction",
+  "category": "correct",
+  "description": "A push of F1 to the right and friction F2 to the left give a = (F1 - F2) / m, reported as a magnitude with its direction.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 12
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "2",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "name": "F1",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "20",
+          "30"
+        ]
+      },
+      {
+        "name": "F2",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "5",
+          "10"
+        ]
+      }
+    ],
+    "body": {
+      "target": "acceleration",
+      "mass": "m",
+      "forces": [
+        {
+          "param": "F1",
+          "direction": "positive",
+          "label": "push"
+        },
+        {
+          "param": "F2",
+          "direction": "negative",
+          "label": "friction"
+        }
+      ],
+      "text": "A {m} box has a push of {F1} and a friction of {F2} acting on it.",
+      "answer_form": "magnitude_and_direction",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "param": "F1"
+              },
+              {
+                "param": "F2"
+              }
+            ]
+          },
+          {
+            "param": "m"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "param": "F1"
+                  },
+                  {
+                    "param": "F2"
+                  }
+                ]
+              },
+              {
+                "param": "m"
+              }
+            ]
+          },
+          "misconception": "added_opposing_forces",
+          "explanation": "Adds the friction force instead of subtracting it."
+        },
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {
+                "param": "F1"
+              },
+              {
+                "param": "m"
+              }
+            ]
+          },
+          "misconception": "ignored_opposing_force",
+          "explanation": "Ignores the friction force."
+        },
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "m"
+              },
+              {
+                "param": "F1"
+              }
+            ]
+          },
+          "misconception": "multiplied_instead_of_divided",
+          "explanation": "Multiplies by the mass instead of dividing by it."
+        },
+        {
+          "recipe": {
+            "op": "neg",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "param": "F1"
+                      },
+                      {
+                        "param": "F2"
+                      }
+                    ]
+                  },
+                  {
+                    "param": "m"
+                  }
+                ]
+              }
+            ]
+          },
+          "misconception": "direction_sign_error",
+          "explanation": "Points the acceleration the wrong way."
+        }
+      ]
+    }
+  }
+}

@@ -284,7 +284,7 @@ def test_evaluation_attributes_failure_to_the_final_attempt():
             payload = proposal().model_dump()
             payload["distractors"] = [
                 {"expression": "a + b", "reason_template": "Repeats answer."}
-            ] * 3
+            ] * 6
             return request.response_model.model_validate(payload)
 
     report = TemplateEvaluator(

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "2.3.sequential-file",
+    "scope": "Trace a key-ordered sequential text file search or insertion and its stopping condition.",
+    "cases": [
+      {
+        "focus": "sequential file",
+        "stem": "A sequential file is sorted by increasing key [3,7,11,14]. Searching from the beginning for missing key 8 can stop when it first reads which key?",
+        "key": "11",
+        "wrong": [
+          "7",
+          "14",
+          "3"
+        ]
+      },
+      {
+        "focus": "sequential file",
+        "stem": "Inserting key 8 into a new sequential file rebuilt from sorted old keys 3,7,11,14 requires writing 8 at which point?",
+        "key": "After 7 and before 11",
+        "wrong": [
+          "After 11 and before 14",
+          "Before 3",
+          "After 14"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "2.3.serial-file",
+    "scope": "Identify the order and output of appending and sequentially reading a serial text file.",
+    "cases": [
+      {
+        "focus": "serial file",
+        "stem": "A serial text file holds records C then A in arrival order. B is appended and the file is read from its beginning without sorting. In which order are the records returned?",
+        "key": "C, A, B",
+        "wrong": [
+          "A, B, C",
+          "B, C, A",
+          "C, B, A"
+        ]
+      },
+      {
+        "focus": "serial file",
+        "stem": "Records with keys 19, 7 and 13 are written to a serial file in that order. A search reads from the start and stops at the first match. How many records must it read to find 13?",
+        "key": "3",
+        "wrong": [
+          "1",
+          "2",
+          "0"
+        ]
+      }
+    ]
+  }
+]

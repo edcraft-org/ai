@@ -31,6 +31,7 @@ from edcraft_validator.domains.math.ir.schema import (
     MathTemplateSpec,
     Relation,
 )
+from edcraft_validator.domains.math.sample_statistics import sample_totals
 from edcraft_validator.text_templates import render_text_template, template_fields
 
 
@@ -74,6 +75,10 @@ _FUNCTION_OPS = {
 _AUTHORED_GOALS = frozenset({"evaluate", "simplify"})
 
 
+def _preserve_goal_expression(item: MathItemSpec) -> bool:
+    return item.goal.kind in _AUTHORED_GOALS or item.goal.integration_method == "parts"
+
+
 def _has_symbol(expr: Expr) -> bool:
     return expr.sym is not None or any(_has_symbol(child) for child in expr.args)
 
@@ -111,7 +116,9 @@ def _authored_goal_expr(
 ) -> Expr:
     """The goal tree shown to learners: evaluate keeps its arithmetic."""
     assert item.goal.expr is not None
-    if item.goal.kind == "evaluate":
+    if item.goal.kind == "evaluate" or not _has_symbol(item.goal.expr):
+        # A purely numeric goal is the arithmetic itself, so folding it would
+        # show the answer.
         return item.goal.expr
     return _fold_numeric_subtrees(item.goal.expr, symbols, params)
 
@@ -540,7 +547,7 @@ def _text_values_latex(
             render_authored_expr_latex(
                 _authored_goal_expr(item, symbols, params), symbols, params
             )
-            if item.goal.kind in _AUTHORED_GOALS
+            if _preserve_goal_expression(item)
             else sympy.latex(compile_expr(item.goal.expr, symbols, params))
         )
     if fields & {"equation", "equations"}:
@@ -552,6 +559,8 @@ def _text_values_latex(
         if not item.goal.matrix:
             raise ValueError("text template uses {{matrix}} but the goal has none")
         values["matrix"] = render_matrix_latex(item.goal.matrix, symbols, params)
+    if "sample_summary" in fields:
+        values["sample_summary"] = _render_sample_summary(item, params)
 
     return values
 
@@ -580,7 +589,8 @@ def render_item_segments(
         if literal:
             segments.append(("text", literal))
         if field_name is not None:
-            segments.append(("math", values[field_name]))
+            kind = "text" if field_name == "sample_summary" else "math"
+            segments.append((kind, values[field_name]))
     if not segments:
         raise ValueError("rendered text must not be blank")
     return segments
@@ -613,7 +623,7 @@ def render_item_text(
             render_authored_expr(
                 _authored_goal_expr(item, symbols, params), symbols, params
             )
-            if item.goal.kind in _AUTHORED_GOALS
+            if _preserve_goal_expression(item)
             else render_expr(compile_expr(item.goal.expr, symbols, params))
         )
     if fields & {"equation", "equations"}:
@@ -625,8 +635,19 @@ def render_item_text(
         if not item.goal.matrix:
             raise ValueError("text template uses {{matrix}} but the goal has none")
         values["matrix"] = render_matrix(item.goal.matrix, symbols, params)
+    if "sample_summary" in fields:
+        values["sample_summary"] = _render_sample_summary(item, params)
 
     return render_text_template(item.text.template, values)
+
+
+def _render_sample_summary(
+    item: MathItemSpec,
+    params: Mapping[str, Fraction] | None,
+) -> str:
+    if item.goal.sample_summary is None:
+        raise ValueError("text template uses {sample_summary} with no summary")
+    return sample_totals(item.goal.sample_summary, params).display()
 
 
 def substitute_expr(expr: Expr, params: Mapping[str, Fraction]) -> Expr:
@@ -658,6 +679,7 @@ def substitute_item(item: MathItemSpec, params: Mapping[str, Fraction]) -> MathI
             )
         givens.append(given.model_copy(update={"relation": relation}))
 
+    summary = item.goal.sample_summary
     goal = item.goal.model_copy(
         update={
             "expr": (
@@ -676,6 +698,17 @@ def substitute_item(item: MathItemSpec, params: Mapping[str, Fraction]) -> MathI
                     for row in item.goal.matrix
                 ]
                 if item.goal.matrix is not None
+                else None
+            ),
+            "sample_summary": (
+                summary.model_copy(
+                    update={
+                        name: substitute_expr(expr, params)
+                        for name in type(summary).model_fields
+                        if (expr := getattr(summary, name)) is not None
+                    }
+                )
+                if summary is not None
                 else None
             ),
         }

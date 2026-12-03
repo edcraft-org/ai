@@ -135,3 +135,21 @@ uv run pytest -q tests/test_math_reference_set.py
 The tests check the dataset shape, the production checks for all 60 templates,
 the stored seed-0 instances against a fresh render, the level and split counts,
 owner field preservation and the review sheet.
+
+## Second AI rater
+
+`astra-ratings.json` holds blind ratings from Codex `gpt-6-astra` (16 November 2026), which
+did not see the proposals. Its prompt is `astra-prompt.md`. Both raters are AI models, so their
+agreement measures rubric consistency between models, not human or learner difficulty.
+
+| Proposal (rater A) | Astra easy | Astra medium | Astra hard |
+| --- | ---: | ---: | ---: |
+| easy | 7 | 12 | 0 |
+| medium | 4 | 17 | 0 |
+| hard | 3 | 15 | 2 |
+
+Exact agreement 0.43, adjacent agreement 0.95, quadratic-weighted kappa 0.22 and
+Krippendorff's alpha (interval) 0.21. Per-dimension exact agreement: procedure length 0.48,
+operation type 0.70, conceptual demand 0.43 and answer discrimination 0.43. Astra placed 44 of
+60 items at medium and confirmed only 2 of the 20 proposed hard items. The owner's labels
+decide the reference.

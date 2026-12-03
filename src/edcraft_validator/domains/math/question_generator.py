@@ -1,9 +1,7 @@
 """Deterministically expand approved math templates into seeded questions.
 
-Generation evaluates the approved recipes and renders them without model, MCP
-or external calls. It rejects unusable option combinations such as repeated
-choices. Correctness, and form where the goal
-requires it, were checked during authoring.
+Generation checks the exact parameter assignment inside the bounded math
+worker, then renders the approved recipes without model, MCP or network calls.
 """
 
 from __future__ import annotations
@@ -11,6 +9,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 import sympy
+from pydantic import ValidationError
 
 from edcraft_validator.domains.domain_support import seeded_index
 from edcraft_validator.domains.math.ir.compile import MathCompileError
@@ -30,9 +29,20 @@ from edcraft_validator.domains.math.math_schemas import (
     QuestionSegment,
     ValidatedMathTemplate,
 )
-from edcraft_validator.domains.math.math_types import MAX_IR_VARIANTS
+from edcraft_validator.domains.math.math_types import (
+    FORM_REQUIRED_GOALS,
+    MAX_IR_VARIANTS,
+)
 from edcraft_validator.domains.math.validation.answers import compile_answer_recipe
 from edcraft_validator.domains.math.validation.distinct import same_value
+from edcraft_validator.domains.math.validation.harness import validate_item
+from edcraft_validator.domains.math.validation.isolation import (
+    ValidationTimeout,
+    run_isolated,
+)
+from edcraft_validator.validation.validation_contracts import (
+    GenerationWorkerUnavailable,
+)
 
 
 class UnusableVariant(ValueError):
@@ -42,55 +52,99 @@ class UnusableVariant(ValueError):
 def generate_math_question(
     validated: ValidatedMathTemplate, seed: int
 ) -> MathQuestionInstance:
-    """Expand one approved template without AI calls, engine calls or external I/O."""
+    """Expand one approved template via a single isolated worker for the seed."""
     template = validated.template
-    if template.item is not None:
-        return _generate_ir_question(validated, template.item, seed)
-    raise ValueError("question generation requires a generic item template")
+    if template.item is None:
+        raise ValueError("question generation requires a generic item template")
+    try:
+        response = run_isolated(
+            {
+                "operation": "generate_question",
+                "template": template.item.model_dump(mode="json"),
+                "template_id": template.template_id,
+                "artifact_id": validated.artifact_id,
+                "seed": seed,
+            }
+        )
+    except ValidationTimeout as exc:
+        raise GenerationWorkerUnavailable(
+            "Could not produce a checked question within the time budget"
+        ) from exc
+    except (OSError, RuntimeError, UnicodeError) as exc:
+        raise GenerationWorkerUnavailable(
+            "The math generation worker could not complete the check"
+        ) from exc
+
+    if response == {"status": "exhausted"}:
+        raise ValueError("Could not produce a usable question from this template")
+    question = (
+        response.get("question") if response.get("status") == "generated" else None
+    )
+    try:
+        return MathQuestionInstance.model_validate(question)
+    except ValidationError as exc:
+        raise GenerationWorkerUnavailable(
+            "The math generation worker returned an invalid result"
+        ) from exc
 
 
-def _generate_ir_question(
-    validated: ValidatedMathTemplate,
+def generate_ir_question_in_worker(
     template: MathTemplateSpec,
+    *,
+    template_id: str,
+    artifact_id: str | None,
     seed: int,
-) -> MathQuestionInstance:
+) -> MathQuestionInstance | None:
+    """Check and render the first usable assignment in the existing seeded order."""
     if template.body.answer_recipe is None:
-        raise ValueError("the template declares no answer recipe")
+        return None
     sample = sample_parameter_combinations(template, limit=MAX_IR_VARIANTS, seed=seed)
     combinations = sample.combinations
     if not combinations:
-        raise ValueError("validated template has an empty parameter domain")
+        return None
 
-    start = seeded_index(
-        validated.template.template_id, seed, "parameter-combination", len(combinations)
-    )
+    start = seeded_index(template_id, seed, "parameter-combination", len(combinations))
 
     for offset in range(len(combinations)):
         values = combinations[(start + offset) % len(combinations)]
         try:
-            return _build_ir_instance(validated, template, seed, values)
+            return _build_ir_instance(template, template_id, artifact_id, seed, values)
         except (MathCompileError, UnusableVariant):
             continue
 
-    raise ValueError("Could not produce a usable question from this template")
+    return None
 
 
 def _build_ir_instance(
-    validated: ValidatedMathTemplate,
     template: MathTemplateSpec,
+    template_id: str,
+    artifact_id: str | None,
     seed: int,
     values: dict[str, Fraction],
 ) -> MathQuestionInstance:
-    """Evaluate the approved recipes and render them. Nothing is solved here."""
+    """Independently grade the concrete choices before rendering the authored values."""
     body = template.body
     recipe = body.answer_recipe
-    if recipe is None:  # pragma: no cover - guarded by _generate_ir_question
+    if recipe is None:  # pragma: no cover - guarded by generate_ir_question_in_worker
         raise UnusableVariant("the template declares no answer recipe")
+    if not body.distractors:
+        raise UnusableVariant("the template declares no distractors")
     try:
-        compiled = compile_answer_recipe(recipe, body.symbols, values)
-    except MathCompileError as exc:
-        raise UnusableVariant(f"the answer recipe does not compile: {exc}") from exc
+        parameters = {name: fraction_text(value) for name, value in values.items()}
+    except ValueError as exc:
+        # Exact fractions may exceed Python's decimal integer display limit.
+        raise UnusableVariant(
+            "an exact parameter value is too large to display"
+        ) from exc
+    if not validate_item(body, params=values).passed:
+        raise UnusableVariant("the answer or distractors failed correctness checks")
+    if (
+        body.goal.kind in FORM_REQUIRED_GOALS
+        and not validate_item(body, params=values, aspect="form").passed
+    ):
+        raise UnusableVariant("the answer or distractors failed form checks")
 
+    compiled = compile_answer_recipe(recipe, body.symbols, values)
     distractor_values: list[object] = []
     # The key counts as a choice, so a distractor equal to it in value is rejected.
     seen: list[object] = [compiled]
@@ -100,9 +154,6 @@ def _build_ir_instance(
             raise UnusableVariant("distractor choices are not distinct")
         seen.append(value)
         distractor_values.append(value)
-    if not distractor_values:
-        raise UnusableVariant("the template declares no distractors")
-
     answer, distractor_choices = _render_choices(compiled, distractor_values)
     if not answer:
         raise UnusableVariant("the answer recipe renders an empty answer")
@@ -113,9 +164,7 @@ def _build_ir_instance(
         rendered_choices.append(display)
 
     choices = list(distractor_choices)
-    correct_index = seeded_index(
-        validated.template.template_id, seed, "correct-index", len(choices) + 1
-    )
+    correct_index = seeded_index(template_id, seed, "correct-index", len(choices) + 1)
     choices.insert(correct_index, answer)
 
     answer_latex, distractor_choices_latex = _render_choices_latex(
@@ -123,12 +172,14 @@ def _build_ir_instance(
     )
     choices_latex = list(distractor_choices_latex)
     choices_latex.insert(correct_index, answer_latex)
+    if len(set(choices_latex)) != len(choices_latex):
+        raise UnusableVariant("distractor choices are not distinct when typeset")
 
     return MathQuestionInstance(
-        template_id=validated.template.template_id,
-        artifact_id=validated.artifact_id,
+        template_id=template_id,
+        artifact_id=artifact_id,
         seed=seed,
-        parameters={name: fraction_text(value) for name, value in values.items()},
+        parameters=parameters,
         equation=render_goal_display(body, values),
         question=render_item_text(body, values),
         choices=choices,

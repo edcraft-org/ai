@@ -352,9 +352,8 @@ def test_ir_finalization_rejects_too_many_distractors() -> None:
         body=body,
     )
 
-    # The builder trims to the requested count, so bypass it to reach the guard.
+    # Packaging independently guards against a malformed stored candidate.
     candidate = ir_candidate(template).model_copy(update={"item": bloated})
-    assert len(ir_candidate(bloated).item.body.distractors) == 3
 
     with pytest.raises(ValueError, match="at most"):
         MathDomain().finalize_checked_template(

@@ -1,0 +1,46 @@
+{
+  "id": "return-recursion-base-case",
+  "category": "edge",
+  "expected": "pass",
+  "expected_code": null,
+  "note": "Recursion includes its base case and one recursive step.",
+  "required_features": [
+    "conditional",
+    "early_return"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.return.recursion.base.case",
+  "topic": "functions",
+  "difficulty": "medium",
+  "code": "def total(n):\n    if n <= 0:\n        return 0\n    return n + total(n - 1)",
+  "entry_function": "total",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "question_template": "What does total({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n * (n + 1) // 2",
+  "distractors": [
+    {
+      "expression": "n * (n + 1) // 2 + 1",
+      "reason_template": "Adds one after the triangular sum."
+    },
+    {
+      "expression": "n * (n + 1) // 2 + 2",
+      "reason_template": "Adds two after the triangular sum."
+    },
+    {
+      "expression": "n * (n + 1) // 2 + 3",
+      "reason_template": "Adds three after the triangular sum."
+    }
+  ],
+  "question_type": "mcq"
+}

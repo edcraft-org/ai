@@ -1,0 +1,144 @@
+{
+  "id": "edge-unsupported-derived-exponent",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "IR_VALIDATION_FAILED",
+  "note": "known limitation: an exponent built from a parameter is refused",
+  "known_limitation": true,
+  "schema_version": "math-ir/0.1",
+  "topic": "edge.evaluate",
+  "parameters": [
+    {
+      "name": "a",
+      "values": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "body": {
+    "schema_version": "math-ir/0.1",
+    "topic": "edge.evaluate",
+    "symbols": [
+      {
+        "name": "value",
+        "kind": "unknown",
+        "domain": "rational",
+        "positive": false,
+        "nonzero": false,
+        "integer": false
+      }
+    ],
+    "givens": [
+      {
+        "id": "domain_value",
+        "kind": "domain",
+        "symbol": "value",
+        "domain": "rational",
+        "values": []
+      }
+    ],
+    "goal": {
+      "kind": "evaluate",
+      "symbols": [],
+      "expr": {
+        "op": "pow",
+        "args": [
+          {
+            "num": "2",
+            "args": []
+          },
+          {
+            "num": "num=None sym=None param=None op='add' args=[Expr(num=None, sym=None, param='a', op=None, args=[]), Expr(num='1', sym=None, param=None, op=None, args=[])]",
+            "args": []
+          }
+        ]
+      },
+      "order": 1,
+      "domain": "real"
+    },
+    "answer_recipe": {
+      "kind": "numeric",
+      "items": [
+        {
+          "op": "pow",
+          "args": [
+            {
+              "num": "2",
+              "args": []
+            },
+            {
+              "num": "num=None sym=None param=None op='add' args=[Expr(num=None, sym=None, param='a', op=None, args=[]), Expr(num='1', sym=None, param=None, op=None, args=[])]",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "display": ""
+    },
+    "distractors": [
+      {
+        "value": {
+          "op": "pow",
+          "args": [
+            {
+              "num": "2",
+              "args": []
+            },
+            {
+              "num": "num=None sym=None param='a' op=None args=[]",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "MISSING_ONE",
+        "reason": "Drops the added one."
+      },
+      {
+        "value": {
+          "op": "add",
+          "args": [
+            {
+              "num": "2",
+              "args": []
+            },
+            {
+              "param": "a",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "ADDS",
+        "reason": "Adds instead of exponentiating."
+      },
+      {
+        "value": {
+          "op": "pow",
+          "args": [
+            {
+              "param": "a",
+              "args": []
+            },
+            {
+              "num": "num='2' sym=None param=None op=None args=[]",
+              "args": []
+            }
+          ]
+        },
+        "items": [],
+        "components": [],
+        "misconception": "SWAPPED",
+        "reason": "Swaps the base and exponent."
+      }
+    ],
+    "text": {
+      "mode": "symbolic",
+      "template": "Evaluate {expr}.",
+      "anchors": {}
+    }
+  }
+}

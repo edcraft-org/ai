@@ -1,0 +1,168 @@
+[
+  {
+    "id": "4.2.css-presentation",
+    "scope": "Identify the browser-side style rule or layer controlling layout or presentation.",
+    "cases": [
+      {
+        "focus": "css presentation",
+        "stem": "On a narrow screen the form should change from two columns to one. Which mechanism directly controls this presentation?",
+        "key": "A CSS media query changing the grid layout",
+        "wrong": [
+          "A database index on the form ID",
+          "A DNS address record",
+          "A SQL transaction"
+        ]
+      },
+      {
+        "focus": "css presentation",
+        "stem": "Every paragraph of class notice should have a larger font. Which selector and declaration target those paragraphs?",
+        "key": "p.notice { font-size: 1.25rem }",
+        "wrong": [
+          "notice.p { display: none }",
+          "p#notice { font-weight: normal }",
+          "table.notice { width: 100% }"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.2.html-input",
+    "scope": "Choose an appropriate HTML form control for text or an image file in a benign local form.",
+    "cases": [
+      {
+        "focus": "html input",
+        "stem": "A classroom form asks the pupil to type one line of text as a display name. Which HTML form control directly supports that input?",
+        "key": "input type=\"text\"",
+        "wrong": [
+          "input type=\"file\"",
+          "input type=\"checkbox\"",
+          "input type=\"submit\""
+        ]
+      },
+      {
+        "focus": "html input",
+        "stem": "A form must allow the pupil to select a locally stored image for upload. Which control opens a file chooser?",
+        "key": "input type=\"file\" with accept=\"image/*\"",
+        "wrong": [
+          "input type=\"text\" with a colour style",
+          "input type=\"checkbox\"",
+          "input type=\"button\" without any action"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.2.web-native",
+    "scope": "Distinguish distribution or execution properties of a web app and a native app under explicit conditions.",
+    "cases": [
+      {
+        "focus": "web native",
+        "stem": "A school wants users on managed devices to open an app through a browser without installing a device-specific package. Which delivery option meets that condition?",
+        "key": "A browser-based web application",
+        "wrong": [
+          "An install-only native executable for one operating system",
+          "A native app requiring a local administrator installer",
+          "A device driver distributed on removable media"
+        ]
+      },
+      {
+        "focus": "web native",
+        "stem": "A school supplies a specific tablet platform and requires use of a device function available only through its native platform API in this scenario. Which implementation directly meets this requirement?",
+        "key": "A native app built for that platform",
+        "wrong": [
+          "A web page limited to browser features excluding that function",
+          "A stylesheet with no application logic",
+          "A remote table that stores device names"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.2.web-processing",
+    "scope": "Trace data through local server processing to a database and rendered text/image/table output; no operational security tests.",
+    "cases": [
+      {
+        "focus": "web processing",
+        "stem": "A student selects a class and the web app displays the current class roster from storage. Which sequence gives the normal flow?",
+        "key": "Browser submits class ID → server queries database → server returns roster for display",
+        "wrong": [
+          "Browser changes font → database creates a roster automatically",
+          "Database redraws the browser before any request",
+          "CSS queries the server's enrolment table directly"
+        ]
+      },
+      {
+        "focus": "web processing",
+        "stem": "The server receives attendance records and must return an HTML table. Which step converts the retrieved rows into the displayed table structure?",
+        "key": "Render a template that iterates through the rows into table elements",
+        "wrong": [
+          "Create a DNS record per pupil",
+          "Change the database file name to .html",
+          "Set the browser's background image to the database name"
+        ]
+      },
+      {
+        "focus": "web processing",
+        "stem": "A local Python web app retrieves an image filename and caption from an SQL row. It must display that image and caption in the browser. Which response construction does this directly?",
+        "key": "Render an image element referencing the served image URL and render the caption as text",
+        "wrong": [
+          "Send only the database cursor object to the browser",
+          "Display the image file size as a substitute for the image",
+          "Use only an empty table header"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.2.web-testing",
+    "scope": "Choose a normal functional test of a local web app using a benign input and expected output.",
+    "cases": [
+      {
+        "focus": "web testing",
+        "stem": "A local search page should return one known book when its exact title is entered. Which is a functional test with an observable expected result?",
+        "key": "Enter the known title, submit, and assert that the matching book is shown",
+        "wrong": [
+          "Open the page and record only the monitor size",
+          "Rename the test file and assume search still works",
+          "Read only the colour values in the stylesheet"
+        ]
+      },
+      {
+        "focus": "web testing",
+        "stem": "A booking form should reject an empty date and preserve its other entries. Which test checks both specified behaviours?",
+        "key": "Leave date empty, fill the name, submit, then verify the date error and retained name",
+        "wrong": [
+          "Enter a valid date and check that the logo appears",
+          "Leave every field empty and inspect only the page background",
+          "Fill the name and close the browser without submitting"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.2.web-usability",
+    "scope": "Choose an interface change that directly satisfies an explicit accessibility/usability requirement.",
+    "cases": [
+      {
+        "focus": "web usability",
+        "stem": "Users must complete a registration form using only a keyboard. Which change directly addresses that requirement?",
+        "key": "Make every field and action reachable in a logical tab sequence",
+        "wrong": [
+          "Double the logo size",
+          "Play a sound on every mouse movement",
+          "Hide the focus indicator and require a mouse click"
+        ]
+      },
+      {
+        "focus": "web usability",
+        "stem": "Visitors repeatedly submit a date in the wrong format. Which change most directly helps them correct it?",
+        "key": "Display an example date format next to the field and explain the error there",
+        "wrong": [
+          "Move the logo to the footer",
+          "Remove the date label",
+          "Display only a generic error code on a separate page"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "id": "unsupported-while-true",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "UNSUPPORTED_CODE",
+  "note": "A while loop without an exit is outside the supported subset.",
+  "required_features": [],
+  "required_distractors": 3,
+  "template_id": "edge.unsupported.while.true",
+  "topic": "loops",
+  "difficulty": "easy",
+  "code": "def count(n):\n    while True:\n        n += 1\n    return n",
+  "entry_function": "count",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        1,
+        2
+      ]
+    }
+  ],
+  "question_template": "What does count({n}) return?",
+  "answer_target": "return_value",
+  "answer_expression": "n + 1",
+  "distractors": [
+    {
+      "expression": "n + 2",
+      "reason_template": "Adds two."
+    },
+    {
+      "expression": "n + 3",
+      "reason_template": "Adds three."
+    },
+    {
+      "expression": "n + 4",
+      "reason_template": "Adds four."
+    }
+  ],
+  "question_type": "mcq"
+}

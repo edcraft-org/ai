@@ -102,6 +102,7 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         tools = await client.list_tools()
 
     assert [tool.name for tool in tools] == [
+        "h2_verify_syllabus_family",
         "code_verify_template_structure",
         "code_validate_answers_and_distractors",
         "code_require_features",
@@ -109,16 +110,30 @@ async def test_catalogue_exposes_authoritative_names_descriptions_and_schemas():
         "math_validate_options",
         "math_verify_answer_form",
         "math_verify_text_fidelity",
+        "physics_verify_item",
+        "physics_validate_options",
+        "physics_verify_text",
+        "physics_verify_text_fidelity",
+        "physics_verify_authored_task",
+        "biology_verify_cross",
+        "biology_validate_options",
+        "biology_verify_text_fidelity",
+        "chemistry_verify_balance",
+        "chemistry_verify_content",
+        "chemistry_verify_options",
+        "chemistry_verify_authored_task",
         "assess_relevance",
         "assess_template_relevance",
         "assess_template_difficulty",
     ]
 
-    for tool in tools[:3]:
+    assert tools[0].model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"] == [
+        "domain:h2-syllabus"
+    ]
+    for tool in (tool for tool in tools if tool.name.startswith("code_")):
         assert tool.description
-        assert tool.model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"] == [
-            "domain:code"
-        ]
+        scopes = {"domain:code"}
+        assert set(tool.model_dump(by_alias=True)["_meta"]["fastmcp"]["tags"]) == scopes
         assert tool.input_schema["additionalProperties"] is False
         assert tool.output_schema["properties"]["status"]["enum"] == [
             "passed",

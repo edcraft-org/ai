@@ -1,0 +1,82 @@
+[
+  [
+    "skill.cell.osmosis",
+    "cell.membranes",
+    "1(l)",
+    "Two compartments are separated by a membrane that passes water but retains a dissolved solute. Their pressure is initially the same. In which direction does water move on balance?",
+    "From the side of higher water potential to the side of lower water potential",
+    [
+      "From lower water potential towards higher water potential",
+      "Only in the direction of the less concentrated solute at all pressures",
+      "Only in the direction opposite any osmotic gradient",
+      "In neither direction until the solute crosses the membrane",
+      "From the membrane into both compartments without a source",
+      "Against the water-potential gradient by diffusion through lipid"
+    ],
+    "Osmosis is net water movement across a selectively permeable membrane down a water-potential gradient."
+  ],
+  [
+    "skill.practical.axes",
+    "practical.reasoning",
+    "PDO",
+    "A class measures the initial volume of gas formed per minute at different substrate concentrations in mmol dm⁻³. Which pair of axes displays the intended relationship?",
+    "Horizontal axis: substrate concentration in mmol dm⁻³. Vertical axis: initial gas production rate in cm³ min⁻¹.",
+    [
+      "x-axis: rate of reaction / cm³ min⁻¹. Y-axis: substrate concentration / mmol dm⁻³.",
+      "x-axis: substrate concentration / cm³ min⁻¹. Y-axis: rate of reaction / mmol dm⁻³.",
+      "x-axis: time / s. Y-axis: substrate concentration / mmol dm⁻³.",
+      "x-axis: substrate concentration / mmol dm⁻³. Y-axis: time / s.",
+      "x-axis: rate of reaction / mmol dm⁻³. Y-axis: substrate concentration / cm³ min⁻¹.",
+      "x-axis: substrate concentration / mmol dm⁻³. Y-axis: rate of reaction / mmol dm⁻³."
+    ],
+    "The independent variable, substrate concentration, goes on the x-axis in mmol dm⁻³. The dependent variable, rate, goes on the y-axis in cm³ min⁻¹."
+  ],
+  [
+    "skill.energy.chemiosmosis_compare",
+    "energy.respiration",
+    "3(l)",
+    "Which comparison of the thylakoid and inner mitochondrial membranes is correct?",
+    "Thylakoid: protons accumulate in the lumen, and ATP synthase in the thylakoid membrane makes ATP in the stroma. Mitochondrion: protons accumulate in the intermembrane space, and ATP synthase in the inner membrane makes ATP in the matrix.",
+    [
+      "Thylakoid: protons accumulate in the stroma, and ATP is made in the lumen. Mitochondrion: protons accumulate in the matrix, and ATP is made in the intermembrane space.",
+      "Thylakoid: protons accumulate in the lumen, and ATP is made in the stroma. Mitochondrion: protons accumulate in the matrix, and ATP is made in the intermembrane space.",
+      "Thylakoid: protons accumulate in the intermembrane space, and ATP is made in the stroma. Mitochondrion: protons accumulate in the lumen, and ATP is made in the matrix.",
+      "Thylakoid: protons accumulate in the lumen, and ATP is made in the cytosol. Mitochondrion: protons accumulate in the intermembrane space, and ATP is made in the cytosol.",
+      "Both gradients have protons accumulating in the intermembrane space, and both make ATP in the matrix.",
+      "Thylakoid ATP synthase in the stroma pumps protons into the lumen. Mitochondrial ATP synthase in the matrix pumps protons into the intermembrane space."
+    ],
+    "Chemiosmosis uses different compartments: thylakoid lumen to stroma, and mitochondrial intermembrane space to matrix. ATP synthase does not itself pump protons."
+  ],
+  [
+    "skill.energy.chemiosmosis_compartments",
+    "energy.respiration",
+    "3(l)",
+    "Compare the thylakoid membrane of an illuminated chloroplast and the inner membrane of a respiring mitochondrion. For each organelle, identify the compartment where protons accumulate and the compartment that first receives ATP made by ATP synthase.",
+    "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = matrix.",
+    [
+      "Thylakoid H⁺ accumulation = stroma. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = intermembrane space.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = matrix. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = lumen. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = stroma. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = intermembrane space.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = lumen. Mitochondrial H⁺ accumulation = matrix. Mitochondrial ATP destination = matrix."
+    ],
+    "Protons accumulate in the thylakoid lumen and the mitochondrial intermembrane space. They flow down their electrochemical gradients through ATP synthase towards the stroma and matrix, respectively. ATP synthase releases ATP on those receiving sides."
+  ],
+  [
+    "skill.energy.chemiosmosis_acidity",
+    "energy.respiration",
+    "3(l)",
+    "An illuminated chloroplast and a respiring mitochondrion both maintain proton gradients across the thylakoid and inner mitochondrial membranes, respectively. For each membrane, identify the more acidic compartment, where protons accumulate, and the compartment that receives newly made ATP.",
+    "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = matrix.",
+    [
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = matrix. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = lumen. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = stroma. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = intermembrane space.",
+      "Thylakoid H⁺ accumulation = lumen. Thylakoid ATP destination = lumen. Mitochondrial H⁺ accumulation = matrix. Mitochondrial ATP destination = matrix.",
+      "Thylakoid H⁺ accumulation = stroma. Thylakoid ATP destination = stroma. Mitochondrial H⁺ accumulation = intermembrane space. Mitochondrial ATP destination = intermembrane space."
+    ],
+    "Protons accumulate in the thylakoid lumen and the mitochondrial intermembrane space. They flow down their electrochemical gradients through ATP synthase towards the stroma and matrix, respectively. ATP synthase releases ATP on those receiving sides."
+  ]
+]

@@ -1,0 +1,109 @@
+{
+  "id": "edge-large-sampled-domain",
+  "category": "edge",
+  "description": "Thirty-six combinations exceed the 32-example budget, so the checks sample the domain and report whole_domain false. Every combination is exact at two decimals, so the sample passes.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": false,
+      "declared_domain_size": 36
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "m",
+        "quantity": "mass",
+        "unit": "kg",
+        "values": [
+          "2",
+          "4",
+          "5",
+          "8",
+          "10",
+          "20"
+        ]
+      },
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "20",
+          "30",
+          "40",
+          "50",
+          "60",
+          "80"
+        ]
+      }
+    ],
+    "body": {
+      "target": "acceleration",
+      "mass": "m",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "text": "A {m} crate is pushed by a net force of {F}.",
+      "answer_form": "signed_component",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "m"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "const": "9"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed acceleration of nine."
+        },
+        {
+          "recipe": {
+            "const": "11"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed acceleration of eleven."
+        },
+        {
+          "recipe": {
+            "const": "13"
+          },
+          "misconception": "other",
+          "explanation": "Reports a fixed acceleration of thirteen."
+        }
+      ]
+    }
+  }
+}

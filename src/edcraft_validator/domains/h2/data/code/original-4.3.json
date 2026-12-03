@@ -1,0 +1,120 @@
+[
+  {
+    "id": "4.3.cryptographic-purpose",
+    "scope": "Distinguish confidentiality from authenticity/integrity, encryption, verification of signatures and authentication; no attack details.",
+    "cases": [
+      {
+        "focus": "cryptographic purpose",
+        "stem": "A public signed school notice can be read by anyone. A reader has a trusted copy of the school's verification key. What can valid signature verification establish?",
+        "key": "The signed notice's origin and integrity under the stated key trust",
+        "wrong": [
+          "Only the head teacher can read the notice",
+          "The notice is factually correct",
+          "The notice is automatically backed up"
+        ]
+      },
+      {
+        "focus": "cryptographic purpose",
+        "stem": "Two authorised people want to keep a stored document unreadable to others who obtain only its ciphertext. Which operation directly serves that purpose?",
+        "key": "Encrypt using an appropriate key kept under access control",
+        "wrong": [
+          "Publish the plaintext with a checksum",
+          "Make the font smaller",
+          "Rename the file with a different extension"
+        ]
+      },
+      {
+        "focus": "cryptographic purpose",
+        "stem": "An attendance portal requires a user to prove control of a registered credential before opening that user's session. Which security objective does the check directly support?",
+        "key": "Authentication of the user",
+        "wrong": [
+          "Compression of the session history",
+          "Automatic backup of attendance records",
+          "Encryption of all files on every device"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.3.network-defences",
+    "scope": "Choose firewall, passive detection or prevention based on a stated benign defensive objective and limitations; no evasion.",
+    "cases": [
+      {
+        "focus": "network defences",
+        "stem": "A school wants a device to observe authorised network monitoring data and alert staff on a recognised suspicious pattern while leaving traffic unchanged. Which system matches that role?",
+        "key": "A passive intrusion detection system",
+        "wrong": [
+          "A printer spooler",
+          "A load balancer configured only for distribution",
+          "An archive of last term's files"
+        ]
+      },
+      {
+        "focus": "network defences",
+        "stem": "A school wants a device that enforces stated allow or deny rules for connections between two network segments. Which control directly meets this requirement?",
+        "key": "A firewall",
+        "wrong": [
+          "A screen reader",
+          "A storage compressor",
+          "A database report generator"
+        ]
+      },
+      {
+        "focus": "network defences",
+        "stem": "Monitoring policy requires a device to stop traffic matching its prevention policy while it is in transit. Which device is designed for that role?",
+        "key": "An inline intrusion prevention system",
+        "wrong": [
+          "A passive alert-only monitor",
+          "A document printer",
+          "An offline monthly activity report"
+        ]
+      },
+      {
+        "focus": "network defences",
+        "stem": "A passive detector raises alerts from monitored traffic and is configured never to modify traffic. Which requirement needs another control beyond this detector alone?",
+        "key": "Immediately block disallowed traffic",
+        "wrong": [
+          "Record the time of each alert",
+          "Show the alert to the monitoring team",
+          "Count alerts by category"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4.3.threat-effects",
+    "scope": "Distinguish high-level availability or integrity effects of malware and resource overload; purely defensive classification, no attack procedure or examples to execute.",
+    "cases": [
+      {
+        "focus": "threat effects",
+        "stem": "A service is unable to respond to legitimate classroom requests because its processing capacity is exhausted. Which security property is primarily affected?",
+        "key": "Availability",
+        "wrong": [
+          "Data format consistency",
+          "Confidentiality of unused disk space",
+          "Nonrepudiation of signed documents"
+        ]
+      },
+      {
+        "focus": "threat effects",
+        "stem": "An unwanted program silently changes stored attendance values. Which security property is directly lost when the values cease to be accurate?",
+        "key": "Integrity",
+        "wrong": [
+          "Availability of the network link solely because values changed",
+          "The length of each student ID",
+          "The ability to label a table"
+        ]
+      },
+      {
+        "focus": "threat effects",
+        "stem": "A school safety lesson compares two already identified categories of malware: a virus associated with an infected file and a worm capable of spreading independently. Which shared consequence should its recovery plan address?",
+        "key": "Affected systems can lose integrity or availability and need restoration",
+        "wrong": [
+          "The two labels guarantee identical symptoms in all systems",
+          "An affected computer is always physically destroyed",
+          "Every affected file becomes a reliable backup"
+        ]
+      }
+    ]
+  }
+]

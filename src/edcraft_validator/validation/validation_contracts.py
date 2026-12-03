@@ -38,6 +38,10 @@ class ValidationFailure(ValueError):
         self.evidence = copy.deepcopy(evidence or [])
 
 
+class GenerationWorkerUnavailable(ValidationFailure):
+    """The independent checker could not complete its work on this request."""
+
+
 class ValidationEvidence(BaseModel):
     """Result of one explainable check performed during template validation."""
 

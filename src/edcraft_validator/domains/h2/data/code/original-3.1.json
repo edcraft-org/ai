@@ -1,0 +1,54 @@
+[
+  {
+    "id": "3.1.base-conversion",
+    "scope": "Trace or complete a program converting a positive denary integer to binary or hexadecimal.",
+    "cases": [
+      {
+        "focus": "base conversion",
+        "stem": "A positive integer 19 is repeatedly divided by 2 using integer quotient. The remainders are appended as they arise. Which string results when the remainder list is read in reverse?",
+        "key": "10011",
+        "wrong": [
+          "11001",
+          "10101",
+          "10001"
+        ]
+      },
+      {
+        "focus": "base conversion",
+        "stem": "To convert positive denary n to hexadecimal, an algorithm emits the symbol for n mod 16 then sets n = n div 16. Starting n=47, which sequence of symbols is emitted before reversal?",
+        "key": "F then 2",
+        "wrong": [
+          "2 then F",
+          "E then 2",
+          "4 then 7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "3.1.hexadecimal",
+    "scope": "Convert a positive value between binary and hexadecimal using nibbles.",
+    "cases": [
+      {
+        "focus": "hexadecimal",
+        "stem": "What is the hexadecimal representation of binary 10111100? Use unsigned integers.",
+        "key": "BC",
+        "wrong": [
+          "CB",
+          "AC",
+          "BD"
+        ]
+      },
+      {
+        "focus": "hexadecimal",
+        "stem": "What is the eight-bit unsigned binary representation of hexadecimal 3E?",
+        "key": "00111110",
+        "wrong": [
+          "11100011",
+          "00110111",
+          "00111101"
+        ]
+      }
+    ]
+  }
+]

@@ -74,6 +74,35 @@ def extract_code_features(code: str, entry_function: str) -> frozenset[CodeFeatu
     return frozenset(features)
 
 
+def reachable_subscripts(
+    code: str, entry_function: str
+) -> Iterator[ast.expr | ast.slice]:
+    """Find indexing and slicing operations in reachable functions."""
+    tree = ast.parse(code)
+    functions = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
+    for name in _reachable_function_names(functions, entry_function):
+        for node in _function_nodes(functions[name]):
+            if isinstance(node, ast.Subscript):
+                yield node.slice
+
+
+def has_strided_slice(code: str, entry_function: str) -> bool:
+    """Check for an explicitly strided slice in a reachable function."""
+    for node in reachable_subscripts(code, entry_function):
+        if not isinstance(node, ast.Slice) or node.step is None:
+            continue
+        try:
+            step = ast.literal_eval(node.step)
+        except (TypeError, ValueError):
+            # A computed step is verified by the execution check.
+            return True
+        if type(step) is int and abs(step) > 1:
+            return True
+    return False
+
+
 def _function_nodes(function: ast.FunctionDef) -> Iterator[ast.AST]:
     """Walk one function without treating local function definitions as calls."""
     pending: list[ast.AST] = [function]

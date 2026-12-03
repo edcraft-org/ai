@@ -1,0 +1,162 @@
+[
+  {
+    "id": "6.6.scatter",
+    "scope": "Interpret an actual compact scatter sketch or plotted coordinates to judge strength, sign and linearity, including an outlier.",
+    "cases": [
+      {
+        "focus": "Recognise a trend and an outlier",
+        "stem": "A scatter plot contains points (1,2), (2,4), (3,6), (4,8), (5,1). Which description best matches their configuration?",
+        "key": "Four points follow a positive straight-line pattern with (5,1) as an outlier.",
+        "wrong": [
+          "Four points follow a negative straight-line pattern with (1,2) as an outlier.",
+          "All five lie on one straight line.",
+          "The only apparent pattern is a horizontal line."
+        ]
+      },
+      {
+        "focus": "Recognise a curved pattern",
+        "stem": "A scatter plot contains points (−2,4), (−1,1), (0,0), (1,1), (2,4). What is the most appropriate diagnosis?",
+        "key": "A strong curved relationship, poorly described by a single straight line.",
+        "wrong": [
+          "A strong positive linear relationship.",
+          "A strong negative linear relationship.",
+          "A horizontal line describes every point exactly."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.6.correlation",
+    "scope": "Interpret Pearson's r near -1, 0 or 1; distinguish correlation from causation or a non-linear relationship.",
+    "cases": [
+      {
+        "focus": "Avoid a causal conclusion from correlation",
+        "stem": "A study finds r=−0.96 between two measured variables. Which claim is justified by r alone?",
+        "key": "There is a strong negative linear association.",
+        "wrong": [
+          "There is a strong positive linear association.",
+          "One variable is proved to cause changes in the other.",
+          "There is almost no linear association."
+        ]
+      },
+      {
+        "focus": "Distinguish zero correlation from no relationship",
+        "stem": "Points (−2,4), (−1,1), (0,0), (1,1), (2,4) give Pearson r=0. What is the correct interpretation?",
+        "key": "There is no linear association by r, despite a perfect quadratic pattern.",
+        "wrong": [
+          "There is no relationship of any kind.",
+          "The points form a horizontal line.",
+          "The points are statistically independent because r is zero."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.6.least-squares",
+    "scope": "Compute or choose the least-squares regression of y on x or x on y using summary statistics.",
+    "cases": [
+      {
+        "focus": "Compute a regression of y on x",
+        "stem": "The sample means are x̄=3, ȳ=8 and the centred sums are Sxx=10, Syy=40, Sxy=15. Which is the least-squares regression of y on x?",
+        "key": "y−8=(3/2)(x−3)",
+        "wrong": [
+          "y−8=(3/8)(x−3)",
+          "y−3=(3/2)(x−8)",
+          "y−8=(2/3)(x−3)"
+        ]
+      },
+      {
+        "focus": "Compute a regression of x on y",
+        "stem": "The sample means are x̄=4, ȳ=9 and the centred sums are Sxx=16, Syy=25, Sxy=10. Which is the least-squares regression of x on y?",
+        "key": "x−4=(2/5)(y−9)",
+        "wrong": [
+          "x−4=(5/8)(y−9)",
+          "x−4=(5/2)(y−9)",
+          "x−9=(2/5)(y−4)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.6.linearisation",
+    "scope": "Identify and apply a square, reciprocal or logarithmic transformation to achieve linearity.",
+    "cases": [
+      {
+        "focus": "Recognise a squared predictor",
+        "stem": "A positive predictor x takes the values 1, 2, 3, 4 and the response y takes the corresponding values 3, 6, 11, 18. Which predictor transformation gives an exact straight line when y is plotted against it?",
+        "key": "x²",
+        "wrong": [
+          "1/x",
+          "ln x",
+          "√x"
+        ]
+      },
+      {
+        "focus": "Recognise reciprocal linearisation",
+        "stem": "For positive x, a model has y=4+6/x. Which horizontal coordinate gives a straight-line plot when y is on the vertical axis?",
+        "key": "1/x",
+        "wrong": [
+          "x²",
+          "ln x",
+          "x"
+        ]
+      },
+      {
+        "focus": "Recognise logarithmic linearisation",
+        "stem": "For positive y, a model has y=3exp(2x). Which ordinate makes the plot against x a line?",
+        "key": "ln y",
+        "wrong": [
+          "1/y",
+          "y²",
+          "√y"
+        ]
+      },
+      {
+        "focus": "Predict on the original logarithmic scale",
+        "stem": "A calibration model gives ln y=ln 2+0.5x on the observed x range 0 to 4. What value of y does it predict at x=2?",
+        "key": "2e",
+        "wrong": [
+          "2+e",
+          "ln 2+1",
+          "2e²"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "6.6.prediction",
+    "scope": "Use the appropriate regression line and distinguish interpolation from extrapolation and justify a prediction's reliability.",
+    "cases": [
+      {
+        "focus": "Distinguish an outside-range prediction",
+        "stem": "The regression line of y on x is y=4+2x. Observed x values lie in [2,8]. Which assessment applies to the fitted prediction at x=10?",
+        "key": "The fitted value is 24 and is an extrapolation.",
+        "wrong": [
+          "The fitted value is 24 and is an interpolation.",
+          "The fitted value is 7 and is an extrapolation.",
+          "The fitted value is 20 and is an interpolation."
+        ]
+      },
+      {
+        "focus": "Use the proper predicted variable",
+        "stem": "A model supplies the x-on-y fit x=12−y and the y-on-x fit y=10−x/2. The observed y-values lie in [3,9]. Estimate x when y=6 and classify the prediction.",
+        "key": "6, interpolation",
+        "wrong": [
+          "8, interpolation",
+          "6, extrapolation",
+          "8, extrapolation"
+        ]
+      },
+      {
+        "focus": "Assess association strength before predicting",
+        "stem": "A y-on-x regression line is y=5+3x. The observed x values are 1 to 8 and r=0.12. Which assessment of the prediction at x=4 is best?",
+        "key": "The prediction is 17 and is interpolation, but the observed linear association is weak.",
+        "wrong": [
+          "The prediction is 17 and is extrapolation with strong linear support.",
+          "The prediction is 17 and is guaranteed accurate because x=4 is in range.",
+          "The prediction is 12 and is interpolation with strong linear support."
+        ]
+      }
+    ]
+  }
+]

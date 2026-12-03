@@ -1,0 +1,54 @@
+{
+  "id": "trace-limit-largest-input",
+  "category": "edge",
+  "expected": "reject",
+  "expected_code": "TRACE_LIMIT_EXCEEDED",
+  "note": "The largest declared input exceeds the trace-event limit.",
+  "required_features": [
+    "loop",
+    "nested_loop",
+    "arithmetic"
+  ],
+  "required_distractors": 3,
+  "template_id": "edge.trace.limit.largest.input",
+  "topic": "loops",
+  "difficulty": "medium",
+  "code": "def towers(n, k):\n    total = 0\n    for i in range(n):\n        for j in range(k):\n            total += i + j\n    return total",
+  "entry_function": "towers",
+  "parameters": [
+    {
+      "name": "n",
+      "kind": "integer",
+      "values": [
+        5,
+        100
+      ]
+    },
+    {
+      "name": "k",
+      "kind": "integer",
+      "values": [
+        4,
+        40
+      ]
+    }
+  ],
+  "question_template": "How many loop-body iterations occur when towers({n}, {k}) runs?",
+  "answer_target": "loop_iterations",
+  "answer_expression": "n + n * k",
+  "distractors": [
+    {
+      "expression": "n * k - 1",
+      "reason_template": "Omits the outer loop and one iteration."
+    },
+    {
+      "expression": "n * k - 2",
+      "reason_template": "Omits the outer loop and two iterations."
+    },
+    {
+      "expression": "n * k + 1",
+      "reason_template": "Omits the outer loop and adds one iteration."
+    }
+  ],
+  "question_type": "mcq"
+}

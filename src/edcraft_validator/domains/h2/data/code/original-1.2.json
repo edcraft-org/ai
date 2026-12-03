@@ -1,0 +1,222 @@
+[
+  {
+    "id": "1.2.binary-search",
+    "scope": "Trace explicit inclusive bounds and midpoint on a sorted array; select the next update or insertion point.",
+    "cases": [
+      {
+        "focus": "binary search",
+        "stem": "Search for 35 in [5,10,15,20,25,30,35,40] with inclusive zero-based bounds low=0 and high=7. Each probe uses floor((low+high)/2). Which indices are probed, in order?",
+        "key": "3, 5, 6",
+        "wrong": [
+          "4, 6",
+          "3, 6",
+          "4, 5, 6"
+        ]
+      },
+      {
+        "focus": "binary search",
+        "stem": "With inclusive bounds and floor midpoint, a binary search probes index 6. A[6] is smaller than the target. Which new lower bound discards the known-too-small midpoint as well?",
+        "key": "7",
+        "wrong": [
+          "6",
+          "5",
+          "0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.bubble-sort",
+    "scope": "Trace a named pass with explicit traversal direction, or select the adjacent-swap correction.",
+    "cases": [
+      {
+        "focus": "bubble sort",
+        "stem": "Make one complete ascending bubble-sort pass from left to right on [7, 2, 5, 1], swapping adjacent out-of-order pairs. Which array ends the pass?",
+        "key": "[2, 5, 1, 7]",
+        "wrong": [
+          "[1, 2, 5, 7]",
+          "[2, 7, 5, 1]",
+          "[1, 7, 2, 5]"
+        ]
+      },
+      {
+        "focus": "bubble sort",
+        "stem": "An ascending bubble-sort pass compares A[j] and A[j+1] left to right. Equal records must retain their input order. Under which condition should it swap?",
+        "key": "A[j] > A[j+1]",
+        "wrong": [
+          "A[j] ≥ A[j+1]",
+          "A[j] < A[j+1]",
+          "A[j] = A[j+1]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.hash-search",
+    "scope": "Trace a simple hash function with a stated collision-resolution rule for insertion or lookup.",
+    "cases": [
+      {
+        "focus": "hash search",
+        "stem": "An initially empty hash table has slots 0 to 6. Keys use key mod 7 with linear probing forward, wrapping at the end. Insert 6, 13, 20 in that order. Where is 20 stored?",
+        "key": "1",
+        "wrong": [
+          "6",
+          "0",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "focus": "hash search",
+        "stem": "A table of five slots uses key mod 5 and forward linear probing. Slots 1, 2 and 3 hold 6, 11 and 16. All others are empty; there are no deletions. For missing key 21, how many slots are inspected, including the first empty slot?",
+        "key": "4",
+        "wrong": [
+          "1",
+          "2",
+          "3",
+          "5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.insertion-sort",
+    "scope": "Select or repair a missing insertion or shift in an ascending insertion-sort pass.",
+    "cases": [
+      {
+        "focus": "insertion sort",
+        "stem": "An ascending insertion-sort pass starts with sorted prefix [3, 7, 9] and next key 5. Which prefix results after inserting only this key?",
+        "key": "[3, 5, 7, 9]",
+        "wrong": [
+          "[3, 7, 5, 9]",
+          "[5, 3, 7, 9]",
+          "[3, 7, 9, 5]"
+        ]
+      },
+      {
+        "focus": "insertion sort",
+        "stem": "A zero-based insertion sort holds the key in temp. As long as j ≥ 0 and A[j] > temp it must move the larger value right before decreasing j. Which assignment does that?",
+        "key": "A[j+1] = A[j]",
+        "wrong": [
+          "A[j] = A[j+1]",
+          "A[j] = temp",
+          "temp = A[j+1]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.linear-search",
+    "scope": "Select the loop or trace giving the first match, including missing-key behaviour and a defined index convention.",
+    "cases": [
+      {
+        "focus": "linear search",
+        "stem": "Sequential search examines [8, 2, 5, 2] from index 0 upwards and returns immediately on the first match. Which pair (returned index, comparisons) results for key 2?",
+        "key": "(1, 2)",
+        "wrong": [
+          "(3, 4)",
+          "(2, 2)",
+          "(1, 1)"
+        ]
+      },
+      {
+        "focus": "linear search",
+        "stem": "A linear search on an unsorted five-element array returns −1 when the key is absent. For [9, 3, 7, 2, 6] and key 4, what pair (result, key comparisons) is correct?",
+        "key": "(-1, 5)",
+        "wrong": [
+          "(-1, 2)",
+          "(0, 5)",
+          "(5, 5)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.merge-sort",
+    "scope": "Select the result or next step of merging two sorted runs in a stated merge-sort algorithm.",
+    "cases": [
+      {
+        "focus": "merge sort",
+        "stem": "A merge compares the first unused element of two ascending runs and emits the smaller. The runs are [2, 6, 9] and [1, 5, 8]. After three elements have been emitted, which two elements are compared next?",
+        "key": "6 and 8",
+        "wrong": [
+          "6 and 5",
+          "2 and 8",
+          "9 and 8"
+        ]
+      },
+      {
+        "focus": "merge sort",
+        "stem": "Two ascending runs contain records with (key, input index). Their first unused records have equal key 7. The left run holds the earlier input records. Which choice preserves stability?",
+        "key": "Emit the left record and advance only the left index",
+        "wrong": [
+          "Emit the right record and advance only the right index",
+          "Emit either record and advance both indices",
+          "Discard the left record as a duplicate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.quicksort",
+    "scope": "Trace a partition for an explicitly stated pivot rule and partition procedure; select the correct next state or code line.",
+    "cases": [
+      {
+        "focus": "quicksort",
+        "stem": "Partition [7, 2, 5, 1, 4] about its final pivot 4. Scan left to right, retaining the input order within the smaller and larger groups. Concatenate smaller, pivot, larger. What results?",
+        "key": "[2, 1, 4, 7, 5]",
+        "wrong": [
+          "[1, 2, 4, 5, 7]",
+          "[2, 1, 7, 5, 4]",
+          "[7, 5, 4, 2, 1]"
+        ]
+      },
+      {
+        "focus": "quicksort",
+        "stem": "Lomuto partition uses the last element as pivot, i starts at −1 and j scans indices 0 to n−2. When A[j] ≤ pivot it increments i and swaps A[i] with A[j]. After the scan it swaps A[i+1] with the pivot. For [5,1,4,3] what is the zero-based final pivot index?",
+        "key": "1",
+        "wrong": [
+          "0",
+          "2",
+          "3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1.2.time-complexity",
+    "scope": "Rank or select worst-case time bounds for actual specified search/sort algorithms, including worst-case quicksort, no space complexity.",
+    "cases": [
+      {
+        "focus": "time complexity",
+        "stem": "Quicksort always picks the first key as pivot. It scans all remaining elements once per partition. For distinct keys already in ascending order, what is its tight asymptotic running time?",
+        "key": "Θ(n²)",
+        "wrong": [
+          "Θ(n log n)",
+          "Θ(n)",
+          "Θ(log n)"
+        ]
+      },
+      {
+        "focus": "time complexity",
+        "stem": "A merge sort splits every array into equal halves until length 1 and takes Θ(n) time to merge all runs at each level. What is its tight total time for n a power of 2?",
+        "key": "Θ(n log n)",
+        "wrong": [
+          "Θ(n²)",
+          "Θ(log n)",
+          "Θ(n)"
+        ]
+      },
+      {
+        "focus": "time complexity",
+        "stem": "For an unsorted array with n distinct items, linear search checks one key per comparison. For a sorted array, binary search halves the remaining range per comparison. Which pair gives their tightest standard worst-case Big-O bounds respectively?",
+        "key": "O(n), O(log n)",
+        "wrong": [
+          "O(log n), O(n)",
+          "O(n²), O(n)",
+          "O(1), O(n log n)"
+        ]
+      }
+    ]
+  }
+]

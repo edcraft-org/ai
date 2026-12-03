@@ -1,0 +1,129 @@
+{
+  "id": "correct-mass-magnitude",
+  "category": "correct",
+  "description": "A net force and an acceleration give m = F / a as a magnitude.",
+  "expected": {
+    "schema": "accepted",
+    "tools": {
+      "physics_verify_item": {
+        "status": "passed"
+      },
+      "physics_validate_options": {
+        "status": "passed"
+      },
+      "physics_verify_text": {
+        "status": "passed"
+      },
+      "physics_verify_text_fidelity": {
+        "status": "passed"
+      }
+    },
+    "item_details": {
+      "whole_domain": true,
+      "declared_domain_size": 6
+    }
+  },
+  "template": {
+    "schema_version": "physics-1d/0.1",
+    "topic": "school.newton_second_law",
+    "axis": {
+      "orientation": "horizontal",
+      "positive": "right"
+    },
+    "parameters": [
+      {
+        "name": "F",
+        "quantity": "force",
+        "unit": "N",
+        "values": [
+          "10",
+          "20"
+        ]
+      },
+      {
+        "name": "a",
+        "quantity": "acceleration",
+        "unit": "m/s^2",
+        "values": [
+          "2",
+          "4",
+          "5"
+        ]
+      }
+    ],
+    "body": {
+      "target": "mass",
+      "net_force": {
+        "param": "F",
+        "direction": "positive"
+      },
+      "acceleration": {
+        "param": "a",
+        "direction": "positive"
+      },
+      "text": "A force of {F} acts on an object that accelerates at {a}.",
+      "answer_form": "magnitude",
+      "display": {
+        "decimals": 2
+      },
+      "answer_recipe": {
+        "op": "div",
+        "args": [
+          {
+            "param": "F"
+          },
+          {
+            "param": "a"
+          }
+        ]
+      },
+      "distractors": [
+        {
+          "recipe": {
+            "op": "mul",
+            "args": [
+              {
+                "param": "F"
+              },
+              {
+                "param": "a"
+              }
+            ]
+          },
+          "misconception": "other",
+          "explanation": "Multiplies the force by the acceleration."
+        },
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {
+                "param": "a"
+              },
+              {
+                "const": "2"
+              }
+            ]
+          },
+          "misconception": "other",
+          "explanation": "Halves the acceleration and reports it as the mass."
+        },
+        {
+          "recipe": {
+            "op": "div",
+            "args": [
+              {
+                "param": "a"
+              },
+              {
+                "param": "F"
+              }
+            ]
+          },
+          "misconception": "inverted_ratio",
+          "explanation": "Divides the acceleration by the force."
+        }
+      ]
+    }
+  }
+}

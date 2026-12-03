@@ -20,8 +20,17 @@ from fractions import Fraction
 from typing import Literal
 
 import sympy
+from sympy.parsing.sympy_parser import (
+    convert_xor,
+    parse_expr,
+    standard_transformations,
+)
 
 from edcraft_validator.domains.math.ir.compile import build_symbols
+from edcraft_validator.domains.math.ir.instantiate import (
+    render_expr,
+    render_goal_display,
+)
 from edcraft_validator.domains.math.ir.schema import (
     AnswerKind,
     AnswerRecipe,
@@ -34,6 +43,9 @@ FormStatus = Literal["pass", "fail", "unsupported"]
 
 _EXPRESSION_ANSWER_KINDS = frozenset({"numeric", "expression"})
 _SET_TUPLE_ANSWER_KINDS = frozenset({"set", "tuple"})
+
+
+_PARSE_RULES = (*standard_transformations, convert_xor)
 
 
 @dataclass(frozen=True)
@@ -131,15 +143,17 @@ def _has_unexpanded_sum_power(expr: sympy.Expr) -> bool:
     return False
 
 
-def _factor_bases(expr: sympy.Expr) -> list[sympy.Expr]:
-    """Split a factored expression into its multiplicative bases."""
-    bases: list[sympy.Expr] = []
-    for factor in sympy.Mul.make_args(expr):
-        if isinstance(factor, sympy.Pow) and factor.exp.is_Integer and factor.exp >= 1:
-            bases.append(factor.base)
-        else:
-            bases.append(factor)
-    return bases
+def _has_primitive_content(poly: sympy.Poly) -> bool:
+    """Whether the polynomial has no common integer factor after clearing denominators.
+
+    SymPy stores a rational coefficient inside one additive factor, so
+    ``(x + 1/2)*(x + 2)`` and ``2*(x - 2)*(x + 2)`` both keep their numeric
+    content within a linear factor.  Clearing denominators distinguishes a
+    genuine common factor such as ``2*x + 2`` from a rational scale such as
+    ``x + 1/2``.
+    """
+    _denominator, integer_poly = poly.clear_denoms(convert=True)
+    return abs(integer_poly.content()) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -180,16 +194,43 @@ def _factored_form(
     poly, failure = _declared_poly(compiled, item)
     if failure is not None:
         return failure
-    if sympy.factor(compiled) != compiled:
-        return FormResult("fail", "answer is not factored")
 
-    for base in _factor_bases(compiled):
+    # A sum is already factored only when it is irreducible and no common
+    # numeric factor remains.  A linear sum with a rational coefficient, such
+    # as x + 1/2, is accepted because its cleared integer form is primitive.
+    if isinstance(compiled, sympy.Add) and sympy.factor(compiled) != compiled:
+        if poly.total_degree() != 1 or not _has_primitive_content(poly):
+            return FormResult("fail", "answer is not factored")
+
+    # SymPy distributes a leading number into one factor, so 2*(x + 1)*(x + 3)
+    # arrives as (2*x + 2)*(x + 3). One factor may therefore carry numeric
+    # content. Content in two or more factors, such as (2*x + 4)*(2*x - 6),
+    # means a common factor was left inside the product.
+    factors_with_content = 0
+    seen_bases: set[sympy.Expr] = set()
+    for factor in sympy.Mul.make_args(compiled):
+        base, exponent = factor.as_base_exp()
+        if base.is_number:
+            continue
+        if exponent.is_Integer is not True or exponent < 1:
+            return FormResult("fail", f"factor {factor} is not a polynomial")
         try:
             base_poly = sympy.Poly(base, *poly.gens)
         except (sympy.PolynomialError, TypeError, ValueError) as exc:
             return FormResult("fail", f"factor {base} is not a polynomial: {exc}")
         if base_poly.total_degree() >= 2 and base_poly.is_irreducible is not True:
             return FormResult("fail", f"factor {base} is reducible")
+        if not _has_primitive_content(base_poly):
+            factors_with_content += int(exponent)
+        # (x + 1)*(2*x + 2) is 2*(x + 1)**2: the same factor written twice.
+        primitive = base_poly.primitive()[1].monic().as_expr()
+        if primitive in seen_bases:
+            return FormResult("fail", f"factor {base} repeats another factor")
+        seen_bases.add(primitive)
+    if factors_with_content > 1:
+        return FormResult(
+            "fail", "answer leaves a common numeric factor inside the product"
+        )
     return FormResult("pass")
 
 
@@ -278,9 +319,44 @@ def _expression_form(
     return FormResult("pass")
 
 
+def _same_display(shown: str, key: sympy.Expr) -> bool:
+    """Whether the key is the shown expression, ignoring term order and spacing.
+
+    The shown text is parsed without evaluation, so reordering and sign
+    spelling (``y + x``, ``-1*x + 1``) still match, while collecting like terms
+    (``x + x`` against ``2*x``) does not.
+    """
+    if shown.replace(" ", "") == render_expr(key).replace(" ", ""):
+        return True
+    try:
+        parsed = parse_expr(shown, evaluate=False, transformations=_PARSE_RULES)
+    except (SyntaxError, TypeError, ValueError, sympy.SympifyError):
+        return False
+    return str(parsed) == str(key)
+
+
+def _simplified_form(
+    item: MathItemSpec,
+    answer: AnswerRecipe,
+    params: Mapping[str, Fraction] | None,
+) -> FormResult:
+    """A simplify key must not repeat the expression the question shows."""
+    compiled, failure = _single_expression(
+        item, answer, params, item.goal.kind, non_expression="fail"
+    )
+    if failure is not None:
+        return failure
+    shown = render_goal_display(item, params)
+    if _same_display(shown, compiled):
+        return FormResult(
+            "fail", "answer repeats the expression the question asks to simplify"
+        )
+    return FormResult("pass")
+
+
 _FORM_RULES: dict[GoalKind, FormRule] = {
     "evaluate": _expression_form,
-    "simplify": _expression_form,
+    "simplify": _simplified_form,
     "expand": _expanded_form,
     "factor": _factored_form,
     "derivative": _operator_free_form(sympy.Derivative, "derivative"),

@@ -53,6 +53,19 @@ def test_checking_rejects_wrong_answers_without_repair(candidate):
     assert candidate.answer_expression == "a + b + c"
 
 
+def test_checking_rejects_float_recipe_for_integer_execution(candidate):
+    candidate.answer_expression = f"({candidate.answer_expression}) / 1"
+
+    with pytest.raises(ValidationFailure) as caught:
+        validate_answers_and_distractors(
+            candidate, 3, execution_tool=LocalPythonTool(), timeout_seconds=2
+        )
+
+    assert caught.value.code == "PROPOSED_ANSWER_MISMATCH"
+    assert type(caught.value.context["proposed"]) is float
+    assert type(caught.value.context["actual"]) is int
+
+
 def test_answer_expression_syntax_feedback_names_the_field_and_source(candidate):
     source = "{a} + {b}"
     candidate.answer_expression = source

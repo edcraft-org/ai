@@ -7,9 +7,12 @@ out-of-tree domains can be added without changing shared orchestration.
 import re
 from collections.abc import Callable
 
+from edcraft_validator.domains.biology.biology_domain import BiologyDomain
+from edcraft_validator.domains.chemistry.chemistry_domain import ChemistryDomain
 from edcraft_validator.domains.code.code_domain import CodeDomain
 from edcraft_validator.domains.domain_contract import DomainModule
 from edcraft_validator.domains.math.math_domain import MathDomain
+from edcraft_validator.domains.physics.physics_domain import PhysicsDomain
 
 DomainFactory = Callable[[], DomainModule]
 
@@ -17,6 +20,9 @@ _DOMAIN_NAME = re.compile(r"^[a-z][a-z0-9_-]*$")
 _DOMAIN_FACTORIES: dict[str, DomainFactory] = {
     "code": CodeDomain,
     "math": MathDomain,
+    "physics": PhysicsDomain,
+    "biology": BiologyDomain,
+    "chemistry": ChemistryDomain,
 }
 
 

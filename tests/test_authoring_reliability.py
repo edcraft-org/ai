@@ -5,6 +5,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from authoring_helpers import without_application_fields
 from judge_helpers import TemplateJudge, proposal
 from pydantic import ValidationError
 from test_authoring_loop import Executor, Provider, RecordingClient, run
@@ -96,7 +97,14 @@ def test_full_wire_revision_replaces_candidate_and_rechecks_every_field(
         "answer_expression": "x + y",
         "distractors": [
             {"expression": expr, "reason_template": "Makes an arithmetic error."}
-            for expr in ["x + y + 1", "x + y - 1", "x + y + 2"]
+            for expr in [
+                "x + y + 1",
+                "x + y - 1",
+                "x + y + 2",
+                "x + y - 2",
+                "x - y",
+                "x * y",
+            ]
         ],
     }
 
@@ -113,7 +121,7 @@ def test_full_wire_revision_replaces_candidate_and_rechecks_every_field(
                 return request.response_model.model_validate(replacement)
             payload = proposal().model_dump()
             if failure == "distractors":
-                payload["distractors"] = [payload["distractors"][0]] * 3
+                payload["distractors"] = [payload["distractors"][0]] * 6
             else:
                 payload["answer_expression"] = "a - b"
             return request.response_model.model_validate(
@@ -155,7 +163,7 @@ def test_full_wire_revision_replaces_candidate_and_rechecks_every_field(
     assert result.revision_policy == "full-candidate-v1"
     assert result.usage.model_call_count == 2
     feedback = json.loads(author.requests[-1].messages[-1]["content"])
-    assert feedback["latest_candidate"] == first.candidate
+    assert feedback["latest_candidate"] == without_application_fields(first.candidate)
     assert feedback["author_request"] == result.request
     assert feedback["remaining_revisions"] == 3
     assert feedback["failed_attempt"] == 1
@@ -312,16 +320,50 @@ def test_permanent_http_author_failures_are_not_retried(status):
 
 def test_distractor_failure_exposes_counterexamples_without_extra_execution():
     repeated = proposal().model_copy(
-        update={"distractors": [proposal().distractors[0]] * 3}
+        update={"distractors": [proposal().distractors[0]] * 6}
     )
     executor = Executor()
     result, _ = run(Provider([repeated]), RecordingClient(executor))
     output = result.attempts[0].executions[0].evidence
 
     diagnostics = output.details["distractor_diagnostics"]
-    assert {row["recipe_id"] for row in diagnostics} == {"D1", "D2", "D3"}
+    assert {row["recipe_id"] for row in diagnostics} == {f"D{i}" for i in range(1, 7)}
     assert all(row["kind"] == "DISTRACTOR_EQUALS_ANSWER" for row in diagnostics)
     assert all(
         row["answer"] == row["inputs"]["a"] + row["inputs"]["b"] for row in diagnostics
     )
     assert len(executor.calls) == 4  # Once per attempt, not again for diagnostics.
+
+
+@pytest.mark.parametrize("always_invalid", [False, True])
+def test_structured_schema_feedback_has_one_repair_and_preserves_checks(always_invalid):
+    class Malformed(Provider):
+        def __init__(self):
+            super().__init__()
+            self.requests = []
+
+        def generate(self, request):
+            self.requests.append(request)
+            if len(self.requests) == 1 or always_invalid:
+                try:
+                    request.response_model.model_validate({"private_example": "hidden"})
+                except ValidationError as exc:
+                    raise GenerationSchemaError(
+                        "Model reply failed validation"
+                    ) from exc
+            return super().generate(request)
+
+    provider = Malformed()
+    result, client = run(provider)
+    first, repair = provider.requests
+    assert repair.messages[:-1] == first.messages
+    feedback = json.loads(repair.messages[-1]["content"])
+    assert "proposal" in feedback["response_fields"]
+    assert any(e["path"] == ["checks"] for e in feedback["format_errors"])
+    assert "hidden" not in repair.messages[-1]["content"]
+    assert repair.response_model is first.response_model
+    assert repair.tool_catalogue == first.tool_catalogue
+    assert result.model_calls[0].error == "schema_validation"
+    assert len(result.model_calls) == 2
+    assert result.status == ("error" if always_invalid else "checked")
+    assert bool(client.dispatches) is not always_invalid
